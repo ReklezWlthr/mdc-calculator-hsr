@@ -589,7 +589,7 @@ export enum AbilityTag {
   AOE = 'AoE',
   BOUNCE = 'Bounce',
   ENHANCE = 'Enhance',
-  SUPPORT = 'Support',
+  SUPPORT = 'Assist',
   DEFENSE = 'Defense',
   IMPAIR = 'Impair',
   RESTORE = 'Restore',

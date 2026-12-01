@@ -78,7 +78,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 5,
       trace: 'Ultimate',
       title: 'Welcome to the Ice Age',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Ellen's ATK to all enemies. Additionally deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to enemy targets in the <b class="text-red">Bite Mark</b> state.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Ellen's ATK to all enemies, and additionally deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to enemy targets in the <b class="text-red">Bite Mark</b> state.`,
       value: [
         { base: 200, growth: 20, style: 'curved' },
         { base: 120, growth: 12, style: 'curved' },
@@ -136,13 +136,13 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c1: {
       trace: 'Eidolon 1',
       title: `Moods Packed and Ready`,
-      content: `When Ellen's turn begins, recovers <span class="text-desc">4</span> point(s) of <b class="text-indigo-300">Shark's Gotta Bite</b>. When Ellen uses <b>Ice Sea Diving</b>, all DMG dealt by this use of <b>Ice Sea Diving</b> ignores <span class="text-desc">36%</span> of the target's DEF. If this use of <b>Ice Sea Diving</b> consumes <span class="text-desc">6</span> point(s) of <b class="text-indigo-300">Shark's Gotta Bite</b>, Ellen's action advances by <span class="text-desc">25%</span> after this attack ends.`,
+      content: `When Ellen's turn begins, she gains <span class="text-desc">4</span> point(s) of <b class="text-indigo-300">Shark's Gotta Bite</b>. When Ellen uses <b>Ice Sea Diving</b>, the <b class="text-hsr-ice">Ice RES PEN</b> of all DMG dealt by this use of <b>Ice Sea Diving</b> increases by <span class="text-desc">20%</span>. If this use of <b>Ice Sea Diving</b> consumes <span class="text-desc">6</span> point(s) of <b class="text-indigo-300">Shark's Gotta Bite</b>, Ellen's action advances by <span class="text-desc">25%</span> after this attack ends.`,
       image: 'SkillIcon_1514_Rank1.png',
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Pinch a Smile at the Mirror`,
-      content: `After Ellen uses <b>Ice Sea Diving</b>, <b>Sharkboo</b> immediately uses a <u>Follow-Up ATK</u>. When using each attack, <b>Sharkboo</b> regenerates <span class="text-desc">5</span> Energy and recovers <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b> for Ellen, and increases all CRIT DMG dealt by her next <b>Ice Sea Diving</b> by <span class="text-desc">40%</span>. This effect does not stack.`,
+      content: `After Ellen uses <b>Ice Sea Diving</b>, <b>Sharkboo</b> immediately uses a <u>Follow-Up ATK</u>. When using each attack, <b>Sharkboo</b> additionally gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b> for Ellen, and increases all CRIT DMG dealt by her next <b>Ice Sea Diving</b> by <span class="text-desc">40%</span>. This effect does not stack.`,
       image: 'SkillIcon_1514_Rank2.png',
     },
     c3: {
@@ -155,7 +155,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c4: {
       trace: 'Eidolon 4',
       title: `A Heart Served All the Same`,
-      content: `When Ellen uses <b>Ice Sea Diving</b>, increases the <b class="text-hsr-ice">Ice RES PEN</b> of all DMG dealt by this use of <b>Ice Sea Diving</b> by <span class="text-desc">12%</span>.`,
+      content: `When Ellen uses <b>Ice Sea Diving</b>, all DMG dealt by this use of <b>Ice Sea Diving</b> ignores <span class="text-desc">24%</span> of the target's DEF.`,
       image: 'SkillIcon_1514_Rank4.png',
     },
     c5: {
@@ -168,7 +168,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c6: {
       trace: 'Eidolon 6',
       title: 'Fed, Rested, and Left Alone',
-      content: `When Ellen uses <b>Ice Sea Diving</b>, all DMG dealt by this use of <b>Ice Sea Diving</b> has its <b class="text-hsr-ice">Ice RES PEN</b> increased by <span class="text-desc">20%</span>, and the number of instances of DMG dealt to random single enemy targets increases by <span class="text-desc">3</span>. After Ellen uses her Ultimate, she gains <span class="text-desc">1</span> stack(s) of <b class="text-desc">Revelry Instant</b>. The max limit of <b class="text-desc">Revelry Instant</b> stacks is <span class="text-desc">1</span>. While possessing <b class="text-desc">Revelry Instant</b>, after Ellen's turn or <b>Zoned In on Zero</b> ends, <span class="text-desc">1</span> stack of <b class="text-desc">Revelry Instant</b> is immediately consumed, and Ellen \\ gains <span class="text-desc">1</span> extra turn during which she can use her Ultimate, and regenerates <span class="text-desc">6</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.`,
+      content: `When Ellen uses <b>Ice Sea Diving</b>, the <b class="text-hsr-ice">Ice RES PEN</b> of all DMG dealt by this use of <b>Ice Sea Diving</b> increases by <span class="text-desc">20%</span>. After Ellen uses her Ultimate, she gains <span class="text-desc">1</span> stack(s) of <b class="text-desc">Revelry Instant</b>. The max limit of <b class="text-desc">Revelry Instant</b> stacks is <span class="text-desc">2</span>. While possessing <b class="text-desc">Revelry Instant</b>, after Ellen's turn or <b>Zoned In on Zero</b> ends, <span class="text-desc">1</span> stack of <b class="text-desc">Revelry Instant</b> is immediately consumed, granting Ellen <span class="text-desc">1</span> extra turn during which she can use her Ultimate, and she gains <span class="text-desc">6</span> point(s) of <b class="text-indigo-300">Shark's Gotta Bite</b>.`,
       image: 'SkillIcon_1514_Rank6.png',
     },
   }
@@ -247,7 +247,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
               type: TalentType.BA,
               break: 20,
               sum: true,
-              res_pen: c >= 6 ? 0.32 : c >= 4 ? 0.12 : 0,
+              res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
             },
             {
               name: 'Adjacent',
@@ -257,7 +257,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
               type: TalentType.BA,
               break: 10,
               sum: false,
-              res_pen: c >= 6 ? 0.32 : c >= 4 ? 0.12 : 0,
+              res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
             },
             {
               name: 'Total Bounce DMG (Free)',
@@ -272,7 +272,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
               property: TalentProperty.NORMAL,
               type: TalentType.BA,
               sum: false,
-              res_pen: c >= 6 ? 0.32 : c >= 4 ? 0.12 : 0,
+              res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
             },
           ]
         : [
@@ -293,14 +293,14 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
             {
               scaling: calcScaling(1, 0.2, basic, 'linear'),
               multiplier: Stats.ATK,
-              hits: form.shark_gotta_bite - 3 + (c >= 6 ? 3 : 0),
+              hits: form.shark_gotta_bite - 3,
             },
           ],
           element: Element.ICE,
           property: TalentProperty.NORMAL,
           type: TalentType.BA,
           sum: true,
-          res_pen: c >= 6 ? 0.32 : c >= 4 ? 0.12 : 0,
+          res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
         })
       }
       base.SKILL_SCALING = [
@@ -384,11 +384,11 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
           value: 0.48,
         })
       }
-      if (form.shark_gotta_bite >= 6 && c >= 1) {
+      if (form.shark_gotta_bite >= 6 && c >= 4) {
         base.BASIC_DEF_PEN.push({
-          name: `Eidolon 1`,
+          name: `Eidolon 4`,
           source: 'Self',
-          value: 0.36,
+          value: 0.24,
         })
       }
       if (base.BA_ALT && form.ellen_e2) {

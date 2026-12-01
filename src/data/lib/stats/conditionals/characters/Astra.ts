@@ -81,7 +81,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 30,
       trace: 'Skill',
       title: `Shine for You in Every Hue`,
-      content: `Increases the ATK of all ally targets by an amount equal to {{0}}% of Astra Yao's ATK plus {{1}}, and enhances Astra Yao's Basic ATK into <b>Cadenza Cascade</b>, lasting for <span class="text-desc">3</span> turn(s). At the start of this unit's turn, this duration decreases by <span class="text-desc">1</span>.`,
+      content: `Increases the ATK of all ally targets by an amount equal to {{0}}% of Astra Yao's ATK plus {{1}}, and enhances Astra Yao's Basic ATK into <b>Cadenza Cascade</b>, lasting for <span class="text-desc">3</span> turn(s). At the start of this unit's every turn, this duration decreases by <span class="text-desc">1</span>.`,
       value: [
         { base: 12, growth: 1.2, style: 'curved' },
         { base: 150, growth: 15, style: 'curved' },
@@ -95,7 +95,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 5,
       trace: 'Ultimate',
       title: `Astral Encore`,
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to all enemies and deploys a Zone that lasts for <span class="text-desc">4</span> turn(s). At the start of this unit's turn, the Zone's duration decreases by <span class="text-desc">1</span>. While the Zone is active, DMG taken by all enemies increases by {{1}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals <span class="text-desc">1</span> instance of <b class="text-hsr-quantum">Quantum Additional DMG</b> equal to {{2}}% of her ATK to the target hit by this Basic ATK.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to all enemies and deploys a Zone that lasts for <span class="text-desc">4</span> turn(s). At the start of this unit's every turn, the Zone's duration decreases by <span class="text-desc">1</span>. While the Zone is active, DMG taken by all enemies increases by {{1}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals <span class="text-desc">1</span> instance of <b class="text-hsr-quantum">Quantum Additional DMG</b> equal to {{2}}% of her ATK to the target hit by this Basic ATK.`,
       value: [
         { base: 160, growth: 16, style: 'curved' },
         { base: 16, growth: 1.6, style: 'curved' },
@@ -108,7 +108,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     talent: {
       trace: 'Talent',
       title: `Play the Galaxy's Message`,
-      content: `When an ally target attacks an enemy, Astra Yao gains <span class="text-desc">1</span> <b class="text-pink-400">Syncopation</b>. Each <b class="text-pink-400">Syncopation</b> increases DMG dealt by all ally targets' Basic ATK by {{0}}%. This effect lasts for <span class="text-desc">3</span> turn(s), and its duration decreases by <span class="text-desc">1</span> at the start of this unit's next turn. Astra Yao can gain a maximum of <span class="text-desc">10</span> <b class="text-pink-400">Syncopation</b>.
+      content: `When an ally target attacks an enemy, Astra Yao gains <span class="text-desc">1</span> <b class="text-pink-400">Syncopation</b>. Each <b class="text-pink-400">Syncopation</b> increases DMG dealt by all ally targets' Basic ATK by {{0}}%. This effect lasts for <span class="text-desc">3</span> turn(s), and its duration decreases by <span class="text-desc">1</span> at the start of this unit's every turn. Astra Yao can gain a maximum of <span class="text-desc">10</span> <b class="text-pink-400">Syncopation</b>.
       <br />
       <br /><b>Zoned In on Zero</b>
       <br />When Ellen is in the team:
