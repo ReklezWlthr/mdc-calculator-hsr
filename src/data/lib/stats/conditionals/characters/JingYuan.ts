@@ -239,7 +239,7 @@ const JingYuan = (
       const vul =
         c >= 6
           ? _.reduce(Array(form.jingyuan_talent || 3), (acc, _c, i) => acc + _.min([i + 1, 3]) * 0.12, 0) /
-            form.jingyuan_talent
+            (form.jingyuan_talent || 3)
           : 0
       base.TALENT_SCALING = [
         {
@@ -267,7 +267,11 @@ const JingYuan = (
         {
           name: 'Total Single Target',
           value: [
-            { scaling: calcScaling(0.33, 0.033, talent, 'curved'), hits: form.jingyuan_talent, multiplier: Stats.ATK },
+            {
+              scaling: calcScaling(0.33, 0.033, talent, 'curved'),
+              hits: form.jingyuan_talent || 3,
+              multiplier: Stats.ATK,
+            },
           ],
           element: Element.LIGHTNING,
           property: TalentProperty.FUA,
@@ -277,14 +281,14 @@ const JingYuan = (
           vul,
           sum: true,
           summon: true,
-          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
+          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / (form.jingyuan_talent || 3)),
         },
         {
           name: 'Total Adjacent',
           value: [
             {
               scaling: calcScaling(0.33, 0.033, talent, 'curved'),
-              hits: form.jingyuan_talent,
+              hits: form.jingyuan_talent || 3,
               multiplier: Stats.ATK,
             },
           ],
@@ -295,7 +299,7 @@ const JingYuan = (
           cd: form.jingyuan_talent >= 6 && a.a2 ? 0.25 : 0,
           vul,
           summon: true,
-          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
+          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / (form.jingyuan_talent || 3)),
         },
       ]
 
