@@ -238,7 +238,7 @@ const JingYuan = (
       ]
       const vul =
         c >= 6
-          ? _.reduce(Array(form.jingyuan_talent), (acc, _c, i) => acc + _.min([i + 1, 3]) * 0.12, 0) /
+          ? _.reduce(Array(form.jingyuan_talent || 3), (acc, _c, i) => acc + _.min([i + 1, 3]) * 0.12, 0) /
             form.jingyuan_talent
           : 0
       base.TALENT_SCALING = [
@@ -280,7 +280,7 @@ const JingYuan = (
           sum: true,
           summon: true,
           bonus: form.jingyuan_ex ? 2.4 : 0,
-          hitSplit: Array(form.jingyuan_talent).fill(1 / form.jingyuan_talent),
+          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
         },
         {
           name: 'Total Adjacent',
@@ -299,7 +299,7 @@ const JingYuan = (
           vul,
           summon: true,
           bonus: form.jingyuan_ex ? 2.4 : 0,
-          hitSplit: Array(form.jingyuan_talent).fill(1 / form.jingyuan_talent),
+          hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
         },
       ]
 
