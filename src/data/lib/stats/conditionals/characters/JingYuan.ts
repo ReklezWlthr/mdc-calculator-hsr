@@ -252,7 +252,6 @@ const JingYuan = (
           cd: form.jingyuan_talent >= 6 && a.a2 ? 0.25 : 0,
           vul,
           summon: true,
-          bonus: form.jingyuan_ex ? 2.4 : 0,
         },
         {
           name: 'Bounce Adjacent Per Hit',
@@ -264,7 +263,6 @@ const JingYuan = (
           cd: form.jingyuan_talent >= 6 && a.a2 ? 0.25 : 0,
           vul,
           summon: true,
-          bonus: form.jingyuan_ex ? 2.4 : 0,
         },
         {
           name: 'Total Single Target',
@@ -279,7 +277,6 @@ const JingYuan = (
           vul,
           sum: true,
           summon: true,
-          bonus: form.jingyuan_ex ? 2.4 : 0,
           hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
         },
         {
@@ -298,11 +295,17 @@ const JingYuan = (
           cd: form.jingyuan_talent >= 6 && a.a2 ? 0.25 : 0,
           vul,
           summon: true,
-          bonus: form.jingyuan_ex ? 2.4 : 0,
           hitSplit: Array(form.jingyuan_talent || 3).fill(1 / form.jingyuan_talent),
         },
       ]
 
+      if (form.jingyuan_ex) {
+        base[Stats.ALL_DMG].push({
+          name: 'Affinitive Eidolon',
+          source: 'Self',
+          value: 2.4,
+        })
+      }
       if (form.jingyuan_a6)
         base[Stats.CRIT_RATE].push({
           name: 'Ascension 6 Passive',
