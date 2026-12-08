@@ -63,7 +63,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 30,
       trace: 'Skill',
       title: `Blizzard du Jour`,
-      content: `Gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. Inflicts the <b class="text-red">Bite Mark</b> state on one designated enemy target, increasing the Basic ATK DMG taken by {{0}}%. Then, deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to that target, while simultaneously dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{2}}% of Ellen's ATK to adjacent targets. At the start of an ally target's turn or when they take action, if there are no enemy targets in the <b class="text-red">Bite Mark</b> state, Ellen causes the enemy target with the highest current HP to become afflicted with <b class="text-red">Bite Mark</b>.`,
+      content: `Gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. Inflicts the <b class="text-red">Bite Mark</b> state on one designated enemy, increasing the Basic ATK DMG taken by {{0}}%. Then, deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to that target, while simultaneously dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{2}}% of Ellen's ATK to adjacent targets. At the start of an ally target's turn or when they take action, if there are no enemy targets in the <b class="text-red">Bite Mark</b> state, Ellen causes the enemy target with the highest current HP to become afflicted with <b class="text-red">Bite Mark</b>.`,
       value: [
         { base: 10, growth: 1, style: 'curved' },
         { base: 200, growth: 20, style: 'curved' },
@@ -90,16 +90,16 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     talent: {
       trace: 'Talent',
       title: `Better Call Bangboo`,
-      content: `At the start of the battle, summons <b>Sharkboo</b> with an initial SPD of <span class="text-desc">200</span>. When <b>Sharkboo</b> takes action, it launches <u>Follow-Up ATK</u>, dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Ellen's ATK to one enemy. <b>Sharkboo</b> will prioritize attacking targets in the <b class="text-red">Bite Mark</b> state.
+      content: `At the start of the battle, summons <b>Sharkboo</b> with an initial SPD of <span class="text-desc">200</span>. When <b>Sharkboo</b> takes action, they launch <u>Follow-Up ATK</u>, dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Ellen's ATK to one enemy. <b>Sharkboo</b> will prioritize attacking targets in the <b class="text-red">Bite Mark</b> state.
       <br />Ellen has a <b class="text-indigo-300">Shark's Gotta Bite</b> limit of <span class="text-desc">6</span>. When an ally character uses a Basic ATK, Skill, or Ultimate to attack, Ellen gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.
       <br /><b>Ice Sea Diving</b> cannot trigger the effects of <b>Better Call Bangboo</b> to gain <b class="text-indigo-300">Shark's Gotta Bite</b>.
       <br />
       <br /><b>Zoned In on Zero</b>
       <br />When Astra Yao is in the team:
-      <br />After Ellen uses her Ultimate, it dispels Astra Yao's Crowd Control debuffs, and she automatically uses <b>Ice Sea Diving</b> <span class="text-desc">1</span> time, then immediately triggers Astra Yao's <b>Minuet Pianissimo</b>, and grants Astra Yao <span class="text-desc">1</span> extra turn that can be used to insert an Ultimate.
-      <br />After Astra Yao uses her Ultimate, it dispels Ellen's Crowd Control debuffs, and she automatically uses <b>Cadenza Cascade</b> <span class="text-desc">1</span> time, and immediately triggers Ellen's <b>Saw Teeth Trimming</b>. This instance of <b>Saw Teeth Trimming</b> grants Ellen <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>, after this attack ends, then triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
+      <br />After Ellen uses her Ultimate, she dispels Astra Yao's Crowd Control debuffs, then triggers <b>Zoned In on Zero</b> and she automatically uses <b>Ice Sea Diving</b> <span class="text-desc">1</span> time. She then immediately triggers Astra Yao's <b>Minuet Pianissimo</b> and grants Astra Yao <span class="text-desc">1</span> extra turn that can be used to insert an Ultimate.
+      <br />After Astra Yao uses her Ultimate, she dispels Ellen's Crowd Control debuffs, then triggers <b>Zoned In on Zero</b> and automatically uses <b>Cadenza Cascade</b> <span class="text-desc">1</span> time. She then immediately triggers Ellen's <b>Saw Teeth Trimming</b>. This use of <b>Saw Teeth Trimming</b> additionally grants Ellen <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. After this attack ends, Ellen's <b>Ice Sea Diving</b> is triggered <span class="text-desc">1</span> more time.
       <br />When attacks triggered by <b>Zoned In on Zero</b> select a primary target, they prioritize enemy targets afflicted with the <b class="text-red">Bite Mark</b> state.
-      <br />Basic ATKs triggered by <b>Zoned In on Zero</b> do not recover Skill Points, and <b>Ice Sea Diving</b> triggered by <b>Zoned In on Zero</b> does not consume <b class="text-indigo-300">Shark's Gotta Bite</b>. Additionally deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to one random enemy, prioritizing the primary target of this use of <b>Ice Sea Diving</b> and its adjacent targets, bouncing <span class="text-desc">3</span> time(s) in total.`,
+      <br /><b>Ice Sea Diving</b> triggered by <b>Zoned In on Zero</b> does not consume <b class="text-indigo-300">Shark's Gotta Bite</b> and additionally deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to one random enemy, prioritizing the primary target of this use of <b>Ice Sea Diving</b> and its adjacent targets, bouncing <span class="text-desc">3</span> time(s) in total.`,
       value: [
         { base: 300, growth: 30, style: 'curved' },
         { base: 100, growth: 10, style: 'curved' },
@@ -142,7 +142,7 @@ const Ellen = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c2: {
       trace: 'Eidolon 2',
       title: `Pinch a Smile at the Mirror`,
-      content: `After Ellen uses <b>Ice Sea Diving</b>, <b>Sharkboo</b> immediately uses a <u>Follow-Up ATK</u>. When using each attack, <b>Sharkboo</b> additionally gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b> for Ellen, and increases all CRIT DMG dealt by her next <b>Ice Sea Diving</b> by <span class="text-desc">40%</span>. This effect does not stack.`,
+      content: `After Ellen uses <b>Ice Sea Diving</b>, <b>Sharkboo</b> immediately uses a <u>Follow-Up ATK</u>. When using each attack, <b>Sharkboo</b> causes Ellen to additionally gain <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>, and increases all CRIT DMG dealt by her next <b>Ice Sea Diving</b> by <span class="text-desc">40%</span>. This effect does not stack.`,
       image: 'SkillIcon_1514_Rank2.png',
     },
     c3: {

@@ -112,10 +112,8 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       <br />
       <br /><b>Zoned In on Zero</b>
       <br />When Ellen is in the team:
-      <br />After Astra Yao uses her Ultimate, it dispels Crowd Control debuffs from Ellen, then automatically uses <b>Cadenza Cascade</b> <span class="text-desc">1</span> time, and immediately triggers Ellen's <b>Saw Teeth Trimming</b>, granting Ellen <span class="text-desc">1</span> point of <b class="text-indigo-300">Shark's Gotta Bite</b>. After this <b>Saw Teeth Trimming</b> attack ends, it triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> time.
-      <br />After Ellen uses her Ultimate, dispels Crowd Control debuffs from Astra Yao, then automatically uses <b>Ice Sea Diving</b> <span class="text-desc">1</span> time, immediately triggers Astra Yao's <b>Minuet Pianissimo</b>, and grants Astra Yao <span class="text-desc">1</span> extra turn in which an Ultimate can be inserted.
-      <br />When attacks triggered by <b>Zoned In on Zero</b> select a primary target, they both prioritize selecting enemy targets afflicted with <b class="text-red">Bite Mark</b>.
-      <br />Basic ATKs triggered by <b>Zoned In on Zero</b> do not recover Skill Points.
+      <br />After Astra Yao uses her Ultimate, dispels Crowd Control debuffs on Ellen, then triggers <b>Zoned In on Zero</b>, automatically uses <b>Cadenza Cascade</b> <span class="text-desc">1</span> time, then immediately triggers Ellen's <b>Saw Teeth Trimming</b>, additionally granting Ellen <span class="text-desc">1</span> point of <b class="text-indigo-300">Shark's Gotta Bite</b>. After this <b>Saw Teeth Trimming</b> attack ends, it triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
+      <br />After Ellen uses her Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b>, automatically uses <b>Ice Sea Diving</b> <span class="text-desc">1</span> time, immediately triggers Astra Yao's <b>Minuet Pianissimo</b>, and grants Astra Yao <span class="text-desc">1</span> extra turn in which an Ultimate can be inserted.
       <br />When Ellen is not in the team: After Astra Yao uses her Ultimate, she additionally regenerates <span class="text-desc">40</span> Energy.`,
       value: [{ base: 2.5, growth: 0.25, style: 'curved' }],
       level: talent,
@@ -156,7 +154,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c2: {
       trace: 'Eidolon 2',
       title: `The Sun Sets in Her Eyes`,
-      content: `The Skill increases the ATK of all allies by an amount equal to <span class="text-desc">12%</span> of Astra Yao's ATK. The DMG Boost effect of Talent <b class="text-pink-400">Syncopation</b> also applies to attack types other than Basic ATK.`,
+      content: `The Skill increases the ATK of all allies by an amount equal to <span class="text-desc">12%</span> of Astra Yao's ATK. Each <b class="text-pink-400">Syncopation</b> additionally increases all allies' CRIT DMG by <span class="text-desc">4%</span>, up to a max increase of <span class="text-desc">40%</span>.`,
       image: 'SkillIcon_1515_Rank2.png',
     },
     c3: {
@@ -319,8 +317,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         }
       }
       if (form.syncopation) {
-        const target = c >= 2 && form.astra_ult ? base[Stats.ALL_DMG] : base.BASIC_DMG
-        target.push({
+        base.BASIC_DMG.push({
           name: 'Syncopation',
           source: 'Self',
           value: calcScaling(0.025, 0.0025, talent, 'curved') * form.syncopation,
@@ -330,6 +327,13 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
             name: 'Ascension 6 Passive',
             source: 'Self',
             value: 0.4,
+          })
+        }
+        if (c >= 2) {
+          base[Stats.CRIT_DMG].push({
+            name: 'Eidolon 2',
+            source: 'Self',
+            value: 0.04 * form.syncopation,
           })
         }
       }
@@ -367,8 +371,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         }
       }
       if (form.syncopation) {
-        const target = c >= 2 && form.astra_ult ? base[Stats.ALL_DMG] : base.BASIC_DMG
-        target.push({
+        base.BASIC_DMG.push({
           name: 'Syncopation',
           source: 'Astra Yao',
           value: calcScaling(0.025, 0.0025, talent, 'curved') * form.syncopation,
@@ -378,6 +381,13 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
             name: 'Ascension 6 Passive',
             source: 'Astra Yao',
             value: 0.4,
+          })
+        }
+        if (c >= 2) {
+          base[Stats.CRIT_DMG].push({
+            name: 'Eidolon 2',
+            source: 'Astra Yao',
+            value: 0.04 * form.syncopation,
           })
         }
       }
