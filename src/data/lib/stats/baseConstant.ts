@@ -294,7 +294,8 @@ export const TalentTypeMap = {
   [TalentType.ULT]: 'ULT',
   [TalentType.TALENT]: 'TALENT',
   [TalentType.TECH]: 'TECHNIQUE',
-  [TalentType.SERVANT]: 'SUMMON',
+  [TalentType.SERVANT]: 'SUMMON_SKILL',
+  [TalentType.SERVANT_T]: 'SUMMON_TALENT',
   [TalentType.ELATION]: 'ELATION_SKILL',
 }
 

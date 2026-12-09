@@ -282,7 +282,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       }[],
       weakness: Element[],
       broken: boolean,
-      globalMod: GlobalModifiers
+      globalMod: GlobalModifiers,
     ) => {
       const base = _.cloneDeep(x)
       base.SUMMON_STATS = _.cloneDeep({
@@ -540,7 +540,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       globalMod: GlobalModifiers,
     ) => {
       let c1Bonus = 0
-      switch (globalMod.enemy_count) {
+      switch (+globalMod.enemy_count) {
         case 0:
           break
         case 1:

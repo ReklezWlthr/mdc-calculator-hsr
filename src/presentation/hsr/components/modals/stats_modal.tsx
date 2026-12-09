@@ -372,6 +372,7 @@ export const StatsModal = observer(
               <AttributeBlock stats={stats} stat="Ultimate Multiplier" array={stats.ULT_MULT} />
               <AttributeBlock stats={stats} stat="Assist Skill Multiplier" array={stats.ASSIST_MULT} />
               <AttributeBlock stats={stats} stat="Elation Skill Multiplier" array={stats.ELATION_SKILL_MULT} />
+              {!memo && <AttributeBlock stats={stats} stat="Memosprite Multiplier" array={stats.SUMMON_MULT} />}
             </div>
             <div className="space-y-2">
               <AttributeBlock stats={stats} stat="DoT Multiplier" array={stats.DOT_MULT} />
