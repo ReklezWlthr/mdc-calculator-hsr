@@ -304,7 +304,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       if (form.memoria >= 16) base.MEMO_SKILL_ALT = true
 
       let c1Bonus = 0
-      switch (globalMod.enemy_count) {
+      switch (Number(globalMod.enemy_count)) {
         case 0:
           break
         case 1:
@@ -540,7 +540,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       globalMod: GlobalModifiers,
     ) => {
       let c1Bonus = 0
-      switch (+globalMod.enemy_count) {
+      switch (Number(globalMod.enemy_count)) {
         case 0:
           break
         case 1:
