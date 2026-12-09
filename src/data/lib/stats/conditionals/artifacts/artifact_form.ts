@@ -228,7 +228,7 @@ export const ArtifactForm = () => {
       type: 'toggle',
       text: `World-Remaking Deliverer`,
       title: `World-Remaking Deliverer`,
-      content: `After the wearer uses Basic ATK or Skill, if the wearer's memosprite is on the field, increases Max HP of the wearer and their memosprite by <span class="text-desc">24%</span>, and increases all allies' DMG by <span class="text-desc">8%</span> until the wearer's next Basic ATK or Skill.`,
+      content: `After the wearer uses Basic ATK or Skill, if the wearer's memosprite is on the field, increases Max HP of the wearer and their memosprite by <span class="text-desc">24%</span>, and increases all allies' DMG by <span class="text-desc">15%</span> until the wearer's next Basic ATK or Skill.`,
       show: true,
       default: true,
       id: '127',
