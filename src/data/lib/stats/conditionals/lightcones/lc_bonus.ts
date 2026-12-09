@@ -1972,7 +1972,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
       base[Stats.P_ATK].push({
         name: 'Passive',
         source: `Shine Bright Like Her`,
-        value: calcRefinement(0.36, 0.9, r),
+        value: calcRefinement(0.36, 0.09, r),
       })
       return base
     },
