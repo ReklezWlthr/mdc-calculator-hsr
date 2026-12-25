@@ -39,6 +39,7 @@ export const DefaultCharacter = {
     memo_talent: 1,
     memo_skill: 1,
     elation: 1,
+    finality: 1,
   },
   minor_traces: Array(10),
   major_traces: {
