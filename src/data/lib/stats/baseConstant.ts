@@ -153,9 +153,12 @@ export const baseStatsObject: BaseStatsType = {
   BASIC_CD: [],
   SKILL_CD: [],
   ULT_CD: [],
+  TALENT_CD: [],
   DOT_CD: [],
   FUA_CD: [],
   ADD_CD: [],
+
+  CONTRA_TIME_CD: [],
 
   BASIC_DEF_PEN: [],
   SKILL_DEF_PEN: [],
@@ -167,6 +170,9 @@ export const baseStatsObject: BaseStatsType = {
   SUPER_BREAK_DEF_PEN: [],
   ELATION_DEF_PEN: [],
 
+  CONTRA_TIME_DEF_PEN: [],
+  CONTRA_BREAK_DEF_PEN: [],
+
   BREAK_DMG: [],
   SUPER_BREAK_DMG: [],
 
@@ -176,8 +182,21 @@ export const baseStatsObject: BaseStatsType = {
   BASIC_SUPER_BREAK: [],
   TALENT_SUPER_BREAK: [],
   TECHNIQUE_SUPER_BREAK: [],
+  CONTRA_BREAK_MULT: [],
+
+  NATURAL_C_BREAK_MULT: [],
+
+  CONTRA_AMP: [],
+  CONTRA_TIME_BOOST: [],
+  CONTRA_BREAK_BOOST: [],
+
+  CONTRA_TIME_VUL: [],
+
+  CONTRA_BREAK_OVERRIDE: false,
+  CONTRA_TIME_OVERRIDE: false,
 
   SUPER_BREAK_SCALING: [],
+  ULT_SUPER_BREAK_SCALING: [],
 
   // Mitigation
   DMG_REDUCTION: [],
@@ -206,6 +225,10 @@ export const baseStatsObject: BaseStatsType = {
   SKILL_MULT: [],
   ASSIST_MULT: [],
   ULT_MULT: [],
+
+  CONTRA_MODE: 'none',
+  BASE_CONTRA_BREAK: [],
+  BASE_CONTRA_TIME: [],
 
   WEAKNESS: [],
   WEAKNESS_BYPASS: [],

@@ -228,7 +228,7 @@ export const CompareBlock = observer(() => {
                 stats={sumStats}
                 level={levels}
                 name={item.name}
-                element={item.element}
+                element={item.property === TalentProperty.TRUE ? Element.NONE : item.element}
                 type={talent}
                 setupNames={_.map([setupStore.main, ...setupStore.comparing], 'name')}
               />

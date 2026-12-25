@@ -56,7 +56,7 @@ export const CharacterModal = observer(({ index, setChar }: CharacterModalProps)
       <div
         className={classNames('w-8 h-8 duration-200 rounded-full cursor-pointer hover:bg-primary-lighter', {
           'bg-primary-lighter': checked,
-          'p-0.5': type === 'element',
+          'p-0.5': true,
         })}
         onClick={() => setParams({ [type]: checked ? _.without(array, value) : [...array, value] })}
         title={value}
@@ -94,6 +94,7 @@ export const CharacterModal = observer(({ index, setChar }: CharacterModalProps)
           <FilterIcon type="path" value={PathType.ABUNDANCE} />
           <FilterIcon type="path" value={PathType.REMEMBRANCE} />
           <FilterIcon type="path" value={PathType.ELATION} />
+          <FilterIcon type="path" value={PathType.FINALITY} />
         </div>
       </div>
       <div className="grid w-full grid-cols-10 gap-4 max-h-[70vh] overflow-y-auto hideScrollbar rounded-lg">

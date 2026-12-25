@@ -1977,6 +1977,106 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
       return base
     },
   },
+  {
+    id: '23068',
+    scaling: (base, r) => {
+      base[Stats.CRIT_DMG].push({
+        name: 'Passive',
+        source: `Thus Does Life Shine`,
+        value: calcRefinement(0.3, 0.05, r),
+      })
+      return base
+    },
+  },
+  {
+    id: '23069',
+    scaling: (base, r) => {
+      base[Stats.CRIT_DMG].push({
+        name: 'Passive',
+        source: `Into the Next Storm`,
+        value: calcRefinement(0.3, 0.05, r),
+      })
+      return base
+    },
+  },
+  {
+    id: '23070',
+    scaling: (base, r) => {
+      base[Stats.BE].push({
+        name: 'Passive',
+        source: `Voyage Begins Where Roads End`,
+        value: calcRefinement(0.4, 0.1, r),
+      })
+      base.CALLBACK.push((x, _d, _w, all, _b, globalMod) => {
+        _.forEach(all, (tt) => {
+          if (tt.ID === x.ID || tt.ID === globalMod.finality_leader) {
+            tt.CONTRA_BREAK_BOOST.push({
+              name: `Passive`,
+              source: 'Voyage Begins Where Roads End',
+              value: calcRefinement(0.15, 0.075, r),
+            })
+          }
+          if (globalMod.finality && x.CONTRA_MODE === 'break' && _.includes(['8011', '1601'], tt.ID)) {
+            tt.BREAK_DMG.push({
+              name: `Crosslume`,
+              source: 'Voyage Begins Where Roads End',
+              value: calcRefinement(0.2, 0.1, r),
+            })
+            tt.TALENT_SCALING = _.map(tt.TALENT_SCALING, (t) =>
+              _.includes(t.name, 'Joint') ? { ...t, bonus: calcRefinement(0.3, 0.1, r) } : t,
+            )
+          }
+        })
+
+        return x
+      })
+      return base
+    },
+  },
+  {
+    id: '21067',
+    scaling: (base, r) => {
+      base.CALLBACK.push((x, _d, _w, _a, _b, globalMod) => {
+        if (globalMod.finality) {
+          x[Stats.CRIT_DMG].push({
+            name: 'Passive',
+            source: `Candy-Colored Scheme`,
+            value:
+              calcRefinement(0.2, 0.05, r) + (globalMod.finality_leader === x.ID ? calcRefinement(0.08, 0.02, r) : 0),
+          })
+        }
+
+        return x
+      })
+
+      return base
+    },
+  },
+  {
+    id: '21063',
+    scaling: (base, r) => {
+      base[Stats.CRIT_RATE].push({
+        name: 'Passive',
+        source: `A Borrowed Rest for the Weary`,
+        value: calcRefinement(0.12, 0.02, r),
+      })
+      base.CALLBACK.push((x, _d, _w, all, _b, globalMod) => {
+        if (globalMod.finality) {
+          _.forEach(all, (cc) => {
+            cc.CONTRA_TIME_CD.push({
+              name: 'Passive',
+              source: `A Borrowed Rest for the Weary`,
+              value: calcRefinement(0.16, 0.04, r),
+            })
+          })
+        }
+
+        return x
+      })
+
+      return base
+    },
+  },
 ]
 
 export default LightConeBonus

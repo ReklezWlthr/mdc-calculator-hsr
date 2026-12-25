@@ -100,6 +100,13 @@ export const Calculator = observer(({}: {}) => {
           </div>
           {teamStore?.characters[selected]?.cId ? (
             <>
+              {!settingStore.settings?.liveOnly && (
+                <div className="text-center px-2 py-1 rounded-md bg-rose-600 text-sm mb-2 border-2 border-rose-800">
+                  <span className="font-bold">NOTE</span>: Currently, the DMG formula for Contra-Time and Contra-Break
+                  DMG is not confirmed. The formula this calculator is using is purely from speculation, and is subject
+                  to change. If you have any info on the actual formula, please feel free to reach out.
+                </div>
+              )}
               <div className="flex flex-col mb-5 text-sm rounded-lg bg-primary-darker h-fit">
                 <div className="px-2 py-1 text-lg font-bold text-center rounded-t-lg bg-primary-light">
                   <p>Damage Calculation{mainComputed?.NAME ? ` - ${mainComputed?.NAME}` : ''}</p>
@@ -256,9 +263,10 @@ export const Calculator = observer(({}: {}) => {
                             ),
                           )}
                           {!!_.size(_.filter(mainComputed?.ULT_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.ULT} />
-                            ))}
+                            _.map(
+                              _.concat(mainComputed?.SUPER_BREAK_SCALING, mainComputed?.ULT_SUPER_BREAK_SCALING),
+                              (item) => <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.ULT} />,
+                            )}
                         </div>
                       )}
                     </div>
@@ -267,7 +275,7 @@ export const Calculator = observer(({}: {}) => {
                 </ScalingWrapper>
                 <div className="w-full my-2 border-t-2 border-primary-border" />
                 <ScalingWrapper
-                  talent={main?.talents?.talent}
+                  talent={mainComputed?.TALENT_ALT ? main?.talents?.talent_alt : main?.talents?.talent}
                   icon={`SkillIcon_${charData.id}_Passive.png`}
                   element={charData.element}
                   level={char.talents?.talent}

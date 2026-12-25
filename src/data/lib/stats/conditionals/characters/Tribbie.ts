@@ -364,8 +364,9 @@ const Tribbie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
                         name: `${ss.name} - Tribbie E1`,
                         multiplier: (ss.multiplier || 1) * 0.24,
                         property: TalentProperty.TRUE,
-                        break: ss.break * 0.24,
+                        break: ss.break,
                         chance: null,
+                        wasBreak: ss.property === TalentProperty.BREAK,
                       })
                     }
                   })

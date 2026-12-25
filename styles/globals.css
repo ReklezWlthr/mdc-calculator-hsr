@@ -21,6 +21,12 @@
     -webkit-text-fill-color: transparent;
   }
 
+  .text-finality {
+    background: -webkit-linear-gradient(#975def, #c29aff, #ffb300);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
   .dropdownScrollbar {
     overflow: overlay;
   }

@@ -557,7 +557,8 @@ const Phainon = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
                 name: `${ss.name} - Phainon E6`,
                 multiplier: (ss.multiplier || 1) * 0.36,
                 property: TalentProperty.TRUE,
-                break: ss.break * 0.36,
+                break: ss.break,
+                wasBreak: ss.property === TalentProperty.BREAK,
               })
             }
           })

@@ -49,16 +49,17 @@ export const SuperBreakSubRows = observer(({ scaling, statsOverride, type }: Sca
 
   const element = scaling.property === TalentProperty.TRUE ? Element.NONE : scaling.element
 
-  const { dmg, formulaString } = superBreakStringConstruct(
+  const { dmg, formulaString, avgString, critString, totalAvg, totalCrit } = superBreakStringConstruct(
     calculatorStore,
     calculatorStore.globalMod,
     scaling,
     stats,
     teamStore.characters[index]?.level,
   )
+  const isContra = stats.CONTRA_BREAK_OVERRIDE
 
   useEffect(() => {
-    const arr = [dmg, dmg, dmg]
+    const arr = isContra ? [dmg, totalCrit, totalAvg] : Array(3).fill(dmg)
     _.forEach(arr, (item, i) => {
       item && calculatorStore.setTotal(type, i, scaling.name + '_SB', sum ? item : 0)
     })
@@ -76,14 +77,20 @@ export const SuperBreakSubRows = observer(({ scaling, statsOverride, type }: Sca
   return (
     !!dmg && (
       <div className="grid items-center grid-cols-9 gap-2 pr-2">
-        <p className="col-span-2 text-center">{element === Element.NONE ? 'True DMG' : 'Super Break DMG'}</p>
+        <p className="col-span-2 text-center">
+          {element === Element.NONE ? 'True DMG' : isContra ? 'Contra-SB DMG' : 'Super Break DMG'}
+        </p>
         <p className={classNames('col-span-1 text-center', ElementColor[element])}>{element}</p>
         {_.map(Array(3), (_x, i) => (
           <Tooltip
             title={scaling.name}
             body={
               <div className="space-y-1">
-                <p dangerouslySetInnerHTML={{ __html: formulaString }} />
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: isContra && i === 1 ? critString : isContra && i === 2 ? avgString : formulaString,
+                  }}
+                />
                 {!!_.size(scaling.hitSplit) && (
                   <HitSplit split={scaling.hitSplit} dmgSplit={_.map(scaling.hitSplit, (item) => dmg * item)} />
                 )}
@@ -92,7 +99,7 @@ export const SuperBreakSubRows = observer(({ scaling, statsOverride, type }: Sca
             style="w-[400px]"
           >
             <p className={classNames('col-span-1 text-center', i === 2 ? 'text-red font-bold' : 'text-gray')}>
-              {_.floor(dmg).toLocaleString()}
+              {_.floor(isContra && i === 1 ? totalCrit : isContra && i === 2 ? totalAvg : dmg).toLocaleString()}
             </p>
           </Tooltip>
         ))}

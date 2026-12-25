@@ -24,9 +24,10 @@ interface LCModalProps {
 
 export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProps) => {
   const { teamStore, modalStore, settingStore } = useStore()
+  const char = findCharacter(teamStore.characters[index]?.cId)
   const { setParams, params } = useParams({
     searchWord: '',
-    path: [pathOverride || findCharacter(teamStore.characters[index]?.cId)?.path],
+    path: [pathOverride || char?.path],
     rarity: [],
   })
 
@@ -81,6 +82,7 @@ export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProp
           <FilterIcon path={PathType.ABUNDANCE} />
           <FilterIcon path={PathType.REMEMBRANCE} />
           <FilterIcon path={PathType.ELATION} />
+          <FilterIcon path={PathType.FINALITY} />
         </div>
       </div>
       <div className="grid w-full grid-cols-10 gap-4 max-h-[70vh] overflow-y-auto hideScrollbar rounded-lg">

@@ -23,12 +23,17 @@ export const superBreakStringConstruct = (
 
   const isServant = scaling.type === TalentType.SERVANT
   if (isServant) stats = _.cloneDeep(stats.SUMMON_STATS)
+  const isContra = stats.CONTRA_BREAK_OVERRIDE
 
   const defPen =
     (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
-    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0)
+    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (isContra
+      ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
+        (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
+      : 0)
 
   const defMult = calculatorStore.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
   const vulMult =
@@ -36,7 +41,9 @@ export const superBreakStringConstruct = (
     stats.getValue(StatsObjectKeys.VULNERABILITY) +
     (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0) +
     (stats.getValue(StatsObjectKeys.SUPER_BREAK_VUL) || 0) +
-    (scaling.vul || 0)
+    (scaling.vul || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
+
   const resMult = _.max([
     _.min([
       calculatorStore.getResMult(
@@ -58,18 +65,64 @@ export const superBreakStringConstruct = (
 
   const breakLevel = BreakBaseLevel[level - 1]
   const toughnessMult = (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
+  const breakEffect = stats.getValue(Stats.BE) + (scaling.breakEffect || 0)
+  const breakDmg =
+    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) +
+    (scaling.bonus || 0) +
+    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
   const breakMult =
-    stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) + stats.getValue(`${TalentTypeMap[scaling.type]}_SUPER_BREAK`)
+    stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
+    stats.getValue(`${TalentTypeMap[scaling.type]}_SUPER_BREAK`) +
+    (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
+
+  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
+  const contraBoost = isContra
+    ? (stats?.getValue(StatsObjectKeys.CONTRA_TIME_BOOST) || 0) +
+      (stats?.getValue(StatsObjectKeys.CONTRA_BREAK_BOOST) || 0)
+    : 0
+  const finalAmp = isContra ? stats?.getValue(StatsObjectKeys.CONTRA_AMP) || 0 : 0
+  const baseContra = isContra
+    ? (stats.getValue(StatsObjectKeys.BASE_CONTRA_TIME) || 0) + (stats.getValue(StatsObjectKeys.BASE_CONTRA_BREAK) || 0)
+    : 0
+
+  const globalMultiplier = scaling.multiplier || 1
 
   const raw = breakLevel * toughnessMult
   const dmg =
     raw *
-    (1 + stats.getValue(Stats.BE)) *
-    (1 + stats.getValue(StatsObjectKeys.BREAK_DMG)) *
-    (1 + stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG)) *
+    (1 + breakEffect) *
+    (1 + bonus) *
     breakMult *
-    (1 + (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0)) *
+    (1 + breakDmg) *
+    (1 + finalAmp) *
+    (1 + contraBoost) *
+    (1 + baseContra) *
+    globalMultiplier *
     enemyMod
+
+  const talentCd = stats.getValue(`${TalentTypeMap[scaling.type]}_CD`) || 0
+  const propertyCd =
+    (stats.getValue(`${TalentPropertyMap[scaling.property]}_CD`) || 0) +
+    (scaling.isFua ? stats.getValue(StatsObjectKeys.FUA_CD) || 0 : 0)
+  const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
+  const totalCd =
+    scaling.overrideCd ||
+    stats.getValue(Stats.CRIT_DMG) +
+      stats.getValue(StatsObjectKeys.X_CRIT_DMG) +
+      (scaling.cd || 0) +
+      talentCd +
+      elementCd +
+      propertyCd +
+      (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) : 0 || 0)
+  const totalCrit = (1 + totalCd) * dmg
+
+  const talentCr = stats.getValue(`${TalentTypeMap[scaling.type]}_CR`) || 0
+  const propertyCr = stats.getValue(`${TalentPropertyMap[scaling.property]}_CR`) || 0
+  const totalCr =
+    scaling.overrideCr ||
+    _.max([_.min([stats.getValue(Stats.CRIT_RATE) + (scaling.cr || 0) + talentCr + propertyCr, 1]), 0])
+  const totalAvg = (1 + totalCd * totalCr) * dmg
 
   // String Construct
   const baseBreakScaling = `(<b>${_.round(
@@ -82,24 +135,36 @@ export const superBreakStringConstruct = (
   const formulaString = `<b class="${propertyColor[scaling.property] || 'text-red'}">${_.floor(
     dmg,
   ).toLocaleString()}</b> = ${baseBreakScaling}${
-    stats.getValue(Stats.BE) > 0
-      ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE))}</b> <i class="text-[10px]">BREAK</i>)`
-      : ''
+    breakEffect ? ` \u{00d7} (1 + <b>${toPercentage(breakEffect)}</b> <i class="text-[10px]">BREAK</i>)` : ''
   }${
-    stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) > 0
-      ? ` \u{00d7} (1 + <b class="">${toPercentage(stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG))}</b>)`
-      : ''
-  }${
-    breakMult > 0
+    breakMult !== 1
       ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(
           breakMult,
         )}</b> <i class="text-[10px]">SUPER BREAK MULT</i>`
       : ''
   }${
-    stats.getValue(StatsObjectKeys.BREAK_MULT) > 0
-      ? ` \u{00d7} <b class="text-amber-400">${toPercentage(1 + stats.getValue(StatsObjectKeys.BREAK_MULT), 2)}</b>`
+    breakDmg
+      ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(
+          breakDmg,
+          2,
+        )}</b> <i class="text-[10px]">BONUS</i>)`
       : ''
-  } \u{00d7} <b class="text-orange-300">${toPercentage(
+  }${
+    contraBoost
+      ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(
+          contraBoost,
+          2,
+        )}</b> <i class="text-[10px]">C-TIME BOOST</i>)`
+      : ''
+  }${
+    baseContra
+      ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(baseContra, 2)}</b> <i class="text-[10px]">CONTRA BASE</i>)`
+      : ''
+  }${
+    finalAmp
+      ? ` \u{00d7} (1 + <b class="text-desc">${toPercentage(finalAmp, 2)}</b> <i class="text-[10px]">FINAL AMP</i>)`
+      : ''
+  }${globalMultiplier !== 1 ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(globalMultiplier, 2)}</b>` : ''} \u{00d7} <b class="text-orange-300">${toPercentage(
     defMult,
     2,
   )}</b> <i class="text-[10px]">DEF</i> \u{00d7} <b class="text-teal-200">${toPercentage(
@@ -116,9 +181,25 @@ export const superBreakStringConstruct = (
       : ''
   }`
 
+  const critString = `<b class="${propertyColor[scaling.property] || 'text-red'}">${_.floor(
+    totalCrit,
+  ).toLocaleString()}</b> = <b>${_.floor(dmg).toLocaleString()}</b> \u{00d7} (1 + <b>${toPercentage(
+    totalCd,
+  )}</b> <i class="text-[10px]">CDMG</i> )`
+
+  const avgString = `<b class="${propertyColor[scaling.property] || 'text-red'}">${_.floor(
+    totalAvg,
+  ).toLocaleString()}</b> = <b>${_.floor(dmg).toLocaleString()}</b> \u{00d7} (1 + <b>${toPercentage(
+    totalCd,
+  )}</b> <i class="text-[10px]">CDMG</i> \u{00d7} </span><b>${toPercentage(totalCr)}</b> <i class="text-[10px]">CR</i> )`
+
   return {
     formulaString,
+    critString,
+    avgString,
     dmg,
+    totalCrit,
+    totalAvg,
   }
 }
 

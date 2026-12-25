@@ -907,8 +907,9 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                           (ss.multiplier || 1) *
                           (calcScaling(0.12, 0.012, skill, 'curved') + (0.06 * form.cyrene_e2 || 0)),
                         property: TalentProperty.TRUE,
-                        break: ss.break * (calcScaling(0.12, 0.012, skill, 'curved') + (0.06 * form.cyrene_e2 || 0)),
+                        break: ss.break,
                         chance: null,
+                        wasBreak: ss.property === TalentProperty.BREAK,
                       })
                     }
                   })

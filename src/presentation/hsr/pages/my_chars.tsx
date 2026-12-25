@@ -125,6 +125,7 @@ export const MyCharacters = observer(() => {
                 <FilterIcon type="path" value={PathType.ABUNDANCE} />
                 <FilterIcon type="path" value={PathType.REMEMBRANCE} />
                 <FilterIcon type="path" value={PathType.ELATION} />
+                <FilterIcon type="path" value={PathType.FINALITY} />
               </div>
             </div>
           </div>

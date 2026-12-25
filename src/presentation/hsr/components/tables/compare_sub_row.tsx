@@ -69,8 +69,13 @@ export const CompareSubRows = observer(
       ),
     )
 
+    const isContra =
+      _.some(scaling, (item) => item?.contra) ||
+      (_.some(stats, (item) => item?.CONTRA_TIME_OVERRIDE) &&
+        _.includes([TalentProperty.NORMAL, TalentProperty.FUA], property)) ||
+      (_.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE) && property === TalentProperty.BREAK)
     const noCrit =
-      _.includes(
+      (_.includes(
         [
           TalentProperty.HEAL,
           TalentProperty.SHIELD,
@@ -80,8 +85,18 @@ export const CompareSubRows = observer(
           TalentProperty.SUPER_BREAK,
         ],
         property,
-      ) || _.some(scaling, (item) => item?.trueRaw)
-    const toughness = _.map(scaling, (item, i) => item?.break * (1 + stats[i]?.getValue(StatsObjectKeys.BREAK_EFF)))
+      ) &&
+        !isContra) ||
+      _.some(scaling, (item) => item?.trueRaw)
+    const toughness = _.map(
+      scaling,
+      (item, i) =>
+        item?.break * (1 + stats[i]?.getValue(StatsObjectKeys.BREAK_EFF)) +
+        _.min([
+          _.max([setupStore.toughness * item?.pBreak?.percantage || 0, item?.pBreak?.min || 0]),
+          item?.pBreak?.max || 0,
+        ]),
+    )
 
     const getDmg = (obj: StringConstructor) => {
       return (
@@ -197,9 +212,18 @@ export const CompareSubRows = observer(
       )
     }
 
+    const propertyModded = isContra
+      ? {
+          [TalentProperty.NORMAL]: 'Contra-Time DMG',
+          [TalentProperty.BREAK]: 'Contra-Break DMG',
+          [TalentProperty.TRUE]: 'True DMG',
+          [TalentProperty.FUA]: 'C-Time FUA DMG',
+        }[property]
+      : property
+
     return (
       <div className="grid items-center grid-cols-9 gap-2 pr-2">
-        <p className="col-span-2 text-center">{property}</p>
+        <p className="col-span-2 text-center">{propertyModded}</p>
         <p className={classNames('col-span-1 text-center', ElementColor[element])}>{element}</p>
         {main ? (
           <Tooltip

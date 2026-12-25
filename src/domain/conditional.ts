@@ -24,7 +24,7 @@ export interface IScaling {
   type: TalentType
   multiplier?: number
   flat?: number
-  bonus?: number //Bonus dmg or bonus elation for each component
+  bonus?: number //Bonus dmg or bonus elation for each component (is Break Effect for break)
   cr?: number //Bonus crit rate for each component
   overrideCr?: number
   cd?: number //Bonus crit dmg for each component
@@ -32,6 +32,12 @@ export interface IScaling {
   res_pen?: number
   def_pen?: number
   break?: number
+  pBreak?: {
+    percantage: number
+    min: number
+    max: number
+  } // Percentage break value based on enemy's Max Toughness
+  wasBreak?: boolean
   energy?: number
   chance?: { base: number; fixed: boolean }
   overrideIndex?: number
@@ -59,6 +65,8 @@ export interface IScaling {
   assist?: boolean // Assist Skill
   isFua?: boolean // Used for FUA multi-type override
   // Don't set this if the ability is already a FUA
+  contra?: boolean // If it's a contra-time
+  breakEffect?: number
 }
 
 export interface ISuperBreakScaling {
@@ -67,6 +75,8 @@ export interface ISuperBreakScaling {
   break?: number
   min?: number
   max?: number
+  property?: TalentProperty
+  multiplier?: number
 }
 
 export interface IContent {
@@ -217,6 +227,35 @@ export const GlobalContents: (team: ITeamChar[]) => IContent[] = (team) =>
         default: 20,
         min: 0,
         unique: true,
+      },
+      {
+        type: 'toggle',
+        id: 'finality',
+        text: `Finality Chorus`,
+        trace: 'Mechanic - Finality',
+        content: `A global effect activated when the Finality Leader uses their Finality Skill. During this period, Finality Countdown appears on the Action Order, and <b class="text-finality">Finality Chorus</b> ends when Finality Countdown takes action.`,
+        title: 'Finality Chorus',
+        show: _.some(team, (item) => findCharacter(item.cId)?.path === PathType.FINALITY),
+        default: true,
+        unique: true,
+      },
+      {
+        type: 'element',
+        id: 'finality_leader',
+        text: `Finality Leader`,
+        trace: 'Mechanic - Finality',
+        content: `The Finality character who can use their Finality Skill to activate certain <b class="text-finality">Finality Chorus</b> effects.`,
+        title: 'Finality Leader',
+        show: _.some(team, (item) => findCharacter(item.cId)?.path === PathType.FINALITY),
+        default: null,
+        unique: true,
+        options: [
+          { name: 'None', value: null },
+          ..._.map(
+            _.filter(team, (t) => findCharacter(t.cId)?.path === PathType.FINALITY),
+            (t) => ({ name: findCharacter(t.cId)?.name, value: t.cId }),
+          ),
+        ],
       },
     ] as IContent[],
     (item) => item.show,

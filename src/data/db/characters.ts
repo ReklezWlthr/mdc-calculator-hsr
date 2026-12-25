@@ -73,6 +73,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.FIRE,
     beta: false,
+    signature: '23000',
   },
   {
     id: '1004',
@@ -93,6 +94,7 @@ export const Characters = [
     element: Element.IMAGINARY,
     beta: false,
     novaBeta: false,
+    signature: '23004',
   },
   {
     id: '1005',
@@ -111,6 +113,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.LIGHTNING,
     beta: false,
+    signature: '23006',
   },
   {
     id: '1006',
@@ -129,6 +132,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23007',
   },
   {
     id: '1008',
@@ -204,6 +208,7 @@ export const Characters = [
     element: Element.WIND,
     beta: false,
     collab: 'Fate I',
+    signature: '23045',
   },
   {
     id: '1015',
@@ -223,6 +228,7 @@ export const Characters = [
     element: Element.QUANTUM,
     beta: false,
     collab: 'Fate I',
+    signature: '23046',
   },
   {
     id: '1101',
@@ -241,6 +247,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.WIND,
     beta: false,
+    signature: '23003',
   },
   {
     id: '1102',
@@ -259,6 +266,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23001',
   },
   {
     id: '1103',
@@ -295,6 +303,7 @@ export const Characters = [
     path: PathType.PRESERVATION,
     element: Element.ICE,
     beta: false,
+    signature: '23005',
   },
   {
     id: '1105',
@@ -349,6 +358,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23002',
   },
   {
     id: '1108',
@@ -439,6 +449,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.FIRE,
     beta: false,
+    signature: '23016',
   },
   {
     id: '1201',
@@ -493,6 +504,7 @@ export const Characters = [
     path: PathType.ABUNDANCE,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23008',
   },
   {
     id: '1204',
@@ -512,6 +524,7 @@ export const Characters = [
     element: Element.LIGHTNING,
     beta: false,
     exBeta: false,
+    signature: '23010',
   },
   {
     id: '1205',
@@ -530,6 +543,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.WIND,
     beta: false,
+    signature: '23009',
   },
   {
     id: '1206',
@@ -584,6 +598,7 @@ export const Characters = [
     path: PathType.PRESERVATION,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23011',
   },
   {
     id: '1209',
@@ -602,6 +617,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.ICE,
     beta: false,
+    signature: '23012',
   },
   {
     id: '1210',
@@ -638,6 +654,7 @@ export const Characters = [
     path: PathType.ABUNDANCE,
     element: Element.LIGHTNING,
     beta: false,
+    signature: '23013',
   },
   {
     id: '1212',
@@ -656,6 +673,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.ICE,
     beta: false,
+    signature: '23014',
   },
   {
     id: '1213',
@@ -675,6 +693,7 @@ export const Characters = [
     element: Element.IMAGINARY,
     beta: false,
     exBeta: false,
+    signature: '23015',
   },
   {
     id: '1214',
@@ -729,6 +748,7 @@ export const Characters = [
     path: PathType.ABUNDANCE,
     element: Element.WIND,
     beta: false,
+    signature: '23017',
   },
   {
     id: '1218',
@@ -747,6 +767,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.FIRE,
     beta: false,
+    signature: '23029',
   },
   {
     id: '1220',
@@ -765,6 +786,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.WIND,
     beta: false,
+    signature: '23031',
   },
   {
     id: '1221',
@@ -783,6 +805,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23030',
   },
   {
     id: '1222',
@@ -801,6 +824,7 @@ export const Characters = [
     path: PathType.ABUNDANCE,
     element: Element.FIRE,
     beta: false,
+    signature: '23032',
   },
   {
     id: '1223',
@@ -855,6 +879,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.FIRE,
     beta: false,
+    signature: '23035',
   },
   {
     id: '1301',
@@ -891,6 +916,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23018',
   },
   {
     id: '1303',
@@ -909,6 +935,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.ICE,
     beta: false,
+    signature: '23019',
   },
   {
     id: '1304',
@@ -927,6 +954,7 @@ export const Characters = [
     path: PathType.PRESERVATION,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23023',
   },
   {
     id: '1305',
@@ -945,6 +973,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23020',
   },
   {
     id: '1306',
@@ -963,6 +992,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23021',
   },
   {
     id: '1307',
@@ -981,6 +1011,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.WIND,
     beta: false,
+    signature: '23022',
   },
   {
     id: '1308',
@@ -1000,6 +1031,7 @@ export const Characters = [
     element: Element.LIGHTNING,
     beta: false,
     exBeta: false,
+    signature: '23024',
   },
   {
     id: '1309',
@@ -1018,6 +1050,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23026',
   },
   {
     id: '1310',
@@ -1036,6 +1069,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.FIRE,
     beta: false,
+    signature: '23025',
   },
   {
     id: '1312',
@@ -1072,6 +1106,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23034',
   },
   {
     id: '1314',
@@ -1090,6 +1125,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23028',
   },
   {
     id: '1315',
@@ -1103,11 +1139,13 @@ export const Characters = [
       energy: 120,
     },
     trace: [Stats.BE, Stats.P_HP, Stats.P_ATK],
-    rec: [Stats.BE, Stats.SPD],
+    rec: [Stats.BE, Stats.SPD, Stats.CRIT_RATE, Stats.CRIT_DMG],
     rarity: 5,
     path: PathType.HUNT,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23027',
+    novaBeta: true,
   },
   {
     id: '1317',
@@ -1121,11 +1159,13 @@ export const Characters = [
       energy: 140,
     },
     trace: [Stats.P_ATK, Stats.BE, Stats.SPD],
-    rec: [Stats.BE, Stats.P_ATK, Stats.SPD],
+    rec: [Stats.BE, Stats.CRIT_RATE, Stats.CRIT_DMG, Stats.SPD],
     rarity: 5,
     path: PathType.ERUDITION,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23033',
+    novaBeta: true,
   },
   {
     id: '1321',
@@ -1144,6 +1184,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.FIRE,
     beta: false,
+    signature: '23050',
   },
   {
     id: '1401',
@@ -1162,6 +1203,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.ICE,
     beta: false,
+    signature: '23037',
   },
   {
     id: '1402',
@@ -1180,6 +1222,7 @@ export const Characters = [
     path: PathType.REMEMBRANCE,
     element: Element.LIGHTNING,
     beta: false,
+    signature: '23036',
   },
   {
     id: '1403',
@@ -1198,6 +1241,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23038',
   },
   {
     id: '1404',
@@ -1216,6 +1260,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23039',
   },
   {
     id: '1405',
@@ -1234,6 +1279,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.WIND,
     beta: false,
+    signature: '23041',
   },
   {
     id: '1406',
@@ -1252,6 +1298,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23043',
   },
   {
     id: '1407',
@@ -1270,6 +1317,7 @@ export const Characters = [
     path: PathType.REMEMBRANCE,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23040',
   },
   {
     id: '1408',
@@ -1288,6 +1336,7 @@ export const Characters = [
     path: PathType.DESTRUCTION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23044',
   },
   {
     id: '1409',
@@ -1306,6 +1355,7 @@ export const Characters = [
     path: PathType.REMEMBRANCE,
     element: Element.WIND,
     beta: false,
+    signature: '23042',
   },
   {
     id: '1410',
@@ -1324,6 +1374,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23047',
   },
   {
     id: '1412',
@@ -1342,6 +1393,7 @@ export const Characters = [
     path: PathType.HARMONY,
     element: Element.WIND,
     beta: false,
+    signature: '23048',
   },
   {
     id: '1413',
@@ -1360,6 +1412,7 @@ export const Characters = [
     path: PathType.REMEMBRANCE,
     element: Element.ICE,
     beta: false,
+    signature: '23049',
   },
   {
     id: '1414',
@@ -1378,6 +1431,7 @@ export const Characters = [
     path: PathType.PRESERVATION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23051',
   },
   {
     id: '1415',
@@ -1396,6 +1450,7 @@ export const Characters = [
     path: PathType.REMEMBRANCE,
     element: Element.ICE,
     beta: false,
+    signature: '23052',
   },
   {
     id: '1501',
@@ -1414,6 +1469,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.FIRE,
     beta: false,
+    signature: '23053',
   },
   {
     id: '1502',
@@ -1432,6 +1488,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23054',
   },
   {
     id: '1503',
@@ -1454,6 +1511,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.ICE,
     beta: false,
+    signature: '23055',
   },
   {
     id: '1504',
@@ -1472,6 +1530,7 @@ export const Characters = [
     path: PathType.HUNT,
     element: Element.LIGHTNING,
     beta: false,
+    signature: '23056',
   },
   {
     id: '1505',
@@ -1490,6 +1549,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.PHYSICAL,
     beta: false,
+    signature: '23058',
   },
   {
     id: '1506',
@@ -1508,6 +1568,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.IMAGINARY,
     beta: false,
+    signature: '23057',
   },
   {
     id: '1507',
@@ -1526,6 +1587,7 @@ export const Characters = [
     path: PathType.NIHILITY,
     element: Element.FIRE,
     beta: false,
+    signature: '23059',
   },
   {
     id: '1509',
@@ -1545,6 +1607,7 @@ export const Characters = [
     element: Element.LIGHTNING,
     collab: 'Fate II',
     beta: false,
+    signature: '23062',
   },
   {
     id: '1508',
@@ -1564,6 +1627,7 @@ export const Characters = [
     element: Element.QUANTUM,
     beta: false,
     collab: 'Fate II',
+    signature: '23061',
   },
   {
     id: '1510',
@@ -1582,6 +1646,7 @@ export const Characters = [
     path: PathType.ERUDITION,
     element: Element.FIRE,
     beta: false,
+    signature: '23060',
   },
   {
     id: '1512',
@@ -1595,11 +1660,12 @@ export const Characters = [
       energy: 140,
     },
     trace: [Stats.SPD, Stats.CRIT_RATE, Stats.P_HP],
-    rec: [Stats.CRIT_DMG, Stats.CRIT_RATE, Stats.SPD, Stats.P_ATK],
+    rec: [Stats.CRIT_DMG, Stats.CRIT_RATE, Stats.SPD, Stats.P_HP],
     rarity: 5,
     path: PathType.REMEMBRANCE,
     element: Element.WIND,
     beta: false,
+    signature: '23063',
   },
   {
     id: '1513',
@@ -1618,6 +1684,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23064',
   },
   {
     id: '1511',
@@ -1636,6 +1703,7 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.QUANTUM,
     beta: false,
+    signature: '23065',
   },
   {
     id: '1514',
@@ -1655,6 +1723,7 @@ export const Characters = [
     element: Element.ICE,
     beta: true,
     collab: 'ZZZ',
+    signature: '23066',
   },
   {
     id: '1515',
@@ -1674,6 +1743,45 @@ export const Characters = [
     element: Element.QUANTUM,
     beta: true,
     collab: 'ZZZ',
+    signature: '23067',
+  },
+  {
+    id: '1601',
+    name: 'Firefly • Afterflare',
+    jp: '星神★アッハ',
+    stat: {
+      baseAtk: 71.28,
+      baseHp: 137.28,
+      baseDef: 85.8,
+      baseSpd: 105,
+      energy: 0,
+    },
+    trace: [Stats.CRIT_RATE, Stats.SPD, Stats.BE],
+    rec: [Stats.BE, Stats.CRIT_RATE, Stats.CRIT_DMG, Stats.SPD],
+    rarity: 5,
+    path: PathType.FINALITY,
+    element: Element.FIRE,
+    beta: true,
+    signature: '23068',
+  },
+  {
+    id: '1602',
+    name: 'Hearthlorn',
+    jp: '星神★アッハ',
+    stat: {
+      baseAtk: 84.48,
+      baseHp: 158.4,
+      baseDef: 66,
+      baseSpd: 102,
+      energy: 220,
+    },
+    trace: [Stats.P_ATK, Stats.SPD, Stats.P_HP],
+    rec: [Stats.P_ATK, Stats.CRIT_DMG, Stats.SPD],
+    rarity: 5,
+    path: PathType.HARMONY,
+    element: Element.PHYSICAL,
+    beta: true,
+    signature: '23069',
   },
 
   // Odd = Male, Even = Female
@@ -1767,5 +1875,23 @@ export const Characters = [
     path: PathType.ELATION,
     element: Element.LIGHTNING,
     beta: false,
+  },
+  {
+    id: '8011',
+    name: 'Trailblazer (Finality)',
+    jp: '開拓者「愉悦」',
+    stat: {
+      baseAtk: 73.92,
+      baseHp: 137.28,
+      baseDef: 79.2,
+      baseSpd: 106,
+      energy: 110,
+    },
+    trace: [Stats.CRIT_RATE, Stats.CRIT_DMG, Stats.SPD],
+    rec: [Stats.CRIT_RATE, Stats.CRIT_DMG, Stats.P_ATK, Stats.SPD, Stats.BE],
+    rarity: 5,
+    path: PathType.FINALITY,
+    element: Element.WIND,
+    beta: true,
   },
 ]

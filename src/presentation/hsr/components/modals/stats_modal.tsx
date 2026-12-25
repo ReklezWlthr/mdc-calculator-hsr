@@ -281,6 +281,20 @@ export const StatsModal = observer(
             </div>
           </div>
         </Collapsible>
+        <Collapsible label="Finality Attributes">
+          <div className="grid grid-cols-2 gap-10">
+            <div className="space-y-2">
+              <AttributeBlock stats={stats} stat="Contra-Time DMG Boost" array={stats.CONTRA_TIME_BOOST} />
+              <AttributeBlock stats={stats} stat="Contra-Break DMG Boost" array={stats.CONTRA_BREAK_BOOST} />
+              <AttributeBlock stats={stats} stat="Contra-Time CRIT DMG" array={stats.CONTRA_TIME_CD} />
+            </div>
+            <div className="space-y-2">
+              <AttributeBlock stats={stats} stat="Final Amplification" array={stats.CONTRA_AMP} />
+              <AttributeBlock stats={stats} stat="Base Contra-Time Multiplier" array={stats.BASE_CONTRA_TIME} />
+              <AttributeBlock stats={stats} stat="Base Contra-Break Multiplier" array={stats.BASE_CONTRA_BREAK} />
+            </div>
+          </div>
+        </Collapsible>
         <Collapsible label="DMG Bonuses">
           <div className="grid grid-cols-2 gap-10">
             <div className="space-y-2">
@@ -329,6 +343,8 @@ export const StatsModal = observer(
               <AttributeBlock stats={stats} stat="Break DMG DEF PEN" array={stats.BREAK_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Super Break DMG DEF PEN" array={stats.SUPER_BREAK_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Elation DMG DEF PEN" array={stats.ELATION_DEF_PEN} />
+              <AttributeBlock stats={stats} stat="Contra-Time DMG DEF PEN" array={stats.CONTRA_TIME_DEF_PEN} />
+              <AttributeBlock stats={stats} stat="Contra-Break DMG DEF PEN" array={stats.CONTRA_BREAK_DEF_PEN} />
               <AttributeBlock
                 stats={stats}
                 stat={
@@ -379,6 +395,7 @@ export const StatsModal = observer(
               <AttributeBlock stats={stats} stat="Super Break Multiplier" array={stats.SUPER_BREAK_MULT} />
               <AttributeBlock stats={stats} stat="Basic ATK Super Break Multiplier" array={stats.BASIC_SUPER_BREAK} />
               <AttributeBlock stats={stats} stat="Talent Super Break Multiplier" array={stats.TALENT_SUPER_BREAK} />
+              <AttributeBlock stats={stats} stat="Contra-Break Multiplier" array={stats.CONTRA_BREAK_MULT} />
             </div>
           </div>
         </Collapsible>

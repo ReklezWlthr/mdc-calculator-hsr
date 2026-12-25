@@ -138,9 +138,12 @@ export interface RawBaseStatType {
   BASIC_CD: StatsArray[]
   SKILL_CD: StatsArray[]
   ULT_CD: StatsArray[]
+  TALENT_CD: StatsArray[]
   DOT_CD: StatsArray[]
   FUA_CD: StatsArray[]
   ADD_CD: StatsArray[]
+
+  CONTRA_TIME_CD: StatsArray[]
 
   BASIC_DEF_PEN: StatsArray[]
   SKILL_DEF_PEN: StatsArray[]
@@ -151,6 +154,9 @@ export interface RawBaseStatType {
   BREAK_DEF_PEN: StatsArray[]
   SUPER_BREAK_DEF_PEN: StatsArray[]
   ELATION_DEF_PEN: StatsArray[]
+
+  CONTRA_TIME_DEF_PEN: StatsArray[]
+  CONTRA_BREAK_DEF_PEN: StatsArray[]
 
   BREAK_DMG: StatsArray[]
   SUPER_BREAK_DMG: StatsArray[]
@@ -163,6 +169,7 @@ export interface RawBaseStatType {
   TECHNIQUE_SUPER_BREAK: StatsArray[]
 
   SUPER_BREAK_SCALING: ISuperBreakScaling[]
+  ULT_SUPER_BREAK_SCALING: ISuperBreakScaling[]
 
   // Mitigation
   DMG_REDUCTION: StatsArray[]
@@ -193,6 +200,21 @@ export interface RawBaseStatType {
   SKILL_MULT: StatsArray[]
   ULT_MULT: StatsArray[]
   ASSIST_MULT: StatsArray[]
+  CONTRA_BREAK_MULT: StatsArray[]
+
+  NATURAL_C_BREAK_MULT: StatsArray[]
+
+  CONTRA_AMP: StatsArray[]
+  CONTRA_TIME_BOOST: StatsArray[]
+  CONTRA_BREAK_BOOST: StatsArray[]
+  CONTRA_TIME_VUL: StatsArray[]
+
+  CONTRA_MODE: 'none' | 'time' | 'break'
+  CONTRA_BREAK_OVERRIDE: boolean
+  CONTRA_TIME_OVERRIDE: boolean
+
+  BASE_CONTRA_TIME: StatsArray[]
+  BASE_CONTRA_BREAK: StatsArray[]
 
   WEAKNESS: Element[]
   WEAKNESS_BYPASS: number[]

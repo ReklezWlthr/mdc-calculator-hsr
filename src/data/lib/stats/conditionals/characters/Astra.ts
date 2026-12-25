@@ -67,7 +67,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 10,
       trace: 'Enhanced Basic ATK [2]',
       title: `Minuet Pianissimo`,
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to a designated enemy, and <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Astra Yao's ATK to adjacent targets.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to one designated enemy, and <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Astra Yao's ATK to adjacent targets.`,
       value: [
         { base: 90, growth: 18, style: 'linear' },
         { base: 45, growth: 9, style: 'linear' },
@@ -81,7 +81,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 30,
       trace: 'Skill',
       title: `Shine for You in Every Hue`,
-      content: `Increases the ATK of all ally targets by an amount equal to {{0}}% of Astra Yao's ATK plus {{1}}, and enhances Astra Yao's Basic ATK into <b>Cadenza Cascade</b>, lasting for <span class="text-desc">3</span> turn(s). At the start of this unit's every turn, this duration decreases by <span class="text-desc">1</span>.`,
+      content: `Increases all ally targets' ATK by an amount equal to {{0}}% of Astra Yao's ATK plus {{1}}, and enhances Astra Yao's Basic ATK into <b>Cadenza Cascade</b>, lasting for <span class="text-desc">3</span> turn(s). This duration decreases by <span class="text-desc">1</span> at the start of this unit's every turn.`,
       value: [
         { base: 12, growth: 1.2, style: 'curved' },
         { base: 150, growth: 15, style: 'curved' },
@@ -95,7 +95,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       energy: 5,
       trace: 'Ultimate',
       title: `Astral Encore`,
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to all enemies and deploys a Zone that lasts for <span class="text-desc">4</span> turn(s). At the start of this unit's every turn, the Zone's duration decreases by <span class="text-desc">1</span>. While the Zone is active, DMG taken by all enemies increases by {{1}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals <span class="text-desc">1</span> instance of <b class="text-hsr-quantum">Quantum Additional DMG</b> equal to {{2}}% of her ATK to the target hit by this Basic ATK.`,
+      content: `Deploys a Zone and deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to all enemies. The Zone lasts for <span class="text-desc">4</span> turn(s). At the start of this unit's every turn, the Zone's duration decreases by <span class="text-desc">1</span>. While the Zone is active, DMG taken by all enemies increases by {{1}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals <span class="text-desc">1</span> instance of <b class="text-hsr-quantum">Quantum Additional DMG</b> equal to {{2}}% of her ATK to the target hit by this Basic ATK.`,
       value: [
         { base: 160, growth: 16, style: 'curved' },
         { base: 16, growth: 1.6, style: 'curved' },
@@ -112,8 +112,8 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       <br />
       <br /><b>Zoned In on Zero</b>
       <br />When Ellen is in the team:
-      <br />After Astra Yao uses her Ultimate, dispels Crowd Control debuffs on Ellen, then triggers <b>Zoned In on Zero</b>, automatically uses <b>Cadenza Cascade</b> <span class="text-desc">1</span> time, then immediately triggers Ellen's <b>Saw Teeth Trimming</b>, additionally granting Ellen <span class="text-desc">1</span> point of <b class="text-indigo-300">Shark's Gotta Bite</b>. After this <b>Saw Teeth Trimming</b> attack ends, it triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
-      <br />After Ellen uses her Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b>, automatically uses <b>Ice Sea Diving</b> <span class="text-desc">1</span> time, immediately triggers Astra Yao's <b>Minuet Pianissimo</b>, and grants Astra Yao <span class="text-desc">1</span> extra turn in which an Ultimate can be inserted.
+      <br />After Astra Yao uses Ultimate, dispels Crowd Control debuffs on Ellen, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Cadenza Cascade</b>. After that, immediately triggers Ellen's <b>Saw Teeth Trimming</b> and additionally grants Ellen <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. After this <b>Saw Teeth Trimming</b> attack ends, triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
+      <br />After Ellen uses Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Ice Sea Diving</b>. After that, immediately triggers Astra Yao's <b>Minuet Pianissimo</b> and grants Astra Yao <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate.
       <br />When Ellen is not in the team: After Astra Yao uses her Ultimate, she additionally regenerates <span class="text-desc">40</span> Energy.`,
       value: [{ base: 2.5, growth: 0.25, style: 'curved' }],
       level: talent,
@@ -130,7 +130,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Fantasia Scale`,
-      content: `Increases CRIT Rate by <span class="text-desc">50%</span>. When Astra Yao's ATK exceeds <span class="text-desc">2,000</span>, for every <span class="text-desc">200</span> ATK above that, increases this unit's CRIT DMG by <span class="text-desc">20%</span>, up to a max increase of <span class="text-desc">200%</span>.`,
+      content: `Increases CRIT Rate by <span class="text-desc">50%</span>. When Astra Yao's ATK exceeds <span class="text-desc">2,000</span>, for every <span class="text-desc">200</span> ATK beyond that threshold, increases this unit's CRIT DMG by <span class="text-desc">20%</span>, up to a max increase of <span class="text-desc">200%</span>.`,
       image: 'SkillIcon_1515_SkillTree1.png',
     },
     a4: {
@@ -142,19 +142,19 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Nevernight Tour`,
-      content: `When an ally target uses Basic ATK, Astra Yao additionally gains <span class="text-desc">1</span> <b class="text-pink-400">Syncopation</b>. While possessing <b class="text-pink-400">Syncopation</b>, DMG dealt by all ally targets increases by <span class="text-desc">40%</span>.`,
+      content: `When an ally target uses Basic ATK, Astra Yao additionally gains <span class="text-desc">1</span> <b class="text-pink-400">Syncopation</b>. While holding <b class="text-pink-400">Syncopation</b>, increases DMG dealt by all ally targets by <span class="text-desc">40%</span>.`,
       image: 'SkillIcon_1515_SkillTree3.png',
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Her Drumbeat Moves the Stars`,
-      content: `While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">24%</span> of the total DMG of this attack to the hit target with the highest current HP. The Energy regeneration effect of the Trace <b>Filigree Aria</b> increases to <span class="text-desc">20</span>.`,
+      content: `While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">24%</span> of this attack's the total DMG to the hit target with the highest current HP. The Energy regeneration effect of the Trace <b>Filigree Aria</b> increases to <span class="text-desc">20</span>.`,
       image: 'SkillIcon_1515_Rank1.png',
     },
     c2: {
       trace: 'Eidolon 2',
       title: `The Sun Sets in Her Eyes`,
-      content: `The Skill increases the ATK of all allies by an amount equal to <span class="text-desc">12%</span> of Astra Yao's ATK. Each <b class="text-pink-400">Syncopation</b> additionally increases all allies' CRIT DMG by <span class="text-desc">4%</span>, up to a max increase of <span class="text-desc">40%</span>.`,
+      content: `Skill additionally increases all ally targets' ATK by an amount equal to <span class="text-desc">12%</span> of Astra Yao's ATK. Each <b class="text-pink-400">Syncopation</b> additionally increases all ally targets' CRIT DMG by <span class="text-desc">4%</span>, up to a max increase of <span class="text-desc">40%</span>.`,
       image: 'SkillIcon_1515_Rank2.png',
     },
     c3: {
@@ -180,7 +180,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c6: {
       trace: 'Eidolon 6',
       title: `Until the Footlights Flare`,
-      content: `While the Zone is active, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>. After Astra Yao uses her Ultimate, regenerates a fixed <span class="text-desc">240</span> Energy. This effect can be triggered again after every <span class="text-desc">4</span> Ultimate(s) used. At the start of combat, Astra Yao gains <span class="text-desc">10</span> <b class="text-pink-400">Syncopation</b>.`,
+      content: `While the Zone is active, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>. After Astra Yao uses Ultimate, regenerates a fixed amount of <span class="text-desc">240</span> Energy. This effect can be triggered again after every <span class="text-desc">4</span> instance(s) of Ultimate used. When combat starts, Astra Yao gains <span class="text-desc">10</span> <b class="text-pink-400">Syncopation</b>.`,
       image: 'SkillIcon_1515_Rank6.png',
     },
   }
@@ -486,8 +486,9 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
                       name: `${ss.name} - Astra E1`,
                       multiplier: (ss.multiplier || 1) * 0.24,
                       property: TalentProperty.TRUE,
-                      break: ss.break * 0.24,
+                      break: ss.break,
                       chance: null,
+                      wasBreak: ss.property === TalentProperty.BREAK,
                     })
                   }
                 })

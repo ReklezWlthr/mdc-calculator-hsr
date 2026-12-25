@@ -811,6 +811,63 @@ export const RelicSets: IArtifact[] = [
     ],
     set: [`Actor's Weeping Masque`, `Actor's Vibrant Handfan`, `Actor's Jester Garb`, `Actor's Crescent Dance Boots`],
   },
+  {
+    id: '135',
+    name: `Loyal Dreamward Empressguard`,
+    icon: '71064',
+    bonus: [{ stat: Stats.P_SPD, value: 0.06 }],
+    bonusAdd: [],
+    add: (base) => {
+      base.CONTRA_BREAK_DEF_PEN.push({
+        name: '4-Piece',
+        source: 'Loyal Dreamward Empressguard',
+        value: 0.15,
+      })
+      return base
+    },
+    desc: [
+      `Increases SPD by <span class="text-desc">6%</span>.`,
+      `The wearer's <b class="text-violet-400">Contra-Break DMG</b> ignores <span class="text-desc">15%</span> of the enemy target's DEF. After the wearer deals <b class="text-violet-400">Contra-Break DMG</b>, Break Effect increases by <span class="text-desc">45%</span> for <span class="text-desc">2</span> turn(s). This effect can trigger at most once per turn.`,
+    ],
+    set: [`N/A`, `N/A`, `N/A`, `N/A`],
+    beta: true,
+  },
+  {
+    id: '136',
+    name: `Devil Hunter Who Kisses Sin`,
+    icon: '71065',
+    bonus: [{ stat: Stats.CRIT_RATE, value: 0.08 }],
+    bonusAdd: [],
+    add: (base) => {
+      base.CALLBACK.push(function (x, _d, _w, all, _b, globalMod) {
+        x[Stats.P_SPD].push({
+          name: '4-Piece',
+          source: 'Devil Hunter Who Kisses Sin',
+          value: 0.08,
+        })
+        _.forEach(all, (tt) => {
+          tt[Stats.CRIT_DMG].push({
+            name: '4-Piece',
+            source: 'Devil Hunter Who Kisses Sin',
+            value: globalMod.finality ? 0.18 : 0.1,
+          })
+        })
+        return x
+      })
+      return base
+    },
+    desc: [
+      `Increases CRIT Rate by <span class="text-desc">8%</span>.`,
+      `When entering combat, if the wearer has any Finality-type Innate Trace, the wearer's SPD increases by <span class="text-desc">8%</span>, and all allies' CRIT DMG increases by <span class="text-desc">10%</span>. During <b class="text-finality">Finality Chorus</b>, the CRIT DMG Boost provided by this effect to all allies increases to <span class="text-desc">18%</span>.`,
+    ],
+    set: [
+      `Devil Hunter's Lens of Truth`,
+      `Devil Hunter's Promise Wristwatch`,
+      `Devil Hunter's Armed Formalwear`,
+      `Devil Hunter's Bloodstained Heels`,
+    ],
+    beta: true,
+  },
 ]
 
 export const PlanarSets: IArtifact[] = [
@@ -1413,6 +1470,58 @@ export const PlanarSets: IArtifact[] = [
     ],
     beta: false,
     set: [`ASC Dark Fissure`, `ASC Negative Film`],
+  },
+  {
+    id: '331',
+    name: 'Test Planar Ornament 1',
+    icon: '71066',
+    bonus: [{ stat: Stats.BE, value: 0.4 }],
+    bonusAdd: [],
+    half: (base) => {
+      base.CALLBACK.push((x: StatsObject, _d, _w, _a) => {
+        if (x.getValue(Stats.BE) >= 1) {
+          x[Stats.CRIT_RATE].push({
+            name: `Test Planar Ornament 1`,
+            source: 'Self',
+            value: x.getValue(Stats.BE) >= 1.2 ? 0.12 : 0.08,
+          })
+        }
+
+        return x
+      })
+      return base
+    },
+    desc: [
+      `Increases the wearer's Break Effect by <span class="text-desc">40%</span>. When the wearer's Break Effect is greater than or equal to <span class="text-desc">100%</span>/<span class="text-desc">160%</span>, increases CRIT Rate by <span class="text-desc">8%</span>/<span class="text-desc">12%</span>.`,
+    ],
+    beta: true,
+    set: [`N/A`, `N/A`],
+  },
+  {
+    id: '332',
+    name: 'Test Planar Ornament 2',
+    icon: '71067',
+    bonus: [{ stat: Stats.P_ATK, value: 0.12 }],
+    bonusAdd: [],
+    half: (base) => {
+      base.CALLBACK.push((x: StatsObject, _d, _w, _a) => {
+        if (x.getAtk() >= 2000) {
+          x.CONTRA_TIME_CD.push({
+            name: `Test Planar Ornament 2`,
+            source: 'Self',
+            value: x.getAtk() >= 3000 ? 0.4 : 0.24,
+          })
+        }
+
+        return x
+      })
+      return base
+    },
+    desc: [
+      `Increases the wearer's ATK by <span class="text-desc">12%</span>. When the wearer's ATK is equal to or higher than <span class="text-desc">2,000</span>/<span class="text-desc">3,000</span>, increases the CRIT DMG dealt by the wearer's Contra-Time DMG by <span class="text-desc">24%</span>/<span class="text-desc">40%</span>.`,
+    ],
+    beta: true,
+    set: [`N/A`, `N/A`],
   },
 ]
 

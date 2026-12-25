@@ -59,6 +59,11 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
     true,
   )
 
+  const isContra =
+    scaling.contra ||
+    (stats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
+    (stats.CONTRA_BREAK_OVERRIDE && scaling.property === TalentProperty.BREAK)
+
   const { prob, ProbComponent } = chanceStringConstruct(
     calculatorStore,
     stats,
@@ -68,7 +73,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
     scaling.ehrBonus,
   )
   const noCrit =
-    _.includes(
+    (_.includes(
       [
         TalentProperty.HEAL,
         TalentProperty.SHIELD,
@@ -78,8 +83,24 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
         TalentProperty.SUPER_BREAK,
       ],
       scaling.property,
-    ) || scaling.trueRaw
-  const toughness = scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))
+    ) &&
+      !isContra) ||
+    scaling.trueRaw
+  const toughness =
+    scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF)) +
+    _.min([
+      _.max([calculatorStore.toughness * scaling.pBreak?.percantage || 0, scaling.pBreak?.min || 0]),
+      scaling.pBreak?.max || 0,
+    ])
+
+  const property = isContra
+    ? {
+        [TalentProperty.NORMAL]: 'Contra-Time DMG',
+        [TalentProperty.BREAK]: 'Contra-Break DMG',
+        [TalentProperty.TRUE]: 'True DMG',
+        [TalentProperty.FUA]: 'C-Time FUA DMG',
+      }[scaling.property]
+    : scaling.property
 
   const DmgBlock = ({ highlight }: { highlight?: boolean }) => (
     <Tooltip
@@ -88,7 +109,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
           <p>{scaling.name}</p>
           <div className="flex flex-col items-end shrink-0">
             <p className="text-xs font-normal text-gray">
-              {scaling.property} • <span className="text-desc">{scaling.type}</span>
+              {property} • <span className="text-desc">{scaling.type}</span>
             </p>
             {!!toughness && element !== Element.NONE && (
               <p className="text-xs font-normal text-gray">
@@ -139,7 +160,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
 
   return (
     <div className="grid items-center grid-cols-9 gap-1 pr-2">
-      <p className="col-span-2 text-center">{scaling.property}</p>
+      <p className="col-span-2 text-center">{property}</p>
       <p className={classNames('col-span-1 text-center', ElementColor[element])}>{element}</p>
       <DmgBlock />
       {noCrit ? (

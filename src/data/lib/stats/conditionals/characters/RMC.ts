@@ -437,8 +437,9 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
                         name: `${ss.name} - Mem's Support`,
                         multiplier: (ss.multiplier || 1) * m,
                         property: TalentProperty.TRUE,
-                        break: ss.break * m,
+                        break: ss.break,
                         chance: null,
+                        wasBreak: ss.property === TalentProperty.BREAK,
                       })
                     }
                   })
@@ -460,8 +461,9 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
                         name: `${ss.name} - Mem's Support`,
                         multiplier: (ss.multiplier || 1) * m,
                         property: TalentProperty.TRUE,
-                        break: ss.break * m,
+                        break: ss.break,
                         chance: null,
+                        wasBreak: ss.property === TalentProperty.BREAK,
                       })
                     }
                   })

@@ -158,7 +158,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
                   <i className="text-3xl animate-spin fa-solid fa-circle-notch text-gray" />
                 </div>
                 <img
-                  src={`${YATTA}/relic/IconRelic_${setData?.id}_${artifact?.type}.png`}
+                  src={`${NANOKA}/relicfigures/IconRelic_${setData?.id}_${artifact?.type}.webp`}
                   className={classNames('w-full h-full', loading ? 'hidden' : 'block')}
                   onLoad={() => setLoading(false)}
                 />

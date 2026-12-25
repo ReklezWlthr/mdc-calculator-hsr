@@ -9,7 +9,7 @@ import { SelectTextInput } from '@src/presentation/components/inputs/select_text
 import { ArtifactModal } from '@src/presentation/hsr/components/modals/artifact_modal'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { AllRelicSets, RelicSets } from '@src/data/db/artifacts'
-import { MainStatOptions, RelicPieceIcon, Stats, SubStatOptions, YATTA } from '@src/domain/constant'
+import { MainStatOptions, NANOKA, RelicPieceIcon, Stats, SubStatOptions, YATTA } from '@src/domain/constant'
 import { TagSelectInput } from '@src/presentation/components/inputs/tag_select_input'
 import { isSubsetOf } from '@src/core/utils/finder'
 import { AsyncWrapper } from '@src/presentation/components/async_wrapper'
@@ -90,7 +90,7 @@ export const ArtifactInventory = observer(() => {
                 (artifact) => ({
                   name: artifact.name,
                   value: artifact.id.toString(),
-                  img: `${YATTA}/relic/${artifact.icon}.png`,
+                  img: `${NANOKA}/itemfigures/${artifact.icon}.webp`,
                 }),
               )}
               placeholder="Relic Set"

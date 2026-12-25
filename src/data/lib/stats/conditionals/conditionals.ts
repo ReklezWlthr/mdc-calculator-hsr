@@ -57,7 +57,6 @@ import PMC from './characters/PMC'
 import Feixiao from './characters/Feixiao'
 import Lingsha from './characters/Lingsha'
 import Moze from './characters/Moze'
-import Rappa from './characters/Rappa'
 import Sunday from './characters/Sunday'
 import Fugue from './characters/Fugue'
 import TheHerta from './characters/TheHerta'
@@ -94,6 +93,10 @@ import Pearl from './characters/Pearl'
 import Aha from './characters/Aha'
 import Ellen from './characters/Ellen'
 import Astra from './characters/Astra'
+import FireflySP from './characters/FireflySP'
+import FMC from './characters/FMC'
+import Heartlorn from './characters/Heartlorn'
+import Rappa from './characters/Rappa'
 
 export default [
   { id: '1001', conditionals: March },
@@ -187,10 +190,13 @@ export default [
   { id: '1511', conditionals: Aha },
   { id: '1514', conditionals: Ellen },
   { id: '1515', conditionals: Astra },
+  { id: '1601', conditionals: FireflySP },
+  { id: '1602', conditionals: Heartlorn },
   // MCs
   { id: '8001', conditionals: DMC },
   { id: '8003', conditionals: PMC },
   { id: '8005', conditionals: HMC },
   { id: '8007', conditionals: RMC },
   { id: '8009', conditionals: EMC },
+  { id: '8011', conditionals: FMC },
 ]

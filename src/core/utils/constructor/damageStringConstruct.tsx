@@ -82,12 +82,16 @@ export const damageStringConstruct = (
   if (!scaling || !stats || !level) return
 
   const element = scaling.element
-  const breakScale = scaling.property === TalentProperty.BREAK
+  const breakScale = scaling.property === TalentProperty.BREAK || scaling.wasBreak
   const breakDoT = scaling.property === TalentProperty.BREAK_DOT
   const isPure = scaling.property === TalentProperty.PURE
   const isElation =
     scaling.property === TalentProperty.ELATION ||
     (_.size(scaling.value) && _.every(scaling.value, (v) => v.multiplier === Stats.ELATION))
+  const isContra =
+    scaling.contra ||
+    (stats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
+    (stats.CONTRA_BREAK_OVERRIDE && scaling.property === TalentProperty.BREAK)
 
   const globalMultiplier =
     (scaling.multiplier || 1) +
@@ -128,6 +132,8 @@ export const damageStringConstruct = (
     (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_DEF_PEN`) || 0) +
     (scaling.def_pen || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0 : 0) +
+    (isContra && breakScale ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0 : 0) +
     (scaling.property === TalentProperty.DOT && !scaling.detonate
       ? stats.getValue(StatsObjectKeys.ON_TURN_DOT_DEF_PEN)
       : 0)
@@ -141,7 +147,8 @@ export const damageStringConstruct = (
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_VUL`) || 0) +
     (scaling.type !== TalentType.SERVANT ? stats.getValue(`${TalentTypeMap[scaling.type]}_VUL`) || 0 : 0) +
     (stats.getValue(`${scaling.element.toUpperCase()}_VUL`) || 0) +
-    (scaling.vul || 0)
+    (scaling.vul || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
   const resMult = _.max([
     _.min([
       calculatorStore.getResMult(
@@ -215,19 +222,44 @@ export const damageStringConstruct = (
   const breakRaw = (split: number) => breakElementMult * breakLevel * toughnessMult * split
   const cap = scaling.cap ? scaling.cap?.scaling * statForScale[scaling.cap?.multiplier] : 0
   const capped = scaling.cap ? cap < raw(1, 0) : false
+
+  const contraBoost = isContra
+    ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_BOOST) || 0) +
+      (breakScale ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_BOOST) || 0 : 0)
+    : 0
+  const finalAmp = isContra ? stats.getValue(StatsObjectKeys.CONTRA_AMP) || 0 : 0
+  const baseContra = isContra
+    ? (stats.getValue(StatsObjectKeys.BASE_CONTRA_TIME) || 0) +
+      (breakScale ? stats.getValue(StatsObjectKeys.BASE_CONTRA_BREAK) || 0 : 0)
+    : 0
+
+  const breakEffect = breakScale ? stats.getValue(Stats.BE) + (scaling.breakEffect || 0) : 0
+  const breakMult = breakScale
+    ? (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
+      (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
+    : 0
+  const breakDmg = breakScale ? (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (scaling.bonus || 0) : 0
+
+  const elationTotal =
+    (1 + elation) *
+    (1 + (stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) || 0) + (scaling.merrymake || 0)) *
+    (1 + punchlineMultiplier)
+
   const dmgSplit = _.map(
     scaling.hitSplit || [1],
     (split, i) =>
       (capped ? cap : breakScale ? breakRaw(split) : raw(split, scaling.atkSplit?.[i] || 0)) *
-      ((isElation
-        ? (1 + elation) *
-          (1 + (stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) || 0) + (scaling.merrymake || 0)) *
-          (1 + punchlineMultiplier)
-        : 1 + (breakScale ? stats.getValue(Stats.BE) : isPure ? 0 : bonusDMG(scaling.bonusSplit?.[i]))) *
-        (globalMultiplier || 1) *
-        (breakScale ? 1 + (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) : 1) *
-        enemyMod *
-        (1 - dmgReduction)),
+      (1 + (!isPure && !isElation && !breakScale ? bonusDMG(scaling.bonusSplit?.[i]) : 0)) *
+      (isElation ? elationTotal : 1) *
+      (1 + breakEffect) *
+      (1 + finalAmp) *
+      (1 + contraBoost) *
+      (1 + breakMult) *
+      (1 + breakDmg) *
+      (1 + baseContra) *
+      (globalMultiplier || 1) *
+      enemyMod *
+      (1 - dmgReduction),
   )
   const dmg = _.max([_.sum(dmgSplit), 1])
 
@@ -242,7 +274,8 @@ export const damageStringConstruct = (
       (scaling.cd || 0) +
       talentCd +
       elementCd +
-      propertyCd
+      propertyCd +
+      (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) : 0 || 0)
   const globalCd = _.size(scaling.cdSplit)
     ? _.sum(_.map(scaling.cdSplit, (item, i) => item * scaling.hitSplit?.[i])) + totalCd()
     : totalCd()
@@ -276,10 +309,8 @@ export const damageStringConstruct = (
   const formulaString = `<b class="${propertyColor[scaling.property] || 'text-red'}">${_.floor(
     dmg,
   ).toLocaleString()}</b> = ${breakScale ? baseBreakScaling : shouldWrap ? `(${baseWithFlat})` : baseWithFlat}${
-    breakScale && stats.getValue(Stats.BE) > 0
-      ? ` \u{00d7} <span class="inline-flex items-center h-4">(1 + <b class="inline-flex items-center h-4"><img class="h-3 mx-1" src="${YATTA}/status/IconBreakUp.png" />${toPercentage(
-          stats.getValue(Stats.BE),
-        )}</b>)</span>`
+    breakScale && stats.getValue(Stats.BE) + (scaling.breakEffect || 0) > 0
+      ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE) + (scaling.breakEffect || 0))}</b> <i class="text-[10px]">BREAK</i>)`
       : elation && isElation
         ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(
             elation,
@@ -289,9 +320,28 @@ export const damageStringConstruct = (
               breakScale ? stats.getValue(Stats.BE) : globalBonus,
             )}</b> <i class="text-[10px]">BONUS</i>)`
           : ''
+  }${
+    breakDmg
+      ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)`
+      : ''
+  }${
+    contraBoost
+      ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(
+          contraBoost,
+          2,
+        )}</b> <i class="text-[10px]">C-TIME BOOST</i>)`
+      : ''
+  }${
+    baseContra
+      ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(baseContra, 2)}</b> <i class="text-[10px]">CONTRA BASE</i>)`
+      : ''
+  }${
+    finalAmp
+      ? ` \u{00d7} (1 + <b class="text-desc">${toPercentage(finalAmp, 2)}</b> <i class="text-[10px]">FINAL AMP</i>)`
+      : ''
   }${globalMultiplier !== 1 ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(globalMultiplier, 2)}</b>` : ''}${
-    breakScale && stats.getValue(StatsObjectKeys.BREAK_MULT) > 0
-      ? ` \u{00d7} <b class="text-amber-400">${toPercentage(1 + stats.getValue(StatsObjectKeys.BREAK_MULT), 2)}</b>`
+    breakScale && stats.getValue(StatsObjectKeys.BREAK_MULT) + stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) > 0
+      ? ` \u{00d7} <b class="text-amber-400">${toPercentage(1 + stats.getValue(StatsObjectKeys.BREAK_MULT) + stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT), 2)}</b>`
       : ''
   }${
     punchline && isElation
@@ -345,6 +395,11 @@ export const damageStringConstruct = (
       {!!scaling.bonus && (
         <p className="text-xs">
           Exclusive Bonus: <span className="text-desc">{toPercentage(scaling.bonus)}</span>
+        </p>
+      )}
+      {!!scaling.breakEffect && (
+        <p className="text-xs">
+          Exclusive Break Effect: <span className="text-desc">{toPercentage(scaling.breakEffect)}</span>
         </p>
       )}
       {!!stats.getValue(`${element} DMG%`) && !isElation && (

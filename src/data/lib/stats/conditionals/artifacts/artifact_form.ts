@@ -349,6 +349,15 @@ export const ArtifactForm = () => {
       content: `If the wearer has <span class="text-desc">10</span> or more points of <b class="text-blue">Certified Banger</b>, additionally increases all ally targets' CRIT DMG by <span class="text-desc">12%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
       show: true,
       default: true,
+      id: '133',
+    },
+    {
+      type: 'toggle',
+      text: `Loyal Dreamward Empressguard`,
+      title: `Loyal Dreamward Empressguard`,
+      content: `After the wearer deals <b class="text-violet-400">Contra-Break DMG</b>, Break Effect increases by <span class="text-desc">45%</span> for <span class="text-desc">2</span> turn(s). This effect can trigger at most once per turn.`,
+      show: true,
+      default: true,
       id: '135',
     },
   ]
@@ -395,7 +404,7 @@ export const ArtifactForm = () => {
       content: `When the wearer uses their Skill or Ultimate on one other ally target, increases the ability target's Elation by <span class="text-desc">16%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
       show: true,
       default: false,
-      id: '135',
+      id: '133',
     },
   ]
 

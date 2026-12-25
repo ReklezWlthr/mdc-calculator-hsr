@@ -1428,6 +1428,24 @@ export const LightCones = [
     },
   },
   {
+    id: '21063',
+    name: `A Borrowed Rest for the Weary`,
+    rarity: 4,
+    baseHp: 48,
+    baseAtk: 21.6,
+    baseDef: 18,
+    type: PathType.FINALITY,
+    beta: true,
+    desc: {
+      name: 'Refreshing',
+      detail: `Increases the wearer's CRIT Rate by {{0}}%. During <b class="text-finality">Finality Chorus</b>, increases the CRIT DMG of <b class="text-indigo-300">Contra-Time DMG</b> dealt by all allies by {{1}}%.`,
+      properties: [
+        { base: 12, growth: 2 },
+        { base: 16, growth: 4 },
+      ],
+    },
+  },
+  {
     id: '21064',
     name: `Mushy Shroomy's Adventures`,
     rarity: 4,
@@ -1478,6 +1496,25 @@ export const LightCones = [
       ],
     },
   },
+  {
+    id: '21067',
+    name: `Candy-Colored Scheme`,
+    rarity: 4,
+    baseHp: 43.2,
+    baseAtk: 19.2,
+    baseDef: 18,
+    type: PathType.FINALITY,
+    beta: true,
+    desc: {
+      name: 'Candy-Coated Cannonball',
+      detail: `During <b class="text-finality">Finality Chorus</b>, increases the wearer's CRIT DMG by {{0}}%. If the wearer is the Finality Leader when this <b>Chorus</b> begins, additionally increases CRIT DMG by {{1}}%.`,
+      properties: [
+        { base: 20, growth: 5 },
+        { base: 8, growth: 2 },
+      ],
+    },
+  },
+
   //---------------------
   //   Event 4 Star
   //---------------------
@@ -2908,10 +2945,10 @@ export const LightCones = [
     baseAtk: 26.4,
     baseDef: 24,
     type: PathType.DESTRUCTION,
-    beta: true,
+    beta: false,
     desc: {
       name: 'Slack Off',
-      detail: `Increases the wearer's CRIT DMG by {{0}}% and Energy Regeneration Rate by {{1}}%. When the wearer uses a Basic ATK, they gain <b>Snack</b>, lasting for <span class="text-desc">2</span> turns. While <b>Snack</b> is active, the wearer's ATK increases by {{2}}%. At the start of battle or when the wearer uses their Ultimate, they gain <b>Iced Drink</b>, lasting for <span class="text-desc">3</span> turns. While <b>Iced Drink</b> is active, Basic ATK and Ultimate DMG dealt by the wearer ignores {{1}}% of the target's DEF. When the wearer has both <b>Snack</b> and <b>Iced Drink</b> simultaneously, they additionally gain <b>Good Mood</b>, and Basic ATK and Ultimate DMG dealt additionally ignores {{1}}% of the target's DEF.`,
+      detail: `Increases the wearer's CRIT DMG by {{0}}% and Energy Regeneration Rate by {{1}}%. When the wearer uses Basic ATK, they gain <b>Snack</b>, lasting for <span class="text-desc">2</span> turns. While <b>Snack</b> is active, the wearer's ATK increases by {{2}}%. When combat starts or when the wearer uses their Ultimate, they gain <b>Iced Drink</b>, lasting for <span class="text-desc">3</span> turns. While <b>Iced Drink</b> is active, Basic ATK DMG and Ultimate DMG dealt by the wearer ignores {{1}}% of the target's DEF. When the wearer has both <b>Snack</b> and <b>Iced Drink</b> simultaneously, they additionally gain <b>Good Mood</b>, and Basic ATK DMG and Ultimate DMG dealt additionally ignores {{1}}% of the target's DEF.`,
       properties: [
         { base: 24, growth: 4 },
         { base: 12, growth: 2 },
@@ -2927,13 +2964,77 @@ export const LightCones = [
     baseAtk: 26.4,
     baseDef: 24,
     type: PathType.HARMONY,
-    beta: true,
+    beta: false,
     desc: {
       name: 'Chant',
-      detail: `Increases the wearer's ATK by {{0}}%. After the wearer uses their Ultimate, advances all allies' actions by <span class="text-desc">24%</span>, and the wearer gains <b>Our Melody</b>, which increases all allies' CRIT DMG by {{1}}%, lasting for <span class="text-desc">4</span> turn(s).`,
+      detail: `Increases the wearer's ATK by {{0}}%. After the wearer uses their Ultimate, advances all allies' actions by <span class="text-desc">24%</span>. At the same time, this unit gains <b>Our Melody</b>, which increases all allies' CRIT DMG by {{1}}%, lasting for <span class="text-desc">4</span> turn(s).`,
       properties: [
         { base: 36, growth: 9 },
         { base: 40, growth: 10 },
+      ],
+    },
+  },
+  {
+    id: '23068',
+    name: `Thus Does Life Shine`,
+    rarity: 5,
+    baseHp: 52.8,
+    baseAtk: 24,
+    baseDef: 21,
+    type: PathType.FINALITY,
+    beta: true,
+    desc: {
+      name: 'Hatching',
+      detail: `Increases the wearer's CRIT DMG by {{0}}%. When the wearer is the Finality Leader, increases their Weakness Break Efficiency by {{1}}%.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: When the wearer is the Finality Leader, the Weakness Break Efficiency Boost effect applies to all allies. After an ally target deals <b class="text-violet-400">Contra-Break DMG</b>, the wearer gains <b>Dawnlight</b>. While in possession of <b>Dawnlight</b>, the wearer ignores {{2}}% of the target's DEF when dealing DMG. <b>Dawnlight</b> is removed when the <b class="text-violet-400">Finality: Contra-Break</b> state ends.`,
+      properties: [
+        { base: 30, growth: 5 },
+        { base: 50, growth: 12.5 },
+        { base: 12, growth: 2 },
+      ],
+    },
+  },
+  {
+    id: '23069',
+    name: `Into the Next Storm`,
+    rarity: 5,
+    baseHp: 43.2,
+    baseAtk: 28.8,
+    baseDef: 21,
+    type: PathType.HARMONY,
+    beta: true,
+    desc: {
+      name: 'Hoist the Sails',
+      detail: `Increases the wearer's CRIT DMG by {{0}}%.
+      <br />When the wearer uses their Skill to attack enemy targets, inflicts <b>Vortex</b> on all enemies. Targets with <b>Vortex</b> take {{1}}% increased DMG for <span class="text-desc">2</span> turn(s). This effect is not stackable.
+      <br />If there are no Finality characters on the team, increases the Skill DMG dealt by all allies by {{0}}%.
+      <br />If there are Finality characters on the team, increases the Finality Energy Acquisition Rate of all allies by {{1}}%.`,
+      properties: [
+        { base: 30, growth: 5 },
+        { base: 20, growth: 3 },
+      ],
+    },
+  },
+  {
+    id: '23070',
+    name: `Voyage Begins Where Roads End`,
+    rarity: 5,
+    baseHp: 38.4,
+    baseAtk: 28.8,
+    baseDef: 24,
+    type: PathType.FINALITY,
+    beta: true,
+    desc: {
+      name: 'Diverge',
+      detail: `The wearer's Break Effect increases by {{0}}%. When equipped by Trailblazer: Finality, gains the following effects:
+      <br />The Trailblazer and the Finality Leader gain a {{1}}% <b class="text-violet-400">Contra-Break DMG</b> Boost. Upon entering combat and when <b class="text-finality">Finality Chorus</b> begins, the Trailblazer regenerates a fixed <span class="text-desc">20</span> Energy.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: The Trailblazer and Firefly • Afterflare additionally gain <b>Crosslume</b>: Break DMG dealt increases by {{2}}%, and Break DMG dealt by <u>Joint Follow-Up ATKs</u> additionally increases by {{3}}%.
+      <br />The amount of <u>Joint Follow-Up ATK</u> <b>Charge</b> gained by Firefly • Afterflare in the team is doubled.`,
+      properties: [
+        { base: 40, growth: 10 },
+        { base: 15, growth: 7.5 },
+        { base: 20, growth: 10 },
+        { base: 30, growth: 10 },
       ],
     },
   },

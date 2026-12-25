@@ -19,6 +19,8 @@ export interface GlobalModifiers {
   enemy_count: number
   broken: boolean
   frozen: boolean
+  finality: boolean
+  finality_leader: string
 }
 
 export const DefaultGlobalMod: GlobalModifiers = {
@@ -26,6 +28,8 @@ export const DefaultGlobalMod: GlobalModifiers = {
   enemy_count: 3,
   broken: false,
   frozen: false,
+  finality: true,
+  finality_leader: null,
 }
 
 export const DefaultBuild = {
@@ -60,6 +64,7 @@ export interface ITalentLevel {
   memo_skill: number
   memo_talent: number
   elation: number
+  finality: number
 }
 
 export interface ICharStoreBase {
@@ -144,6 +149,7 @@ export enum PathType {
   NIHILITY = 'Nihility',
   REMEMBRANCE = 'Remembrance',
   ELATION = 'Elation',
+  FINALITY = 'Finality',
 }
 
 export const PathMap = {
@@ -156,6 +162,7 @@ export const PathMap = {
   [PathType.NIHILITY]: '/warlock.webp',
   [PathType.REMEMBRANCE]: '/memory.webp',
   [PathType.ELATION]: '/elation.webp',
+  [PathType.FINALITY]: '/finality.webp',
 }
 
 export const BaseAggro = {
@@ -168,6 +175,7 @@ export const BaseAggro = {
   [PathType.NIHILITY]: 100,
   [PathType.REMEMBRANCE]: 100,
   [PathType.ELATION]: 100,
+  [PathType.FINALITY]: 100,
 }
 
 export const BaseSummonAggro = {
@@ -187,6 +195,7 @@ export const SummonName = {
   '1409': 'Little Ica',
   '1413': 'Evey',
   '1415': 'Demiurge',
+  '1512': 'Summer Songbirds',
 }
 
 export enum TalentType {
@@ -199,6 +208,7 @@ export enum TalentType {
   SERVANT_T = 'Memosprite Talent',
   ELATION = 'Elation Skill',
   ASSIST = 'Assist Skill',
+  FINALITY = 'Finality Skill',
   NONE = 'None',
 }
 
@@ -557,6 +567,10 @@ export const CustomConditionalMap = {
   ELATION_MERRYMAKE: 'Merrymake',
 
   ENEMY_DMG_REDUCTION: 'DMG Reduction (Enemy)',
+
+  CONTRA_AMP: 'Final Amplification',
+  CONTRA_TIME_BOOST: 'Contra-Time DMG Boost',
+  CONTRA_BREAK_BOOST: 'Contra-Break DMG Boost',
 }
 
 export const BreakDebuffType = {

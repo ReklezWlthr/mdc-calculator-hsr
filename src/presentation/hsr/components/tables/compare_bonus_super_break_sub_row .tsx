@@ -82,6 +82,8 @@ export const CompareBonusSuperBreakSubRows = observer(
       setSum(true)
     }, [scaling[0]])
 
+    const isContra = _.some(stats, (item) => item.CONTRA_BREAK_OVERRIDE)
+
     const SubDmgBlock = ({ title, obj }: { title: string; obj: SuperBreakStringConstructor }) => {
       const compare = getDmg(obj) - getDmg(main)
       const p = (getDmg(obj) - getDmg(main)) / getDmg(main)
@@ -144,7 +146,9 @@ export const CompareBonusSuperBreakSubRows = observer(
 
     return (
       <div className="grid items-center grid-cols-9 gap-2 pr-2">
-        <p className="col-span-2 text-center">{element === Element.NONE ? 'True DMG' : 'Super Break DMG'}</p>
+        <p className="col-span-2 text-center">
+          {element === Element.NONE ? 'True DMG' : isContra ? 'Contra-SB DMG' : 'Super Break DMG'}
+        </p>
         <p className={classNames('col-span-1 text-center', ElementColor[element])}>{element}</p>
         {main ? (
           <Tooltip
@@ -154,7 +158,26 @@ export const CompareBonusSuperBreakSubRows = observer(
                 <p>{name}</p>
               </div>
             }
-            body={<div dangerouslySetInnerHTML={{ __html: main.formulaString }} />}
+            body={
+              <div className="space-y-1.5">
+                <div>
+                  {isContra && <p className="font-bold text-white">Base</p>}
+                  <div dangerouslySetInnerHTML={{ __html: main.formulaString }} />
+                </div>
+                {isContra && (
+                  <>
+                    <div className="pt-1.5 border-t-2 border-primary-border">
+                      <p className="font-bold text-white">CRIT</p>
+                      <div dangerouslySetInnerHTML={{ __html: main.critString }} />
+                    </div>
+                    <div className="pt-1.5 border-t-2 border-primary-border">
+                      <p className="font-bold text-white">Average</p>
+                      <div dangerouslySetInnerHTML={{ __html: main.avgString }} />
+                    </div>
+                  </>
+                )}
+              </div>
+            }
             style="w-[450px]"
           >
             <p className="col-span-1 text-xs text-center">{_.floor(getDmg(main)).toLocaleString()}</p>

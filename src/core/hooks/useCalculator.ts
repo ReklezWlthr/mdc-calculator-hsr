@@ -260,6 +260,9 @@ export const useCalculator = ({
     const weakness = _.cloneDeep(weaknessOverride || calculatorStore.weakness)
     const debuffs = _.map(DebuffTypes, (v) => ({ type: v, count: 0 }))
     if (globalMod.frozen) addDebuff(debuffs, DebuffTypes.FROZEN)
+    if (!globalMod.finality_leader)
+      globalMod.finality_leader =
+        _.first(_.filter(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY))?.cId || null
 
     const preCompute = _.map(conditionals, (base, index) => {
       let x =

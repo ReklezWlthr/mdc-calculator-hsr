@@ -3101,4 +3101,53 @@ export const LCTeamConditionals: IWeaponContent[] = [
       return base
     },
   },
+  {
+    type: 'toggle',
+    text: `Dawnlight`,
+    show: true,
+    default: true,
+    id: '23068',
+    scaling: (base, form, r, { index, owner, own, globalMod }) => {
+      if ((globalMod.finality || index === owner) && globalMod.finality_leader === own.ID) {
+        base.BREAK_EFF.push({
+          name: `Passive`,
+          source: 'Shine Bright Like Her',
+          value: calcRefinement(0.5, 0.125, r),
+        })
+      }
+      if (form['23068']) {
+        base.DEF_PEN.push({
+          name: `Dawnlight`,
+          source: 'Shine Bright Like Her',
+          value: calcRefinement(0.12, 0.02, r),
+        })
+      }
+      return base
+    },
+  },
+  {
+    type: 'toggle',
+    text: `Vortex`,
+    show: true,
+    default: true,
+    id: '23069',
+    scaling: (base, form, r, { index, owner, debuffs, team }) => {
+      if (_.some(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY)) {
+        base.SKILL_DMG.push({
+          name: `Passive`,
+          source: 'Into the Next Storm',
+          value: calcRefinement(0.3, 0.05, r),
+        })
+      }
+      if (form['23069'] && !checkBuffExist(base.VULNERABILITY, { name: 'Vortex' })) {
+        base.VULNERABILITY.push({
+          name: `Vortex`,
+          source: 'Into the Next Storm',
+          value: calcRefinement(0.2, 0.03, r),
+        })
+        if (index === owner) addDebuff(debuffs, DebuffTypes.OTHER)
+      }
+      return base
+    },
+  },
 ]

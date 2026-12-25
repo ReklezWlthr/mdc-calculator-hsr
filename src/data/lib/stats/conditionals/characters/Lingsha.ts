@@ -4,6 +4,7 @@ import { baseStatsObject, StatsObject } from '../../baseConstant'
 import {
   AbilityTag,
   Element,
+  GlobalModifiers,
   ITalentLevel,
   ITeamChar,
   PathType,
@@ -44,11 +45,13 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       energy: 30,
       trace: 'Skill',
       title: 'Smoke and Splendor',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to all enemies and at the same time, restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} for all allies. Fuyuan's <u>Action Advances</u> by <span class="text-desc">20%</span>.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} for all allies. Fuyuan's action advances by <span class="text-desc">20%</span>.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [
         { base: 40, growth: 4, style: 'curved' },
         { base: 10, growth: 0.5, style: 'heal' },
-        { base: 105, growth: 63, style: 'flat' },
+        { base: 125, growth: 75, style: 'flat' },
+        { base: 60, growth: 6, style: 'curved' },
       ],
       level: skill,
       tag: AbilityTag.AOE,
@@ -58,13 +61,16 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       energy: 5,
       trace: 'Ultimate',
       title: `Dripping Mistscape`,
-      content: `Inflicts <b>Befog</b> on all enemies. While in <b>Befog</b>, targets receive {{0}}% increased Break DMG, lasting for <span class="text-desc">2</span> turn(s).
-        <br />Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Lingsha's ATK to all enemies, and at the same time restores HP equal to {{2}}% of Lingsha's ATK plus {{3}} for all allies. Fuyuan's <u>Action Advances</u> by <span class="text-desc">100%</span>.`,
+      content: `Inflicts <b>Befog</b> on all enemies. While in <b>Befog</b>, Break DMG taken by targets increases by {{0}}%, lasting for <span class="text-desc">2</span> turn(s).
+        <br />Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{2}}% of Lingsha's ATK plus {{3}} for all allies. Fuyuan's <u>Action Advances</u> by <span class="text-desc">100%</span>.
+        <br /><b class="text-violet-400">Finality: Contra-Break</b>: When using Ultimate, increases all allies' Break Effect by {{4}}%, lasting for <span class="text-desc">3</span> turn(s). Changes this ability's DMG to Lingsha's {{5}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [
         { base: 15, growth: 1, style: 'curved' },
         { base: 75, growth: 7.5, style: 'curved' },
         { base: 8, growth: 0.5, style: 'heal' },
-        { base: 90, growth: 54, style: 'flat' },
+        { base: 120, growth: 72, style: 'flat' },
+        { base: 24, growth: 1.6, style: 'curved' },
+        { base: 100, growth: 10, style: 'curved' },
       ],
       level: ult,
       tag: AbilityTag.AOE,
@@ -75,14 +81,24 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       content: `When using Skill, summons Fuyuan, with an initial SPD of <span class="text-desc">90</span> and an initial action count of <span class="text-desc">3</span>.
         <br />When taking action, Fuyuan launch <u>follow-up attack</u>, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% Lingsha's ATK to all enemies. Additionally deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% Lingsha's ATK to a single random enemy, and this DMG prioritizes targets that have both Toughness greater than <span class="text-desc">0</span> and <b class="text-hsr-fire">Fire</b> Weakness. Dispels <span class="text-desc">1</span> debuff(s) from all allies and restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} to all allies.
         <br />Fuyuan's action count can accumulate up to <span class="text-desc">5</span>. When the action count reaches <span class="text-desc">0</span> or when Lingsha is knocked down, Fuyuan disappears.
-        <br />While Fuyuan is present on the field, using Skill increases Fuyuan's action count by <span class="text-desc">3</span>.`,
+        <br />While Fuyuan is present on the field, using Skill increases Fuyuan's action count by <span class="text-desc">3</span>.
+        <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> dealt to all enemies, and Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> additionally dealt to one random enemy.`,
       value: [
         { base: 37.5, growth: 3.75, style: 'curved' },
         { base: 8, growth: 0.5, style: 'heal' },
-        { base: 90, growth: 54, style: 'flat' },
+        { base: 120, growth: 72, style: 'flat' },
+        { base: 50, growth: 5, style: 'curved' },
       ],
       level: talent,
       tag: AbilityTag.AOE,
+    },
+    talent_alt: {
+      trace: 'Talent - Finality',
+      title: `Coda Amplification: Censer-Sealed Malady`,
+      content: `During <b class="text-finality">Finality Chorus</b>, Lingsha enters the <b class="text-violet-400">Finality: Contra-Break</b> state, and Break DMG dealt by this unit is upgraded to <b class="text-violet-400">Contra-Break DMG</b>.`,
+      value: [],
+      level: talent,
+      tag: AbilityTag.ENHANCE,
     },
     technique: {
       trace: 'Technique',
@@ -98,12 +114,13 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Sylvan Smoke`,
-      content: `When using Basic ATK, additionally regenerates <span class="text-desc">10</span> Energy.`,
+      content: `When using Basic ATK, additionally regenerates <span class="text-desc">10</span> Energy.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: While Fuyuan is on the field, the ally target that launched an attack and the ally target with the lowest HP percentage restore HP equal to <span class="text-desc">4%</span> of Lingsha's ATK plus <span class="text-desc">120</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Ember's Echo`,
-      content: `When Fuyuan is on the field and any ally character takes DMG or consumes HP, if a character in the team has their current HP percentage lower than or equal to <span class="text-desc">60%</span>, Fuyuan will immediately launch the Talent's <u>follow-up attack</u>. This does not consume Fuyuan's action count. This effect can trigger again after <span class="text-desc">2</span> turn(s).`,
+      content: `When Fuyuan is on the field, Lingsha's CRIT Rate/CRIT DMG increases by <span class="text-desc">50%</span>/<span class="text-desc">100%</span>. When any ally character takes DMG or consumes HP, if a character in the team has their current HP percentage lower than or equal to <span class="text-desc">60%</span>, Fuyuan will immediately launch the Talent's <u>follow-up attack</u>. This does not consume Fuyuan's action count. This effect can trigger again after <span class="text-desc">2</span> turn(s).`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -113,7 +130,7 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
     c2: {
       trace: 'Eidolon 2',
       title: `Leisure in Carmine Smokeveil`,
-      content: `When using Ultimate, increases all allies' Break Effect by <span class="text-desc">40%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
+      content: `When using Ultimate, all allies' Break DMG increases by <span class="text-desc">20%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -151,8 +168,17 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
     },
     {
       type: 'toggle',
+      id: 'lingsha_ult',
+      text: `Ult Break Effect Bonus`,
+      ...talents.ult,
+      show: true,
+      default: true,
+      duration: 3,
+    },
+    {
+      type: 'toggle',
       id: 'lingsha_c2',
-      text: `E2 Break Effect Bonus`,
+      text: `E2 Break DMG Bonus`,
       ...talents.c2,
       show: c >= 2,
       default: true,
@@ -160,7 +186,7 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
     },
   ]
 
-  const teammateContent: IContent[] = [findContentById(content, 'befog')]
+  const teammateContent: IContent[] = [findContentById(content, 'befog'), findContentById(content, 'lingsha_ult')]
 
   const allyContent: IContent[] = []
 
@@ -179,66 +205,10 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       }[],
       weakness: Element[],
       broken: boolean,
+      globalMod: GlobalModifiers,
     ) => {
       const base = _.cloneDeep(x)
 
-      const talentBase = calcScaling(0.375, 0.0375, talent, 'curved')
-      const c6Scaling =
-        c >= 6
-          ? [
-              {
-                name: 'Max Single Target DMG',
-                value: [
-                  { scaling: talentBase, hits: 2, multiplier: Stats.ATK },
-                  { scaling: 0.5, hits: 4, multiplier: Stats.ATK },
-                ],
-                element: Element.FIRE,
-                property: TalentProperty.FUA,
-                type: TalentType.TALENT,
-                break: 30,
-                sum: true,
-                summon: true,
-              },
-              {
-                name: 'AoE',
-                value: [{ scaling: talentBase, multiplier: Stats.ATK }],
-                element: Element.FIRE,
-                property: TalentProperty.FUA,
-                type: TalentType.TALENT,
-                break: 10,
-                summon: true,
-              },
-              {
-                name: 'E6 Extra Hit',
-                value: [{ scaling: 0.5, multiplier: Stats.ATK }],
-                element: Element.FIRE,
-                property: TalentProperty.FUA,
-                type: TalentType.TALENT,
-                break: 5,
-                summon: true,
-              },
-            ]
-          : [
-              {
-                name: 'Max Single Target DMG',
-                value: [{ scaling: talentBase, hits: 2, multiplier: Stats.ATK }],
-                element: Element.FIRE,
-                property: TalentProperty.FUA,
-                type: TalentType.TALENT,
-                break: 10,
-                sum: true,
-                summon: true,
-              },
-              {
-                name: 'AoE',
-                value: [{ scaling: talentBase, multiplier: Stats.ATK }],
-                element: Element.FIRE,
-                property: TalentProperty.FUA,
-                type: TalentType.TALENT,
-                break: 10,
-                summon: true,
-              },
-            ]
       base.BASIC_SCALING = [
         {
           name: 'Single Target',
@@ -251,15 +221,27 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         },
       ]
       base.SKILL_SCALING = [
-        {
-          name: 'AoE',
-          value: [{ scaling: calcScaling(0.4, 0.04, skill, 'curved'), multiplier: Stats.ATK }],
-          element: Element.FIRE,
-          property: TalentProperty.NORMAL,
-          type: TalentType.SKILL,
-          break: 10,
-          sum: true,
-        },
+        globalMod.finality
+          ? {
+              name: 'AoE',
+              value: [],
+              multiplier: calcScaling(0.6, 0.06, skill, 'curved'),
+              element: Element.FIRE,
+              property: TalentProperty.BREAK,
+              type: TalentType.SKILL,
+              break: 10,
+              sum: true,
+              contra: true,
+            }
+          : {
+              name: 'AoE',
+              value: [{ scaling: calcScaling(0.4, 0.04, skill, 'curved'), multiplier: Stats.ATK }],
+              element: Element.FIRE,
+              property: TalentProperty.NORMAL,
+              type: TalentType.SKILL,
+              break: 10,
+              sum: true,
+            },
         {
           name: 'Healing',
           value: [{ scaling: calcScaling(0.1, 0.005, skill, 'heal'), multiplier: Stats.ATK }],
@@ -270,48 +252,139 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         },
       ]
       base.ULT_SCALING = [
-        {
-          name: 'AoE',
-          value: [{ scaling: calcScaling(0.75, 0.075, ult, 'curved'), multiplier: Stats.ATK }],
-          element: Element.FIRE,
-          property: TalentProperty.NORMAL,
-          type: TalentType.ULT,
-          break: 20,
-          sum: true,
-        },
+        globalMod.finality
+          ? {
+              name: 'AoE',
+              value: [],
+              multiplier: calcScaling(1, 0.1, ult, 'curved'),
+              element: Element.FIRE,
+              property: TalentProperty.BREAK,
+              type: TalentType.ULT,
+              break: 20,
+              sum: true,
+              contra: true,
+            }
+          : {
+              name: 'AoE',
+              value: [{ scaling: calcScaling(0.75, 0.075, ult, 'curved'), multiplier: Stats.ATK }],
+              element: Element.FIRE,
+              property: TalentProperty.NORMAL,
+              type: TalentType.ULT,
+              break: 20,
+              sum: true,
+            },
         {
           name: 'Healing',
           value: [{ scaling: calcScaling(0.08, 0.005, ult, 'heal'), multiplier: Stats.ATK }],
-          flat: calcScaling(90, 54, ult, 'flat'),
+          flat: calcScaling(120, 72, ult, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.SKILL,
         },
       ]
-      const c4Scaling =
-        c >= 4
-          ? [
-              {
-                name: 'E4 Healing',
-                value: [{ scaling: 0.4, multiplier: Stats.ATK }],
-                element: TalentProperty.HEAL,
-                property: TalentProperty.HEAL,
-                type: TalentType.TALENT,
-              },
-            ]
-          : []
-      base.TALENT_SCALING = [
-        ...c6Scaling,
-        {
-          name: 'Healing',
-          value: [{ scaling: calcScaling(0.08, 0.005, talent, 'heal'), multiplier: Stats.ATK }],
-          flat: calcScaling(90, 54, talent, 'flat'),
+
+      base.TALENT_SCALING = globalMod.finality
+        ? [
+            {
+              name: 'Max Single Target DMG',
+              value: [],
+              multiplier: calcScaling(0.5, 0.05, talent, 'curved') * 2,
+              element: Element.FIRE,
+              property: TalentProperty.BREAK,
+              type: TalentType.TALENT,
+              break: 20,
+              sum: true,
+              summon: true,
+              contra: true,
+              isFua: true,
+            },
+            {
+              name: 'AoE',
+              value: [],
+              multiplier: calcScaling(0.5, 0.05, talent, 'curved'),
+              element: Element.FIRE,
+              property: TalentProperty.BREAK,
+              type: TalentType.TALENT,
+              break: 10,
+              summon: true,
+              contra: true,
+              isFua: true,
+            },
+          ]
+        : [
+            {
+              name: 'Max Single Target DMG',
+              value: [{ scaling: calcScaling(0.375, 0.0375, talent, 'curved'), hits: 2, multiplier: Stats.ATK }],
+              element: Element.FIRE,
+              property: TalentProperty.FUA,
+              type: TalentType.TALENT,
+              break: 20,
+              sum: true,
+              summon: true,
+            },
+            {
+              name: 'AoE',
+              value: [{ scaling: calcScaling(0.375, 0.0375, talent, 'curved'), multiplier: Stats.ATK }],
+              element: Element.FIRE,
+              property: TalentProperty.FUA,
+              type: TalentType.TALENT,
+              break: 10,
+              summon: true,
+            },
+          ]
+
+      if (c >= 6) {
+        base.TALENT_SCALING.push({
+          name: 'E6 Extra Hits',
+          value: [{ scaling: 0.5, hits: 4, multiplier: Stats.ATK }],
+          element: Element.FIRE,
+          property: TalentProperty.FUA,
+          type: TalentType.TALENT,
+          break: 20,
+          summon: true,
+          sum: true,
+        })
+      }
+      base.TALENT_SCALING.push({
+        name: 'Healing',
+        value: [{ scaling: calcScaling(0.08, 0.005, talent, 'heal'), multiplier: Stats.ATK }],
+        flat: calcScaling(120, 72, talent, 'flat'),
+        element: TalentProperty.HEAL,
+        property: TalentProperty.HEAL,
+        type: TalentType.TALENT,
+      })
+      if (c >= 4) {
+        base.TALENT_SCALING.push({
+          name: 'E4 Healing',
+          value: [{ scaling: 0.4, multiplier: Stats.ATK }],
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.TALENT,
-        },
-        ...c4Scaling,
-      ]
+        })
+      }
+
+      if (form.lingsha_ult) {
+        base[Stats.BE].push({
+          name: 'Ultimate',
+          source: 'Self',
+          value: calcScaling(0.24, 0.016, ult, 'curved'),
+        })
+      }
+      if (globalMod.finality) {
+        base.CONTRA_MODE = 'break'
+        base.CONTRA_BREAK_OVERRIDE = true
+
+        if (a.a4) {
+          base.TALENT_SCALING.push({
+            name: 'A4 Finality Healing',
+            value: [{ scaling: 0.04, multiplier: Stats.ATK }],
+            flat: 120,
+            element: TalentProperty.HEAL,
+            property: TalentProperty.HEAL,
+            type: TalentType.NONE,
+          })
+        }
+      }
 
       if (form.befog) {
         base.BREAK_VUL.push({
@@ -337,10 +410,10 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         }
       }
       if (form.lingsha_c2) {
-        base[Stats.BE].push({
+        base.BREAK_DMG.push({
           name: 'Eidolon 2',
           source: 'Self',
-          value: 0.4,
+          value: 0.2,
         })
       }
       if (c >= 6) {
@@ -350,6 +423,19 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           value: 0.2,
         })
         addDebuff(debuffs, DebuffTypes.OTHER)
+      }
+
+      if (a.a6) {
+        base[Stats.CRIT_RATE].push({
+          name: 'Ascension 6 Passive',
+          source: 'Self',
+          value: 0.5,
+        })
+        base[Stats.CRIT_DMG].push({
+          name: 'Ascension 6 Passive',
+          source: 'Self',
+          value: 1,
+        })
       }
 
       return base
@@ -378,10 +464,10 @@ const Lingsha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         })
       }
       if (form.lingsha_c2) {
-        base[Stats.BE].push({
+        base.BREAK_DMG.push({
           name: 'Eidolon 2',
           source: 'Lingsha',
-          value: 0.4,
+          value: 0.2,
         })
       }
       if (c >= 6) {

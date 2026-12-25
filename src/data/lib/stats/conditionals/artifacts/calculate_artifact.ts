@@ -266,6 +266,13 @@ export const calculateRelic = (base: StatsObject, form: Record<string, any>) => 
       value: 0.2,
     })
   }
+  if (form['135']) {
+    base[Stats.BE].push({
+      name: `4-Piece`,
+      source: `Loyal Dreamward Empressguard`,
+      value: 0.45,
+    })
+  }
 
   return base
 }
@@ -335,7 +342,7 @@ export const calculateTeamRelic = (base: StatsObject, form: Record<string, any>,
       source: owner.NAME,
       value: 0.15,
     })
-  if (form['135'])
+  if (form['133'])
     base[Stats.CRIT_DMG].push({
       name: `Dreamlit Actor`,
       source: owner.NAME,
@@ -365,7 +372,7 @@ export const calculateAllyRelic = (
       value: 0.15,
     })
   }
-  if (form[`135_${ownerIndex}`]) {
+  if (form[`133_${ownerIndex}`]) {
     base[Stats.ELATION].push({
       name: `Dreamlit Actor`,
       source: owner.NAME,

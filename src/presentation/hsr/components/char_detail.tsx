@@ -35,6 +35,7 @@ export const CharDetail = observer(() => {
     'Memosprite Skill': 6,
     'Memosprite Talent': 6,
     [TalentType.ELATION]: 10,
+    [TalentType.FINALITY]: 10,
   })
 
   const { charStore, settingStore, teamStore, modalStore } = useStore()
@@ -58,6 +59,7 @@ export const CharDetail = observer(() => {
       memo_skill: params['Memosprite Skill'] || 1,
       memo_talent: params['Memosprite Talent'] || 1,
       elation: params[TalentType.ELATION] || 1,
+      finality: params[TalentType.FINALITY] || 1,
     },
     [
       {
@@ -76,7 +78,7 @@ export const CharDetail = observer(() => {
   const talent = cond.talents
 
   const eidolon = [talent.c1, talent.c2, talent.c3, talent.c4, talent.c5, talent.c6]
-  if (!settingStore.settings.liveOnly && talent.ex) eidolon.push(talent.ex)
+  if (!(settingStore.settings.liveOnly && data.exBeta) && talent.ex) eidolon.push(talent.ex)
 
   const [loading, setLoading] = useState(true)
 
@@ -377,6 +379,8 @@ export const CharDetail = observer(() => {
                     ?.replaceAll('Exclusive', '')
                     ?.replaceAll('Memo.', 'Memosprite')
                     .replaceAll(/\[\d\]$/g, '')
+                    .replaceAll('- Joint', '')
+                    .replaceAll('- Finality', '')
                     .trim()
 
             const level = item.trace === 'Innate Trace' ? (nihilux?.cons >= 2 ? 2 : 1) : params[baseType]
@@ -485,13 +489,13 @@ export const CharDetail = observer(() => {
         <div className="space-y-5">
           {_.map(eidolon, (item, i) => (
             <div className="flex gap-x-3" key={item.trace}>
-              {/* <div className="w-28 h-28 shrink-0">
+              <div className="w-28 h-28 shrink-0">
                 <img
-                  src={`https://api.hakush.in/hsr/UI/rank/_dependencies/textures/${id}/${id}_Rank_${i + 1}.png`}
+                  src={`${NANOKA}/rank/_dependencies/textures/${id}/${id}_Rank_${i + 1}.webp`}
                   className="object-contain w-full cons"
                   onLoad={(e) => (e.currentTarget.style.display = 'block')}
                 />
-              </div> */}
+              </div>
               <div>
                 <div className="flex gap-3">
                   <TalentIcon

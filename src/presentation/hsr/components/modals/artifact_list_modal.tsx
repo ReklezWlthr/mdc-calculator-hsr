@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 import { SelectTextInput } from '@src/presentation/components/inputs/select_text_input'
 import { TagSelectInput } from '@src/presentation/components/inputs/tag_select_input'
 import { AllRelicSets, RelicSets } from '@src/data/db/artifacts'
-import { MainStatOptions, Stats, SubStatOptions, YATTA } from '@src/domain/constant'
+import { MainStatOptions, NANOKA, Stats, SubStatOptions, YATTA } from '@src/domain/constant'
 import { isSubsetOf } from '@src/core/utils/finder'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 
@@ -60,7 +60,7 @@ export const ArtifactListModal = observer(
                 (artifact) => ({
                   name: artifact.name,
                   value: artifact.id.toString(),
-                  img: `${YATTA}/relic/${artifact.icon}.png`,
+                  img: `${NANOKA}/itemfigures/${artifact.icon}.webp`,
                 }),
               )}
               placeholder="Artifact Set"

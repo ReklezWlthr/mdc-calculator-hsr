@@ -4,6 +4,7 @@ import { baseStatsObject, StatsObject } from '../../baseConstant'
 import {
   AbilityTag,
   Element,
+  GlobalModifiers,
   ITalentLevel,
   ITeamChar,
   PathType,
@@ -45,7 +46,8 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
       trace: 'Enhanced Basic ATK',
       title: `Fanning the Hammer`,
       content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Boothill's ATK to a single target enemy.
-      <br />The Enhanced Basic Attack cannot recover Skill Points and can only target the enemy that is in the <b>Standoff</b>.`,
+      <br />The Enhanced Basic Attack cannot recover Skill Points and can only target the enemy that is in the <b>Standoff</b>.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Boothill's {{0}}% <b class="text-hsr-physical">Physical</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [{ base: 110, growth: 22, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -66,11 +68,14 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
       energy: 5,
       trace: 'Ultimate',
       title: `Dust Devil's Sunset Rodeo`,
-      content: `Applies <b class="text-hsr-physical">Physical</b> Weakness to a single target enemy, lasting for <span class="text-desc">2</span> turn(s).
-      <br />Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Boothill's ATK to the target and delays their action by {{1}}%.`,
+      content: `Enters the <b class="text-red">Twilight Hunting Grounds</b> state, lasting for <span class="text-desc">2</span> turn(s). In the <b class="text-red">Twilight Hunting Grounds</b> state, Break DMG dealt by this unit increases by {{3}}%, and all enemies always have <b class="text-hsr-physical">Physical</b> Weakness.
+      <br />Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Boothill's ATK to one designated enemy and delays the target's action by {{1}}%.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Boothill's {{2}}% <b class="text-hsr-physical">Physical</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [
         { base: 240, growth: 16, style: 'curved' },
         { base: 30, growth: 1, style: 'curved' },
+        { base: 120, growth: 8, style: 'curved' },
+        { base: 12, growth: 0.8, style: 'curved' },
       ],
       level: ult,
       tag: AbilityTag.ST,
@@ -78,32 +83,40 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
     talent: {
       trace: 'Talent',
       title: `Five Peas in a Pod`,
-      content: `Each stack of <b>Pocket Trickshot</b> increases the Enhanced Basic Attack's Toughness Reduction by <span class="text-desc">50%</span>, stacking up to <span class="text-desc">3</span> time(s).
-      <br />If the target is Weakness Broken when the Enhanced Basic Attack is used, based on the number of <b>Pocket Trickshot</b> stacks, deals Break DMG to this target equal to {{0}}%/{{1}}%/{{2}}% of Boothill's <b class="text-hsr-physical">Physical Break DMG</b>. The max Toughness taken into account for this DMG cannot exceed <span class="text-desc">16</span> times the base Toughness Reduction of the Basic Attack <b>Skullcrush Spurs</b>.
-      <br />After winning the battle, Boothill can retain <b>Pocket Trickshot</b> for the next battle.`,
+      content: `Every stack of <b>Pocket Trickshot</b> increases Enhanced Basic ATK's Toughness Reduction by <span class="text-desc">50%</span>, stacking up to <span class="text-desc">3</span> time(s). After winning the battle, Boothill can retain <b>Pocket Trickshot</b> for the next battle.
+      <br />After an enemy target is defeated or their Weakness is broken, Boothill gains <span class="text-desc">1</span> stack of <b>Pocket Trickshot</b>. If already at max stacks, gains <span class="text-desc">1</span> stack of <b class="text-indigo-300">Trickshot Nailed</b> instead, and SPD increases by <span class="text-desc">15</span> until the start of the next turn (stackable).
+      <br />While using Enhanced Basic ATK, if the target is Weakness Broken, deals Break DMG equal to {{0}}% of Boothill's <b class="text-hsr-physical">Physical Break DMG</b> to the target. Every stack of <b>Pocket Trickshot</b> or <b class="text-indigo-300">Trickshot Nailed</b> increases this DMG multiplier by {{1}}%. The max Toughness taken into account for this DMG cannot exceed <span class="text-desc">160</span>. After dealing DMG, the stacks of <b class="text-indigo-300">Trickshot Nailed</b> taken into account will be removed.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: The aforementioned extra effect of Enhanced Basic ATK can also be triggered even if the target is not Weakness Broken.`,
       value: [
-        { base: 35, growth: 3.5, style: 'curved' },
-        { base: 60, growth: 6, style: 'curved' },
-        { base: 85, growth: 8.5, style: 'curved' },
+        { base: 90, growth: 9, style: 'curved' },
+        { base: 10, growth: 1, style: 'curved' },
       ],
+      level: talent,
+      tag: AbilityTag.ENHANCE,
+    },
+    talent_alt: {
+      trace: 'Talent - Finality',
+      title: `Coda Amplification: Desperado's Blank Shot`,
+      content: `During <b class="text-finality">Finality Chorus</b>, Boothill enters the <b class="text-violet-400">Finality: Contra-Break</b> state, and Break DMG dealt by this unit is upgraded to <b class="text-violet-400">Contra-Break DMG</b>.`,
+      value: [],
       level: talent,
       tag: AbilityTag.ENHANCE,
     },
     technique: {
       trace: 'Technique',
       title: `3-9x Smile`,
-      content: `After the Technique is used, when casting the Skill for the first time in the next battle, applies the same <b class="text-hsr-physical">Physical</b> Weakness to the target as the one induced by the Ultimate, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `After using the Technique, at the start of the next battle, immediately enters the Ultimate's <b class="text-red">Twilight Hunting Grounds</b> state, lasting for <span class="text-desc">2</span> turn(s).`,
       tag: AbilityTag.ENHANCE,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Ghost Load`,
-      content: `Increase this character's CRIT Rate/CRIT DMG, by an amount equal to <span class="text-desc">10%</span>/<span class="text-desc">50%</span> of Break Effect, up to a max increase of <span class="text-desc">30%</span>/<span class="text-desc">150%</span>.`,
+      content: `Increase this unit's CRIT Rate/CRIT DMG by an amount equal to <span class="text-desc">10%</span>/<span class="text-desc">50%</span> of his Break Effect, up to a max increase of <span class="text-desc">30%</span>/<span class="text-desc">150%</span>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Above Snakes`,
-      content: `Reduces the DMG this character receives from targets that are not in the <b>Standoff</b> by <span class="text-desc">30%</span>.`,
+      content: `Reduces the DMG this character receives from targets that are not in <b>Standoff</b> by <span class="text-desc">30%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -113,12 +126,12 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
     c1: {
       trace: 'Eidolon 1',
       title: `Dusty Trail's Lone Star`,
-      content: `When the battle starts, obtains <span class="text-desc">1</span> stack of <b>Pocket Trickshot</b>. When Boothill deals DMG, ignores <span class="text-desc">16%</span> of the enemy target's DEF.`,
+      content: `When the battle starts, gains <span class="text-desc">3</span> stack of <b>Pocket Trickshot</b>. When Boothill deals DMG, ignores <span class="text-desc">20%</span> of the enemy target's DEF.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Milestonemonger`,
-      content: `When in <b>Standoff</b> and gaining <b>Pocket Trickshot</b>, recovers <span class="text-desc">1</span> Skill Point(s) and increases Break Effect by <span class="text-desc">30%</span>, lasting for <span class="text-desc">2</span> turn(s). Can also trigger this effect when gaining <b>Pocket Trickshot</b> stacks that exceed the max limit. But cannot trigger repeatedly within one turn.`,
+      content: `When in <b>Standoff</b> and gaining <b>Pocket Trickshot</b>, recovers <span class="text-desc">1</span> Skill Point(s) and Break Effect increases by <span class="text-desc">50%</span>, lasting for <span class="text-desc">2</span> turn(s). This effect cannot be triggered multiple times in a single turn, but is triggered when obtaining <b>Pocket Trickshot</b> stacks that exceed the max limit.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -148,18 +161,17 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
     {
       type: 'number',
       id: 'trickshot',
-      text: `Pocket Trickshot Stacks`,
+      text: `Pocket Trickshot + Trickshot Nailed`,
       ...talents.talent,
       show: true,
-      default: 1,
+      default: 3,
       min: 0,
-      max: 3,
       unique: true,
     },
     {
       type: 'toggle',
       id: 'boothill_implant',
-      text: `Physical Weakness Implant`,
+      text: `Twilight Hunting Ground`,
       ...talents.ult,
       show: true,
       default: true,
@@ -205,62 +217,39 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         count: number
       }[],
       weakness: Element[],
-      broken: boolean
+      broken: boolean,
+      globalMod: GlobalModifiers,
     ) => {
       const base = _.cloneDeep(x)
 
-      const breakScale =
-        form.trickshot === 3
-          ? calcScaling(0.85, 0.085, talent, 'curved')
-          : form.trickshot === 2
-          ? calcScaling(0.6, 0.06, talent, 'curved')
-          : calcScaling(0.35, 0.035, talent, 'curved')
-      const c6Scale =
-        c >= 6
-          ? [
-              {
-                name: 'Adjacent Break DMG',
-                value: [],
-                multiplier: breakScale * 0.7,
-                element: Element.PHYSICAL,
-                property: TalentProperty.BREAK,
-                type: TalentType.NONE,
-                toughCap: 160,
-                hitSplit: [0.2, 0.2, 0.6],
-              },
-            ]
-          : []
-      const talentScale =
-        broken && form.trickshot
-          ? [
-              {
-                name: 'Final-Hit Break DMG',
-                value: [],
-                multiplier: breakScale * (c >= 6 ? 1.4 : 1),
-                element: Element.PHYSICAL,
-                property: TalentProperty.BREAK,
-                type: TalentType.NONE,
-                toughCap: 160,
-                sum: true,
-                hitSplit: [0.2, 0.2, 0.6],
-              },
-              ...c6Scale,
-            ]
-          : []
       base.BASIC_SCALING = form.standoff
-        ? [
-            {
-              name: 'Single Target',
-              value: [{ scaling: calcScaling(1.1, 0.22, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.PHYSICAL,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: (1 + form.trickshot * 0.5) * 20,
-              sum: true,
-              hitSplit: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6],
-            },
-            ...talentScale,
-          ]
+        ? globalMod.finality
+          ? [
+              {
+                name: 'Single Target',
+                value: [],
+                multiplier: calcScaling(1.1, 0.22, basic, 'linear'),
+                element: Element.PHYSICAL,
+                property: TalentProperty.BREAK,
+                type: TalentType.BA,
+                break: (1 + form.trickshot * 0.5) * 20,
+                sum: true,
+                hitSplit: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6],
+                contra: true,
+              },
+            ]
+          : [
+              {
+                name: 'Single Target',
+                value: [{ scaling: calcScaling(1.1, 0.22, basic, 'linear'), multiplier: Stats.ATK }],
+                element: Element.PHYSICAL,
+                property: TalentProperty.NORMAL,
+                type: TalentType.BA,
+                break: (1 + form.trickshot * 0.5) * 20,
+                sum: true,
+                hitSplit: [1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6],
+              },
+            ]
         : [
             {
               name: 'Single Target',
@@ -273,19 +262,83 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
               hitSplit: [0.3, 0.7],
             },
           ]
-      base.ULT_SCALING = [
-        {
-          name: 'Single Target',
-          value: [{ scaling: calcScaling(2.4, 0.16, ult, 'curved'), multiplier: Stats.ATK }],
-          element: Element.PHYSICAL,
-          property: TalentProperty.NORMAL,
-          type: TalentType.ULT,
-          break: 30,
-          sum: true,
-          hitSplit: [0.2, 0.8],
-        },
-      ]
 
+      if (form.standoff && (globalMod.finality || broken)) {
+        const breakScale =
+          calcScaling(0.9, 0.09, talent, 'curved') + form.trickshot * calcScaling(0.1, 0.01, talent, 'curved')
+        base.BASIC_SCALING.push({
+          name: 'Final-Hit Break DMG',
+          value: [],
+          multiplier: breakScale * (c >= 6 ? 1.4 : 1),
+          element: Element.PHYSICAL,
+          property: TalentProperty.BREAK,
+          type: TalentType.NONE,
+          toughCap: 160,
+          sum: true,
+          hitSplit: [0.2, 0.2, 0.6],
+        })
+        if (c >= 6) {
+          base.BASIC_SCALING.push({
+            name: 'Adjacent Break DMG',
+            value: [],
+            multiplier: breakScale * 0.7,
+            element: Element.PHYSICAL,
+            property: TalentProperty.BREAK,
+            type: TalentType.NONE,
+            toughCap: 160,
+            hitSplit: [0.2, 0.2, 0.6],
+          })
+        }
+      }
+
+      base.ULT_SCALING = globalMod.finality
+        ? [
+            {
+              name: 'Single Target',
+              value: [],
+              multiplier: calcScaling(1.2, 0.08, ult, 'curved'),
+              element: Element.PHYSICAL,
+              property: TalentProperty.BREAK,
+              type: TalentType.ULT,
+              break: 30,
+              sum: true,
+              hitSplit: [0.2, 0.8],
+              contra: true,
+            },
+          ]
+        : [
+            {
+              name: 'Single Target',
+              value: [{ scaling: calcScaling(2.4, 0.16, ult, 'curved'), multiplier: Stats.ATK }],
+              element: Element.PHYSICAL,
+              property: TalentProperty.NORMAL,
+              type: TalentType.ULT,
+              break: 30,
+              sum: true,
+              hitSplit: [0.2, 0.8],
+            },
+          ]
+
+      if (globalMod.finality) {
+        base.CONTRA_MODE = 'break'
+        base.CONTRA_BREAK_OVERRIDE = true
+      }
+
+      if (form.trickshot > 3) {
+        base[Stats.SPD].push({
+          name: 'Trickshot Nailed',
+          source: 'Self',
+          value: 15 * form.trickshot,
+        })
+      }
+
+      if (form.boothill_implant) {
+        base.BREAK_DMG.push({
+          name: 'Twilight Hunting Ground',
+          source: 'Self',
+          value: calcScaling(0.12, 0.008, skill, 'curved'),
+        })
+      }
       if (form.boothill_implant && !_.includes(weakness, Element.PHYSICAL)) {
         weakness.push(Element.PHYSICAL)
       }
@@ -302,13 +355,13 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         base.DEF_PEN.push({
           name: 'Eidolon 1',
           source: 'Self',
-          value: 0.16,
+          value: 0.2,
         })
       if (form.boothill_c2)
         base[Stats.BE].push({
           name: 'Eidolon 2',
           source: 'Self',
-          value: 0.3,
+          value: 0.5,
         })
 
       return base
@@ -320,7 +373,7 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
       aForm: Record<string, any>,
       debuffs: { type: DebuffTypes; count: number }[],
       weakness: Element[],
-      broken: boolean
+      broken: boolean,
     ) => {
       if (form.standoff) {
         base.ADD_DEBUFF.push({
@@ -340,7 +393,7 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         count: number
       }[],
       weakness: Element[],
-      broken: boolean
+      broken: boolean,
     ) => {
       if (a.a2)
         base.CALLBACK.push((x) => {

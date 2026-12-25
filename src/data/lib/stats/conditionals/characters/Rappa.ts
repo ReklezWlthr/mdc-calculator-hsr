@@ -4,6 +4,7 @@ import { baseStatsObject, StatsObject } from '../../baseConstant'
 import {
   AbilityTag,
   Element,
+  GlobalModifiers,
   ITalentLevel,
   ITeamChar,
   PathType,
@@ -47,11 +48,15 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       trace: 'Enhanced Basic ATK',
       title: `Ningu: Demonbane Petalblade`,
       content: `Launches <b>Ningu: Demonbane Petalblade</b>. The first <span class="text-desc">2</span> hits deal <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Rappa's ATK to one designated enemy and <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{1}}% of Rappa's ATK to adjacent targets, and the <span class="text-desc">3rd</span> hit deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{2}}% of Rappa's ATK to all enemies.
-      <br />Enhanced Basic ATK will not recover Skill Points. Attacking enemies that don't have <b class="text-hsr-imaginary">Imaginary</b> Weakness can still reduce Toughness, whose effect is equal to <span class="text-desc">50%</span> of the original Toughness Reduction. When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.`,
+      <br />Enhanced Basic ATK will not recover Skill Points. Attacking enemies that don't have <b class="text-hsr-imaginary">Imaginary</b> Weakness can still reduce Toughness, whose effect is equal to <span class="text-desc">50%</span> of the original Toughness Reduction. When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: This ability's CRIT DMG increases by {{3}}%. The first <span class="text-desc">2</span> hits deal Rappa's {{4}}% <b class="text-hsr-imaginary">Imaginary</b> <b class="text-violet-400">Contra-Break DMG</b> to one designated enemy instead, and deal Rappa's {{5}}% <b class="text-hsr-imaginary">Imaginary</b> <b class="text-violet-400">Contra-Break DMG</b> to adjacent targets. The <span class="text-desc">3rd</span> hit deals Rappa's {{4}}% <b class="text-hsr-imaginary">Imaginary</b> <b class="text-violet-400">Contra-Break DMG</b> to all enemies instead.`,
       value: [
         { base: 60, growth: 8, style: 'linear' },
         { base: 30, growth: 4, style: 'linear' },
         { base: 60, growth: 8, style: 'linear' },
+        { base: 30, growth: 6, style: 'linear' },
+        { base: 150, growth: 10, style: 'linear' },
+        { base: 120, growth: 8, style: 'linear' },
       ],
       level: basic,
       tag: AbilityTag.BLAST,
@@ -79,14 +84,24 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     talent: {
       trace: 'Talent',
       title: `Ninja Tech: Endurance Gauge`,
-      content: `Each time the enemy target is Weakness Broken, Rappa gains <span class="text-desc">1</span> point of <b>Charge</b>, up to a max of <span class="text-desc">10</span> points of <b>Charge</b>. When Rappa next launches the third hit of <b>Ningu: Demonbane Petalblade</b>, additionally deals Break DMG equal to {{0}}% of Rappa's <b class="text-hsr-imaginary">Imaginary Break DMG</b> to all enemies. This DMG can ignore Weakness Type to reduce <span class="text-desc">2</span> Toughness, consuming all <b>Charge</b>. Each point of <b>Charge</b> increases the Break DMG multiplier by {{1}}% and increases the Toughness Reduction that can ignore Weakness Type by <span class="text-desc">1</span>.
-      <br />When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.`,
+      content: `Each time an enemy target is Weakness Broken, Rappa gains <span class="text-desc">1</span> <b>Charge</b>, up to a max of <span class="text-desc">20</span> <b>Charge</b>. When Rappa next uses the third hit of <b>Ningu: Demonbane Petalblade</b>, additionally deals Break DMG equal to {{0}}% of her <b class="text-hsr-imaginary">Imaginary Break DMG</b> to all enemies. This DMG can ignore Weakness Type to reduce Toughness by <span class="text-desc">2</span>, and consumes all <b>Charge</b>. Each <b>Charge</b> increases this instance of Break DMG multiplier by {{0}}% and increases the Toughness Reduction that ignores Weakness Type by <span class="text-desc">1</span>. When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.
+      <br />For every <span class="text-desc">1</span> <b>Charge</b> Rappa gains, her Break Effect increases by {{1}}% and she gains a {{2}}% <b class="text-violet-400">Contra-Break DMG</b> Boost, stacking up to <span class="text-desc">15</span> times. <b>Charge</b> gained when it is maxed can still be stacked.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: When using the first hit of the Enhanced Basic ATK <b>Ningu: Demonbane Petalblade</b>, immediately gains <span class="text-desc">3</span> <b>Charge</b>`,
       value: [
-        { base: 30, growth: 3, style: 'curved' },
-        { base: 25, growth: 2.5, style: 'curved' },
+        { base: 50, growth: 5, style: 'curved' },
+        { base: 2, growth: 0.2, style: 'curved' },
+        { base: 1, growth: 0.1, style: 'curved' },
       ],
       level: talent,
       tag: AbilityTag.BLAST,
+    },
+    talent_alt: {
+      trace: 'Talent - Finality',
+      title: `Coda Amplification: Ninjutsu Seal`,
+      content: `During <b class="text-finality">Finality Chorus</b>, Rappa enters the <b class="text-violet-400">Finality: Contra-Break</b> state, and Break DMG dealt by this unit is upgraded to <b class="text-violet-400">Contra-Break DMG</b>.`,
+      value: [],
+      level: talent,
+      tag: AbilityTag.ENHANCE,
     },
     technique: {
       trace: 'Technique',
@@ -97,27 +112,27 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Ninjutsu Inscription: Sky High`,
-      content: `When the Weakness of an elite-level or higher enemy is broken, Rappa additionally gains <span class="text-desc">1</span> point(s) of <b>Charge</b> and regenerates <span class="text-desc">10</span> Energy.`,
+      content: `When the Weakness of an Elite enemy target or higher is broken, Rappa additionally gains <span class="text-desc">1</span> <b>Charge</b> and regenerates <span class="text-desc">10</span> Energy.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Ninjutsu Inscription: Sea Echo`,
-      content: `While in the <b>Sealform</b> state, after Rappa uses Enhanced Basic ATK to deal DMG to a Weakness Broken enemy target, converts the Toughness Reduction from this instance of DMG to <span class="text-desc">1</span> instance of <span class="text-desc">60%</span> Super Break DMG.`,
+      content: `While in the <b>Sealform</b> state, Rappa's CRIT Rate increases by <span class="text-desc">50%</span> and CRIT DMG increases by <span class="text-desc">60%</span>. After using Enhanced Basic ATK to deal DMG to a Weakness Broken enemy target, converts the Toughness Reduction from this instance of DMG to <span class="text-desc">1</span> instance of <span class="text-desc">60%</span> Super Break DMG.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Ninjutsu Inscription: Withered Leaf`,
-      content: `When an enemy target becomes Weakness Broken, increases the Break DMG taken by <span class="text-desc">2%</span>. If Rappa's current ATK is higher than <span class="text-desc">2,400</span>, for every <span class="text-desc">100</span> of Rappa's current ATK that excess ATK, additionally increases this value by <span class="text-desc">1%</span>, up to a max additional increase of <span class="text-desc">8%</span>. This effect lasts for <span class="text-desc">2</span> turn(s).`,
+      content: `When an enemy target's Weakness is broken or Contra-Toughness triggers <b class="text-violet-400">Contra-Break</b>, the Break DMG they receive increases by <span class="text-desc">10%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Returned Is the Revenant With No Ferry Toll`,
-      content: `During the <b>Sealform</b> state entered by using Ultimate, DMG dealt by Rappa ignores <span class="text-desc">15%</span> of the targets' DEF. After exiting the <b>Sealform</b> state, regenerates <span class="text-desc">20</span> Energy.`,
+      content: `During the <b>Sealform</b> state entered by using Ultimate, DMG dealt by Rappa ignores <span class="text-desc">20%</span> of the targets' DEF. After exiting the <b>Sealform</b> state, regenerates <span class="text-desc">20</span> Energy.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Free Is the Mind Enlightened by Haikus`,
-      content: `The Enhanced Basic ATK's first <span class="text-desc">2</span> hits have their Toughness Reduction against the one designated enemy increased by <span class="text-desc">50%</span>.`,
+      content: `The Enhanced Basic ATK's first <span class="text-desc">2</span> hits have their Toughness Reduction against the one designated enemy increased by <span class="text-desc">50%</span>. When Rappa enters <b class="text-violet-400">Finality: Contra-Break</b> state, immediately gains <span class="text-desc">5</span> <b>Charge</b>.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -128,7 +143,7 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c4: {
       trace: 'Eidolon 4',
       title: `Lost Is the Nindō Devoured by Time`,
-      content: `While in the <b>Sealform</b> state, increases all allies' SPD by <span class="text-desc">12%</span>.`,
+      content: `While in the <b>Sealform</b> state, all allies' SPD increases by <span class="text-desc">12%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -139,7 +154,7 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
     c6: {
       trace: 'Eidolon 6',
       title: `Righteous Is the Wrath That Spares No Evil`,
-      content: `When battle starts, Rappa gains <span class="text-desc">5</span> point(s) of her Talent's <b>Charge</b>, whose upper limit is <span class="text-desc">5</span> point(s). After launching the third hit of <b>Ningu: Demonbane Petalblade</b>, gains <span class="text-desc">5</span> point(s) of <b>Charge</b>.`,
+      content: `When battle starts, Rappa gains <span class="text-desc">5</span> point(s) of her Talent's <b>Charge</b>, whose upper limit is <span class="text-desc">5</span> point(s). After launching the third hit of <b>Ningu: Demonbane Petalblade</b>, gains <span class="text-desc">5</span> <b>Charge</b>.`,
     },
   }
 
@@ -159,8 +174,18 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       text: `Charge`,
       ...talents.talent,
       show: true,
-      default: 10,
-      max: c >= 6 ? 15 : 10,
+      default: 15,
+      max: c >= 6 ? 25 : 20,
+      min: 0,
+    },
+    {
+      type: 'number',
+      id: 'rappa_talent',
+      text: `Talent Charge Gained`,
+      ...talents.talent,
+      show: true,
+      default: 15,
+      max: 15,
       min: 0,
     },
     {
@@ -193,64 +218,104 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       }[],
       weakness: Element[],
       broken: boolean,
+      globalMod: GlobalModifiers,
     ) => {
       const base = _.cloneDeep(x)
 
       if (form.sealform) base.BA_ALT = true
 
       base.BASIC_SCALING = form.sealform
-        ? [
-            {
-              name: 'Max Single Target DMG',
-              value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), hits: 3, multiplier: Stats.ATK }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: 25 + (c >= 2 ? 10 : 0),
-              sum: true,
-              weaknessBypass: 0.5,
-            },
-            {
-              name: 'Blast Main Target',
-              value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: 10 + (c >= 2 ? 5 : 0),
-              weaknessBypass: 0.5,
-            },
-            {
-              name: 'Blast Adjacent',
-              value: [{ scaling: calcScaling(0.3, 0.04, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: 5,
-              weaknessBypass: 0.5,
-            },
-            {
-              name: 'Final AoE',
-              value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: 5,
-              weaknessBypass: 0.5,
-            },
-            {
-              name: 'Talent Break DMG',
-              value: [],
-              multiplier:
-                calcScaling(0.3, 0.03, talent, 'curved') +
-                form.rappa_charge * calcScaling(0.25, 0.025, talent, 'curved'),
-              element: Element.IMAGINARY,
-              property: TalentProperty.BREAK,
-              type: TalentType.TALENT,
-              break: 2 + form.rappa_charge,
-              sum: true,
-              weaknessBypass: 1,
-            },
-          ]
+        ? globalMod.finality
+          ? [
+              {
+                name: 'Max Single Target DMG',
+                value: [],
+                multiplier: calcScaling(1.5, 0.1, basic, 'linear') * 3,
+                element: Element.IMAGINARY,
+                property: TalentProperty.BREAK,
+                type: TalentType.BA,
+                break: 25 + (c >= 2 ? 10 : 0),
+                sum: true,
+                weaknessBypass: 0.5,
+                cd: 0.36,
+                contra: true,
+              },
+              {
+                name: 'Blast Main Target',
+                value: [],
+                multiplier: calcScaling(1.5, 0.1, basic, 'linear'),
+                element: Element.IMAGINARY,
+                property: TalentProperty.BREAK,
+                type: TalentType.BA,
+                break: 10 + (c >= 2 ? 5 : 0),
+                weaknessBypass: 0.5,
+                cd: 0.36,
+                contra: true,
+              },
+              {
+                name: 'Blast Adjacent',
+                value: [],
+                multiplier: calcScaling(1.2, 0.08, basic, 'linear'),
+                element: Element.IMAGINARY,
+                property: TalentProperty.BREAK,
+                type: TalentType.BA,
+                break: 5,
+                weaknessBypass: 0.5,
+                cd: 0.36,
+                contra: true,
+              },
+              {
+                name: 'Final AoE',
+                value: [],
+                multiplier: calcScaling(1.5, 0.1, basic, 'linear'),
+                element: Element.IMAGINARY,
+                property: TalentProperty.BREAK,
+                type: TalentType.BA,
+                break: 5,
+                weaknessBypass: 0.5,
+                cd: 0.36,
+                contra: true,
+              },
+            ]
+          : [
+              {
+                name: 'Max Single Target DMG',
+                value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), hits: 3, multiplier: Stats.ATK }],
+                element: Element.IMAGINARY,
+                property: TalentProperty.NORMAL,
+                type: TalentType.BA,
+                break: 25 + (c >= 2 ? 10 : 0),
+                sum: true,
+                weaknessBypass: 0.5,
+              },
+              {
+                name: 'Blast Main Target',
+                value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), multiplier: Stats.ATK }],
+                element: Element.IMAGINARY,
+                property: TalentProperty.NORMAL,
+                type: TalentType.BA,
+                break: 10 + (c >= 2 ? 5 : 0),
+                weaknessBypass: 0.5,
+              },
+              {
+                name: 'Blast Adjacent',
+                value: [{ scaling: calcScaling(0.3, 0.04, basic, 'linear'), multiplier: Stats.ATK }],
+                element: Element.IMAGINARY,
+                property: TalentProperty.NORMAL,
+                type: TalentType.BA,
+                break: 5,
+                weaknessBypass: 0.5,
+              },
+              {
+                name: 'Final AoE',
+                value: [{ scaling: calcScaling(0.6, 0.08, basic, 'linear'), multiplier: Stats.ATK }],
+                element: Element.IMAGINARY,
+                property: TalentProperty.NORMAL,
+                type: TalentType.BA,
+                break: 5,
+                weaknessBypass: 0.5,
+              },
+            ]
         : [
             {
               name: 'Single Target',
@@ -263,6 +328,22 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
               sum: true,
             },
           ]
+
+      if (form.sealform) {
+        base.BASIC_SCALING.push({
+          name: 'Talent Break DMG',
+          value: [],
+          multiplier:
+            calcScaling(0.5, 0.05, talent, 'curved') + form.rappa_charge * calcScaling(0.5, 0.05, talent, 'curved'),
+          element: Element.IMAGINARY,
+          property: TalentProperty.BREAK,
+          type: TalentType.TALENT,
+          break: 2 + form.rappa_charge,
+          sum: true,
+          weaknessBypass: 1,
+        })
+      }
+
       base.SKILL_SCALING = [
         {
           name: 'AoE',
@@ -303,6 +384,24 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         },
       ]
 
+      if (globalMod.finality) {
+        base.CONTRA_MODE = 'break'
+        base.CONTRA_BREAK_OVERRIDE = true
+      }
+
+      if (form.rappa_talent) {
+        base[Stats.BE].push({
+          name: 'Talent',
+          source: 'Self',
+          value: calcScaling(0.02, 0.002, talent, 'curved') * form.rappa_talent,
+        })
+        base.CONTRA_BREAK_BOOST.push({
+          name: 'Talent',
+          source: 'Self',
+          value: calcScaling(0.01, 0.001, talent, 'curved') * form.rappa_talent,
+        })
+      }
+
       if (form.sealform) {
         base[Stats.BE].push({
           name: 'Ultimate',
@@ -314,6 +413,18 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
           source: 'Self',
           value: 0.5,
         })
+        if (a.a4) {
+          base[Stats.CRIT_RATE].push({
+            name: 'Ascension 4 Passive',
+            source: 'Self',
+            value: 0.5,
+          })
+          base[Stats.CRIT_DMG].push({
+            name: 'Ascension 4 Passive',
+            source: 'Self',
+            value: 0.6,
+          })
+        }
         if (c >= 4) {
           base[Stats.P_SPD].push({
             name: 'Eidolon 4',
@@ -334,8 +445,17 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         base.DEF_PEN.push({
           name: 'Eidolon 1',
           source: 'Self',
-          value: 0.15,
+          value: 0.2,
         })
+      }
+
+      if (form.rappa_a6) {
+        base.BREAK_VUL.push({
+          name: 'Ascension 6 Passive',
+          source: 'Self',
+          value: 0.1,
+        })
+        addDebuff(debuffs, DebuffTypes.OTHER)
       }
 
       return base
@@ -357,6 +477,14 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         })
       }
 
+      if (form.rappa_a6) {
+        base.BREAK_VUL.push({
+          name: 'Ascension 6 Passive',
+          source: 'Rappa',
+          value: 0.1,
+        })
+      }
+
       return base
     },
     postCompute: (
@@ -371,26 +499,6 @@ const Rappa = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       weakness: Element[],
       broken: boolean,
     ) => {
-      _.last(team).CALLBACK.push(function P99(b, d, w, all) {
-        const x = all[index]
-        _.forEach(all, (item) => {
-          if (form.rappa_a6) {
-            const base = _.min([_.max([0, x.getAtk() - 2400]) / 100, 8])
-            const multiplier = 0.01
-            item.BREAK_VUL.push({
-              name: 'Ascension 6 Passive',
-              source: 'Self',
-              value: 0.02 + base * multiplier,
-              base: `(${_.floor(base * 100).toLocaleString()} ÷ 100)`,
-              multiplier,
-              flat: '2%',
-            })
-          }
-        })
-
-        return b
-      })
-
       return base
     },
   }

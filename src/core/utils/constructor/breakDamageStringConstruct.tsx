@@ -20,8 +20,15 @@ export const breakDamageStringConstruct = (
   if (!stats || !level) return
 
   const isDoT = checkIsDoT(stats?.ELEMENT)
+  const isContra = stats?.CONTRA_BREAK_OVERRIDE
 
-  const defPen = (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) + (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0)
+  const defPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
+    (isContra
+      ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
+        (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
+      : 0)
   const debuffDefPen =
     (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) + (isDoT ? stats.getValue(StatsObjectKeys.DOT_DEF_PEN) : 0)
 
@@ -57,8 +64,30 @@ export const breakDamageStringConstruct = (
   const breakLevel = BreakBaseLevel[level - 1]
   const toughnessMult = 0.5 + calculatorStore.toughness / 40
   const base = breakElementMult * breakLevel * toughnessMult
+  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
+  const contraBoost = isContra
+    ? (stats?.getValue(StatsObjectKeys.CONTRA_TIME_BOOST) || 0) +
+      (stats?.getValue(StatsObjectKeys.CONTRA_BREAK_BOOST) || 0)
+    : 0
+  const finalAmp = isContra ? stats?.getValue(StatsObjectKeys.CONTRA_AMP) || 0 : 0
+  const contraNatMult = isContra ? stats?.getValue(StatsObjectKeys.NATURAL_C_BREAK_MULT) || 0 : 0
+  const finalMult = (multiplier || 1) + contraNatMult
+  const baseContra = isContra
+    ? (stats.getValue(StatsObjectKeys.BASE_CONTRA_TIME) || 0) + (stats.getValue(StatsObjectKeys.BASE_CONTRA_BREAK) || 0)
+    : 0
+
   const final =
-    base * (1 + breakEffect) * defMult * vulMult * resMult * (globalMod.broken ? 1 : 0.9) * (multiplier || 1)
+    base *
+    (1 + contraBoost) *
+    (1 + finalAmp) *
+    (1 + baseContra) *
+    (1 + breakEffect) *
+    (1 + bonus) *
+    defMult *
+    vulMult *
+    resMult *
+    (globalMod.broken ? 1 : 0.9) *
+    finalMult
 
   const enemy = _.find(Enemies, (item) => item.name === calculatorStore.enemy)
   const enemyType = enemy?.type
@@ -128,8 +157,25 @@ export const breakDamageStringConstruct = (
       stats.getValue(Stats.BE) > 0
         ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE))}</b> <i class="text-[10px]">BREAK</i>)`
         : ''
+    }${finalMult !== 1 ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(finalMult, 2)}</b>` : ''}${
+      stats.getValue(StatsObjectKeys.BREAK_DMG)
+        ? ` \u{00d7} (1 + <b class="${ElementColor[stats?.ELEMENT]}">${toPercentage(
+            stats.getValue(StatsObjectKeys.BREAK_DMG),
+            2,
+          )}</b> <i class="text-[10px]">BONUS</i>)`
+        : ''
     }${
-      multiplier ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(multiplier, 2)}</b>` : ''
+      !!contraBoost
+        ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(contraBoost, 2)}</b> <i class="text-[10px]">C-TIME BOOST</i>)`
+        : ''
+    }${
+      baseContra
+        ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(baseContra, 2)}</b> <i class="text-[10px]">CONTRA BASE</i>)`
+        : ''
+    }${
+      !!finalAmp
+        ? ` \u{00d7} (1 + <b class="text-desc">${toPercentage(finalAmp, 2)}</b> <i class="text-[10px]">FINAL AMP</i>)`
+        : ''
     } \u{00d7} <b class="text-orange-300">${toPercentage(
       defMult,
       2,
