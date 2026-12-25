@@ -123,6 +123,7 @@ export const CharacterModal = observer(({ index, setChar }: CharacterModalProps)
                     memo_skill: 1,
                     memo_talent: 1,
                     elation: 1,
+                    finality: 1,
                   },
                   equipments: teamChar
                     ? teamChar?.equipments
