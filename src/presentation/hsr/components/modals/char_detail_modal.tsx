@@ -367,6 +367,33 @@ export const CharDetailModal = observer(
                 </div>
               </>
             )}
+            {charData?.path === PathType.FINALITY && (
+              <>
+                <div className="flex items-center gap-3">
+                  <TalentIcon
+                    talent={talent?.talents?.summon_skill}
+                    element={charData?.element}
+                    icon={`SkillIcon_1${charData?.id}_Finality.png`}
+                    size="w-9 h-9"
+                    upgraded={(talent?.upgrade as any)?.finality}
+                    level={char?.talents?.finality}
+                    showUpgrade
+                    hideTip
+                    type={talent?.talents?.innate?.trace}
+                  />
+                  <div>
+                    <p className="text-xs text-primary-lighter">Finality</p>
+                    <SelectInput
+                      value={params?.talents?.elation?.toString()}
+                      onChange={(value) => setParams({ talents: { ...params.talents, elation: parseInt(value) } })}
+                      options={talentLevels}
+                      style="w-14"
+                      disabled={!charData}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
             <p className="-mb-2 font-bold text-center text-white col-span-full">Ascension Passives</p>
             <div className="flex justify-around col-span-full">
               <div className="flex flex-col items-center gap-3">

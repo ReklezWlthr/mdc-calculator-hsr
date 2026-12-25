@@ -313,6 +313,14 @@ export const CharDetail = observer(() => {
                         </p>
                       </div>
                     )}
+                    {data?.path === PathType.FINALITY && (
+                      <div className="flex justify-between">
+                        <p>Finality Skill</p>
+                        <p className={(cond.upgrade as any)?.finality ? 'text-blue' : 'text-desc'}>
+                          {charUpgrade.talents?.finality + (cond.upgrade as any)?.finality}
+                        </p>
+                      </div>
+                    )}
                   </div>
                   <div className="col-span-2 space-y-1">
                     {_.map(charUpgrade.major_traces, (item, index) => (

@@ -21,6 +21,7 @@ export const DefaultCharacterStore: ICharStore = {
     memo_skill: 1,
     memo_talent: 1,
     elation: 1,
+    finality: 1,
   },
   minor_traces: Array(10),
   major_traces: {
@@ -43,6 +44,7 @@ export const MaxedCharacterStore: ICharStore = {
     memo_skill: 6,
     memo_talent: 6,
     elation: 10,
+    finality: 10,
   },
   minor_traces: Array(10),
   major_traces: {

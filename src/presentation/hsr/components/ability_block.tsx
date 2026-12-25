@@ -18,6 +18,7 @@ export interface AbilityBlockProps {
     memo_skill?: number
     memo_talent?: number
     elation?: number
+    finality?: number
   }
   onChange: (key: string, value: number) => void
   disabled?: boolean
@@ -192,6 +193,32 @@ export const AbilityBlock = observer(({ char, onChange, upgrade, talents, disabl
               <SelectInput
                 value={char?.talents?.elation?.toString()}
                 onChange={(value) => onChange('elation', parseInt(value))}
+                options={talentLevels}
+                style="w-14"
+                disabled={!charData || disabled}
+              />
+            </div>
+          </div>
+        </>
+      )}
+      {charData?.path === PathType.FINALITY && (
+        <>
+          <div className="flex items-center gap-3">
+            <TalentIcon
+              talent={talents?.summon_skill}
+              element={charData?.element}
+              icon={`SkillIcon_1${charData?.id}_Finality.png`}
+              size="w-9 h-9"
+              upgraded={upgrade?.finality}
+              level={char?.talents?.finality}
+              showUpgrade
+              type={talents?.summon_skill?.trace}
+            />
+            <div>
+              <p className="text-xs text-primary-lighter">E.Skill</p>
+              <SelectInput
+                value={char?.talents?.finality?.toString()}
+                onChange={(value) => onChange('finality', parseInt(value))}
                 options={talentLevels}
                 style="w-14"
                 disabled={!charData || disabled}
