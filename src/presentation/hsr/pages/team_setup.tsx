@@ -232,6 +232,7 @@ export const TeamSetup = observer(() => {
                       talent: 10,
                       ult: 10,
                       elation: 10,
+                      finality: 10,
                     },
                     major_traces: {
                       a2: true,
@@ -265,6 +266,7 @@ export const TeamSetup = observer(() => {
                       talent: findMaxTalentLevel(char?.ascension) || 1,
                       ult: findMaxTalentLevel(char?.ascension) || 1,
                       elation: findMaxTalentLevel(char?.ascension) || 1,
+                      finality: findMaxTalentLevel(char?.ascension) || 1,
                     },
                   })
                 }
