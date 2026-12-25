@@ -66,6 +66,7 @@ export const fromEnka = (rawData: Record<string, any>) => {
         memo_skill: findTalent('301') || 1,
         memo_talent: findTalent('302') || 1,
         elation: findTalent('420') || 1,
+        finality: findTalent('501') || 1,
       },
       major_traces: {
         a2: findTalent('101') || false,
