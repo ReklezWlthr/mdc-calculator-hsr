@@ -212,7 +212,7 @@ const LuochaBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         {
           name: 'Healing On-Hit',
           value: [{ scaling: calcScaling(0.12, 0.0075, talent, 'heal'), multiplier: Stats.ATK }],
-          flat: calcScaling(60, 36, skill, 'flat'),
+          flat: calcScaling(60, 36, talent, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,

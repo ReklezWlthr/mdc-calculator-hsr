@@ -309,7 +309,7 @@ const Sushang = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         base[Stats.P_ATK].push({
           name: 'Ultimate',
           source: 'Self',
-          value: calcScaling(0.18, 0.012, talent, 'curved'),
+          value: calcScaling(0.18, 0.012, ult, 'curved'),
         })
       if (form.sushang_talent)
         base[Stats.P_SPD].push({

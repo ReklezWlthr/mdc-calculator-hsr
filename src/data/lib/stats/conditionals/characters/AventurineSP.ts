@@ -405,7 +405,7 @@ const AventurineSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
         base[Stats.P_SPD].push({
           name: `Ultimate`,
           source: 'Self',
-          value: calcScaling(0.12, 0.018, skill, 'curved'),
+          value: calcScaling(0.12, 0.018, ult, 'curved'),
         })
       }
 

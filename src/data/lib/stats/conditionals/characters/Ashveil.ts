@@ -235,7 +235,7 @@ const Ashveil = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           name: 'Single Target',
           value: [
             {
-              scaling: calcScaling(1, 0.1, skill, 'curved') + (form.bait ? calcScaling(0.5, 0.05, ult, 'curved') : 0),
+              scaling: calcScaling(1, 0.1, skill, 'curved') + (form.bait ? calcScaling(0.5, 0.05, skill, 'curved') : 0),
               multiplier: Stats.ATK,
             },
           ],

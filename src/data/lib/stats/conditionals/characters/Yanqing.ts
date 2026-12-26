@@ -300,7 +300,7 @@ const Yanqing = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           base[Stats.CRIT_DMG].push({
             name: 'Ultimate',
             source: 'Self',
-            value: calcScaling(0.3, 0.02, talent, 'curved'),
+            value: calcScaling(0.3, 0.02, ult, 'curved'),
           })
       }
       if (form.yanqing_tech)

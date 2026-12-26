@@ -213,7 +213,7 @@ const Natasha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         {
           name: 'Healing',
           value: [{ scaling: calcScaling(0.092, 0.00575, ult, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(92, 55.2, skill, 'flat'),
+          flat: calcScaling(92, 55.2, ult, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,

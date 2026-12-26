@@ -336,7 +336,7 @@ const Boothill = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         base.BREAK_DMG.push({
           name: 'Twilight Hunting Ground',
           source: 'Self',
-          value: calcScaling(0.12, 0.008, skill, 'curved'),
+          value: calcScaling(0.12, 0.008, ult, 'curved'),
         })
       }
       if (form.boothill_implant && !_.includes(weakness, Element.PHYSICAL)) {

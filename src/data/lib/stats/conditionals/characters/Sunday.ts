@@ -221,7 +221,7 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
           base[Stats.CRIT_RATE].push({
             name: 'Talent',
             source: 'Self',
-            value: calcScaling(0.1, 0.01, skill, 'curved'),
+            value: calcScaling(0.1, 0.01, talent, 'curved'),
           })
         }
         if (c >= 1) {
@@ -266,7 +266,7 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
           base[Stats.CRIT_RATE].push({
             name: 'Talent',
             source: 'Sunday',
-            value: calcScaling(0.1, 0.01, skill, 'curved'),
+            value: calcScaling(0.1, 0.01, talent, 'curved'),
           })
         }
         if (c >= 1) {
@@ -301,7 +301,7 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
         const value = {
           name: 'Talent',
           source: 'Sunday',
-          value: calcScaling(0.1, 0.01, skill, 'curved') * aForm.sunday_e6,
+          value: calcScaling(0.1, 0.01, talent, 'curved') * aForm.sunday_e6,
         }
         base[Stats.CRIT_RATE].push(value)
         if (base.SUMMON_STATS) base.SUMMON_STATS[Stats.CRIT_RATE].push(value)
@@ -346,15 +346,15 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
     ) => {
       _.forEach(team, (t, i) => {
         if (+form.sunday_ult - 1 === i) {
-          const multiplier = calcScaling(0.12, 0.018, skill, 'curved')
+          const multiplier = calcScaling(0.12, 0.018, ult, 'curved')
           t.CALLBACK.push((x, d, w, all) => {
             const value = {
               name: `The Beatified`,
               source: 'Sunday',
-              value: calcScaling(0.08, 0.004, skill, 'curved') + multiplier * all[index].getValue(Stats.CRIT_DMG),
+              value: calcScaling(0.08, 0.004, ult, 'curved') + multiplier * all[index].getValue(Stats.CRIT_DMG),
               multiplier,
               base: toPercentage(all[index].getValue(Stats.CRIT_DMG)),
-              flat: toPercentage(calcScaling(0.08, 0.004, skill, 'curved')),
+              flat: toPercentage(calcScaling(0.08, 0.004, ult, 'curved')),
             }
             x.X_CRIT_DMG.push(value)
             if (x.SUMMON_STATS) x.SUMMON_STATS.X_CRIT_DMG.push(value)
@@ -375,7 +375,7 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
         base[Stats.CRIT_RATE].push({
           name: 'Talent',
           source: 'Self',
-          value: calcScaling(0.1, 0.01, skill, 'curved') * form.sunday_e6,
+          value: calcScaling(0.1, 0.01, talent, 'curved') * form.sunday_e6,
         })
         base.CALLBACK.push((x) => {
           const cr = x.getValue(Stats.CRIT_RATE)

@@ -319,7 +319,7 @@ const Moze = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
               (s) => {
                 const add = {
                   name: `Prey Additional DMG`,
-                  value: [{ scaling: calcScaling(0.15, 0.015, skill, 'curved'), multiplier: Stats.ATK }],
+                  value: [{ scaling: calcScaling(0.15, 0.015, talent, 'curved'), multiplier: Stats.ATK }],
                   element: Element.LIGHTNING,
                   property: TalentProperty.ADD,
                   type: TalentType.NONE,

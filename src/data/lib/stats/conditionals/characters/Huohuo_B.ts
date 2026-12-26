@@ -248,8 +248,8 @@ const HuohuoBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
       base.TALENT_SCALING = [
         {
           name: 'Turn-Start Healing',
-          value: [{ scaling: calcScaling(0.03, 0.001875, skill, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(30, 18, skill, 'flat'),
+          value: [{ scaling: calcScaling(0.03, 0.001875, talent, 'heal'), multiplier: Stats.HP }],
+          flat: calcScaling(30, 18, talent, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,

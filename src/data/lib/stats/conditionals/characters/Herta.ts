@@ -233,7 +233,7 @@ const Herta = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       base.TALENT_SCALING = [
         {
           name: 'AoE',
-          value: [{ scaling: calcScaling(0.25, 0.015, ult, 'curved'), multiplier: Stats.ATK }],
+          value: [{ scaling: calcScaling(0.25, 0.015, talent, 'curved'), multiplier: Stats.ATK }],
           element: Element.ICE,
           property: TalentProperty.FUA,
           type: TalentType.TALENT,

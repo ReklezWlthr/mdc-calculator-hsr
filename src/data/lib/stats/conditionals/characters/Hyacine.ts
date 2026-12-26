@@ -328,8 +328,8 @@ const Hyacine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       base.ULT_SCALING = [
         {
           name: 'Ally Healing',
-          value: [{ scaling: calcScaling(0.05, 0.00625, skill, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(50, 30, skill, 'flat'),
+          value: [{ scaling: calcScaling(0.05, 0.00625, ult, 'heal'), multiplier: Stats.HP }],
+          flat: calcScaling(50, 30, ult, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.ULT,
@@ -337,8 +337,8 @@ const Hyacine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
         },
         {
           name: 'Little Ica Healing',
-          value: [{ scaling: calcScaling(0.06, 0.0075, skill, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(60, 36, skill, 'flat'),
+          value: [{ scaling: calcScaling(0.06, 0.0075, ult, 'heal'), multiplier: Stats.HP }],
+          flat: calcScaling(60, 36, ult, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.ULT,

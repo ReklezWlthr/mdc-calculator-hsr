@@ -229,7 +229,7 @@ const DMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
         base[Stats.P_ATK].push({
           name: 'Talent',
           source: 'Self',
-          value: calcScaling(0.1, 0.01, ult, 'curved') * form.dmc_talent,
+          value: calcScaling(0.1, 0.01, talent, 'curved') * form.dmc_talent,
         })
         if (a.a4)
           base[Stats.P_DEF].push({

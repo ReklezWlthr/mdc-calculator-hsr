@@ -264,7 +264,7 @@ const Aventurine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
       base.ULT_SCALING = [
         {
           name: 'Single Target',
-          value: [{ scaling: calcScaling(1.62, 0.108, skill, 'curved'), multiplier: Stats.DEF }],
+          value: [{ scaling: calcScaling(1.62, 0.108, ult, 'curved'), multiplier: Stats.DEF }],
           element: Element.IMAGINARY,
           property: TalentProperty.NORMAL,
           type: TalentType.ULT,
@@ -275,7 +275,7 @@ const Aventurine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
       base.TALENT_SCALING = [
         {
           name: `Bounce`,
-          value: [{ scaling: calcScaling(0.125, 0.0125, skill, 'curved'), multiplier: Stats.DEF }],
+          value: [{ scaling: calcScaling(0.125, 0.0125, talent, 'curved'), multiplier: Stats.DEF }],
           element: Element.IMAGINARY,
           property: TalentProperty.FUA,
           type: TalentType.TALENT,
@@ -284,7 +284,7 @@ const Aventurine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         {
           name: 'Max Single Target DMG',
           value: [
-            { scaling: calcScaling(0.125, 0.0125, skill, 'curved'), hits: c >= 4 ? 10 : 7, multiplier: Stats.DEF },
+            { scaling: calcScaling(0.125, 0.0125, talent, 'curved'), hits: c >= 4 ? 10 : 7, multiplier: Stats.DEF },
           ],
           element: Element.IMAGINARY,
           property: TalentProperty.FUA,

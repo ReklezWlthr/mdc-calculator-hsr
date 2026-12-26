@@ -327,7 +327,7 @@ const Dahlia = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
         base.DEF_REDUCTION.push({
           name: 'Wilt',
           source: 'Self',
-          value: calcScaling(0.08, 0.01, skill, 'curved'),
+          value: calcScaling(0.08, 0.01, ult, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.DEF_RED)
       }
@@ -421,7 +421,7 @@ const Dahlia = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
         base.DEF_REDUCTION.push({
           name: 'Wilt',
           source: 'The Dahlia',
-          value: calcScaling(0.08, 0.01, skill, 'curved'),
+          value: calcScaling(0.08, 0.01, ult, 'curved'),
         })
       }
 

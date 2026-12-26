@@ -59,7 +59,7 @@ const Rin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       title: 'Second Magic Experiment',
       content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to all enemies. Then, consumes <span class="text-desc">3</span> <b class="text-indigo-400">Gem Energy</b> to additionally deal <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to one random enemy target. This repeats until <b class="text-indigo-400">Gem Energy</b> is less than <span class="text-desc">3</span> or there are no enemy targets with current HP greater than <span class="text-desc">0</span>. Can repeat up to a maximum of <span class="text-desc">33</span> cycle(s). When used, if the current Skill Points are greater than <span class="text-desc">2</span>, consumes Skill Points down to <span class="text-desc">2</span>, and for each Point consumed, immediately gains <span class="text-desc">2</span> <b class="text-indigo-400">Gem Energy</b>.`,
       value: [{ base: 45, growth: 4.5, style: 'curved' }],
-      level: talent,
+      level: skill,
       tag: AbilityTag.BOUNCE,
       energy: 30,
       image: 'SkillIcon_1508_BP02.png',

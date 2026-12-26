@@ -206,7 +206,7 @@ const Lynx = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
         {
           name: 'Healing',
           value: [{ scaling: calcScaling(0.09, 0.005625, ult, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(90, 54, skill, 'flat'),
+          flat: calcScaling(90, 54, ult, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,
@@ -216,8 +216,8 @@ const Lynx = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
       base.TALENT_SCALING = [
         {
           name: 'Healing Over Time',
-          value: [{ scaling: calcScaling(0.024, 0.0015, ult, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(24, 14.4, skill, 'flat'),
+          value: [{ scaling: calcScaling(0.024, 0.0015, talent, 'heal'), multiplier: Stats.HP }],
+          flat: calcScaling(24, 14.4, talent, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,
@@ -225,8 +225,8 @@ const Lynx = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
         },
         {
           name: 'Survival Response Healing Over Time',
-          value: [{ scaling: calcScaling(0.03, 0.001875, ult, 'heal'), multiplier: Stats.HP }],
-          flat: calcScaling(30, 18, skill, 'flat'),
+          value: [{ scaling: calcScaling(0.03, 0.001875, talent, 'heal'), multiplier: Stats.HP }],
+          flat: calcScaling(30, 18, talent, 'flat'),
           element: TalentProperty.HEAL,
           property: TalentProperty.HEAL,
           type: TalentType.NONE,

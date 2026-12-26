@@ -327,7 +327,7 @@ const SilverWolfBase = (
         base.ATK_REDUCTION.push({
           name: `Bug [ATK]`,
           source: 'Self',
-          value: calcScaling(0.05, 0.005, ult, 'curved'),
+          value: calcScaling(0.05, 0.005, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.ATK_RED)
       }
@@ -335,7 +335,7 @@ const SilverWolfBase = (
         base.DEF_REDUCTION.push({
           name: `Bug [DEF]`,
           source: 'Self',
-          value: calcScaling(0.04, 0.004, ult, 'curved'),
+          value: calcScaling(0.04, 0.004, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.DEF_RED)
       }
@@ -343,7 +343,7 @@ const SilverWolfBase = (
         base.SPD_REDUCTION.push({
           name: `Bug [SPD]`,
           source: 'Self',
-          value: calcScaling(0.03, 0.003, ult, 'curved'),
+          value: calcScaling(0.03, 0.003, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.SPD_RED)
       }
@@ -389,19 +389,19 @@ const SilverWolfBase = (
         base.ATK_REDUCTION.push({
           name: `Bug [ATK]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.05, 0.005, ult, 'curved'),
+          value: calcScaling(0.05, 0.005, talent, 'curved'),
         })
       if (form.def_bug)
         base.DEF_REDUCTION.push({
           name: `Bug [DEF]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.04, 0.004, ult, 'curved'),
+          value: calcScaling(0.04, 0.004, talent, 'curved'),
         })
       if (form.spd_bug)
         base.SPD_REDUCTION.push({
           name: `Bug [SPD]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.03, 0.003, ult, 'curved'),
+          value: calcScaling(0.03, 0.003, talent, 'curved'),
         })
       if (form.sw_c2)
         base.E_RES_RED.push({

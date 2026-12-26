@@ -260,7 +260,7 @@ const Clara = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         base.DMG_REDUCTION.push({
           name: 'Ultimate',
           source: 'Self',
-          value: calcScaling(0.15, 0.01, talent, 'curved'),
+          value: calcScaling(0.15, 0.01, ult, 'curved'),
         })
         base.AGGRO.push({
           name: 'Ultimate',

@@ -258,12 +258,12 @@ const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       globalCallback: CallbackType[],
     ) => {
       globalCallback.push(function P3(_x, _d, _w, all) {
-        const cap = calcScaling(0.18, 0.006, ult, 'curved') * all[index].getAtk()
+        const cap = calcScaling(0.18, 0.006, talent, 'curved') * all[index].getAtk()
         const atk = {
           name: 'Military Merit',
           value: cap,
           base: all[index].getAtk(),
-          multiplier: calcScaling(0.18, 0.006, ult, 'curved'),
+          multiplier: calcScaling(0.18, 0.006, talent, 'curved'),
         }
         const cd = {
           name: 'Peerage',

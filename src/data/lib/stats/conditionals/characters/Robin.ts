@@ -202,7 +202,7 @@ const Robin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       base[Stats.CRIT_DMG].push({
         name: 'Talent',
         source: 'Self',
-        value: calcScaling(0.05, 0.015, skill, 'curved'),
+        value: calcScaling(0.05, 0.015, talent, 'curved'),
       })
       if (form.aria) {
         base[Stats.ALL_DMG].push({
@@ -252,7 +252,7 @@ const Robin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       base[Stats.CRIT_DMG].push({
         name: 'Talent',
         source: 'Robin',
-        value: calcScaling(0.05, 0.015, skill, 'curved'),
+        value: calcScaling(0.05, 0.015, talent, 'curved'),
       })
       if (form.aria) {
         base[Stats.ALL_DMG].push({

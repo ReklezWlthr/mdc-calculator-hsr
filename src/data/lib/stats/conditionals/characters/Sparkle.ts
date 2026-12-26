@@ -203,7 +203,7 @@ const Sparkle = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           value:
             form.red_herring *
             (calcScaling(0.02, 0.002, talent, 'curved') +
-              (form.cipher ? calcScaling(0.036, 0.0024, talent, 'curved') : 0)),
+              (form.cipher ? calcScaling(0.036, 0.0024, ult, 'curved') : 0)),
         })
         addDebuff(debuffs, DebuffTypes.OTHER)
         if (c >= 2)
@@ -272,7 +272,7 @@ const Sparkle = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           value:
             form.red_herring *
             (calcScaling(0.02, 0.002, talent, 'curved') +
-              (form.cipher ? calcScaling(0.036, 0.0024, talent, 'curved') : 0)),
+              (form.cipher ? calcScaling(0.036, 0.0024, ult, 'curved') : 0)),
         })
         if (c >= 2)
           base.DEF_PEN.push({

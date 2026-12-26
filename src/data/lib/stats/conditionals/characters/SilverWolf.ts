@@ -324,7 +324,7 @@ const SilverWolf = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base.ATK_REDUCTION.push({
           name: `Bug [ATK]`,
           source: 'Self',
-          value: calcScaling(0.05, 0.005, ult, 'curved'),
+          value: calcScaling(0.05, 0.005, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.ATK_RED)
       }
@@ -332,7 +332,7 @@ const SilverWolf = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base.DEF_REDUCTION.push({
           name: `Bug [DEF]`,
           source: 'Self',
-          value: calcScaling(0.06, 0.006, ult, 'curved'),
+          value: calcScaling(0.06, 0.006, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.DEF_RED)
       }
@@ -340,7 +340,7 @@ const SilverWolf = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base.SPD_REDUCTION.push({
           name: `Bug [SPD]`,
           source: 'Self',
-          value: calcScaling(0.03, 0.003, ult, 'curved'),
+          value: calcScaling(0.03, 0.003, talent, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.SPD_RED)
       }
@@ -386,19 +386,19 @@ const SilverWolf = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base.ATK_REDUCTION.push({
           name: `Bug [ATK]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.05, 0.005, ult, 'curved'),
+          value: calcScaling(0.05, 0.005, talent, 'curved'),
         })
       if (form.def_bug)
         base.DEF_REDUCTION.push({
           name: `Bug [DEF]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.06, 0.006, ult, 'curved'),
+          value: calcScaling(0.06, 0.006, talent, 'curved'),
         })
       if (form.spd_bug)
         base.SPD_REDUCTION.push({
           name: `Bug [SPD]`,
           source: 'Silver Wolf',
-          value: calcScaling(0.03, 0.003, ult, 'curved'),
+          value: calcScaling(0.03, 0.003, talent, 'curved'),
         })
       if (form.sw_c2)
         base.VULNERABILITY.push({

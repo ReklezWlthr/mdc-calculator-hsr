@@ -277,8 +277,8 @@ const PMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       base.TALENT_SCALING = [
         {
           name: 'AoE Shield',
-          value: [{ scaling: calcScaling(0.04, 0.0025, ult, 'curved') + (c >= 2 ? 0.02 : 0), multiplier: Stats.DEF }],
-          flat: calcScaling(20, 12, ult, 'curved') + (c >= 2 ? 27 : 0),
+          value: [{ scaling: calcScaling(0.04, 0.0025, talent, 'curved') + (c >= 2 ? 0.02 : 0), multiplier: Stats.DEF }],
+          flat: calcScaling(20, 12, talent, 'curved') + (c >= 2 ? 27 : 0),
           element: TalentProperty.SHIELD,
           property: TalentProperty.SHIELD,
           type: TalentType.NONE,

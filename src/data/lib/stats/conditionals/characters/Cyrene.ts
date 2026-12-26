@@ -760,12 +760,12 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       base[Stats.ALL_DMG].push({
         name: `Talent`,
         source: 'Self',
-        value: calcScaling(0.1, 0.01, ult, 'curved'),
+        value: calcScaling(0.1, 0.01, talent, 'curved'),
       })
       base.SUMMON_STATS[Stats.ALL_DMG].push({
         name: `Talent`,
         source: 'Cyrene',
-        value: calcScaling(0.1, 0.01, ult, 'curved'),
+        value: calcScaling(0.1, 0.01, talent, 'curved'),
       })
 
       if (form.cyrene_e6) {
@@ -856,7 +856,7 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                     ...item,
                     chance: undefined,
                     name: `${names?.[item.overrideIndex]}'s ${item.name}`.replace('DMG', 'Detonation'),
-                    multiplier: (item.multiplier || 1) * calcScaling(0.3, 0.06, ult, 'curved'),
+                    multiplier: (item.multiplier || 1) * calcScaling(0.3, 0.06, memo_skill, 'linear'),
                     sum: true,
                     detonate: true,
                   })),
@@ -866,7 +866,7 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                     ...item,
                     chance: undefined,
                     name: `${names?.[item.overrideIndex]}'s ${item.name}`.replace('DMG', 'Detonation'),
-                    multiplier: (item.multiplier || 1) * calcScaling(0.4, 0.08, ult, 'curved'),
+                    multiplier: (item.multiplier || 1) * calcScaling(0.4, 0.08, memo_skill, 'linear'),
                     sum: true,
                     detonate: true,
                   })),
