@@ -1,10 +1,28 @@
 import _ from 'lodash'
 import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { Element, Stats, TalentType } from '@src/domain/constant'
+import { StatsObject } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { sundayText } from './text/Sunday'
 
 const hit = hitsFor(Element.IMAGINARY)
+
+// E6: CRIT Rate above 100% becomes CRIT DMG
+const critOverflow = (source: string) => (x: StatsObject) => {
+  const push = (cr: number) => {
+    if (cr > 1)
+      x[Stats.CRIT_DMG].push({
+        name: 'Eidolon 6',
+        source,
+        value: (cr - 1) * 2,
+        multiplier: 2,
+        base: toPercentage(cr - 1),
+      })
+  }
+  push(x.getValue(Stats.CRIT_RATE))
+  if (x.SUMMON_STATS) push(x.SUMMON_STATS.getValue(Stats.CRIT_RATE))
+  return x
+}
 
 export default defineKit(
   '1313',
@@ -57,80 +75,45 @@ export default defineKit(
     ally: ['sunday_skill', 'sunday_e6'],
     hits: { BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })] },
     buffs: [
-      { stat: Stats.ALL_DMG, name: 'Skill', value: percent(talents.skill), when: (f) => f.sunday_skill },
-      { stat: Stats.CRIT_RATE, name: 'Talent', value: percent(talents.talent), when: (f) => f.sunday_skill && c < 6 },
-      { stat: 'DEF_PEN', name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1 },
+      {
+        stat: Stats.ALL_DMG,
+        name: 'Skill',
+        value: (_f, x) =>
+          percent(talents.skill) + (x.SUMMON || x.SUMMON_STATS?.SUMMON_ID ? percent(talents.skill, 1) : 0),
+        when: (f) => f.sunday_skill,
+        ally: true,
+        late: true,
+      },
+      {
+        stat: Stats.CRIT_RATE,
+        name: 'Talent',
+        value: percent(talents.talent),
+        when: (f) => f.sunday_skill && c < 6,
+        ally: true,
+      },
+      { stat: 'DEF_PEN', name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, ally: true },
+      {
+        stat: Stats.CRIT_RATE,
+        name: 'Talent',
+        value: (f) => percent(talents.talent) * f.sunday_e6,
+        when: (f) => f.sunday_e6,
+        ally: true,
+      },
       { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, team: true },
     ],
-    shared: (base, form, aForm) => {
-      if (aForm.sunday_skill) {
-        base.CALLBACK.push((x) => {
-          x[Stats.ALL_DMG].push({
-            name: 'Skill',
-            source: 'Sunday',
-            value: percent(talents.skill) + (x.SUMMON || x.SUMMON_STATS?.SUMMON_ID ? percent(talents.skill, 1) : 0),
-          })
-          return x
-        })
-        if (c < 6) {
-          base[Stats.CRIT_RATE].push({
-            name: 'Talent',
-            source: 'Sunday',
-            value: percent(talents.talent),
-          })
-        }
-        if (c >= 1) {
-          base.DEF_PEN.push({
-            name: 'Eidolon 1',
-            source: 'Sunday',
-            value: 0.16,
-          })
-          base.SUMMON_DEF_PEN.push({
-            name: 'Eidolon 1',
-            source: 'Sunday',
-            value: 0.24,
-          })
-          if (base.SUMMON_STATS) {
-            base.SUMMON_STATS.DEF_PEN.push({
-              name: 'Eidolon 1',
-              source: 'Sunday',
-              value: 0.4,
-            })
-          }
-        }
+    // what only an ally gets: the extra summon entries, and the E6 overflow
+    shared: (base, _form, aForm) => {
+      if (aForm.sunday_skill && c >= 1) {
+        base.SUMMON_DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.24 })
+        base.SUMMON_STATS?.DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.4 })
       }
-
       if (aForm.sunday_e6) {
-        const value = {
+        base.SUMMON_STATS?.[Stats.CRIT_RATE].push({
           name: 'Talent',
           source: 'Sunday',
           value: percent(talents.talent) * aForm.sunday_e6,
-        }
-        base[Stats.CRIT_RATE].push(value)
-        if (base.SUMMON_STATS) base.SUMMON_STATS[Stats.CRIT_RATE].push(value)
-        base.CALLBACK.push((x) => {
-          const cr = x.getValue(Stats.CRIT_RATE)
-          if (cr > 1)
-            x[Stats.CRIT_DMG].push({
-              name: `Eidolon 6`,
-              source: 'Sunday',
-              value: (cr - 1) * 2,
-              multiplier: 2,
-              base: toPercentage(cr - 1),
-            })
-          if (x.SUMMON_STATS) {
-            const summonCr = x.SUMMON_STATS.getValue(Stats.CRIT_RATE)
-            if (summonCr > 1)
-              x[Stats.CRIT_DMG].push({
-                name: `Eidolon 6`,
-                source: 'Sunday',
-                value: (summonCr - 1) * 2,
-                multiplier: 2,
-                base: toPercentage(summonCr - 1),
-              })
-          }
-          return x
         })
+        base.CALLBACK.push(critOverflow('Sunday'))
       }
     },
     post: (base, form, _battle, team) => {
@@ -161,25 +144,7 @@ export default defineKit(
           }
         }
       })
-      if (form.sunday_e6) {
-        base[Stats.CRIT_RATE].push({
-          name: 'Talent',
-          source: 'Self',
-          value: percent(talents.talent) * form.sunday_e6,
-        })
-        base.CALLBACK.push((x) => {
-          const cr = x.getValue(Stats.CRIT_RATE)
-          if (cr > 1)
-            x[Stats.CRIT_DMG].push({
-              name: `Eidolon 6`,
-              source: 'Self',
-              value: (cr - 1) * 2,
-              multiplier: 2,
-              base: toPercentage(cr - 1),
-            })
-          return x
-        })
-      }
+      if (form.sunday_e6) base.CALLBACK.push(critOverflow('Self'))
     },
-  })
+  }),
 )

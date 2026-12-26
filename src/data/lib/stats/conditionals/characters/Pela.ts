@@ -106,5 +106,5 @@ export default defineKit(
       if (a.a2 && countDebuff(debuffs))
         base[Stats.ALL_DMG].push({ name: 'Ascension 2 Passive', source: 'Self', value: 0.2 })
     },
-  })
+  }),
 )

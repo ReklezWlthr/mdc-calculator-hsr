@@ -30,9 +30,11 @@ export interface KitContext {
 export interface Buff {
   stat: StatsObjectKeysT
   name: string
-  value: number | ((form: Form) => number)
+  value: number | ((form: Form, target: StatsObject) => number)
   when: (form: Form) => unknown
-  team?: boolean // also given to allies
+  team?: boolean // also given to allies, switched by the owner's form
+  ally?: boolean // also given to an ally, switched by that ally's own form
+  late?: boolean // applied in a callback, after every kit has set up the target
   debuff?: DebuffTypes // counted once, by the owner
 }
 
@@ -64,14 +66,16 @@ export const hitsFor =
   })
 
 const applyBuffs = (buffs: Buff[], target: StatsObject, form: Form, source: string, debuffs?: any[]) =>
-  _.forEach(buffs, (b) => {
-    if (!b.when(form)) return
-    target[b.stat as string].push({
-      name: b.name,
-      source,
-      value: typeof b.value === 'function' ? b.value(form) : b.value,
-    })
-    if (b.debuff && debuffs) addDebuff(debuffs, b.debuff)
+  _.forEach(buffs, (buff) => {
+    if (!buff.when(form)) return
+    const push = (x: StatsObject) => {
+      const value = typeof buff.value === 'function' ? buff.value(form, x) : buff.value
+      x[buff.stat as string].push({ name: buff.name, source, value })
+      return x
+    }
+    if (buff.late) target.CALLBACK.push(push)
+    else push(target)
+    if (buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
   })
 
 interface KitSpec {
@@ -95,7 +99,7 @@ export const defineKit =
     name: string,
     upgrades: (c: number) => Partial<ITalentLevel>,
     text: (level: ITalentLevel) => ITalent,
-    logic: (ctx: KitContext) => KitSpec
+    logic: (ctx: KitContext) => KitSpec,
   ) =>
   (c: number, a: Traces, t: ITalentLevel, team: ITeamChar[], exToggled?: boolean) => {
     const upgrade = upgrades(c) as ITalentLevel
@@ -117,7 +121,7 @@ export const defineKit =
         debuffs: any[],
         weakness?: Element[],
         broken?: boolean,
-        globalMod?: GlobalModifiers
+        globalMod?: GlobalModifiers,
       ) => {
         const base = _.cloneDeep(x)
         _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form) : spec.hits))
@@ -133,9 +137,10 @@ export const defineKit =
         debuffs: any[],
         weakness?: Element[],
         broken?: boolean,
-        globalMod?: GlobalModifiers
+        globalMod?: GlobalModifiers,
       ) => {
         applyBuffs(_.filter(spec.buffs, 'team'), base, form, name)
+        applyBuffs(_.filter(spec.buffs, 'ally'), base, aForm, name)
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
         return base
       },
@@ -148,7 +153,7 @@ export const defineKit =
         weakness?: Element[],
         broken?: boolean,
         callbacks?: any[],
-        globalMod?: GlobalModifiers
+        globalMod?: GlobalModifiers,
       ) => {
         spec.post?.(base, form, { debuffs, weakness, broken, globalMod }, all, allForm, callbacks)
         return base
