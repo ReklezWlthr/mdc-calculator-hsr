@@ -235,12 +235,12 @@ const Aglea = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         BASE_DEF: x.BASE_DEF,
         BASE_SPD: 0.35 * x.getSpd(),
         ELEMENT: Element.NONE,
-        BASE_HP: x.BASE_HP * calcScaling(0.44, 0.0275, talent, 'curved'),
+        BASE_HP: x.BASE_HP * calcScaling(0.44, 0.0275, talent, 'heal'),
         [Stats.HP]: [
-          { value: calcScaling(180, 67.5, talent, 'curved'), name: 'Talent', source: 'Self' },
+          { value: calcScaling(180, 67.5, talent, 'heal'), name: 'Talent', source: 'Self' },
           ..._.map(x[Stats.HP], (item) => ({
             ...item,
-            value: item.value * calcScaling(0.44, 0.0275, talent, 'curved'),
+            value: item.value * calcScaling(0.44, 0.0275, talent, 'heal'),
           })),
         ],
         [Stats.P_HP]: x[Stats.P_HP],

@@ -215,7 +215,7 @@ const Sunday = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
         base[Stats.ALL_DMG].push({
           name: 'Skill',
           source: 'Self',
-          value: calcScaling(0.2, 0.02, skill, 'curved'),
+          value: calcScaling(0.15, 0.015, skill, 'curved'),
         })
         if (c < 6) {
           base[Stats.CRIT_RATE].push({

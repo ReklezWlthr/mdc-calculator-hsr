@@ -42,7 +42,7 @@ const Serval = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       value: [
         { base: 70, growth: 7, style: 'curved' },
         { base: 30, growth: 3, style: 'curved' },
-        { base: 40, growth: 4, style: 'curved' },
+        { base: 40, growth: 4, style: 'dot' },
       ],
       level: skill,
       tag: AbilityTag.BLAST,

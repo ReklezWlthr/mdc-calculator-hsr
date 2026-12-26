@@ -39,7 +39,7 @@ const Natasha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       value: [
         { base: 7, growth: 0.4375, style: 'heal' },
         { base: 70, growth: 52, style: 'flat' },
-        { base: 4.8, growth: 0.3, style: 'curved' },
+        { base: 4.8, growth: 0.3, style: 'heal' },
         { base: 48, growth: 28.8, style: 'flat' },
       ],
       level: skill,
@@ -53,7 +53,7 @@ const Natasha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       content: `Heals all allies for {{0}}% of Natasha's Max HP plus {{1}}.`,
       value: [
         { base: 9.2, growth: 0.575, style: 'heal' },
-        { base: 92, growth: 55.2, style: 'heal' },
+        { base: 92, growth: 55.2, style: 'flat' },
       ],
       level: ult,
       tag: AbilityTag.RESTORE,

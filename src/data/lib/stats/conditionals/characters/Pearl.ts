@@ -302,7 +302,7 @@ const Pearl = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
           if (form.banger) {
             base.BASIC_SCALING.push({
               name: 'Certified Banger DMG',
-              value: [{ scaling: calcScaling(0.1, 0.01, basic, 'curved'), multiplier: Stats.ELATION }],
+              value: [{ scaling: calcScaling(0.1, 0.01, basic, 'linear'), multiplier: Stats.ELATION }],
               element: Element.ICE,
               property: TalentProperty.ELATION,
               type: TalentType.BA,
