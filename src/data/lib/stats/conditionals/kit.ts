@@ -37,7 +37,8 @@ export interface KitContext {
 export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot'
 
 interface Targeting {
-  when: (form: Form, target: StatsObject) => unknown
+  // debuffs is only passed to late buffs, once every kit has registered its own
+  when: (form: Form, target: StatsObject, debuffs?: any[]) => unknown
   to?: Recipient // defaults to 'self'
   slot?: string // the form key holding the slot, for to: 'slot'
   late?: boolean // applied in a callback, after every kit has set up the target
@@ -104,7 +105,7 @@ interface Apply {
 const applyBuffs = (buffs: Buff[], { target, form, source, team, index, debuffs }: Apply) =>
   _.forEach(buffs, (buff) => {
     if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
-    if (!buff.when(form, target)) return
+    if (!buff.late && !buff.when(form, target)) return
 
     const push = (x: StatsObject, owner?: StatsObject) => {
       if ('flag' in buff) {
@@ -116,7 +117,10 @@ const applyBuffs = (buffs: Buff[], { target, form, source, team, index, debuffs 
       return x
     }
 
-    if (buff.late) target.CALLBACK.push((x, _debuffs, _weakness, all) => push(x as any, all?.[index] as any))
+    if (buff.late)
+      target.CALLBACK.push((x, active, _weakness, all) =>
+        buff.when(form, x as any, active) ? push(x as any, all?.[index] as any) : x,
+      )
     else push(target)
     if ('debuff' in buff && buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
   })

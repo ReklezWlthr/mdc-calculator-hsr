@@ -76,6 +76,13 @@ export default defineKit(
     },
     buffs: [
       {
+        stat: Stats.ALL_DMG,
+        name: 'Ascension 2 Passive',
+        value: 0.2,
+        when: (_f, _x, debuffs) => a.a2 && countDebuff(debuffs),
+        late: true,
+      },
+      {
         stat: StatsObjectKeys.DEF_REDUCTION,
         name: 'Ultimate',
         value: percent(talents.ult, 1),
@@ -103,9 +110,5 @@ export default defineKit(
         debuff: DebuffTypes.OTHER,
       },
     ],
-    post: (base, _form, { debuffs }) => {
-      if (a.a2 && countDebuff(debuffs))
-        base[Stats.ALL_DMG].push({ name: 'Ascension 2 Passive', source: 'Self', value: 0.2 })
-    },
   }),
 )

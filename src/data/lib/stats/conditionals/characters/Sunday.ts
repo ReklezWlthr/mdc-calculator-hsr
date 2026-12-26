@@ -97,6 +97,28 @@ export default defineKit(
         to: 'ally',
       },
       { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, to: 'team' },
+      {
+        stat: StatsObjectKeys.X_CRIT_DMG,
+        name: 'The Beatified',
+        value: (_f, _x, sunday) => {
+          const flat = percent(talents.ult, 1)
+          const multiplier = percent(talents.ult)
+          const critDmg = sunday.getValue(Stats.CRIT_DMG)
+          return { value: flat + multiplier * critDmg, multiplier, base: toPercentage(critDmg), flat: toPercentage(flat) }
+        },
+        when: () => true,
+        to: 'slot',
+        slot: 'sunday_ult',
+        late: true,
+      },
+      {
+        stat: Stats.ALL_DMG,
+        name: 'Eidolon 2',
+        value: 0.3,
+        when: () => c >= 2,
+        to: 'slot',
+        slot: 'sunday_ult',
+      },
     ],
     // what only an ally gets: the summon DEF PEN entries and the E6 overflow
     shared: (base, _form, aForm) => {
@@ -108,34 +130,7 @@ export default defineKit(
         base.CALLBACK.push(critOverflow('Sunday'))
       }
     },
-    post: (base, form, _battle, team) => {
-      _.forEach(team, (t, i) => {
-        if (+form.sunday_ult - 1 === i) {
-          const multiplier = percent(talents.ult)
-          t.CALLBACK.push((x, d, w, all) => {
-            const value = {
-              name: `The Beatified`,
-              source: 'Sunday',
-              value: percent(talents.ult, 1) + multiplier * all[index].getValue(Stats.CRIT_DMG),
-              multiplier,
-              base: toPercentage(all[index].getValue(Stats.CRIT_DMG)),
-              flat: toPercentage(percent(talents.ult, 1)),
-            }
-            x.X_CRIT_DMG.push(value)
-            if (x.SUMMON_STATS) x.SUMMON_STATS.X_CRIT_DMG.push(value)
-            return x
-          })
-          if (c >= 2) {
-            const value = {
-              name: 'Eidolon 2',
-              source: 'Sunday',
-              value: 0.3,
-            }
-            t[Stats.ALL_DMG].push(value)
-            if (t.SUMMON_STATS) t.SUMMON_STATS[Stats.ALL_DMG].push(value)
-          }
-        }
-      })
+    post: (base, form) => {
       if (form.sunday_e6) base.CALLBACK.push(critOverflow('Self'))
     },
   }),
