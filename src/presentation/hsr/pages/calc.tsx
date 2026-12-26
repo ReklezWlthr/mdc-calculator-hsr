@@ -46,7 +46,10 @@ export const Calculator = observer(({}: {}) => {
   const exEidolon = _.includes(exList, char.cId) && !(settingStore.settings.liveOnly && charData.exBeta)
   const exToggled = settingStore.settings.exEidolon[char.cId]
 
-  const { main, mainComputed, contents, finalStats } = useCalculator({ teamOverride: team })
+  const calculation = useCalculator({ teamOverride: team })
+  const { main, contents, finalStats } = calculation
+  // The damage rows read stats from the store, which is filled one render after the calculation.
+  const mainComputed = computedStats[selected] ? calculation.mainComputed : undefined
 
   const onOpenEnemyModal = useCallback(() => modalStore.openModal(<EnemyModal stats={mainComputed} />), [mainComputed])
   const onOpenDebuffModal = useCallback(() => modalStore.openModal(<DebuffModal />), [])
@@ -331,12 +334,12 @@ export const Calculator = observer(({}: {}) => {
                                   <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
                                 ),
                               )}
+                              {!!_.size(_.filter(mainComputed?.MEMO_TALENT_SCALING, (item) => !!item.break)) &&
+                                _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
+                                  <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
+                                ))}
                             </div>
                           )}
-                          {!!_.size(_.filter(mainComputed?.MEMO_TALENT_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
-                            ))}
                         </div>
                         <SubTotalRow type={TalentType.SERVANT_T} />
                       </div>
