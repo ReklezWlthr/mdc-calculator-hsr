@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -389,7 +390,7 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
       broken: boolean,
     ) => {
       if (a.a6) {
-        base.CALLBACK.push((base, _d, _w, a) => {
+        base.CALLBACK.push(effect({ id: '1004:kit:a2', label: "Welt: ATK and CRIT from EHR", kind: 'threshold' }, (base, _d, _w, a) => {
           const ehr = base.getValue(Stats.EHR)
           if (ehr > 0.4) {
             base[Stats.P_ATK].push({
@@ -456,7 +457,7 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
             base.ULT_SCALING.push(add)
           }
           return base
-        })
+        }))
       }
       return base
     },

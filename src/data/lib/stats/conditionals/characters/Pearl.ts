@@ -17,7 +17,7 @@ import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 
 const Pearl = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -469,7 +469,7 @@ const Pearl = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       globalCallback: CallbackType[],
       globalMod: GlobalModifiers,
     ) => {
-      globalCallback.push(ordered(999, function (_x, _d, _w, all) {
+      globalCallback.push(effect({ id: '1503:kit:def', label: "Pearl: Elation from DEF", kind: 'threshold', weight: 999 }, function (_x, _d, _w, all) {
         const def = all[index].getDef()
         if (def >= 2400 && a.a2) {
           all[index][Stats.ELATION].push({
@@ -510,7 +510,7 @@ const Pearl = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         return all
       }))
 
-      globalCallback.push(ordered(99999, function (_x, _d, _w, all) {
+      globalCallback.push(effect({ id: '1503:kit:heal', label: "Pearl: healing from Elation", kind: 'threshold', weight: 99999 }, function (_x, _d, _w, all) {
         if (a.a2) {
           const elation = all[index].getValue(Stats.ELATION)
 

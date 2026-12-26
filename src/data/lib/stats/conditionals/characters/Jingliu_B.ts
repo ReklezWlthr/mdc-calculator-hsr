@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -367,7 +368,7 @@ const JingliuBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
       broken: boolean
     ) => {
       if (form.spectral_transmigration) {
-        base.CALLBACK.push((x, d, w, all) => {
+        base.CALLBACK.push(effect({ id: '1212:kit:talent', label: "Jingliu: ATK from team HP", kind: 'threshold' }, (x, d, w, all) => {
           const totalHp = _.sumBy(all, (item) => item.getHP()) * 0.04
           const atk = _.min([
             (5.4 + (c >= 4 ? 0.9 : 0)) * totalHp,
@@ -380,7 +381,7 @@ const JingliuBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
           })
 
           return x
-        })
+        }))
       }
       return base
     },

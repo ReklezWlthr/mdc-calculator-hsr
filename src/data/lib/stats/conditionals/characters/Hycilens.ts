@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { ordered, effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -523,7 +523,7 @@ const Hysilens = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
       broken: boolean,
     ) => {
       if (a.a6) {
-        base.CALLBACK.push((x, d, w, all) => {
+        base.CALLBACK.push(effect({ id: '1410:kit:a2', label: "Hysilens: DMG from EHR", kind: 'threshold' }, (x, d, w, all) => {
           const ehr = _.max([0, x.getValue(Stats.EHR) - 0.6])
           const buff = {
             name: 'Ascension 6 Passive',
@@ -538,7 +538,7 @@ const Hysilens = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
             x[Stats.ALL_DMG].push(buff)
           }
           return x
-        })
+        }))
       }
 
       base.CALLBACK.push(ordered(99, function (x, d, w, all) {

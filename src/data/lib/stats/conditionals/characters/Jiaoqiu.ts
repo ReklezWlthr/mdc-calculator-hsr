@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -333,7 +334,7 @@ const Jiaoqiu = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       broken: boolean
     ) => {
       if (a.a4)
-        base.CALLBACK.push((x) => {
+        base.CALLBACK.push(effect({ id: '1218:kit:a2', label: "Jiaoqiu: ATK from EHR", kind: 'threshold' }, (x) => {
           if (x.getValue(Stats.EHR) >= 0.8)
             x[Stats.P_ATK].push({
               name: `Ascension 4 Passive`,
@@ -341,7 +342,7 @@ const Jiaoqiu = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
               value: _.min([_.max([x.getValue(Stats.EHR) - 0.8, 0]) / 0.15, 4]) * 0.6,
             })
           return x
-        })
+        }))
 
       return base
     },

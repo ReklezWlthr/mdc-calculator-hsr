@@ -17,7 +17,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 
 const AventurineSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -506,7 +506,7 @@ const AventurineSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
       globalCallback: CallbackType[],
       globalMod: GlobalModifiers,
     ) => {
-      globalCallback.push(ordered(999, function (_x, _d, _w, all) {
+      globalCallback.push(effect({ id: '1513:kit:a2', label: "Aventurine • Amazing Pure Gold: Elation from SPD", kind: 'threshold', weight: 999 }, function (_x, _d, _w, all) {
         const spd = all[index].getSpd()
         if (spd >= 140 && a.a2) {
           all[index][Stats.ELATION].push({

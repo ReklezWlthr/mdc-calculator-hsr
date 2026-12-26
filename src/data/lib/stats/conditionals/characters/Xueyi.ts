@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -316,14 +317,14 @@ const Xueyi = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       broken: boolean,
     ) => {
       if (a.a2)
-        base.CALLBACK.push((x) => {
+        base.CALLBACK.push(effect({ id: '1214:kit:a2', label: "Xueyi: DMG from Break Effect", kind: 'threshold' }, (x) => {
           x[Stats.ALL_DMG].push({
             name: 'Ascension 2 Passive',
             source: 'Self',
             value: _.min([x.getValue(Stats.BE), 2.4]),
           })
           return x
-        })
+        }))
       return base
     },
   }

@@ -12,7 +12,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
-import { ordered } from '@src/domain/stats'
+import { effect } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '../baseConstant'
 
 type Form = Record<string, any>
@@ -323,6 +323,11 @@ export const defineKit =
       throw new Error(`${name}: only an \`at: 'post'\` buff can be refreshed`)
     if (_.some(spec.buffs, (b) => 'aura' in b && b.aura && b.at !== 'post'))
       throw new Error(`${name}: an aura must be \`at: 'post'\``)
+    // one row per kit for each stage, named after its first buff
+    const listed = (buff: Buff, weight: number) => {
+      const stat = (buff as StatBuff).name
+      return { id: `${id}:kit:${_.snakeCase(stat)}`, label: `${name}: ${stat}`, kind: 'snapshot' as const, weight }
+    }
     const pick = (ids: (string | IContent)[] = []) =>
       ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
 
@@ -397,7 +402,7 @@ export const defineKit =
           const late = _.filter(post, { refresh: true }) as StatBuff[]
           if (late.length)
             callbacks.push(
-              ordered(REFRESH_WEIGHT, (_x, active, weak, team) => {
+              effect(listed(late[0], REFRESH_WEIGHT), (_x, active, weak, team) => {
                 refresh(late, { ...delivery, all: team as any, battle: { ...now, debuffs: active, weakness: weak } })
                 return team
               }),
@@ -405,7 +410,7 @@ export const defineKit =
           const final = _.filter(spec.buffs, { at: 'final' })
           if (final.length)
             callbacks.push(
-              ordered(FINAL_WEIGHT, (_x, active, weak, team) => {
+              effect(listed(final[0], FINAL_WEIGHT), (_x, active, weak, team) => {
                 deliver(final, { ...delivery, all: team as any, battle: { ...now, debuffs: active, weakness: weak } })
                 return team
               }),

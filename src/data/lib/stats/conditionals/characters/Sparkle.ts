@@ -1,4 +1,4 @@
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 import { FINAL_WEIGHT } from '../kit'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
@@ -321,7 +321,7 @@ const Sparkle = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
 
       // Skill CRIT DMG comes after every other bonus, so it counts all of Sparkle's own
       globalCallback.push(
-        ordered(FINAL_WEIGHT, (_x, _d, _w, all) => {
+        effect({ id: '1306:kit:skill', label: "Sparkle: Skill CRIT DMG", kind: 'snapshot', weight: FINAL_WEIGHT }, (_x, _d, _w, all) => {
           const flat = calcScaling(0.27, 0.018, skill, 'curved')
           const critDmg = all[index].getValue(Stats.CRIT_DMG)
           const entry = (source: string) => ({

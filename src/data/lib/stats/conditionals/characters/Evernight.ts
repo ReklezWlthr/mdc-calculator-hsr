@@ -18,7 +18,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 
 const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -84,6 +84,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       ],
       level: memo_skill,
       tag: AbilityTag.ST,
+      image: 'SkillIcon_11413_Servant',
     },
     summon_skill_alt: {
       energy: 10,
@@ -96,6 +97,7 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       ],
       level: memo_skill,
       tag: AbilityTag.AOE,
+      image: 'SkillIcon_11413_Servant02',
     },
     ult: {
       energy: 5,
@@ -602,38 +604,43 @@ const Evernight = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       globalCallback: CallbackType[],
     ) => {
       if (x.SUMMON_STATS) {
-        globalCallback.push(ordered(99, function (b, d, w, all) {
-          const index = _.findIndex(team, (item) => item?.cId === '1413')
+        globalCallback.push(
+          effect(
+            { id: '1413:kit:skill', label: 'Evernight: memosprite CRIT DMG', kind: 'snapshot', weight: 99 },
+            function (b, d, w, all) {
+              const index = _.findIndex(team, (item) => item?.cId === '1413')
 
-          if (form.evernight_skill) {
-            const cyreneIndex = _.findIndex(team, (item) => item?.cId === '1415')
-            const cyreneBoost = allForm[cyreneIndex]?.cyrene_evernight
-            const b = all[index].getValue(Stats.CRIT_DMG) || 0
-            const multiplier =
-              calcScaling(0.12, 0.012, skill, 'curved') +
-              (cyreneBoost ? calcScaling(0.06, 0.012, all[cyreneIndex].CYRENE_SKILL_LEVEL || 1, 'linear') : 0)
-            _.forEach(all, (t) => {
-              if (t.SUMMON_STATS) {
-                t.SUMMON_STATS[Stats.CRIT_DMG].push({
-                  name: `Skill`,
-                  source: 'Evernight',
-                  value: b * multiplier,
-                  multiplier,
-                  base: toPercentage(b),
+              if (form.evernight_skill) {
+                const cyreneIndex = _.findIndex(team, (item) => item?.cId === '1415')
+                const cyreneBoost = allForm[cyreneIndex]?.cyrene_evernight
+                const b = all[index].getValue(Stats.CRIT_DMG) || 0
+                const multiplier =
+                  calcScaling(0.12, 0.012, skill, 'curved') +
+                  (cyreneBoost ? calcScaling(0.06, 0.012, all[cyreneIndex].CYRENE_SKILL_LEVEL || 1, 'linear') : 0)
+                _.forEach(all, (t) => {
+                  if (t.SUMMON_STATS) {
+                    t.SUMMON_STATS[Stats.CRIT_DMG].push({
+                      name: `Skill`,
+                      source: 'Evernight',
+                      value: b * multiplier,
+                      multiplier,
+                      base: toPercentage(b),
+                    })
+                    if (a.a6) {
+                      t.SUMMON_STATS[Stats.CRIT_DMG].push({
+                        name: `Ascension 6 Passive`,
+                        source: 'Evernight',
+                        value: skillCritDmg,
+                      })
+                    }
+                  }
                 })
-                if (a.a6) {
-                  t.SUMMON_STATS[Stats.CRIT_DMG].push({
-                    name: `Ascension 6 Passive`,
-                    source: 'Evernight',
-                    value: skillCritDmg,
-                  })
-                }
               }
-            })
-          }
 
-          return all
-        }))
+              return all
+            },
+          ),
+        )
       }
 
       return x

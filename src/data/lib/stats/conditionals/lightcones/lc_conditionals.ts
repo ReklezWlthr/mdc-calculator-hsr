@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { effect } from '@src/domain/stats'
 import { calcRefinement } from '@src/core/utils/data_format'
 import {
   addDebuff,
@@ -1220,7 +1220,7 @@ export const LCConditionals: IWeaponContent[] = [
     id: '23039',
     scaling: (base, form, r) => {
       if (form['23039']) {
-        base.CALLBACK.push(ordered(99, function (x) {
+        base.CALLBACK.push(effect({ id: `${base.ID}:lc:23039`, label: "Flame of Blood, Blaze My Path", kind: 'threshold', weight: 99 }, function (x) {
           const value = calcRefinement(0.3, 0.05, r) * (x.getHP() / calcRefinement(0.06, 0.005, r) > 500 ? 2 : 1)
           x.SKILL_DMG.push({
             name: 'Passive',
@@ -2375,9 +2375,9 @@ export const LCTeamConditionals: IWeaponContent[] = [
     duration: 2,
     id: '23032',
     excludeSummon: true,
-    scaling: (base, form, r, { debuffs, own }) => {
+    scaling: (base, form, r, { debuffs, own, team, owner }) => {
       if (form['23032']) {
-        base.CALLBACK.push((x, d, _w) => {
+        base.CALLBACK.push(effect({ id: `${team[owner]?.cId}:lc:23032`, label: "Scene Alone Stays True", kind: 'threshold' }, (x, d, _w) => {
           x.VULNERABILITY.push({
             name: 'Woefree',
             source: 'Scene Alone Stays True',
@@ -2391,7 +2391,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
             })
           }
           return x
-        })
+        }))
         if (base.NAME === own?.NAME) addDebuff(debuffs, DebuffTypes.OTHER)
       }
       return base

@@ -18,7 +18,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 
 const RobinSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -495,7 +495,7 @@ const RobinSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       globalCallback: CallbackType[],
     ) => {
       if (x.SUMMON_STATS) {
-        globalCallback.push(ordered(9999, function (_x, _d, _w, all) {
+        globalCallback.push(effect({ id: '1512:kit:vibes', label: "Robin • Summeretto: ATK buff", kind: 'snapshot', weight: 9999 }, function (_x, _d, _w, all) {
           const atk = all[index].getAtk()
           const hp = all[index].getHP()
           _.forEach(all, (t, i) => {

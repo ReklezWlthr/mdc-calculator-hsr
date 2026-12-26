@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -352,7 +353,7 @@ const Gallagher = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       broken: boolean,
     ) => {
       if (a.a2)
-        base.CALLBACK.push((x) => {
+        base.CALLBACK.push(effect({ id: '1301:kit:a2', label: "Gallagher: Outgoing Healing from Break Effect", kind: 'threshold' }, (x) => {
           x[Stats.HEAL].push({
             name: `Ascension 2 Passive`,
             source: 'Self',
@@ -361,7 +362,7 @@ const Gallagher = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
             multiplier: 0.5,
           })
           return x
-        })
+        }))
 
       return base
     },

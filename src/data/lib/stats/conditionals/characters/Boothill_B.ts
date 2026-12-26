@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { add, chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -343,7 +344,7 @@ const BoothillBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
       broken: boolean,
     ) => {
       if (a.a2)
-        base.CALLBACK.push((x) => {
+        base.CALLBACK.push(effect({ id: '1315:kit:a2', label: "Boothill: CRIT from Break Effect", kind: 'threshold' }, (x) => {
           x[Stats.CRIT_RATE].push({
             name: 'Ascension 2 Passive',
             source: 'Self',
@@ -356,7 +357,7 @@ const BoothillBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
           })
 
           return x
-        })
+        }))
       return base
     },
   }

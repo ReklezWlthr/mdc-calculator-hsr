@@ -18,7 +18,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 import { ElementColor } from '@src/domain/constant'
 
 const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -839,7 +839,7 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       globalMod: GlobalModifiers,
     ) => {
       if (x.SUMMON_STATS) {
-        globalCallback.push(ordered(99, function (_b, _d, _w, all) {
+        globalCallback.push(effect({ id: '1415:kit:ode', label: "Cyrene: Odes", kind: 'snapshot', weight: 99 }, function (_b, _d, _w, all) {
           if (form.cyrene_skill) {
             const cyrene = all[index]
             _.forEach(all, (t, i) => {

@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain, multiply } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -362,7 +363,7 @@ const BlackSwanBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, 
       broken: boolean
     ) => {
       if (a.a6)
-        base.CALLBACK.push((base) => {
+        base.CALLBACK.push(effect({ id: '1307:kit:a6', label: "Black Swan: DMG from EHR", kind: 'threshold' }, (base) => {
           base[Stats.ALL_DMG].push({
             name: 'Ascension 6 Passive',
             source: 'Self',
@@ -371,7 +372,7 @@ const BlackSwanBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, 
             multiplier: 0.6,
           })
           return base
-        })
+        }))
 
       if (c >= 1) {
         const wind =

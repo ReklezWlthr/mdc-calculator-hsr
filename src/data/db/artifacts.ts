@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { ordered, effect } from '@src/domain/stats'
 import { IArtifact, Stats, PathType, Element, TalentProperty } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject } from '../lib/stats/baseConstant'
@@ -456,7 +456,7 @@ export const RelicSets: IArtifact[] = [
     bonus: [{ stat: Stats.BE, value: 0.16 }],
     bonusAdd: [],
     add: (base) => {
-      base.CALLBACK.push((x: StatsObject) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:119`, label: "Iron Cavalry Against the Scourge", kind: 'threshold' }, (x: StatsObject) => {
         if (x.getValue(Stats.BE) >= 2.5)
           x.SUPER_BREAK_DEF_PEN.push({
             name: '4-Piece',
@@ -470,7 +470,7 @@ export const RelicSets: IArtifact[] = [
             value: 0.1,
           })
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -945,7 +945,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_DEF, value: 0.15 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x: StatsObject) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:304`, label: "Belobog of the Architects", kind: 'threshold' }, (x: StatsObject) => {
         if (x.getValue(Stats.EHR) >= 0.5)
           x[Stats.P_DEF] = _.map(x[Stats.P_DEF], (item) =>
             item.source === 'Belobog of the Architects'
@@ -956,7 +956,7 @@ export const PlanarSets: IArtifact[] = [
               : item,
           )
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -982,7 +982,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.CRIT_RATE, value: 0.08 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:306`, label: "Inert Salsotto", kind: 'threshold' }, (x) => {
         if (x.getValue(Stats.CRIT_RATE) >= 0.5) {
           x.FUA_DMG.push({
             name: '2-Piece',
@@ -996,7 +996,7 @@ export const PlanarSets: IArtifact[] = [
           })
         }
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1045,7 +1045,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.CRIT_RATE, value: 0.08 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:309`, label: "Rutilant Arena", kind: 'threshold' }, (x) => {
         if (x.getValue(Stats.CRIT_RATE) >= 0.7) {
           x.BASIC_DMG.push({
             name: '2-Piece',
@@ -1059,7 +1059,7 @@ export const PlanarSets: IArtifact[] = [
           })
         }
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1074,7 +1074,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.E_RES, value: 0.1 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x: StatsObject, _d, _w, all) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:310`, label: "Broken Keel", kind: 'threshold' }, (x: StatsObject, _d, _w, all) => {
         if (x.getValue(Stats.E_RES) >= 0.3)
           _.forEach(all, (item) => {
             item[Stats.CRIT_DMG].push({
@@ -1084,7 +1084,7 @@ export const PlanarSets: IArtifact[] = [
             })
           })
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1099,7 +1099,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_ATK, value: 0.12 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:311`, label: "Firmament Frontline: Glamoth", kind: 'threshold' }, (x) => {
         if (x.getSpd() >= 135)
           x[Stats.ALL_DMG].push({
             name: '2-Piece',
@@ -1107,7 +1107,7 @@ export const PlanarSets: IArtifact[] = [
             value: x.getSpd() >= 160 ? 0.18 : 0.12,
           })
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1242,7 +1242,7 @@ export const PlanarSets: IArtifact[] = [
       `Increases the wearer's Max HP by <span class="text-desc">12%</span>. When the wearer's Max HP is <span class="text-desc">5,000</span> or higher, increases the wearer's and their memosprite's CRIT DMG by <span class="text-desc">28%</span>.`,
     ],
     half: (base, all) => {
-      base.CALLBACK.push(ordered(999, function (x) {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:319`, label: "Bone Collection's Serene Demesne", kind: 'threshold', weight: 999 }, function (x) {
         if (x.getHP() > 5000) {
           base[Stats.CRIT_DMG].push({
             name: '2-Piece',
@@ -1274,7 +1274,7 @@ export const PlanarSets: IArtifact[] = [
       `Increases the wearer's SPD by <span class="text-desc">6%</span>. When the wearer's SPD is <span class="text-desc">130/180</span> or higher, the wearer and their memosprite's Outgoing Healing increases by <span class="text-desc">12%/20%</span>.`,
     ],
     half: (base) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:320`, label: "Giant Tree of Rapt Brooding", kind: 'threshold' }, (x) => {
         if (x.getSpd() >= 130) {
           x[Stats.HEAL].push({
             name: '2-Piece',
@@ -1290,7 +1290,7 @@ export const PlanarSets: IArtifact[] = [
           }
         }
         return x
-      })
+      }))
       return base
     },
     beta: false,
@@ -1315,14 +1315,14 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_ATK, value: 0.12 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:322`, label: "Revelry by the Sea", kind: 'threshold' }, (x) => {
         x.DOT_DMG.push({
           name: '2-Piece',
           source: 'Revelry by the Sea',
           value: x.getAtk() >= 3600 ? 0.24 : x.getAtk() >= 2400 ? 0.12 : 0,
         })
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1451,7 +1451,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_SPD, value: 0.06 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x: StatsObject, _d, _w, all) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:330`, label: "Subspace ASC Center", kind: 'threshold' }, (x: StatsObject, _d, _w, all) => {
         if (x.getSpd() >= 145) {
           _.forEach(all, (item) => {
             item[Stats.BE].push({
@@ -1463,7 +1463,7 @@ export const PlanarSets: IArtifact[] = [
         }
 
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1479,7 +1479,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.BE, value: 0.4 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x: StatsObject, _d, _w, _a) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:331`, label: "Test Planar Ornament 1", kind: 'threshold' }, (x: StatsObject, _d, _w, _a) => {
         if (x.getValue(Stats.BE) >= 1) {
           x[Stats.CRIT_RATE].push({
             name: `Test Planar Ornament 1`,
@@ -1489,7 +1489,7 @@ export const PlanarSets: IArtifact[] = [
         }
 
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1505,7 +1505,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_ATK, value: 0.12 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push((x: StatsObject, _d, _w, _a) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:332`, label: "Test Planar Ornament 2", kind: 'threshold' }, (x: StatsObject, _d, _w, _a) => {
         if (x.getAtk() >= 2000) {
           x.CONTRA_TIME_CD.push({
             name: `Test Planar Ornament 2`,
@@ -1515,7 +1515,7 @@ export const PlanarSets: IArtifact[] = [
         }
 
         return x
-      })
+      }))
       return base
     },
     desc: [

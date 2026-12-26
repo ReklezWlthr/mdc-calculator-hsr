@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject, StatsObjectKeys } from '../../baseConstant'
@@ -421,7 +422,7 @@ const Aglea = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       broken: boolean,
     ) => {
       if (form.supreme_stance && a.a2)
-        base.CALLBACK.push(function (x) {
+        base.CALLBACK.push(effect({ id: '1402:kit:supreme_stance', label: "Aglaea: ATK from SPD", kind: 'threshold' }, function (x) {
           if (x.SUMMON_STATS) {
             const summonSpd = x.SUMMON_STATS.getSpd()
             x.X_ATK.push({
@@ -443,7 +444,7 @@ const Aglea = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
           }
 
           return x
-        })
+        }))
       if (form.supreme_stance && c >= 6)
         base.CALLBACK.push(function (x) {
           if (x.SUMMON_STATS) {

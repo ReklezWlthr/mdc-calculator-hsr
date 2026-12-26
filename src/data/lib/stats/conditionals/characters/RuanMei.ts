@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -319,7 +320,7 @@ const RuanMei = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
     ) => {
       if (form.overtone) {
         _.forEach(team, (t, i) => {
-          t.CALLBACK.push((x) => {
+          t.CALLBACK.push(effect({ id: '1303:kit:a6', label: "Ruan Mei: Skill DMG from Break Effect", kind: 'aura' }, (x) => {
             const buff = {
               name: 'Skill',
               source: i === index ? 'Self' : 'Ruan Mei',
@@ -336,7 +337,7 @@ const RuanMei = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
             }
 
             return x
-          })
+          }))
           t.BREAK_EFF.push({
             name: 'Skill',
             source: i === index ? 'Self' : 'Ruan Mei',

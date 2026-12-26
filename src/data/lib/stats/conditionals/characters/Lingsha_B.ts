@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -407,7 +408,7 @@ const LingshaBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
       broken: boolean,
     ) => {
       if (a.a2) {
-        base.CALLBACK.push((x) => {
+        base.CALLBACK.push(effect({ id: '1222:kit:a2', label: "Lingsha: ATK and Healing from Break Effect", kind: 'threshold' }, (x) => {
           x[Stats.HEAL].push({
             name: `Ascension 2 Passive`,
             source: 'Self',
@@ -421,7 +422,7 @@ const LingshaBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
             value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
           })
           return x
-        })
+        }))
       }
 
       return base

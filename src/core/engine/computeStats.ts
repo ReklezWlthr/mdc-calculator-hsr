@@ -11,7 +11,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
-import { CallbackType, compareWeight } from '@src/domain/stats'
+import { CallbackType } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
 import {
   calculateAllyRelic,
@@ -19,6 +19,7 @@ import {
   calculateTeamRelic,
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
+import { buildQueue, EffectSummary, listEffects, runQueue } from './effectQueue'
 import { getSetCount } from '../utils/data_format'
 import { addDebuff, findArtifactSet, findCharacter } from '../utils/finder'
 
@@ -55,6 +56,7 @@ export interface ComputeTeamStatsResult {
   finalStats: StatsObject[]
   debuffs: { type: DebuffTypes; count: number }[]
   elationSpd: number[]
+  effects: EffectSummary[] // conversions and thresholds, in the order they ran
 }
 
 type DebuffEntry = { type: DebuffTypes; count: number }
@@ -343,37 +345,6 @@ const applyRelicSetCallbacks = (
   })
 }
 
-const runFinalCallbacks = (
-  stats: StatsObject[],
-  debuffs: DebuffEntry[],
-  weakness: Element[],
-  globalCallback: CallbackType[],
-  globalMod: GlobalModifiers,
-) => {
-  const perChar = _.map(stats, (base) => {
-    let x = base
-    const cbs = [...base.CALLBACK].sort(compareWeight)
-    _.forEach(cbs, (cb) => {
-      if (cb) x = cb(x, debuffs, weakness, stats, true, globalMod)
-    })
-    if (base.SUMMON_STATS) {
-      const mcbs = [...base.SUMMON_STATS.CALLBACK].sort(compareWeight)
-      _.forEach(mcbs, (cb) => {
-        if (cb) x.SUMMON_STATS = cb(x.SUMMON_STATS, debuffs, weakness, stats, true, globalMod)
-      })
-    }
-    return x
-  })
-
-  let cleaned = perChar
-  const sortedGlobal = [...globalCallback].sort(compareWeight)
-  _.forEach(sortedGlobal, (cb) => {
-    if (cb) cleaned = cb(null, debuffs, weakness, cleaned, true, globalMod)
-  })
-
-  return _.map(cleaned, (item) => ({ ...item, WEAKNESS: weakness }))
-}
-
 export const computeTeamStats = ({
   team,
   artifacts,
@@ -430,7 +401,11 @@ export const computeTeamStats = ({
   // 7. Relic set callbacks
   const s7 = applyRelicSetCallbacks(s6, team, artifacts)
   // 8. Final per-character & global callbacks
-  const finalStats = runFinalCallbacks(s7, debuffs, weakness, globalCallback, effectiveGlobalMod)
+  const queue = buildQueue(s7, globalCallback)
+  const finalStats = _.map(runQueue(queue, s7, debuffs, weakness, effectiveGlobalMod), (item) => ({
+    ...item,
+    WEAKNESS: weakness,
+  }))
 
   const elationSpd = _.sortBy(
     _.map(
@@ -440,6 +415,7 @@ export const computeTeamStats = ({
   ).reverse()
 
   return {
+    effects: listEffects(queue),
     finalStats,
     debuffs,
     elationSpd,

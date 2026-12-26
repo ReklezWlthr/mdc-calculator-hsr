@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import _ from 'lodash'
 import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { Element, Stats, TalentType } from '@src/domain/constant'
@@ -138,11 +139,22 @@ export default defineKit(
         base.SUMMON_STATS?.DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.4 })
       }
       if (aForm.sunday_e6) {
-        base.CALLBACK.push(critOverflow('Sunday'))
+        base.CALLBACK.push(
+          effect(
+            { id: '1313:kit:e6', label: 'Sunday: E6 CRIT DMG from CRIT Rate', kind: 'threshold' },
+            critOverflow('Sunday'),
+          ),
+        )
       }
     },
     post: (base, form) => {
-      if (form.sunday_e6) base.CALLBACK.push(critOverflow('Self'))
+      if (form.sunday_e6)
+        base.CALLBACK.push(
+          effect(
+            { id: '1313:kit:e6', label: 'Sunday: E6 CRIT DMG from CRIT Rate', kind: 'threshold' },
+            critOverflow('Self'),
+          ),
+        )
     },
   }),
 )

@@ -17,7 +17,7 @@ import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType, ordered } from '@src/domain/stats'
+import { CallbackType, effect } from '@src/domain/stats'
 
 const Aha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -433,7 +433,7 @@ const Aha = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
         },
       ]
 
-      globalCallback.push(ordered(999, function (_x, _d, _w, all) {
+      globalCallback.push(effect({ id: '1511:kit:a6', label: "Aha: Elation from SPD", kind: 'threshold', weight: 999 }, function (_x, _d, _w, all) {
         const spd = all[index].getSpd()
         if (spd >= 125 && a.a6) {
           all[index][Stats.ELATION].push({

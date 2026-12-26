@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { effect } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject, StatsObjectKeys } from '../../baseConstant'
@@ -364,7 +364,7 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       weakness: Element[],
       broken: boolean,
     ) => {
-      x.CALLBACK.push(ordered(99, function (base, b, w, all) {
+      x.CALLBACK.push(effect({ id: '8007:kit:mem_cd', label: "Trailblazer (Remembrance): Mem's CRIT DMG", kind: 'aura', weight: 99 }, function (base, b, w, all) {
         const index = _.findIndex(team, (item) => item.cId === '8007')
 
         if (base.SUMMON_STATS) {

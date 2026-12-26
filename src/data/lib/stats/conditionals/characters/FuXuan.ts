@@ -1,3 +1,4 @@
+import { effect } from '@src/domain/stats'
 import { findCharacter, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -233,7 +234,7 @@ const FuXuan = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
           source: 'Fu Xuan',
           value: calcScaling(0.06, 0.006, skill, 'curved'),
         })
-        base.CALLBACK.push((x, d, w, all) => {
+        base.CALLBACK.push(effect({ id: '1208:kit:skill_hp', label: "Fu Xuan: Max HP buff", kind: 'aura' }, (x, d, w, all) => {
           x.X_HP.push({
             name: `Skill`,
             source: 'Fu Xuan',
@@ -242,7 +243,7 @@ const FuXuan = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
             multiplier: calcScaling(0.03, 0.003, skill, 'curved'),
           })
           return x
-        })
+        }))
         if (c >= 1)
           base[Stats.CRIT_DMG].push({
             name: `Eidolon 6`,

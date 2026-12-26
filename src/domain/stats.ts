@@ -268,7 +268,19 @@ export type CallbackType = ((
   all: BaseStatsType[],
   battle: boolean,
   globalMod: GlobalModifiers,
-) => any) & { weight?: number }
+) => any) & { weight?: number } & Partial<EffectMeta>
+
+/**
+ * Describes a conversion or threshold, the entries a user will be able to reorder.
+ * See docs/specs/2026-12-26-buff-order-design.md.
+ */
+export interface EffectMeta {
+  id: string // <owner character ID>:<kit, relic or lc>:<key>, stable across recalculation
+  label: string
+  kind: 'snapshot' | 'aura' | 'threshold'
+}
+
+export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)
 
 /**
  * Callbacks run from the lowest weight to the highest, unweighted ones at 0.

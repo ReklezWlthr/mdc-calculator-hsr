@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { effect } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -309,7 +309,7 @@ const Tribbie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       weakness: Element[],
       broken: boolean,
     ) => {
-      _.last(team).CALLBACK.push(ordered(99, function (x, _d, _w, all) {
+      _.last(team).CALLBACK.push(effect({ id: '1403:kit:a4', label: "Tribbie: Max HP from team HP", kind: 'threshold', weight: 99 }, function (x, _d, _w, all) {
         if (form.tribbie_ult && a.a4) {
           all[index].X_HP.push({
             name: 'Ascension 4 Passive',

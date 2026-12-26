@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { ordered, effect } from '@src/domain/stats'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObject } from '../../baseConstant'
 import _ from 'lodash'
@@ -177,14 +177,14 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `Destiny's Threads Forewoven`,
         value: calcRefinement(0.12, 0.02, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:21039`, label: "Destiny's Threads Forewoven", kind: 'threshold' }, (x) => {
         x[Stats.ALL_DMG].push({
           name: 'Passive',
           source: `Destiny's Threads Forewoven`,
           value: _.min([x.getDef() * calcRefinement(0.008, 0.001, r), calcRefinement(0.32, 0.04, r)]),
         })
         return x
-      })
+      }))
       return base
     },
   },
@@ -298,7 +298,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
   {
     id: '21041',
     scaling: (base, r) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:21041`, label: "It's Showtime", kind: 'threshold' }, (x) => {
         if (x.getValue(Stats.EHR) >= 0.8)
           x[Stats.P_ATK].push({
             name: 'Passive',
@@ -306,7 +306,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             value: calcRefinement(0.2, 0.04, r),
           })
         return x
-      })
+      }))
       return base
     },
   },
@@ -388,14 +388,14 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Perfect Timing',
         value: calcRefinement(0.16, 0.04, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:21014`, label: "Perfect Timing", kind: 'threshold' }, (x) => {
         x[Stats.HEAL].push({
           name: 'Passive',
           source: 'Perfect Timing',
           value: _.min([x.getValue(Stats.E_RES) * calcRefinement(0.33, 0.03, r), calcRefinement(0.15, 0.03, r)]),
         })
         return x
-      })
+      }))
       return base
     },
   },
@@ -796,7 +796,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'In the Night',
         value: calcRefinement(0.18, 0.03, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:23001`, label: "In the Night", kind: 'threshold' }, (x) => {
         const stack = _.min([_.max([x.getSpd() - 100, 0]) / 10, 6])
         if (stack) {
           x.BASIC_DMG.push({
@@ -816,7 +816,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           })
         }
         return x
-      })
+      }))
       return base
     },
   },
@@ -965,7 +965,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Sailing Towards A Second Life',
         value: calcRefinement(0.2, 0.03, r),
       })
-      base.CALLBACK.push((x, _d, _w, _a, battle) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:23027`, label: "Sailing Towards A Second Life", kind: 'threshold' }, (x, _d, _w, _a, battle) => {
         if (battle && x.getValue(Stats.BE) >= 1.5)
           x[Stats.P_SPD].push({
             name: 'Passive',
@@ -973,7 +973,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             value: calcRefinement(0.12, 0.02, r),
           })
         return x
-      })
+      }))
       return base
     },
   },
@@ -1102,7 +1102,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Yet Hope Is Priceless',
         value: calcRefinement(0.16, 0.03, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:lc:23028`, label: "Yet Hope Is Priceless", kind: 'threshold' }, (x) => {
         const exceed = _.min([_.max([0, x.getValue(Stats.CRIT_DMG) - 1.2]) / 0.2, 4])
         if (exceed)
           x.FUA_DMG.push({
@@ -1111,7 +1111,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             value: calcRefinement(0.12, 0.02, r) * exceed,
           })
         return x
-      })
+      }))
       return base
     },
   },

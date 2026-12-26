@@ -133,6 +133,20 @@ A bonus that stays on its owner is a threshold, not a conversion.
 | Read numbers with `percent(talents.x, i)` for percentages and `flat(talents.x, i)` for heals and shields | Level and curve then cannot disagree with the description |
 | `source` is set by the helper: `Self` for the owner, the kit name for others | Do not set it by hand |
 
+## Conversions and thresholds in hand-written code
+
+A callback that reads a calculated stat and grants something is registered with `effect()` from `src/domain/stats.ts`, so it can be listed and later reordered:
+
+```ts
+base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'threshold' }, (x) => x))
+```
+
+| Field | Rule |
+|---|---|
+| `id` | `<owner character ID>:<kit, relic or lc>:<key>`. Stored with the user's order, so never change it. Team and ally effects use the giver's ID |
+| `kind` | `snapshot`, `aura` or `threshold` |
+| `weight` | Optional, replaces `ordered()` |
+
 ## Damage rows
 
 `hits` maps a scaling key to rows. It is an object, or `(form, battle) => object` when a row depends on a toggle or the battle state. Write a conditional row inside the list, as `...(c >= 2 ? [row] : [])`, rather than pushing it from `self`.
@@ -189,7 +203,7 @@ node scripts/kit-compare/rows.js <Name> [<Name> ...]              # plain rows i
 node scripts/kit-compare/compare.js <ref-before-conversion> <Name> [<Name> ...]
 ```
 
-The baseline can be a git ref or a directory holding `src/`. The comparison runs 400 random teams per kit through `computeTeamStats` with random Eidolons, traces, talent levels, toggles, weaknesses, global modifiers and empty slots. It lists toggles that never changed a result, which means they were not tested. It ignores the order of tooltip entries. It does not cover light cones, relics or custom stats.
+The baseline can be a git ref or a directory holding `src/`. The comparison runs 400 random teams per kit through `computeTeamStats` with random Eidolons, traces, talent levels, toggles, weaknesses, global modifiers and empty slots. It lists toggles that never changed a result, which means they were not tested. It ignores the order of tooltip entries. Add `--gear` to include random relic sets and light cones; without it they are left out. Custom stats are never covered.
 
 ## Tracking suspected bugs
 
@@ -220,5 +234,6 @@ There is no old version to compare against, so check each item by hand.
 - [ ] Each ability, trace and Eidolon effect has a row, a buff or a hatch.
 - [ ] `to` and `at` match the in-game wording and timing.
 - [ ] Each conversion is marked snapshot or aura by its wording.
+- [ ] Each hand-written conversion or threshold is registered with `effect()`.
 - [ ] `npx tsc --noEmit -p .` passes.
 - [ ] Values checked in the app at E0 and E6.
