@@ -27,13 +27,20 @@ export interface KitContext {
   exToggled?: boolean
 }
 
+/**
+ * self: the owner, switched by the owner's form
+ * team: the owner and all allies, switched by the owner's form
+ * others: allies only, switched by the owner's form
+ * ally: the owner or an ally, each switched by their own form
+ */
+export type Recipient = 'self' | 'team' | 'others' | 'ally'
+
 export interface Buff {
   stat: StatsObjectKeysT
   name: string
   value: number | ((form: Form, target: StatsObject) => number)
-  when: (form: Form) => unknown
-  team?: boolean // also given to allies, switched by the owner's form
-  ally?: boolean // also given to an ally, switched by that ally's own form
+  when: (form: Form, target: StatsObject) => unknown
+  to?: Recipient // defaults to 'self'
   late?: boolean // applied in a callback, after every kit has set up the target
   debuff?: DebuffTypes // counted once, by the owner
 }
@@ -65,9 +72,11 @@ export const hitsFor =
     ...extra,
   })
 
+const buffsFor = (buffs: Buff[], ...to: Recipient[]) => _.filter(buffs, (b) => _.includes(to, b.to || 'self'))
+
 const applyBuffs = (buffs: Buff[], target: StatsObject, form: Form, source: string, debuffs?: any[]) =>
   _.forEach(buffs, (buff) => {
-    if (!buff.when(form)) return
+    if (!buff.when(form, target)) return
     const push = (x: StatsObject) => {
       const value = typeof buff.value === 'function' ? buff.value(form, x) : buff.value
       x[buff.stat as string].push({ name: buff.name, source, value })
@@ -125,7 +134,7 @@ export const defineKit =
       ) => {
         const base = _.cloneDeep(x)
         _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form) : spec.hits))
-        applyBuffs(spec.buffs, base, form, 'Self', debuffs)
+        applyBuffs(buffsFor(spec.buffs, 'self', 'team', 'ally'), base, form, 'Self', debuffs)
         spec.self?.(base, form, { debuffs, weakness, broken, globalMod })
         return base
       },
@@ -139,8 +148,8 @@ export const defineKit =
         broken?: boolean,
         globalMod?: GlobalModifiers,
       ) => {
-        applyBuffs(_.filter(spec.buffs, 'team'), base, form, name)
-        applyBuffs(_.filter(spec.buffs, 'ally'), base, aForm, name)
+        applyBuffs(buffsFor(spec.buffs, 'team', 'others'), base, form, name)
+        applyBuffs(buffsFor(spec.buffs, 'ally'), base, aForm, name)
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
         return base
       },

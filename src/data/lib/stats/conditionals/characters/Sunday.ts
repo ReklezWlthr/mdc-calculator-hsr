@@ -78,7 +78,7 @@ export default defineKit(
         value: (_f, x) =>
           percent(talents.skill) + (x.SUMMON || x.SUMMON_STATS?.SUMMON_ID ? percent(talents.skill, 1) : 0),
         when: (f) => f.sunday_skill,
-        ally: true,
+        to: 'ally',
         late: true,
       },
       {
@@ -86,17 +86,17 @@ export default defineKit(
         name: 'Talent',
         value: percent(talents.talent),
         when: (f) => f.sunday_skill && c < 6,
-        ally: true,
+        to: 'ally',
       },
-      { stat: 'DEF_PEN', name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, ally: true },
+      { stat: 'DEF_PEN', name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, to: 'ally' },
       {
         stat: Stats.CRIT_RATE,
         name: 'Talent',
         value: (f) => percent(talents.talent) * f.sunday_e6,
         when: (f) => f.sunday_e6,
-        ally: true,
+        to: 'ally',
       },
-      { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, team: true },
+      { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, to: 'team' },
     ],
     // what only an ally gets: the summon DEF PEN entries and the E6 overflow
     shared: (base, _form, aForm) => {
