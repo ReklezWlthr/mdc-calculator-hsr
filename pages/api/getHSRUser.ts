@@ -8,7 +8,7 @@ export default async function getAccountData(req: NextApiRequest, res: NextApiRe
 
   if (!response.ok) {
     console.error(response)
-    res.status(response.status).json(await response.json())
+    return res.status(response.status).json(await response.json())
   }
 
   const json = (await response.json()) as Record<string, any>
