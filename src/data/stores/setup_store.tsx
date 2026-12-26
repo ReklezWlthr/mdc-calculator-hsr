@@ -217,7 +217,8 @@ export class SetupStore {
         }
       }
     }
-    this.forms = [...this.forms]
+    // useCalculator watches forms[i] and custom[i], so each changed setup needs a new array.
+    this.forms = _.map(this.forms, (form, i) => (form && (sync || i === setupIndex) ? [...form] : form))
   }
 
   setTotal = (key: TalentType, index: number, name: string, value: number) => {
@@ -329,6 +330,7 @@ export class SetupStore {
         toggled,
         memo,
       })
+      this.custom[setupIndex] = [...this.custom[setupIndex]]
       this.custom = [...this.custom]
     }
   }
@@ -340,6 +342,7 @@ export class SetupStore {
       this.customDebuff = [...this.customDebuff]
     } else {
       this.custom[setupIndex][charIndex] = removeArrayItem(this.custom[setupIndex][charIndex], innerIndex)
+      this.custom[setupIndex] = [...this.custom[setupIndex]]
       this.custom = [...this.custom]
     }
   }

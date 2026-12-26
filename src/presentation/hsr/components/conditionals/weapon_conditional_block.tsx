@@ -12,7 +12,7 @@ import { LCTooltip } from '@src/presentation/hsr/components/lc_block'
 import { findCharacter } from '@src/core/utils/finder'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { calcRefinement, toPercentage } from '@src/core/utils/data_format'
-import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
+import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { FormSetterT } from '@src/presentation/hsr/components/conditionals/conditional_block'
 import { chanceStringConstruct } from '@src/core/utils/constructor/chanceStringConstruct'
 
@@ -25,6 +25,7 @@ interface ConditionalBlockProps {
   contents: IContentIndexOwner[]
   tooltipStyle?: string
   formOverride?: Record<string, any>[]
+  statsOverride?: StatsObject[]
   teamOverride?: ITeamChar[]
   setForm?: FormSetterT
   compare?: boolean
@@ -33,13 +34,14 @@ interface ConditionalBlockProps {
 }
 
 export const WeaponConditionalBlock = observer(
-  ({ contents, formOverride, teamOverride, setForm, memo, compare, selected }: ConditionalBlockProps) => {
+  ({ contents, formOverride, statsOverride, teamOverride, setForm, memo, compare, selected }: ConditionalBlockProps) => {
     const [open, setOpen] = useState(!!_.size(contents))
 
     const { calculatorStore, teamStore, setupStore } = useStore()
     const baseForm = formOverride || calculatorStore.form
     const team = teamOverride || teamStore.characters
     const set = setForm || calculatorStore.setFormValue
+    const teamStats = statsOverride || calculatorStore.computedStats
 
     return (
       <div className="w-full rounded-lg bg-primary-darker h-fit">
@@ -66,8 +68,8 @@ export const WeaponConditionalBlock = observer(
         >
           {_.size(_.filter(contents, 'show')) ? (
             _.map(contents, (content) => {
-              const r = team[content.owner || content.index]?.equipments?.weapon?.refinement
-              const stats = calculatorStore.computedStats[content.index]
+              const r = team[content.owner ?? content.index]?.equipments?.weapon?.refinement
+              const stats = teamStats[content.index]
               const { prob, ProbComponent } = chanceStringConstruct(
                 compare ? setupStore : calculatorStore,
                 stats,
@@ -83,14 +85,14 @@ export const WeaponConditionalBlock = observer(
                 content.show && (
                   <div
                     className="grid items-center grid-cols-12 text-xs gap-x-1"
-                    key={content.id + (content.owner || content.index)}
+                    key={content.id + (content.owner ?? content.index)}
                   >
                     <div className="col-span-5">
                       <LCTooltip
                         wId={_.split(content.id, '_')[0]}
                         refinement={r}
                         position="left"
-                        cId={team[content.owner || content.index]?.cId}
+                        cId={team[content.owner ?? content.index]?.cId}
                       >
                         <p className="w-full text-xs text-center text-white truncate">
                           {content.text}

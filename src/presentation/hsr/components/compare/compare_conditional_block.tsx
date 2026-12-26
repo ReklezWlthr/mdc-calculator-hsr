@@ -63,6 +63,7 @@ export const CompareConditionalBlock = observer(({ team, stats, content }: Compa
       <WeaponConditionalBlock
         contents={content.weapon(charIndex)}
         formOverride={setupStore.forms[setupIndex]}
+        statsOverride={stats}
         setForm={(...params) => setupStore.setFormValue(setupIndex, ...params)}
         teamOverride={team}
         selected={charIndex}
