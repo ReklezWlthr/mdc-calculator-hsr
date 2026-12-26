@@ -52,6 +52,7 @@ export interface SettingStoreType {
 
 export class SettingStore {
   settings: ISetting
+  appliedEnemyLevel: number = null
 
   constructor() {
     this.settings = _.cloneDeep(defaultSetting)

@@ -4,7 +4,7 @@ import _ from 'lodash'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { formatMinorTrace } from '../utils/data_format'
-import { findCharacter } from '../utils/finder'
+import { findCharacter, findEnemy } from '../utils/finder'
 import { buffedList } from '@src/data/lib/stats/conditionals/conditionals_base'
 
 export const useLocalUpdater = (game: string) => {
@@ -40,10 +40,17 @@ export const useLocalUpdater = (game: string) => {
     const json = safeParse(data)
     if (!json) return
     settingStore.setSettingValue(json)
-    calculatorStore.setValue('level', json?.defaultEnemyLevel || 1)
-    setupStore.setValue('level', json?.defaultEnemyLevel || 1)
-    calculatorStore.setValue('hp', _.round(EnemyHpScaling[1][(json?.defaultEnemyLevel || 1) - 1]))
-    setupStore.setValue('hp', _.round(EnemyHpScaling[1][(json?.defaultEnemyLevel || 1) - 1]))
+  }
+
+  const applyDefaultEnemyLevel = (level: number) => {
+    _.forEach([calculatorStore, setupStore], (store) => {
+      const enemy = findEnemy(store.enemy)
+      const hp = (enemy?.baseHp ?? 1) * EnemyHpScaling[enemy ? store.scaling : 1][level - 1]
+      // The two stores' generic setValue signatures cannot be called through their union.
+      const setValue = store.setValue as (key: 'level' | 'hp', value: number) => void
+      setValue('level', level)
+      setValue('hp', _.round(hp))
+    })
   }
 
   useEffect(() => {
@@ -113,7 +120,6 @@ export const useLocalUpdater = (game: string) => {
   useEffect(() => {
     if (hydrated) {
       localStorage.setItem(settingKey, JSON.stringify(settingStore.settings))
-      calculatorStore.setValue('level', settingStore?.settings?.defaultEnemyLevel || 1)
       if (!settingStore.settings.storeData)
         localStorage.setItem(
           key,
@@ -127,6 +133,16 @@ export const useLocalUpdater = (game: string) => {
         )
     }
   }, [settingStore.settings])
+
+  // Only a new default level may overwrite the enemy level the user is working with.
+  useEffect(() => {
+    if (!hydrated) return
+    // EnemyHpScaling covers levels 1 to 100.
+    const level = _.clamp(settingStore.settings.defaultEnemyLevel || 1, 1, EnemyHpScaling[1].length)
+    if (level === settingStore.appliedEnemyLevel) return
+    applyDefaultEnemyLevel(level)
+    settingStore.setValue('appliedEnemyLevel', level)
+  }, [hydrated, settingStore.settings.defaultEnemyLevel])
 
   useEffect(() => {
     const data = localStorage.getItem(key)
