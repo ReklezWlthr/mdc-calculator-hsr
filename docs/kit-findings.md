@@ -1,0 +1,88 @@
+# Kit findings
+
+Suspected bugs found while converting kits. Conversion keeps behaviour identical, so **nothing here is fixed**. Mark each one `fix`, `keep` or `unsure`.
+
+Basis: my own reading of the code against the kit's own description text at `a0bcaf9`. Nothing was checked against game data or in the app.
+
+Regenerate the leads with `node scripts/kit-compare/audit.js a0bcaf9`.
+
+## Code disagrees with the description
+
+| Kit | Where | Code | Description | Likely wrong side | Decision |
+|---|---|---|---|---|---|
+| EMC | Skill AoE | 30% + 30% per level | 30 + 3 | Code | |
+| FMC | Ultimate, both modes | 120% + 80% per level | 120 + 8 | Code | |
+| Bailu | Talent flat heal | 36 + 19.6 | 36 + 21.6 | Code | |
+| Argenti | Ultimate AoE | 96% + 8.4% per level | 96 + 6.4 | Code | |
+| Yunli | Ultimate | 66% + 4.7% per level | 66 + 4.4 | Code | |
+| Aha | Talent CRIT DMG, self | 12% + 1.2% | All allies 20 + 2 (ally code matches) | Code | |
+| BlackSwan | Arcana chance | 50% + 3%, Basic ATK level | Talent: 50 + 1.5, Talent level | Code | |
+| Rin | Skill | 90% + 9% per level | 90 + 0.9 | Description | |
+| Aglaea | Enhanced Basic main target | 100% + 20% per level | 100 + 2 | Description | |
+| Evanescia | Ultimate bounce | 72% + 4.8% per level | 72 + 6.8 | Unsure | |
+
+## Wrong talent level
+
+| Kit | Where | Code uses | Description uses | Decision |
+|---|---|---|---|---|
+| SilverWolfSP | Top Loot Box from the Ultimate | Skill level | Ultimate level | |
+
+## Scaling style
+
+`10 + 2` uses `curved` here, while 193 of 198 values with the same growth ratio use `linear`.
+
+| Kit | Value | Decision |
+|---|---|---|
+| Firefly, Firefly_B | Talent | |
+| Rappa, Rappa_B | Ultimate | |
+| Heartlorn | Skill | |
+
+## CRIT DMG conversions that miss late sources
+
+Rule: a conversion counts every non-`X_CRIT_DMG` source, including late ones. These run before the `final` stage.
+
+| Kit | Runs at | Writes | Decision |
+|---|---|---|---|
+| Evanescia | Global callback, weight 999 | Elation | |
+| Evernight | Global callback, weight 99 | Memosprite CRIT DMG | |
+| RMC | Character callback, weight 99 | CRIT DMG to allies | |
+
+## Decided and applied (2026-12-26)
+
+| Kit | Was | Now |
+|---|---|---|
+| Huohuo, Huohuo_B | Only allies had the E6 DMG toggle | Huohuo has it too |
+| Bailu | Allies' E4 stacks were read from Bailu's setting | Each unit uses its own stacks |
+| Aventurine | Allies' E2 tooltip read `Self` | Reads `Aventurine` |
+| HMC E4, Hanya Ultimate, Lynx Skill | Skipped memosprites | Reach memosprites. Aglaea's Ascension 2 ATK rises with Hanya's SPD on Garmentmaker |
+
+Rin's E4 stacking applies to Rin only, per its description. No change.
+
+## Decided and applied (second round, 2026-12-26)
+
+| Kit | Decision | Now |
+|---|---|---|
+| Archer, Dahlia | Remove duplicate implants | An element the enemy is already weak to is skipped. Dahlia also stops adding a `None` weakness. Anaxa and FMC, which count weaknesses, change with it |
+| Acheron | Fix E1 | E1 is checked after every slot has registered its debuffs |
+| Hanya, Lynx | Conversions see the full buffs | Every slot gets the same amount. It includes SPD and Max HP added by later callbacks, and leaves out the owner's own copy of the buff |
+| Luocha | Keep | Contra-Time Overture applies with Finality Chorus off |
+| Anaxa | Fix | The 5-weakness check and Ascension 6 DEF PEN count weaknesses implanted by every slot |
+| FMC | Fix | The E6 check and the Finality vulnerability tiers count weaknesses implanted by every slot |
+
+A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only from `post` on. Silver Wolf's E6, also read at `post`, includes it only when Anaxa is in an earlier slot.
+
+## Deferred to the buff order work
+
+| Kit | Question |
+|---|---|
+| Cipher, Cyrene, Hyacine, FuXuan | They read SPD or HP during `post`, which runs in slot order, so they see Hanya's or Lynx's buff only when that character is in an earlier slot |
+
+## Unused code
+
+Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character's ID. The result is never read, so nothing breaks. Converted kits drop the line.
+
+## Not checked
+
+- Effects that should be team-wide but are only applied to the owner, or the reverse. This needs a reading of each description.
+- Buffs that reach memosprites when they should not, or the reverse.
+- Numbers written directly into description text. The script cannot compare those with the code.

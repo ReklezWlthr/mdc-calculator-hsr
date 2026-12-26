@@ -1,0 +1,204 @@
+# Character kit format
+
+How a kit is written with `defineKit` (`src/data/lib/stats/conditionals/kit.ts`). Update this file whenever a rule changes.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `conditionals/characters/<Name>.ts` | Logic: toggles, damage rows, buffs, escape hatches |
+| `conditionals/characters/text/<Name>.ts` | `<name>Text(level, { c, a, exToggled }): ITalent`: titles, descriptions, scaling values |
+| `conditionals/conditionals.ts` | Registers the kit under its character ID |
+| `conditionals/conditionals_base.ts` | Registers `<Name>_B` kits, the pre-buff version of a character |
+
+Not every kit is converted yet. Legacy kits define `preCompute`, `preComputeShared` and `postCompute` by hand. Both kinds work side by side.
+
+## Template
+
+```ts
+import { DebuffTypes, Element, Stats, TalentType } from '@src/domain/constant'
+import { StatsObjectKeys } from '../../baseConstant'
+import { defineKit, hitsFor, percent } from '../kit'
+import { exampleText } from './text/Example'
+
+const hit = hitsFor(Element.ICE)
+
+export default defineKit(
+  '0000', // character ID
+  'Example', // source name allies see in stat tooltips
+  (c) => ({ basic: c >= 3 ? 1 : 0, skill: c >= 3 ? 2 : 0, ult: c >= 5 ? 2 : 0, talent: c >= 5 ? 2 : 0 }),
+  exampleText,
+  ({ c, talents }) => ({
+    content: [{ type: 'toggle', id: 'example_ult', text: `Ultimate`, ...talents.ult, show: true, default: true }],
+    teammate: ['example_ult'],
+    hits: {
+      BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
+    },
+    buffs: [
+      {
+        stat: StatsObjectKeys.DEF_REDUCTION,
+        name: 'Ultimate',
+        value: percent(talents.ult, 1),
+        when: (f) => f.example_ult,
+        to: 'team',
+        debuff: DebuffTypes.DEF_RED,
+      },
+      { stat: Stats.P_ATK, name: 'Eidolon 2', value: 0.2, when: () => c >= 2 },
+    ],
+  }),
+)
+```
+
+The logic function receives `{ c, a, level, talents, team, index, exToggled }`. `level` already includes the Eidolon upgrades.
+
+## Toggles
+
+| List | Who sees the toggle | Accepts |
+|---|---|---|
+| `content` | The kit owner | Toggle definitions |
+| `teammate` | Another member's screen, as the owner's team-wide toggles | IDs from `content` |
+| `ally` | Another member's screen, to switch on an effect that targets that member | IDs from `content`, or a replacement object |
+
+## Buffs
+
+Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for what the tables below cannot express.
+
+| Kind | Shape | Does |
+|---|---|---|
+| Stat | `{ stat, name, value, when }` | Adds a tooltip entry. Marker stats such as `ADD_DEBUFF` omit `value` |
+| Flag | `{ flag, set?, when }` | Sets a field. `set` is a value or a function, default `true` |
+| Add | `{ add, amount, when }` | Adds to a field with no tooltip, such as `MAX_SP` |
+| Implant | `{ implant, when }` | Adds a weakness. An element or a function returning one. Elements the enemy is already weak to are skipped |
+| Debuff only | `{ debuff, when }` | Counts a debuff |
+
+`when` is `(form, target, battle)`. `value` is `(form, target, battle, owner)`, or a number. `battle` is `{ broken, weakness, globalMod, debuffs }`. `debuffs` and `owner` are passed only with `at`.
+
+### `to`: who receives it
+
+| `to` | Receives | Switched by |
+|---|---|---|
+| `self` (default) | Owner | Owner's form |
+| `team` | Owner and allies | Owner's form |
+| `others` | Allies only | Owner's form |
+| `ally` | Owner or ally | Each recipient's own form |
+| `slot` | The team slot chosen in `form[slot]` (1 to 4), memosprite included | Owner's form |
+
+### `at`: when it applies
+
+| `at` | Runs | Use it for |
+|---|---|---|
+| omitted | While the team is set up | Flat buffs and debuffs |
+| `post` | Owner's `postCompute`, before any callback | Effects that depend on the owner's set-up stats |
+| `late` | The target's callbacks | Conditions such as "enemy is debuffed" |
+| `final` | After all other stat callbacks | Conversions of a stat that others raise late |
+
+Each buff at `post` or `final` works out every recipient's amount before applying any, so an owner who receives their own buff does not raise it for later slots.
+
+### `refresh`: a conversion that must be visible early and complete late
+
+`at: 'post'` with `refresh: true` applies the amount at `post`, so relic set checks see it, then recalculates it in place from the global callback queue at weight 4, after the callbacks that add SPD and Max HP. Hanya's Ultimate and Lynx's Skill use it.
+
+- Mark every buff of the owner's that feeds the amount, so it is cleared during recalculation. Lynx's flat HP is marked for this reason.
+- Declare them in the order they depend on each other.
+- The global queue runs after every per-character callback, whatever its weight. Relic sets, light cones and per-character callbacks (Aglaea, Tribbie) therefore see the `post` amount.
+
+### Rules
+
+| Rule | Reason |
+|---|---|
+| Name stats with `Stats.X` or `StatsObjectKeys.X`, never a quoted string | A typo fails the type check |
+| `debuff` cannot be combined with `at` | Debuffs are counted during set-up. `defineKit` throws |
+| `debuff` needs `to` of `self`, `team` or `ally` | Only the owner's pass counts it. `defineKit` throws |
+| A converted stat is written to its `X_` stat | Otherwise it feeds back into other conversions |
+| A CRIT DMG conversion reads every non-`X_CRIT_DMG` source, including late ones | Use `at: 'final'` |
+| Read numbers with `percent(talents.x, i)` for percentages and `flat(talents.x, i)` for heals and shields | Level and curve then cannot disagree with the description |
+| `source` is set by the helper: `Self` for the owner, the kit name for others | Do not set it by hand |
+
+## Damage rows
+
+`hits` maps a scaling key to rows. It is an object, or `(form, battle) => object` when a row depends on a toggle or the battle state. Write a conditional row inside the list, as `...(c >= 2 ? [row] : [])`, rather than pushing it from `self`.
+
+Write rows with these helpers, not as plain objects.
+
+| Helper | Builds |
+|---|---|
+| `const hit = hitsFor(element, stat?)` | The kit's damage row helper. `stat` defaults to `Stats.ATK`; pass `Stats.HP` or `Stats.DEF` for kits that scale on them |
+| `hit(type, name, scaling, toughness?, extra?)` | A damage row. `scaling` is a number on the kit's stat, or the full `value` list: several parts, another stat, `hits`, or `[]` for Break rows |
+| `heal(name, value, extra?)` | A healing row |
+| `shield(name, value, extra?)` | A shield row |
+
+Leave out `toughness` (or pass 0) for rows that deal none. Override any field, such as `element`, in `extra`.
+
+Memosprite rows live on the owner and use the memosprite's stats only when `type: TalentType.SERVANT`.
+
+## Escape hatches
+
+Use these only for what `buffs` and `hits` cannot express.
+
+| Hatch | Signature | Typical content |
+|---|---|---|
+| `self` | `(base, form, battle)` | Effects that change the form, loops over the enemy's weaknesses, callbacks |
+| `shared` | `(base, form, aForm, battle, own)` | Joint attacks that add rows to two characters |
+| `post` | `(base, form, battle, team, allForm, callbacks)` | Damage rows built from rows or stats that exist only by then, callbacks |
+
+`battle` is `{ debuffs, weakness, broken, globalMod }`.
+
+Traps:
+
+- Inside `shared`, `form.element` and `form.path` belong to the **recipient**.
+- `aForm` is the recipient's form. On the memosprite pass it is the memosprite's form.
+- `post` runs a second time for the owner's memosprite (`base.SUMMON_ID` is set).
+- Debuff counts and weaknesses during set-up depend on slot order, because later slots add theirs afterwards. Read them in a buff with `at`.
+- Buffs run before `self`. Do not move an effect that must follow an early `return` or a change made in `self`.
+
+## Converting a legacy kit
+
+1. Keep behaviour identical. Record a suspected bug and fix it in a separate change.
+2. Hoist a push into `buffs` only when its condition and value depend on the form, `c`, traces and constants.
+3. Merge a self and a shared entry into `to: 'team'` or `to: 'ally'` only when stat, name, value and condition all match.
+4. Do not hoist a debuff entry if code left in `self` reads the debuff counts. Hoisting runs `addDebuff` earlier.
+5. Do not hoist a stat that code left behind reads.
+6. Keep weighted callbacks (`ordered(n, …)`) as they are. `late` and `final` have different weights.
+7. Compare against the old version:
+
+```sh
+node scripts/kit-compare/convert.js --write <Name> [<Name> ...]   # legacy kit to defineKit
+node scripts/kit-compare/simplify.js <Name> [<Name> ...]          # hatches into buffs and hits
+npx prettier --write <files>
+node scripts/kit-compare/tidy.js <Name> [<Name> ...]              # merge split entries, then prettier and tsc
+node scripts/kit-compare/rows.js <Name> [<Name> ...]              # plain rows into hit(), heal(), shield(), then prettier
+node scripts/kit-compare/compare.js <ref-before-conversion> <Name> [<Name> ...]
+```
+
+The baseline can be a git ref or a directory holding `src/`. The comparison runs 400 random teams per kit through `computeTeamStats` with random Eidolons, traces, talent levels, toggles, weaknesses, global modifiers and empty slots. It lists toggles that never changed a result, which means they were not tested. It ignores the order of tooltip entries. It does not cover light cones, relics or custom stats.
+
+## Tracking suspected bugs
+
+Log them in [kit-findings.md](kit-findings.md) and do not fix them during a conversion. For each batch, run the audit and read the code behind each lead:
+
+```sh
+node scripts/kit-compare/audit.js <ref-before-conversion> <Name> [<Name> ...]
+```
+
+| Look for | Found by |
+|---|---|
+| Wrong scaling style (`linear`, `curved`, `heal`, `flat`, `dot`) | Audit: `style`, `curve` |
+| Wrong talent level | Audit: `level` |
+| Code and description disagree | Audit: `numbers`, `placeholder` |
+| Ally value differs from self when it should match | Audit: `self-vs-ally` |
+| CRIT DMG conversion that misses late sources | Search for `getValue(Stats.CRIT_DMG)` |
+| Effect on the wrong recipients, including memosprites | Reading the description |
+| The same buff written in both `self` and `shared` | Reading the converted kit |
+
+## Adding a new character
+
+There is no old version to compare against, so check each item by hand.
+
+- [ ] Text file holds every number the logic reads.
+- [ ] Kit is registered in `conditionals.ts`, and the character exists in `data/db/characters.ts`.
+- [ ] Every toggle in `content` is read somewhere.
+- [ ] Ally-facing toggles are listed in `teammate` or `ally`.
+- [ ] Each ability, trace and Eidolon effect has a row, a buff or a hatch.
+- [ ] `to` and `at` match the in-game wording and timing.
+- [ ] `npx tsc --noEmit -p .` passes.
+- [ ] Values checked in the app at E0 and E6.
