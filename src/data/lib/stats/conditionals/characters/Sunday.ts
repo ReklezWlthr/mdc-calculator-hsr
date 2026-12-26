@@ -7,20 +7,17 @@ import { sundayText } from './text/Sunday'
 
 const hit = hitsFor(Element.IMAGINARY)
 
-// E6: CRIT Rate above 100% becomes CRIT DMG
+// E6: CRIT Rate above 100% becomes CRIT DMG. Runs for whoever it is registered on, summons included.
 const critOverflow = (source: string) => (x: StatsObject) => {
-  const push = (cr: number) => {
-    if (cr > 1)
-      x[Stats.CRIT_DMG].push({
-        name: 'Eidolon 6',
-        source,
-        value: (cr - 1) * 2,
-        multiplier: 2,
-        base: toPercentage(cr - 1),
-      })
-  }
-  push(x.getValue(Stats.CRIT_RATE))
-  if (x.SUMMON_STATS) push(x.SUMMON_STATS.getValue(Stats.CRIT_RATE))
+  const excess = x.getValue(Stats.CRIT_RATE) - 1
+  if (excess > 0)
+    x[Stats.CRIT_DMG].push({
+      name: 'Eidolon 6',
+      source,
+      value: excess * 2,
+      multiplier: 2,
+      base: toPercentage(excess),
+    })
   return x
 }
 
@@ -101,18 +98,13 @@ export default defineKit(
       },
       { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, team: true },
     ],
-    // what only an ally gets: the extra summon entries, and the E6 overflow
+    // what only an ally gets: the summon DEF PEN entries and the E6 overflow
     shared: (base, _form, aForm) => {
       if (aForm.sunday_skill && c >= 1) {
         base.SUMMON_DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.24 })
         base.SUMMON_STATS?.DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.4 })
       }
       if (aForm.sunday_e6) {
-        base.SUMMON_STATS?.[Stats.CRIT_RATE].push({
-          name: 'Talent',
-          source: 'Sunday',
-          value: percent(talents.talent) * aForm.sunday_e6,
-        })
         base.CALLBACK.push(critOverflow('Sunday'))
       }
     },
