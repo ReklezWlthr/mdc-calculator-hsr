@@ -1,4 +1,4 @@
-import { ordered } from '@src/domain/stats'
+import { ordered, output } from '@src/domain/stats'
 import { IArtifactEquip, Stats, TalentProperty } from '@src/domain/constant'
 import { StatsObject } from '../../baseConstant'
 import { getSetCount } from '@src/core/utils/data_format'
@@ -50,7 +50,7 @@ export const calculateRelic = (base: StatsObject, form: Record<string, any>) => 
       value: 0.08 * form['113'],
     })
   if (form['115'])
-    base.CALLBACK.push(ordered(99, function (x) {
+    base.CALLBACK.push(output(ordered(99, function (x) {
       _.forEach(
         [
           x.BASIC_SCALING,
@@ -75,7 +75,7 @@ export const calculateRelic = (base: StatsObject, form: Record<string, any>) => 
         },
       )
       return x
-    }))
+    })))
 
   if (form['117'])
     base.CALLBACK.push((x) => {

@@ -20,6 +20,9 @@ Regenerate the leads with `node scripts/kit-compare/audit.js a0bcaf9`.
 | Rin | Skill | 90% + 9% per level | 90 + 0.9 | Description | |
 | Aglaea | Enhanced Basic main target | 100% + 20% per level | 100 + 2 | Description | |
 | Evanescia | Ultimate bounce | 72% + 4.8% per level | 72 + 6.8 | Unsure | |
+| Robin | Concerto Additional DMG | 72% + 4.8% per level | `{{2}}` is 9 + 0.6, but the sentence reads as this damage | Description | |
+| Jingliu_B | Talent ATK from HP | Sums every member's Max HP, Jingliu included | HP is consumed from all **other** allies | Code | |
+| Aha | `postCompute` | Throws `Cannot read properties of undefined (reading 'element')` for some teams with an empty slot, seen in random-team tests before and after the reorder work | Read a slot that may be empty | Code | |
 
 ## Wrong talent level
 

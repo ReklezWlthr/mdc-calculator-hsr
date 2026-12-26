@@ -18,7 +18,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
-import { CallbackType, effect } from '@src/domain/stats'
+import { CallbackType, effect, deferRows } from '@src/domain/stats'
 import { ElementColor } from '@src/domain/constant'
 
 const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -839,6 +839,42 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       globalMod: GlobalModifiers,
     ) => {
       if (x.SUMMON_STATS) {
+        // fixed grants run with the set-up callbacks, so that stat checks see them
+        globalCallback.push(function (_b, _d, _w, all) {
+          if (!form.cyrene_skill) return all
+          _.forEach(all, (t, i) => {
+            if (_.includes(teamId, '1405') && t.PATH === PathType.ERUDITION && form.cyrene_anaxa) {
+              t[Stats.P_ATK].push({
+                  name: `True Knowledge`,
+                  source: 'Cyrene',
+                  value: calcScaling(0.3, 0.06, memo_skill, 'linear'),
+                })
+            }
+            if (t.ID === '1408' && form.cyrene_phainon && allForm[i].phainon_transform) {
+              t[Stats.CRIT_RATE].push({
+                  name: `Eternal Ignition`,
+                  source: 'Cyrene',
+                  value: calcScaling(0.08, 0.016, memo_skill, 'linear'),
+                })
+              if (form.phainon_excess_coreflame) {
+                t[Stats.CRIT_DMG].push({
+                    name: `Ode to Worldbearing`,
+                    source: 'Cyrene',
+                    value: calcScaling(0.06, 0.012, memo_skill, 'linear') * form.phainon_excess_coreflame,
+                  })
+              }
+            }
+            if (t.ID === '1412' && form.cyrene_cerydra) {
+              const meritIndex = +allForm[i].military_merit - 1
+              all[meritIndex][Stats.CRIT_DMG].push({
+                  name: `Ode to Law`,
+                  source: meritIndex === index ? 'Self' : 'Cyrene',
+                  value: calcScaling(0.15, 0.03, memo_skill, 'linear'),
+                })
+            }
+          })
+          return all
+        })
         globalCallback.push(effect({ id: '1415:kit:ode', label: "Cyrene: Odes", kind: 'snapshot', weight: 99 }, function (_b, _d, _w, all) {
           if (form.cyrene_skill) {
             const cyrene = all[index]
@@ -850,8 +886,9 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                   source: 'Cyrene',
                   value: calcScaling(0.6, 0.12, memo_skill, 'linear'),
                 })
-                const dots = _.flatMap(all, (item) => item.DOT_SCALING)
-                t.BASIC_SCALING.push(
+                deferRows(() => {
+const dots = _.flatMap(all, (item) => item.DOT_SCALING)
+t.BASIC_SCALING.push(
                   ..._.map(dots, (item, i) => ({
                     ...item,
                     chance: undefined,
@@ -861,7 +898,7 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                     detonate: true,
                   })),
                 )
-                t.SKILL_SCALING.push(
+t.SKILL_SCALING.push(
                   ..._.map(dots, (item, i) => ({
                     ...item,
                     chance: undefined,
@@ -871,8 +908,10 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                     detonate: true,
                   })),
                 )
+})
               }
-              _.forEach(
+              deferRows(() => {
+_.forEach(
                 [
                   t.BASIC_SCALING,
                   t.SKILL_SCALING,
@@ -915,6 +954,7 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                   })
                 },
               )
+})
               // Trailblazer
               if (t.ID === '8007' && form.cyrene_tb) {
                 t.X_ATK.push({
@@ -978,14 +1018,17 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                 })
               }
               // Mydei
-              if (t.ID === '1404' && form.cyrene_mydei && allForm[i].vendetta) {
+              deferRows(() => {
+if (t.ID === '1404' && form.cyrene_mydei && allForm[i].vendetta) {
                 t.MEMO_SKILL_SCALING = _.map(t.MEMO_SKILL_SCALING, (item) => ({
                   ...item,
                   cd: calcScaling(1, 0.2, memo_skill, 'linear'),
                 }))
               }
+})
               // Castorice
-              if (t.ID === '1407' && form.cyrene_cas) {
+              deferRows(() => {
+if (t.ID === '1407' && form.cyrene_cas) {
                 t.MEMO_TALENT_SCALING = _.map(t.MEMO_TALENT_SCALING, (item) => {
                   if (item.property !== TalentProperty.SERVANT) return item
                   return {
@@ -1002,21 +1045,19 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                   }
                 })
               }
+})
               // Anaxa
-              if (t.ID === '1405' && form.cyrene_anaxa) {
+              deferRows(() => {
+if (t.ID === '1405' && form.cyrene_anaxa) {
                 const total = _.find(t.SKILL_SCALING, (item) => item.name === 'Total Single Target DMG')
                 total.value[0].hits = 8
               }
+})
               if (_.includes(teamId, '1405') && t.PATH === PathType.ERUDITION && form.cyrene_anaxa) {
                 t.SKILL_DMG.push({
                   name: `True Knowledge`,
                   source: 'Cyrene',
                   value: calcScaling(0.2, 0.04, memo_skill, 'linear'),
-                })
-                t[Stats.P_ATK].push({
-                  name: `True Knowledge`,
-                  source: 'Cyrene',
-                  value: calcScaling(0.3, 0.06, memo_skill, 'linear'),
                 })
               }
               // Hyacine (Not Sure About Wording)
@@ -1041,35 +1082,16 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
               }
               // Phainon
               if (t.ID === '1408' && form.cyrene_phainon && allForm[i].phainon_transform) {
-                t[Stats.CRIT_RATE].push({
-                  name: `Eternal Ignition`,
-                  source: 'Cyrene',
-                  value: calcScaling(0.08, 0.016, memo_skill, 'linear'),
-                })
-                if (form.phainon_excess_coreflame) {
-                  t[Stats.CRIT_DMG].push({
-                    name: `Ode to Worldbearing`,
-                    source: 'Cyrene',
-                    value: calcScaling(0.06, 0.012, memo_skill, 'linear') * form.phainon_excess_coreflame,
-                  })
-                }
-              }
-              // Cerydra
-              if (t.ID === '1412' && form.cyrene_cerydra) {
-                const meritIndex = +allForm[i].military_merit - 1
-                all[meritIndex][Stats.CRIT_DMG].push({
-                  name: `Ode to Law`,
-                  source: meritIndex === index ? 'Self' : 'Cyrene',
-                  value: calcScaling(0.15, 0.03, memo_skill, 'linear'),
-                })
               }
               // Evernight
-              if (_.includes(teamId, '1413') && form.cyrene_evernight && allForm[i].memoria >= 16) {
+              deferRows(() => {
+if (_.includes(teamId, '1413') && form.cyrene_evernight && allForm[i].memoria >= 16) {
                 t.MEMO_SKILL_SCALING = _.map(t.MEMO_SKILL_SCALING, (item) => ({
                   ...item,
                   bonus: calcScaling(0.09, 0.018, memo_skill, 'linear'),
                 }))
               }
+})
               // Terravox
               if (t.ID === '1414' && form.cyrene_dhpt) {
                 const bondmateIndex = +allForm[i].bondmate - 1
@@ -1078,7 +1100,8 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                   source: bondmateIndex === index ? 'Self' : 'Cyrene',
                   value: calcScaling(0.12, 0.024, memo_skill, 'linear'),
                 })
-                all[_.findIndex(teamId, (item) => item === '1414')]?.ULT_SCALING.push({
+                deferRows(() => {
+all[_.findIndex(teamId, (item) => item === '1414')]?.ULT_SCALING.push({
                   name: `Ode - Bondmate Additional DMG`,
                   property: TalentProperty.ADD,
                   element: t.ELEMENT,
@@ -1092,13 +1115,16 @@ const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
                   ],
                   sum: true,
                 })
-                t.TALENT_SCALING.push(
+})
+                deferRows(() => {
+t.TALENT_SCALING.push(
                   ..._.map(t.TALENT_SCALING, (item) => ({
                     ...item,
                     name: `Ode - ${item.name}`,
                     multiplier: 1.5,
                   })),
                 )
+})
               }
             })
           }

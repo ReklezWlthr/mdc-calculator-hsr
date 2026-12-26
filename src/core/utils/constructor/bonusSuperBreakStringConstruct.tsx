@@ -37,6 +37,7 @@ export const bonusSuperBreakStringConstruct = (
     breakLevel,
     toughnessMult,
     breakDmg,
+    superBreakDmg,
     breakMult,
   } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
 
@@ -54,6 +55,10 @@ export const bonusSuperBreakStringConstruct = (
   }${
     breakDmg
       ? ` \u{00d7} (1 + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)`
+      : ''
+  }${
+    superBreakDmg
+      ? ` \u{00d7} (1 + <b>${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>)`
       : ''
   }${
     breakMult > 0

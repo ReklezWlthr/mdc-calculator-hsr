@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 import { Element, Stats, SummonName, TalentProperty, TalentType } from '@src/domain/constant'
-import { effect } from '@src/domain/stats'
+import { effect, deferRows } from '@src/domain/stats'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { tingyunText } from './text/Tingyun'
@@ -76,7 +76,7 @@ export default defineKit(
     post: (base, form, _battle, stats, _allForm, callbacks) => {
       callbacks.push(
         effect(
-          { id: '1202:kit:benediction', label: 'Tingyun: Benediction', kind: 'snapshot', weight: 2 },
+          { id: '1202:kit:benediction', label: 'Tingyun: Benediction', kind: 'snapshot', weight: 99, rows: 2 },
           function (_x, _d, _w, all) {
             _.forEach(all, (f, i) => {
               const buffIndex = +form.tingyun_skill - 1
@@ -94,22 +94,24 @@ export default defineKit(
                 if (!target) return
                 // damage rows stay on the character; SERVANT rows are calculated with the summon's stats
                 const type = onSummon ? TalentType.SERVANT : TalentType.NONE
-                _.forEach(
-                  [
-                    f.BASIC_SCALING,
-                    f.SKILL_SCALING,
-                    f.ULT_SCALING,
-                    f.TALENT_SCALING,
-                    f.MEMO_SKILL_SCALING,
-                    f.MEMO_TALENT_SCALING,
-                  ],
-                  (rows) => {
-                    const attacks = onSummon
-                      ? [TalentProperty.SERVANT]
-                      : [TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION]
-                    if (_.some(rows, (item) => _.includes(attacks, item.property))) rows.push({ ...add, type })
-                  },
-                )
+                deferRows(() => {
+                  _.forEach(
+                    [
+                      f.BASIC_SCALING,
+                      f.SKILL_SCALING,
+                      f.ULT_SCALING,
+                      f.TALENT_SCALING,
+                      f.MEMO_SKILL_SCALING,
+                      f.MEMO_TALENT_SCALING,
+                    ],
+                    (rows) => {
+                      const attacks = onSummon
+                        ? [TalentProperty.SERVANT]
+                        : [TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION]
+                      if (_.some(rows, (item) => _.includes(attacks, item.property))) rows.push({ ...add, type })
+                    },
+                  )
+                })
                 const raw = percent(talents.skill) * target.BASE_ATK
                 const cap = percent(talents.skill, 1) * all[index].getAtk()
                 const base = cap > raw ? target.BASE_ATK : all[index].getAtk()
@@ -121,14 +123,22 @@ export default defineKit(
                   base,
                   multiplier,
                 })
-                if (i !== index)
-                  stats[index].TALENT_SCALING.push(
-                    hit(type, `${onSummon ? SummonName[f.ID] : f.NAME}'s Additional DMG`, percent(talents.talent), 0, {
-                      property: TalentProperty.ADD,
-                      overrideIndex: i,
-                      sum: true,
-                    }),
-                  )
+                deferRows(() => {
+                  if (i !== index)
+                    stats[index].TALENT_SCALING.push(
+                      hit(
+                        type,
+                        `${onSummon ? SummonName[f.ID] : f.NAME}'s Additional DMG`,
+                        percent(talents.talent),
+                        0,
+                        {
+                          property: TalentProperty.ADD,
+                          overrideIndex: i,
+                          sum: true,
+                        },
+                      ),
+                    )
+                })
               }
             })
             return all

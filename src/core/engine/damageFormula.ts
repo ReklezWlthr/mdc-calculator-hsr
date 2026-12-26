@@ -42,12 +42,10 @@ const computeContraModifiers = (stats: StatsObject, isContra: boolean, includeBr
 }
 
 const computeBaseResPen = (stats: StatsObject, element: Element) =>
-  (stats.getValue(`${element.toUpperCase()}_RES_RED`) || 0) +
-  (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_RED) || 0)
+  (stats.getValue(`${element.toUpperCase()}_RES_RED`) || 0) + (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_RED) || 0)
 
 const computeElementalResPen = (stats: StatsObject, element: Element) =>
-  (stats.getValue(`${element.toUpperCase()}_RES_PEN`) || 0) +
-  (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_PEN) || 0)
+  (stats.getValue(`${element.toUpperCase()}_RES_PEN`) || 0) + (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_PEN) || 0)
 
 const computeCritProfile = (
   stats: StatsObject,
@@ -167,11 +165,7 @@ export const computeStandardDamage = (
         computeElementalResPen(stats, element as Element) +
         (scaling.res_pen || 0))
   const resMult = clampResMult(
-    enemyCtx.getResMult(
-      element as Element,
-      resPen,
-      _.find(debuffs, (d) => d.type === DebuffTypes.ABSOLUTE)?.count > 0,
-    ),
+    enemyCtx.getResMult(element as Element, resPen, _.find(debuffs, (d) => d.type === DebuffTypes.ABSOLUTE)?.count > 0),
   )
 
   const brokenMult = globalMod.broken ? 1 : 0.9
@@ -412,7 +406,13 @@ export const computeBreakDamage = (
           : breakLevel
 
   const finalDebuff =
-    debuffBase * (1 + breakEffect) * debuffDefMult * debuffVulMult * resMult * (globalMod.broken ? 1 : 0.9) * (multiplier || 1)
+    debuffBase *
+    (1 + breakEffect) *
+    debuffDefMult *
+    debuffVulMult *
+    resMult *
+    (globalMod.broken ? 1 : 0.9) *
+    (multiplier || 1)
 
   const delay =
     (stats?.ELEMENT === Element.QUANTUM ? 0.2 : stats?.ELEMENT === Element.IMAGINARY ? 0.3 : 0) * (1 + breakEffect)
@@ -497,10 +497,8 @@ export const computeSuperBreakDamage = (
   const breakLevel = BreakBaseLevel[level - 1]
   const toughnessMult = (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
   const breakEffect = stats.getValue(Stats.BE) + (scaling.breakEffect || 0)
-  const breakDmg =
-    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) +
-    (scaling.bonus || 0) +
-    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
+  const breakDmg = (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (scaling.bonus || 0)
+  const superBreakDmg = stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0
   const breakMult =
     stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
     stats.getValue(`${TalentTypeMap[scaling.type]}_SUPER_BREAK`) +
@@ -508,7 +506,6 @@ export const computeSuperBreakDamage = (
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
 
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
-  const globalMultiplier = scaling.multiplier || 1
 
   const dmg =
     breakLevel *
@@ -516,10 +513,10 @@ export const computeSuperBreakDamage = (
     (1 + breakEffect) *
     breakMult *
     (1 + breakDmg) *
+    (1 + superBreakDmg) *
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
-    globalMultiplier *
     enemyMod
 
   const crit = computeCritProfile(stats, element, scaling.type, scaling.property, isContra, {
@@ -549,11 +546,11 @@ export const computeSuperBreakDamage = (
     toughnessMult,
     breakEffect,
     breakDmg,
+    superBreakDmg,
     breakMult,
     contraBoost,
     finalAmp,
     baseContra,
-    globalMultiplier,
   }
 }
 
@@ -587,8 +584,8 @@ export const computeBonusSuperBreakDamage = (
   const breakLevel = BreakBaseLevel[level - 1]
   const toughnessMult = _.max([_.min([scaling.break * enemyCtx.toughness, scaling.max]), scaling.min]) / 10
   const breakEffect = stats.getValue(Stats.BE)
-  const breakDmg =
-    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
+  const breakDmg = stats.getValue(StatsObjectKeys.BREAK_DMG) || 0
+  const superBreakDmg = stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0
   const breakMult =
     stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
     (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
@@ -602,6 +599,7 @@ export const computeBonusSuperBreakDamage = (
     (1 + breakEffect) *
     breakMult *
     (1 + breakDmg) *
+    (1 + superBreakDmg) *
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
@@ -630,6 +628,7 @@ export const computeBonusSuperBreakDamage = (
     breakLevel,
     toughnessMult,
     breakDmg,
+    superBreakDmg,
     breakMult,
   }
 }
@@ -654,10 +653,7 @@ export const computeDebuffChance = (
   const ehr = stats?.getValue(Stats.EHR) + (bonus || 0)
   const effRes = enemyCtx.getEffRes(stats?.getValue(StatsObjectKeys.E_RES_RED))
   const debuffRes = enemy?.statusRes?.[property === TalentProperty.DOT ? BreakDebuffType[element] : property] || 0
-  const prob = fixed
-    ? base
-    : _.max([(base || 0) * (1 + ehr) * (1 - effRes) * (1 - debuffRes - (isCC ? ccRes : 0)), 0])
+  const prob = fixed ? base : _.max([(base || 0) * (1 + ehr) * (1 - effRes) * (1 - debuffRes - (isCC ? ccRes : 0)), 0])
 
   return { prob, ehr, effRes, debuffRes }
 }
-

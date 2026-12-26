@@ -1,4 +1,4 @@
-import { ordered, effect } from '@src/domain/stats'
+import { ordered, effect, output } from '@src/domain/stats'
 import { IArtifact, Stats, PathType, Element, TalentProperty } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject } from '../lib/stats/baseConstant'
@@ -311,7 +311,7 @@ export const RelicSets: IArtifact[] = [
       return base
     },
     add: (base) => {
-      base.CALLBACK.push(ordered(99, function (x) {
+      base.CALLBACK.push(output(ordered(99, function (x) {
         _.forEach(
           [
             x.BASIC_SCALING,
@@ -333,7 +333,7 @@ export const RelicSets: IArtifact[] = [
           },
         )
         return x
-      }))
+      })))
       return base
     },
     desc: [
@@ -1074,7 +1074,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.E_RES, value: 0.1 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push(effect({ id: `${base.ID}:relic:310`, label: "Broken Keel", kind: 'threshold' }, (x: StatsObject, _d, _w, all) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:310`, label: "Broken Keel", kind: 'threshold', weight: -1 }, (x: StatsObject, _d, _w, all) => {
         if (x.getValue(Stats.E_RES) >= 0.3)
           _.forEach(all, (item) => {
             item[Stats.CRIT_DMG].push({
@@ -1451,7 +1451,7 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_SPD, value: 0.06 }],
     bonusAdd: [],
     half: (base) => {
-      base.CALLBACK.push(effect({ id: `${base.ID}:relic:330`, label: "Subspace ASC Center", kind: 'threshold' }, (x: StatsObject, _d, _w, all) => {
+      base.CALLBACK.push(effect({ id: `${base.ID}:relic:330`, label: "Subspace ASC Center", kind: 'threshold', weight: -1 }, (x: StatsObject, _d, _w, all) => {
         if (x.getSpd() >= 145) {
           _.forEach(all, (item) => {
             item[Stats.BE].push({

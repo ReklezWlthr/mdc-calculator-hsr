@@ -1,4 +1,4 @@
-import { ordered, effect } from '@src/domain/stats'
+import { ordered, effect, output } from '@src/domain/stats'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObject } from '../../baseConstant'
 import _ from 'lodash'
@@ -54,7 +54,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
   {
     id: '20018',
     scaling: (base, r) => {
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(output((x) => {
         x.BASIC_SCALING.push({
           name: 'Hidden Shadow DMG',
           value: [{ scaling: calcRefinement(0.6, 0.15, r), multiplier: Stats.ATK }],
@@ -64,7 +64,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           sum: true,
         })
         return x
-      })
+      }))
       return base
     },
   },
@@ -356,7 +356,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Nowhere to Run',
         value: calcRefinement(0.24, 0.06, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(output((x) => {
         x.SKILL_SCALING.push({
           name: 'On-Kill Healing',
           value: [{ scaling: calcRefinement(0.12, 0.03, r), multiplier: Stats.ATK }],
@@ -365,7 +365,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           type: TalentType.NONE,
         })
         return x
-      })
+      }))
       return base
     },
   },
@@ -484,7 +484,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'This Is Me!',
         value: calcRefinement(0.16, 0.04, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(output((x) => {
         x.ULT_SCALING = _.map(x.ULT_SCALING, (item) =>
           item.property === TalentProperty.NORMAL
             ? {
@@ -500,7 +500,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             : item,
         )
         return x
-      })
+      }))
       return base
     },
   },
@@ -545,7 +545,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Warmth Shortens Cold Nights',
         value: calcRefinement(0.16, 0.04, r),
       })
-      base.CALLBACK.push(ordered(999, function (x, _d, _w, a) {
+      base.CALLBACK.push(output(ordered(999, function (x, _d, _w, a) {
         const scaling = _.filter(
           _.map(a, (item) =>
             item.NAME
@@ -561,14 +561,14 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         )
         x.BASIC_SCALING.push(...scaling)
         return x
-      }))
+      })))
       return base
     },
   },
   {
     id: '21029',
     scaling: (base, r) => {
-      base.CALLBACK.push((x, _d, _w, _a) => {
+      base.CALLBACK.push(output((x, _d, _w, _a) => {
         const scaling = {
           name: 'Random Attacked Target',
           value: [{ scaling: calcRefinement(0.48, 0.12, r), multiplier: Stats.ATK }],
@@ -580,7 +580,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         x.BASIC_SCALING.push(scaling)
         x.SKILL_SCALING.push(scaling)
         return x
-      })
+      }))
       return base
     },
   },
@@ -592,7 +592,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'What Is Real?',
         value: calcRefinement(0.24, 0.06, r),
       })
-      base.CALLBACK.push((x) => {
+      base.CALLBACK.push(output((x) => {
         x.BASIC_SCALING.push({
           name: 'Self Healing',
           value: [{ scaling: calcRefinement(0.02, 0.005, r), multiplier: Stats.HP }],
@@ -602,7 +602,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           type: TalentType.NONE,
         })
         return x
-      })
+      }))
       return base
     },
   },
@@ -769,7 +769,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
   {
     id: '23004',
     scaling: (base, r) => {
-      base.CALLBACK.push((x, d) => {
+      base.CALLBACK.push(output((x, d) => {
         const count = countDebuff(d)
         if (count) {
           x[Stats.ALL_DMG].push({
@@ -784,7 +784,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           ehrBonus: calcRefinement(0.18, 0.03, r),
         }))
         return x
-      })
+      }))
       return base
     },
   },
@@ -881,7 +881,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Night of Fright',
         value: calcRefinement(0.12, 0.02, r),
       })
-      base.CALLBACK.push(ordered(999, function (x, _d, _w, a) {
+      base.CALLBACK.push(output(ordered(999, function (x, _d, _w, a) {
         const index = _.findIndex(a, (t) => t.NAME === x.NAME)
         _.forEach(a, (t) =>
           t.ULT_SCALING.push({
@@ -894,7 +894,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           }),
         )
         return x
-      }))
+      })))
       return base
     },
   },
@@ -1649,7 +1649,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         value: calcRefinement(0.12, 0.03, r),
       })
       if (base.ID === '8007') {
-        base.CALLBACK.push((x, _d, _w, all) => {
+        base.CALLBACK.push(output((x, _d, _w, all) => {
           _.forEach(all, (t) => {
             if (!checkBuffExist(t[Stats.ALL_DMG], { source: 'Take Flight Toward A Pink Tomorrow' })) {
               t[Stats.ALL_DMG].push({
@@ -1674,7 +1674,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             })
           })
           return x
-        })
+        }))
       }
       return base
     },
@@ -1894,12 +1894,12 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `A Little Getaway`,
         value: calcRefinement(0.2, 0.05, r),
       })
-      base.CALLBACK.push(ordered(100, function (x) {
+      base.CALLBACK.push(output(ordered(100, function (x) {
         x.MEMO_SKILL_SCALING = _.map(x.MEMO_SKILL_SCALING, (s) =>
           s.type === TalentType.ELATION ? { ...s, def_pen: calcRefinement(0.08, 0.02, r) } : s,
         )
         return x
-      }))
+      })))
       return base
     },
   },
@@ -2008,7 +2008,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `Voyage Begins Where Roads End`,
         value: calcRefinement(0.4, 0.1, r),
       })
-      base.CALLBACK.push((x, _d, _w, all, _b, globalMod) => {
+      base.CALLBACK.push(output((x, _d, _w, all, _b, globalMod) => {
         _.forEach(all, (tt) => {
           if (tt.ID === x.ID || tt.ID === globalMod.finality_leader) {
             tt.CONTRA_BREAK_BOOST.push({
@@ -2030,7 +2030,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         })
 
         return x
-      })
+      }))
       return base
     },
   },

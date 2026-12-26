@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, deferRows } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject, StatsObjectKeys } from '../../baseConstant'
@@ -364,6 +364,37 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       weakness: Element[],
       broken: boolean,
     ) => {
+      // E1 is a fixed grant, not part of the conversion below, so it runs with the set-up callbacks
+      x.CALLBACK.push(function (base, _b, _w, all) {
+        const index = _.findIndex(team, (item) => item.cId === '8007')
+        _.forEach(allForm, (f, i) => {
+          const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
+          const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
+
+          if ((memomaster || memosprite) && c >= 1) {
+            const exist = checkBuffExist(all[i]?.[Stats.CRIT_RATE], {
+              name: `Eidolon 1`,
+              source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
+            })
+            if (!exist) {
+              all[i]?.[Stats.CRIT_RATE].push({
+                name: `Eidolon 1`,
+                source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
+                value: 0.1,
+              })
+              if (all[i]?.SUMMON_STATS) {
+                all[i]?.SUMMON_STATS?.[Stats.CRIT_RATE].push({
+                  name: `Eidolon 1`,
+                  source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
+                  value: 0.1,
+                })
+              }
+            }
+          }
+        })
+
+        return base
+      })
       x.CALLBACK.push(effect({ id: '8007:kit:mem_cd', label: "Trailblazer (Remembrance): Mem's CRIT DMG", kind: 'aura', weight: 99 }, function (base, b, w, all) {
         const index = _.findIndex(team, (item) => item.cId === '8007')
 
@@ -392,28 +423,8 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
           const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
           const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
 
-          if ((memomaster || memosprite) && c >= 1) {
-            const exist = checkBuffExist(all[i]?.[Stats.CRIT_RATE], {
-              name: `Eidolon 1`,
-              source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
-            })
-            if (!exist) {
-              all[i]?.[Stats.CRIT_RATE].push({
-                name: `Eidolon 1`,
-                source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
-                value: 0.1,
-              })
-              if (all[i]?.SUMMON_STATS) {
-                all[i]?.SUMMON_STATS?.[Stats.CRIT_RATE].push({
-                  name: `Eidolon 1`,
-                  source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
-                  value: 0.1,
-                })
-              }
-            }
-          }
-
-          if (memomaster) {
+          deferRows(() => {
+if (memomaster) {
             const m =
               multiplier +
               (a.a6 && all[i]?.MAX_ENERGY > 100 ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2]) : 0) +
@@ -448,7 +459,9 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
               )
             })
           }
-          if (memosprite) {
+})
+          deferRows(() => {
+if (memosprite) {
             const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
 
             _.forEach(all, (a, j) => {
@@ -472,6 +485,7 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
               )
             })
           }
+})
         })
 
         return base

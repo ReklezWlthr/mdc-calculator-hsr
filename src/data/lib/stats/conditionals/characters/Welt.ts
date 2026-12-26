@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, deferRows } from '@src/domain/stats'
 import { addDebuff, countDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -410,8 +410,11 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
               type: TalentType.NONE,
               sum: true,
             }
-            base.BASIC_SCALING.push(add)
-            base.SKILL_SCALING.push(
+            deferRows(() => {
+base.BASIC_SCALING.push(add)
+})
+            deferRows(() => {
+base.SKILL_SCALING.push(
               { ...add, sum: false },
               {
                 ...add,
@@ -420,7 +423,10 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
                 sum: true,
               },
             )
-            base.ULT_SCALING.push(add)
+})
+            deferRows(() => {
+base.ULT_SCALING.push(add)
+})
             if (c >= 6) {
               base.SKILL_CR.push({
                 name: `Eidolon 4`,
@@ -444,7 +450,8 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
               })
             }
           }
-          if (form.weightless && c >= 1) {
+          deferRows(() => {
+if (form.weightless && c >= 1) {
             const add = {
               name: 'E1 Additional DMG',
               value: [{ scaling: calcScaling(0.9, 0.06, ult, 'curved') * 0.4, multiplier: Stats.ATK }],
@@ -456,6 +463,7 @@ const Welt = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
             base.SKILL_SCALING.push(add)
             base.ULT_SCALING.push(add)
           }
+})
           return base
         }))
       }

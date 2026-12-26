@@ -1737,7 +1737,7 @@ export const Characters = [
       energy: 240,
     },
     trace: [Stats.QUANTUM_DMG, Stats.SPD, Stats.P_ATK],
-    rec: [Stats.P_ATK, Stats.ATK, Stats.SPD],
+    rec: [Stats.P_ATK, Stats.ATK, Stats.SPD, Stats.CRIT_RATE, Stats.CRIT_DMG],
     rarity: 5,
     path: PathType.HARMONY,
     element: Element.QUANTUM,

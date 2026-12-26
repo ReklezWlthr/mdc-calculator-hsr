@@ -41,11 +41,11 @@ export const superBreakStringConstruct = (
     toughnessMult,
     breakEffect,
     breakDmg,
+    superBreakDmg,
     breakMult,
     contraBoost,
     finalAmp,
     baseContra,
-    globalMultiplier,
   } = computeSuperBreakDamage(calculatorStore, globalMod, scaling, stats, level)
 
   const baseBreakScaling = `(<b>${_.round(
@@ -72,6 +72,10 @@ export const superBreakStringConstruct = (
         )}</b> <i class="text-[10px]">BONUS</i>)`
       : ''
   }${
+    superBreakDmg
+      ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>)`
+      : ''
+  }${
     contraBoost
       ? ` \u{00d7} (1 + <b class="text-violet-400">${toPercentage(
           contraBoost,
@@ -86,7 +90,7 @@ export const superBreakStringConstruct = (
     finalAmp
       ? ` \u{00d7} (1 + <b class="text-desc">${toPercentage(finalAmp, 2)}</b> <i class="text-[10px]">FINAL AMP</i>)`
       : ''
-  }${globalMultiplier !== 1 ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(globalMultiplier, 2)}</b>` : ''} \u{00d7} <b class="text-orange-300">${toPercentage(
+  } \u{00d7} <b class="text-orange-300">${toPercentage(
     defMult,
     2,
   )}</b> <i class="text-[10px]">DEF</i> \u{00d7} <b class="text-teal-200">${toPercentage(

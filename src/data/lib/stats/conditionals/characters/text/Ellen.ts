@@ -29,7 +29,7 @@ export const ellenText = (level: ITalentLevel): ITalent => {
       ],
       level: basic,
       tag: AbilityTag.BLAST,
-      image: 'SkillIcon_1514_Normal.png',
+      image: 'SkillIcon_1514_Normal02.png',
     },
     skill: {
       energy: 30,

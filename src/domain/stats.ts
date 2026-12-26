@@ -268,7 +268,7 @@ export type CallbackType = ((
   all: BaseStatsType[],
   battle: boolean,
   globalMod: GlobalModifiers,
-) => any) & { weight?: number } & Partial<EffectMeta>
+) => any) & { weight?: number; output?: boolean; rows?: number } & Partial<EffectMeta>
 
 /**
  * Describes a conversion or threshold, the entries a user will be able to reorder.
@@ -278,6 +278,8 @@ export interface EffectMeta {
   id: string // <owner character ID>:<kit, relic or lc>:<key>, stable across recalculation
   label: string
   kind: 'snapshot' | 'aura' | 'threshold'
+  rows?: number // order of the damage rows, where it differs from the stat order
+  cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's
 }
 
 export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)
@@ -287,5 +289,22 @@ export const effect = (meta: EffectMeta & { weight?: number }, callback: Callbac
  * The weight is a property because the production minifier strips function names.
  */
 export const ordered = (weight: number, callback: CallbackType) => Object.assign(callback, { weight })
+
+/** Marks a callback that only builds or rewrites damage rows. It runs after every stat callback. */
+export const output = (callback: CallbackType) => Object.assign(callback, { output: true })
+
+let deferred: (() => void)[] = null
+
+/** The damage-row part of a callback that also changes stats. It runs with the output callbacks, in place of its owner. */
+export const deferRows = (build: () => void) => (deferred ? deferred.push(build) : build())
+
+/** Runs a callback and returns the damage-row parts it put off. */
+export const collectRows = (run: () => void): (() => void)[] => {
+  deferred = []
+  run()
+  const rows = deferred
+  deferred = null
+  return rows
+}
 
 export const compareWeight = (a: CallbackType, b: CallbackType) => (a?.weight || 0) - (b?.weight || 0)

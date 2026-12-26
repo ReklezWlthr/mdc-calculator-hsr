@@ -452,7 +452,7 @@ const FMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       globalMod: GlobalModifiers,
     ) => {
       const finality_mode = globalMod.finality
-        ? +form.doomsday_harbinger - 1 !== index && team[+form.doomsday_harbinger - 1].cId === '1601' // Update this later when more break appears
+        ? +form.doomsday_harbinger - 1 !== index && team[+form.doomsday_harbinger - 1]?.cId === '1601' // Update this later when more break appears
           ? 'break'
           : 'time'
         : null

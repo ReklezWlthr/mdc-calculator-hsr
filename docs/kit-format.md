@@ -67,7 +67,7 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 |---|---|---|
 | Stat | `{ stat, name, value, when }` | Adds a tooltip entry. Marker stats such as `ADD_DEBUFF` omit `value` |
 | Flag | `{ flag, set?, when }` | Sets a field. `set` is a value or a function, default `true` |
-| Add | `{ add, amount, when }` | Adds to a field with no tooltip, such as `MAX_SP` |
+| Add | `{ add, amount, when }` | Adds to a field with no tooltip, such as `MAX_SP`. `amount` is a number or `(form) => number` |
 | Implant | `{ implant, when }` | Adds a weakness. An element or a function returning one. Elements the enemy is already weak to are skipped |
 | Debuff only | `{ debuff, when }` | Counts a debuff |
 
@@ -146,6 +146,24 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'thre
 | `id` | `<owner character ID>:<kit, relic or lc>:<key>`. Stored with the user's order, so never change it. Team and ally effects use the giver's ID |
 | `kind` | `snapshot`, `aura` or `threshold` |
 | `weight` | Optional, replaces `ordered()` |
+| `rows` | Optional. Order of the damage rows where it differs from `weight` |
+| `cross` | Optional. Reads a teammate's stats |
+
+## Order of stat callbacks
+
+`runQueue` (`src/core/engine/effectQueue.ts`) runs three stages.
+
+| Stage | Holds | Order |
+|---|---|---|
+| Set-up | Callbacks without an effect ID: fixed grants and `late` buffs | Slot order. They read no calculated stat |
+| Conversions and thresholds | Everything registered with `effect()` | Effects that only read their owner, then team-wide ones. Then `weight`, then team order: slot 1 casts first |
+| Output | Damage rows: `output(callback)` and `deferRows(...)` | Each slot, then team-wide ones by `rows`, falling back to `weight` |
+
+- **A fixed grant never sits inside a weighted effect.** Stat checks run before it and miss it. Push it from a callback without an ID.
+- **A callback that changes stats and builds rows** wraps the row part in `deferRows(() => ...)`. Rows that copy other rows need every row to exist.
+- **Team order decides what a snapshot sees.** It counts the flat buffs cast before it. Auras are recalculated after every team-wide cast, so they count them all. An aura callback may only push to stat arrays, because recalculation takes those entries back.
+- **`weight` is for real dependencies only.** Current negative weights: Fu Xuan's Max HP (-3), Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
+- **`cross: true`** marks a slot callback that reads teammates, so it runs with the team-wide ones.
 
 ## Damage rows
 

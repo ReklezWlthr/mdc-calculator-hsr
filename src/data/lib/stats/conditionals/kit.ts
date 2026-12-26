@@ -87,7 +87,7 @@ export interface FlagBuff extends Targeting {
 /** Adds to a numeric field that has no tooltip, such as MAX_SP. */
 export interface AddBuff extends Targeting {
   add: keyof StatsObject
-  amount: number
+  amount: number | ((form: Form) => number)
   debuff?: DebuffTypes
 }
 
@@ -186,7 +186,7 @@ const statEntry = (
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
   if ('flag' in buff)
     (x as any)[buff.flag] = typeof buff.set === 'function' ? buff.set(form, x, battle) : (buff.set ?? true)
-  else if ('add' in buff) (x as any)[buff.add] += buff.amount
+  else if ('add' in buff) (x as any)[buff.add] += typeof buff.amount === 'function' ? buff.amount(form) : buff.amount
   else if ('implant' in buff) {
     const implant = typeof buff.implant === 'function' ? buff.implant(form, x, battle) : buff.implant
     // an element the enemy is already weak to must not count twice
@@ -280,8 +280,7 @@ const refresh = (buffs: StatBuff[], delivery: Delivery) => {
 
 // Above every other stat callback. Only Pearl's heal (99999) runs later.
 export const FINAL_WEIGHT = 10000
-// A global callback, so it runs after every per-character one. Also after the global SPD writers (Yao Guang 1,
-// Cerydra 3) and before the global conversions at 99 and up.
+// A global callback, so it runs after every per-character one, and before the team-wide casts at 99 and up.
 const REFRESH_WEIGHT = 4
 
 interface KitSpec {
