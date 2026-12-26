@@ -1,369 +1,104 @@
 import { effect, deferRows } from '@src/domain/stats'
-import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
-import _, { chain } from 'lodash'
-import { baseStatsObject, StatsObject, StatsObjectKeys } from '../../baseConstant'
-import {
-  AbilityTag,
-  Element,
-  ITalentLevel,
-  ITeamChar,
-  PathType,
-  Stats,
-  TalentProperty,
-  TalentType,
-} from '@src/domain/constant'
-
+import _ from 'lodash'
+import { StatsObjectKeys } from '../../baseConstant'
+import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { toPercentage } from '@src/core/utils/data_format'
-import { IContent, ITalent } from '@src/domain/conditional'
-import { DebuffTypes } from '@src/domain/constant'
-import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
+import { defineKit, flat, hitsFor, percent } from '../kit'
+import { rmcText } from './text/RMC'
 
-const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
-  const upgrade = {
+const hit = hitsFor(Element.ICE)
+
+export default defineKit(
+  '8007',
+  'Trailblazer (Remembrance)',
+  (c) => ({
     basic: c >= 5 ? 1 : 0,
     skill: c >= 3 ? 2 : 0,
     ult: c >= 5 ? 2 : 0,
     talent: c >= 3 ? 2 : 0,
     memo_skill: c >= 5 ? 1 : 0,
     memo_talent: c >= 3 ? 1 : 0,
-  }
-  const basic = t.basic + upgrade.basic
-  const skill = t.skill + upgrade.skill
-  const ult = t.ult + upgrade.ult
-  const talent = t.talent + upgrade.talent
-  const memo_skill = t.memo_skill + upgrade.memo_skill
-  const memo_talent = t.memo_talent + upgrade.memo_talent
-
-  const talents: ITalent = {
-    normal: {
-      energy: 20,
-      trace: 'Basic ATK',
-      title: 'Leave It to Me!',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Trailblazer's ATK to one designated enemy.`,
-      value: [{ base: 50, growth: 10, style: 'linear' }],
-      level: basic,
-      tag: AbilityTag.ST,
-      sp: 1,
-    },
-    normal_alt: {
-      energy: 30,
-      trace: 'Enhanced Basic ATK',
-      title: 'We Script Tomorrow!',
-      content: `Consumes <span class="text-desc">1</span> stack of <b class="text-desc">Epic</b> to dispel all Crowd Control debuffs on <b>Mem</b>. Trailblazer and <b>Mem</b> launch a <u>Joint ATK</u> and individually deal <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Trailblazer's ATK and {{0}}% of <b>Mem</b>'s ATK to all enemies. Then, <b>Mem</b> gains <span class="text-desc">10%</span> <b>Charge</b>.`,
-      value: [{ base: 60, growth: 12, style: 'linear' }],
-      level: basic,
-      tag: AbilityTag.AOE,
-      sp: 1,
-    },
-    skill: {
-      energy: 30,
-      trace: 'Skill',
-      title: 'I Choose You!',
-      content: `Summons the memosprite <b>Mem</b>. If Mem is already on the field, restores <b>Mem</b>'s HP by an amount equal to {{0}}% of <b>Mem</b>'s Max HP, and grants <b>Mem</b> <span class="text-desc">10%</span> <b>Charge</b>.`,
-      value: [{ base: 30, growth: 3, style: 'curved' }],
-      level: skill,
-      tag: AbilityTag.SUMMON,
-      sp: -1,
-    },
-    summon_skill: {
-      energy: 10,
-      trace: 'Memosprite Skill [1]',
-      title: 'Baddies! Trouble!',
-      content: `Deals <span class="text-desc">4</span> instance(s) of DMG, with each instance dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of <b>Mem</b>'s ATK to one random enemy. Finally, deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of <b>Mem</b>'s ATK to all enemies.`,
-      value: [
-        { base: 18, growth: 3.6, style: 'linear' },
-        { base: 45, growth: 9, style: 'linear' },
+  }),
+  rmcText,
+  ({ c, a, talents, team, index }) => ({
+    content: [
+      {
+        type: 'toggle',
+        id: 'mem_support',
+        text: `Mem's Support`,
+        ...talents.summon_skill_2,
+        show: true,
+        default: false,
+      },
+      {
+        type: 'toggle',
+        id: 'mem_eba',
+        text: `Joint Basic Attack`,
+        ...talents.bonus,
+        show: true,
+        default: true,
+      },
+    ],
+    ally: ['mem_support'],
+    summon: (x) => ({
+      ...x,
+      BASE_ATK: x.BASE_ATK,
+      BASE_DEF: x.BASE_DEF,
+      BASE_SPD: 130,
+      ELEMENT: Element.NONE,
+      BASE_HP: x.BASE_HP * percent(talents.talent),
+      [Stats.HP]: [
+        { value: flat(talents.talent, 1), name: 'Talent', source: 'Self' },
+        ..._.map(x[Stats.HP], (item) => ({ ...item, value: item.value * percent(talents.talent) })),
       ],
-      level: memo_skill,
-      tag: AbilityTag.AOE,
-    },
-    summon_skill_2: {
-      energy: 10,
-      trace: 'Memosprite Skill [2]',
-      title: 'Lemme! Help You!',
-      content: `<u>Advances the action</u> of one designated ally by <span class="text-desc">100%</span> and grants them <b class="text-hsr-ice">Mem's Support</b>, lasting for <span class="text-desc">3</span> turn(s).
-      <br />For every <span class="text-desc">1</span> instance of DMG dealt by the target that has <b class="text-hsr-ice">Mem's Support</b>, additionally deals <span class="text-desc">1</span> instance of <b class="true">True DMG</b> equal to {{0}}% of the original DMG.
-      <br />When using this ability on this unit, cannot trigger the <u>action advance</u> effect.`,
-      value: [{ base: 18, growth: 2, style: 'linear' }],
-      level: memo_skill,
-      tag: AbilityTag.SUPPORT,
-    },
-    ult: {
-      energy: 5,
-      trace: 'Ultimate',
-      title: `Together, Mem!`,
-      content: `Summons memosprite <b>Mem</b>. Grants <b>Mem</b> <span class="text-desc">40%</span> <b>Charge</b>, then enables <b>Mem</b> to deal <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of <b>Mem</b>'s ATK to all enemies.`,
-      value: [{ base: 120, growth: 12, style: 'curved' }],
-      level: ult,
-      tag: AbilityTag.AOE,
-    },
-    talent: {
-      trace: 'Talent',
-      title: `Almighty Companion`,
-      content: `Memosprite <b>Mem</b> has an initial SPD of <span class="text-desc">130</span> and Max HP equal to {{0}}% of Trailblazer's Max HP plus {{1}}. For every <span class="text-desc">10</span> Energy regenerated by all allies in total, <b>Mem</b> gains <span class="text-desc">1%</span> <b>Charge</b>.`,
-      value: [
-        { base: 50, growth: 3, style: 'curved' },
-        { base: 400, growth: 24, style: 'curved' },
-      ],
-      level: talent,
-      tag: AbilityTag.ENHANCE,
-    },
-    summon_talent: {
-      trace: 'Memosprite Talent',
-      title: `Friends! Together!`,
-      content: `All allies' CRIT DMG increases by {{0}}% of <b>Mem</b>'s CRIT DMG + {{1}}%.
-      <br />If the <b>Charge</b> has yet to reach <span class="text-desc">100%</span>, <b>Mem</b> automatically uses <b>Baddies! Trouble!</b> during action. When the <b>Charge</b> reaches <span class="text-desc">100%</span>, <b>Mem</b> immediately takes action, and can select one ally unit to use <b>Lemme! Help You!</b> in the next action.`,
-      value: [
-        { base: 6, growth: 1.2, style: 'linear' },
-        { base: 12, growth: 2.4, style: 'linear' },
-      ],
-      level: memo_talent,
-      tag: AbilityTag.AOE,
-    },
-    technique: {
-      trace: 'Technique',
-      title: 'Memories Back as Echoes',
-      content: `After using Technique, creates a Special Dimension that lasts for <span class="text-desc">10</span> second(s). Enemies within the Special Dimension are placed in a Time Stop state, halting all their actions.
-      <br />After entering battle against enemies afflicted with the Time Stop state, delays the action of all enemies by <span class="text-desc">50%</span>, and then deals <b class="text-hsr-ice">Ice DMG</b> to all enemies equal to <span class="text-desc">100%</span> of Trailblazer's ATK.
-      <br />Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
-      tag: AbilityTag.IMPAIR,
-    },
-    a2: {
-      trace: 'Ascension 2 Passive',
-      title: `Rhapsode's Scepter`,
-      content: `When the battle starts, Trailblazer's <u>action advances</u> by <span class="text-desc">30%</span>. When <b>Mem</b> is first summoned, grants <b>Mem</b> <span class="text-desc">40%</span> <b>Charge</b>.`,
-    },
-    a4: {
-      trace: 'Ascension 4 Passive',
-      title: `Petite Parable`,
-      content: `When using <b>Baddies! Trouble!</b>, <b>Mem</b> immediately gains <span class="text-desc">5%</span> <b>Charge</b>.`,
-    },
-    a6: {
-      trace: 'Ascension 6 Passive',
-      title: `Magnets and Long Chains`,
-      content: `When the Max Energy of the ally target that has <b class="text-hsr-ice">Mem's Support</b> exceeds <span class="text-desc">100</span>, for every <span class="text-desc">10</span> excess Energy, additionally increases the multiplier of the <b class="true">True DMG</b> dealt via <b class="text-hsr-ice">Mem's Support</b> by <span class="text-desc">2%</span>, up to a max increase of <span class="text-desc">20%</span>.`,
-    },
-    bonus: {
-      trace: 'Bonus Ability',
-      title: `Unfinished Epilogue`,
-      content: `After using Ultimate, gains <span class="text-desc">1</span> stack of <b class="text-desc">Epic</b>, up to <span class="text-desc">2</span> stacks. When <b>Mem</b> is on the field and this unit has <b class="text-desc">Epic</b>, Basic ATK is enhanced to <b>We Script Tomorrow!</b>`,
-      image: `SkillIcon_8007_Normal02.png`,
-    },
-    c1: {
-      trace: 'Eidolon 1',
-      title: `Narrator of the Present`,
-      content: `Increases the CRIT Rate of the ally target with <b class="text-hsr-ice">Mem's Support</b> by <span class="text-desc">10%</span>. When an ally target has <b class="text-hsr-ice">Mem's Support</b>, its effect also takes effect on the target's memosprite/memomaster. This effect cannot stack.`,
-    },
-    c2: {
-      trace: 'Eidolon 2',
-      title: `Gleaner of the Past`,
-      content: `When ally memosprites (aside from <b>Mem</b>) take action, Trailblazer regenerates <span class="text-desc">8</span> Energy. This effect can trigger a max of <span class="text-desc">1</span> time(s) per turn. The trigger count resets at the start of Trailblazer's turn.`,
-    },
-    c3: {
-      trace: 'Eidolon 3',
-      title: `Chanter of the Future`,
-      content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Talent Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Memosprite Talent Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
-    },
-    c4: {
-      trace: 'Eidolon 4',
-      title: 'Dancer of the Muse',
-      content: `When an ally target with <span class="text-desc">0</span> Max Energy actively uses an ability, <b>Mem</b> can also gain <span class="text-desc">3%</span> Charge, and the multiplier of the <b class="true">True DMG</b> dealt by this target via <b class="text-hsr-ice">Mem's Support</b> additionally increases by <span class="text-desc">6%</span>.`,
-    },
-    c5: {
-      trace: 'Eidolon 5',
-      title: `Seamster of the Ode`,
-      content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
-      <br />Memosprite Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
-    },
-    c6: {
-      trace: 'Eidolon 6',
-      title: 'Bearer of the Revelation',
-      content: `Ultimate's CRIT Rate is set at <span class="text-desc">100%</span>.`,
-    },
-  }
-
-  const content: IContent[] = [
-    {
-      type: 'toggle',
-      id: 'mem_support',
-      text: `Mem's Support`,
-      ...talents.summon_skill_2,
-      show: true,
-      default: false,
-    },
-    {
-      type: 'toggle',
-      id: 'mem_eba',
-      text: `Joint Basic Attack`,
-      ...talents.bonus,
-      show: true,
-      default: true,
-    },
-  ]
-
-  const teammateContent: IContent[] = []
-
-  const allyContent: IContent[] = [findContentById(content, 'mem_support')]
-
-  return {
-    upgrade,
-    talents,
-    content,
-    teammateContent,
-    allyContent,
-    preCompute: (
-      x: StatsObject,
-      form: Record<string, any>,
-      debuffs: {
-        type: DebuffTypes
-        count: number
-      }[],
-      weakness: Element[],
-      broken: boolean,
-    ) => {
-      const base = _.cloneDeep(x)
-      base.SUMMON_STATS = _.cloneDeep({
-        ...x,
-        BASE_ATK: x.BASE_ATK,
-        BASE_DEF: x.BASE_DEF,
-        BASE_SPD: 130,
-        ELEMENT: Element.NONE,
-        BASE_HP: x.BASE_HP * calcScaling(0.5, 0.03, talent, 'curved'),
-        [Stats.HP]: [
-          { value: calcScaling(400, 24, talent, 'curved'), name: 'Talent', source: 'Self' },
-          ..._.map(x[Stats.HP], (item) => ({ ...item, value: item.value * calcScaling(0.5, 0.03, talent, 'curved') })),
-        ],
-        [Stats.P_HP]: x[Stats.P_HP],
-        [Stats.P_SPD]: [],
-        [Stats.SPD]: [],
-        SUMMON_ID: '8007',
-        NAME: 'Mem',
-        MAX_ENERGY: 0,
-      })
-
-      if (form.mem_eba) base.BA_ALT = true
-
-      base.BASIC_SCALING = form.mem_eba
-        ? [
-            {
-              name: 'AoE - Trailblazer',
-              value: [{ scaling: calcScaling(0.6, 0.12, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.ICE,
-              property: TalentProperty.NORMAL,
-              type: TalentType.SKILL,
-              break: 10,
-              sum: true,
-            },
-            {
-              name: 'AoE - Mem',
-              value: [{ scaling: calcScaling(0.6, 0.12, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.ICE,
-              property: TalentProperty.SERVANT,
-              type: TalentType.SERVANT,
-              sum: true,
-            },
-          ]
-        : [
-            {
-              name: 'Single Target',
-              value: [{ scaling: calcScaling(0.5, 0.1, basic, 'linear'), multiplier: Stats.ATK }],
-              element: Element.ICE,
-              property: TalentProperty.NORMAL,
-              type: TalentType.BA,
-              break: 10,
-              sum: true,
-            },
-          ]
-      base.SKILL_SCALING = []
-      base.MEMO_SKILL_SCALING = [
-        {
-          name: 'Max Single Target DMG',
-          value: [
-            { scaling: calcScaling(0.18, 0.036, memo_skill, 'linear'), hits: 4, multiplier: Stats.ATK },
-            { scaling: calcScaling(0.45, 0.09, memo_skill, 'linear'), multiplier: Stats.ATK },
+      [Stats.P_HP]: x[Stats.P_HP],
+      [Stats.P_SPD]: [],
+      [Stats.SPD]: [],
+      SUMMON_ID: '8007',
+      NAME: 'Mem',
+      MAX_ENERGY: 0,
+    }),
+    hits: (form) => ({
+      SKILL_SCALING: [],
+      MEMO_SKILL_SCALING: [
+        hit(
+          TalentType.SERVANT,
+          'Max Single Target DMG',
+          [
+            { scaling: percent(talents.summon_skill), hits: 4, multiplier: Stats.ATK },
+            { scaling: percent(talents.summon_skill, 1), multiplier: Stats.ATK },
           ],
-          element: Element.ICE,
-          property: TalentProperty.SERVANT,
-          type: TalentType.SERVANT,
-          break: 30,
-          sum: true,
-        },
-        {
-          name: 'Bounce DMG',
-          value: [{ scaling: calcScaling(0.18, 0.036, memo_skill, 'linear'), multiplier: Stats.ATK }],
-          element: Element.ICE,
-          property: TalentProperty.SERVANT,
-          type: TalentType.SERVANT,
-          break: 5,
-        },
-        {
-          name: 'AoE',
-          value: [{ scaling: calcScaling(0.45, 0.09, memo_skill, 'linear'), multiplier: Stats.ATK }],
-          element: Element.ICE,
-          property: TalentProperty.SERVANT,
-          type: TalentType.SERVANT,
-          break: 10,
-        },
-      ]
-      base.ULT_SCALING = [
-        {
-          name: 'AoE',
-          value: [{ scaling: calcScaling(1.2, 0.12, ult, 'curved'), multiplier: Stats.ATK }],
-          element: Element.ICE,
-          property: TalentProperty.SERVANT,
-          type: TalentType.ULT,
-          break: 20,
-          sum: true,
-        },
-      ]
-      base.TECHNIQUE_SCALING = [
-        {
-          name: 'AoE',
-          value: [{ scaling: 1, multiplier: Stats.ATK }],
-          element: Element.ICE,
-          property: TalentProperty.NORMAL,
-          type: TalentType.TECH,
-          sum: true,
-        },
-      ]
-
-      if (c >= 6) {
-        base.ULT_CR.push({
-          name: `Eidolon 6`,
-          source: 'Self',
-          value: 1,
-        })
-      }
-
-      return base
-    },
-    preComputeShared: (
-      own: StatsObject,
-      base: StatsObject,
-      form: Record<string, any>,
-      aForm: Record<string, any>,
-      debuffs: { type: DebuffTypes; count: number }[],
-      weakness: Element[],
-      broken: boolean,
-    ) => {
-      return base
-    },
-    postCompute: (
-      x: StatsObject,
-      form: Record<string, any>,
-      _all: StatsObject[],
-      allForm: Record<string, any>[],
-      debuffs: {
-        type: DebuffTypes
-        count: number
-      }[],
-      weakness: Element[],
-      broken: boolean,
-    ) => {
+          30,
+          { property: TalentProperty.SERVANT, sum: true },
+        ),
+        hit(TalentType.SERVANT, 'Bounce DMG', percent(talents.summon_skill), 5, { property: TalentProperty.SERVANT }),
+        hit(TalentType.SERVANT, 'AoE', percent(talents.summon_skill, 1), 10, { property: TalentProperty.SERVANT }),
+      ],
+      ULT_SCALING: [
+        hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { property: TalentProperty.SERVANT, sum: true }),
+      ],
+      TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 1, 0, { sum: true })],
+      BASIC_SCALING: form.mem_eba
+        ? [
+            hit(TalentType.SKILL, 'AoE - Trailblazer', percent(talents.normal_alt), 10, { sum: true }),
+            hit(TalentType.SERVANT, 'AoE - Mem', percent(talents.normal_alt), 0, {
+              property: TalentProperty.SERVANT,
+              sum: true,
+            }),
+          ]
+        : [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
+    }),
+    buffs: [
+      {
+        stat: StatsObjectKeys.ULT_CR,
+        name: `Eidolon 6`,
+        value: 1,
+        when: () => c >= 6,
+      },
+      { flag: StatsObjectKeys.BA_ALT, when: (f) => f.mem_eba },
+    ],
+    post: (x, _1, _2, _3, allForm) => {
       // E1 is a fixed grant, not part of the conversion below, so it runs with the set-up callbacks
       x.CALLBACK.push(function (base, _b, _w, all) {
         const index = _.findIndex(team, (item) => item.cId === '8007')
@@ -395,105 +130,111 @@ const RMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
 
         return base
       })
-      x.CALLBACK.push(effect({ id: '8007:kit:mem_cd', label: "Trailblazer (Remembrance): Mem's CRIT DMG", kind: 'aura', weight: 99 }, function (base, b, w, all) {
-        const index = _.findIndex(team, (item) => item.cId === '8007')
+      x.CALLBACK.push(
+        effect(
+          { id: '8007:kit:mem_cd', label: "Trailblazer (Remembrance): Mem's CRIT DMG", kind: 'aura', weight: 99 },
+          function (base, b, w, all) {
+            const index = _.findIndex(team, (item) => item.cId === '8007')
 
-        if (base.SUMMON_STATS) {
-          const memCrit = base.SUMMON_STATS?.getValue(Stats.CRIT_DMG) || 0
-          _.forEach(all, (y, i) => {
-            const multiplier = calcScaling(0.06, 0.012, memo_talent, 'linear')
-            const buff = {
-              name: `Memosprite Talent`,
-              source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
-              value: calcScaling(0.12, 0.024, memo_talent, 'linear') + multiplier * memCrit,
-              multiplier,
-              base: toPercentage(memCrit),
-              flat: toPercentage(calcScaling(0.12, 0.024, memo_talent, 'linear')),
+            if (base.SUMMON_STATS) {
+              const memCrit = base.SUMMON_STATS?.getValue(Stats.CRIT_DMG) || 0
+              _.forEach(all, (y, i) => {
+                const multiplier = percent(talents.summon_talent)
+                const buff = {
+                  name: `Memosprite Talent`,
+                  source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
+                  value: percent(talents.summon_talent, 1) + multiplier * memCrit,
+                  multiplier,
+                  base: toPercentage(memCrit),
+                  flat: toPercentage(percent(talents.summon_talent, 1)),
+                }
+                y?.X_CRIT_DMG.push(buff)
+                if (y?.SUMMON_STATS?.SUMMON_ID) {
+                  y?.SUMMON_STATS?.X_CRIT_DMG.push(buff)
+                }
+              })
             }
-            y?.X_CRIT_DMG.push(buff)
-            if (y?.SUMMON_STATS?.SUMMON_ID) {
-              y?.SUMMON_STATS?.X_CRIT_DMG.push(buff)
-            }
-          })
-        }
 
-        _.forEach(allForm, (f, i) => {
-          const multiplier = calcScaling(0.18, 0.02, memo_skill, 'linear')
+            _.forEach(allForm, (f, i) => {
+              const multiplier = percent(talents.summon_skill_2)
 
-          const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
-          const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
+              const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
+              const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
 
-          deferRows(() => {
-if (memomaster) {
-            const m =
-              multiplier +
-              (a.a6 && all[i]?.MAX_ENERGY > 100 ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2]) : 0) +
-              (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
-            _.forEach(all, (a, j) => {
-              _.forEach(
-                [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.TALENT_SCALING, a.MEMO_SKILL_SCALING],
-                (s) => {
-                  _.forEach(s, (ss) => {
-                    if (
-                      !_.includes(
-                        [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
-                        ss.property,
-                      ) &&
-                      // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
-                      (ss.property === TalentProperty.DOT
-                        ? ss.detonate && ss.overrideIndex === i
-                        : i === j || ss.overrideIndex === i)
-                    ) {
-                      s.push({
-                        ...ss,
-                        name: `${ss.name} - Mem's Support`,
-                        multiplier: (ss.multiplier || 1) * m,
-                        property: TalentProperty.TRUE,
-                        break: ss.break,
-                        chance: null,
-                        wasBreak: ss.property === TalentProperty.BREAK,
-                      })
-                    }
+              deferRows(() => {
+                if (memomaster) {
+                  const m =
+                    multiplier +
+                    (a.a6 && all[i]?.MAX_ENERGY > 100
+                      ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2])
+                      : 0) +
+                    (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
+                  _.forEach(all, (a, j) => {
+                    _.forEach(
+                      [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.TALENT_SCALING, a.MEMO_SKILL_SCALING],
+                      (s) => {
+                        _.forEach(s, (ss) => {
+                          if (
+                            !_.includes(
+                              [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
+                              ss.property,
+                            ) &&
+                            // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
+                            (ss.property === TalentProperty.DOT
+                              ? ss.detonate && ss.overrideIndex === i
+                              : i === j || ss.overrideIndex === i)
+                          ) {
+                            s.push({
+                              ...ss,
+                              name: `${ss.name} - Mem's Support`,
+                              multiplier: (ss.multiplier || 1) * m,
+                              property: TalentProperty.TRUE,
+                              break: ss.break,
+                              chance: null,
+                              wasBreak: ss.property === TalentProperty.BREAK,
+                            })
+                          }
+                        })
+                      },
+                    )
                   })
-                },
-              )
-            })
-          }
-})
-          deferRows(() => {
-if (memosprite) {
-            const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
+                }
+              })
+              deferRows(() => {
+                if (memosprite) {
+                  const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
 
-            _.forEach(all, (a, j) => {
-              _.forEach(
-                [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.MEMO_SKILL_SCALING, a.MEMO_TALENT_SCALING],
-                (s) => {
-                  _.forEach(s, (ss) => {
-                    if (_.includes([TalentProperty.SERVANT], ss.property) && (ss.overrideIndex === i || i === j)) {
-                      s.push({
-                        ...ss,
-                        name: `${ss.name} - Mem's Support`,
-                        multiplier: (ss.multiplier || 1) * m,
-                        property: TalentProperty.TRUE,
-                        break: ss.break,
-                        chance: null,
-                        wasBreak: ss.property === TalentProperty.BREAK,
-                      })
-                    }
+                  _.forEach(all, (a, j) => {
+                    _.forEach(
+                      [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.MEMO_SKILL_SCALING, a.MEMO_TALENT_SCALING],
+                      (s) => {
+                        _.forEach(s, (ss) => {
+                          if (
+                            _.includes([TalentProperty.SERVANT], ss.property) &&
+                            (ss.overrideIndex === i || i === j)
+                          ) {
+                            s.push({
+                              ...ss,
+                              name: `${ss.name} - Mem's Support`,
+                              multiplier: (ss.multiplier || 1) * m,
+                              property: TalentProperty.TRUE,
+                              break: ss.break,
+                              chance: null,
+                              wasBreak: ss.property === TalentProperty.BREAK,
+                            })
+                          }
+                        })
+                      },
+                    )
                   })
-                },
-              )
+                }
+              })
             })
-          }
-})
-        })
 
-        return base
-      }))
-
-      return x
+            return base
+          },
+        ),
+      )
     },
-  }
-}
-
-export default RMC
+  }),
+)

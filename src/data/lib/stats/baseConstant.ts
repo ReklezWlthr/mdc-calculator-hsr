@@ -242,6 +242,10 @@ export const baseStatsObject: BaseStatsType = {
       (exclude ? 0 : this.getValue('X_HP'))
     )
   },
+  // for reading CRIT DMG into another stat. X_CRIT_DMG also holds enemy-side bonuses, which have no multiplier.
+  getConvertibleCritDmg: function () {
+    return this.getValue(Stats.CRIT_DMG) + _.sumBy(_.filter(this.X_CRIT_DMG, 'multiplier'), 'value')
+  },
   getDef: function (statBonus?: number) {
     return (
       this.BASE_DEF * (1 + _.sumBy(this[Stats.P_DEF], 'value') + (statBonus || 0)) + _.sumBy(this[Stats.DEF], 'value')

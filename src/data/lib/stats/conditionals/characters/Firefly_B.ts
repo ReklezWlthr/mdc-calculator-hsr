@@ -140,7 +140,7 @@ export default defineKit(
       post: (base, form, _2, team) => {
         _.last(team).CALLBACK.push(
           effect(
-            { id: '1310:kit:combustion', label: 'Firefly: Break from ATK', kind: 'threshold', weight: 99 },
+            { id: '1310:kit:combustion', label: 'Firefly: Break from ATK', kind: 'threshold', cross: true, weight: 999, rows: 98 },
             function (b, d, w, all) {
               const x = all[index]
               if (a.a6) {

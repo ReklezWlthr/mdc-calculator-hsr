@@ -264,9 +264,9 @@ export default defineKit(
       post: (base, _1, _2, _3, _4, globalCallback) => {
         globalCallback.push(
           effect(
-            { id: '1505:kit:talent', label: 'Evanescia: Elation from CRIT DMG', kind: 'threshold', weight: 999 },
+            { id: '1505:kit:talent', label: 'Evanescia: Elation from CRIT DMG', kind: 'threshold', weight: 10001 },
             function (_x, _d, _w, a) {
-              const cdmg = a[index].getValue(Stats.CRIT_DMG)
+              const cdmg = a[index].getConvertibleCritDmg()
               a[index][Stats.ELATION].push({
                 name: `Talent`,
                 source: 'Self',

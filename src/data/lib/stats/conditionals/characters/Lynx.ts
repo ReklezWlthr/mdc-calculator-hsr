@@ -102,13 +102,10 @@ export default defineKit(
         weight: -20,
       },
       {
-        stat: StatsObjectKeys.X_ATK,
+        stat: Stats.ATK,
         name: 'Eidolon 4',
-        // counts the Max HP from Lynx's own Skill, and no other percent-of-caster part
-        value: (_f, _x, _b, owner) => {
-          const hp = owner.getHP(true) + _.sumBy(_.filter(owner.X_HP, { name: 'Skill', source: 'Self' }), 'value')
-          return { value: 0.03 * hp, base: hp, multiplier: 0.03 }
-        },
+        // HP into ATK, so it counts all of Lynx's Max HP, including Lynx's own Skill and Fu Xuan's
+        value: (_f, _x, _b, owner) => ({ value: 0.03 * owner.getHP(), base: owner.getHP(), multiplier: 0.03 }),
         when: (f) => f.survival_response && c >= 4,
         to: 'ally',
         at: 'convert',

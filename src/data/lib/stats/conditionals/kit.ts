@@ -34,8 +34,9 @@ export interface KitContext {
  * others: allies only, switched by the owner's form
  * ally: the owner or an ally, each switched by their own form
  * slot: only the character (and summon) in the team slot picked by form[slot], values 1 to 4
+ * memo: the owner's memosprite only
  */
-export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot'
+export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot' | 'memo'
 
 /** A value read from the form, the recipient and the battle. */
 type Read<T> = (form: Form, target: StatsObject, battle: Battle) => T
@@ -44,6 +45,10 @@ interface Targeting {
   when: Read<unknown>
   to?: Recipient // defaults to 'self'
   slot?: string // the form key holding the slot, for to: 'slot'
+  // the owner's own memosprite gets it too. Allies' memosprites are always included.
+  memo?: boolean
+  // the memosprite granting it: shown as the source to everyone else, and as Self on the memosprite
+  from?: string
   /**
    * When the buff is applied. Leave out to apply it while the team is being set up.
    * post: in the owner's postCompute, before any callback
@@ -166,6 +171,7 @@ interface Apply {
   index: number // the owner's slot
   battle: Battle // without debuff counts, which depend on slot order during set-up
   debuffs?: any[] // where to count debuffs, on the owner's pass
+  ownMemo?: boolean // the target is the owner's memosprite
 }
 
 const statEntry = (buff: StatBuff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
@@ -187,8 +193,9 @@ const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle
   return x
 }
 
-const applyBuffs = (buffs: Buff[], { target, form, source, team, index, battle, debuffs }: Apply) =>
+const applyBuffs = (buffs: Buff[], { target, form, team, index, battle, debuffs, ownMemo, ...given }: Apply) =>
   _.forEach(buffs, (buff) => {
+    const source = buff.from ? (ownMemo ? 'Self' : buff.from) : given.source
     if (buff.at === 'post' || buff.at === 'final' || buff.at === 'convert') return // see deliver
     if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
     if (!buff.at && !buff.when(form, target, battle)) return
@@ -246,10 +253,12 @@ export const FINAL_WEIGHT = 10000
 
 interface KitSpec {
   content: IContent[]
-  teammate?: string[]
+  teammate?: (string | IContent)[]
   ally?: (string | IContent)[] // an object replaces the toggle allies see
   hits: Hits | ((form: Form, battle: Battle) => Hits)
   buffs: Buff[]
+  // the memosprite, built from the owner's stats as they are before anything in this kit applies
+  summon?: (x: StatsObject) => StatsObject
   // escape hatches for callbacks, summons and ally-targeted effects
   self?: (base: StatsObject, form: Form, battle: Battle) => void
   // form belongs to the giver, aForm to the ally receiving the effect
@@ -279,6 +288,11 @@ export const defineKit =
     if (_.some(spec.buffs, (b) => _.includes(['others', 'slot'], b.to) && 'debuff' in b && b.debuff))
       throw new Error(`${name}: a debuff must be 'self', 'team' or 'ally' to be counted`)
     if (_.some(spec.buffs, (b) => b.at && 'implant' in b)) throw new Error(`${name}: an implant cannot have \`at\``)
+    // `at` buffs already reach the owner's memosprite, and are delivered without `from`
+    if (_.some(spec.buffs, (b) => b.at && (b.memo || b.from || b.to === 'memo')))
+      throw new Error(`${name}: \`memo\` and \`from\` are only for buffs without \`at\``)
+    if (_.some(spec.buffs, (b) => b.to === 'memo' && 'debuff' in b && b.debuff))
+      throw new Error(`${name}: a debuff on the memosprite alone would not be counted`)
     const converts = _.filter(spec.buffs, { at: 'convert' }) as StatBuff[]
     if (_.some(converts, (b) => !b.id || !b.kind || !b.stat || (b.kind !== 'threshold' && b.weight === undefined)))
       throw new Error(
@@ -307,11 +321,17 @@ export const defineKit =
         globalMod?: GlobalModifiers,
       ) => {
         const base = _.cloneDeep(x)
+        if (spec.summon) base.SUMMON_STATS = _.cloneDeep(spec.summon(x))
         const battle = { debuffs, weakness, broken, globalMod }
         const setUp = { weakness, broken, globalMod }
         _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form, battle) : spec.hits))
         const own = buffsFor(spec.buffs, 'self', 'team', 'ally', 'slot')
         applyBuffs(own, { target: base, form, source: 'Self', team, index, battle: setUp, debuffs })
+        const memo = base.SUMMON_STATS as StatsObject
+        if (memo) {
+          const mine = _.filter(spec.buffs, (b) => b.memo || b.to === 'memo')
+          applyBuffs(mine, { target: memo, form, source: name, team, index, battle: setUp, ownMemo: true })
+        }
         spec.self?.(base, form, battle)
         return base
       },

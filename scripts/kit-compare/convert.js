@@ -246,6 +246,13 @@ function convert(name) {
     )
   }
   dropReturn(self, 'base')
+  // `base.SUMMON_STATS = _.cloneDeep(...)` right after the clone becomes the summon hook
+  let summon = ''
+  const built = self.statements[0] && text(self.statements[0]).match(/^base\.SUMMON_STATS = _\.cloneDeep\(([\s\S]*)\)$/)
+  if (built) {
+    summon = `(${input === 'x' ? 'x' : `${input}: StatsObject`}) => (${built[1].replace(/,\s*$/, '')})`
+    self.statements.shift()
+  }
   self.statements.forEach((s) => need(!freeNames(s).has(input), 'preCompute reads the input stats'))
   dropReturn(shared, shared.params[1])
   dropReturn(post, post.params[0])
@@ -579,6 +586,7 @@ function convert(name) {
     contentIsRead ? 'content,' : `content: ${content},`,
     teammate.length ? `teammate: [${teammate.join(', ')}],` : '',
     ally.length ? `ally: [${ally.join(', ')}],` : '',
+    summon ? `summon: ${scaled(summon, used)},` : '',
     hitsProp,
     `buffs: [\n${buffText.join('\n')}\n],`,
     ...hatches,

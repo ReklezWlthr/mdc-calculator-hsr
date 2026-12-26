@@ -1,4 +1,4 @@
-import { output } from '@src/domain/stats'
+import { ordered, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -106,7 +106,8 @@ export default defineKit(
         at: 'convert',
         id: 'skill_hp',
         kind: 'aura',
-        weight: -20,
+        // ahead of Lynx's Skill, whose E4 counts it
+        weight: -21,
       },
     ],
     shared: (base, form) => {
@@ -128,10 +129,13 @@ export default defineKit(
       // read once every Max HP buff is in
       if (form.fx_c6)
         base.CALLBACK.push(
-          output((x) => {
-            _.find(x.ULT_SCALING, { name: 'AoE' }).flat = _.min([x.getHP() * 1.2, form.fx_c6 * 2])
-            return x
-          }),
+          // first of the row callbacks, so that any which copy this row see the value
+          output(
+            ordered(-999, (x) => {
+              _.find(x.ULT_SCALING, { name: 'AoE' }).flat = _.min([x.getHP() * 1.2, form.fx_c6 * 2])
+              return x
+            }),
+          ),
         )
       base.ULT_SCALING = [
         {

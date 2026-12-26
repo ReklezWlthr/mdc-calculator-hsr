@@ -20,14 +20,19 @@ Out of the queue: plain additive buffs, damage row builders, and reads of values
 
 | Rule | Example |
 |---|---|
-| The percent-of-caster part of a conversion never feeds another conversion, whether snapshot or aura | E4 does not count the 24% part of Dahlia A2 |
+| A conversion is a loop only with another of the same type (ATK into ATK, HP into HP, Break Effect into Break Effect). The percent-of-caster part of a same-type conversion never feeds another conversion of that type, whether snapshot or aura | E4 does not count the 24% part of Dahlia A2 |
+| A cross-type conversion (HP into ATK, SPD into Elation) gives an ordinary buff that every conversion counts, and it reads everything, same-type output included | Robin counts Lynx E4's ATK; Gallagher A2 counts the Trailblazer's E4; Yao Guang's Elation counts Hanya's SPD and is then shared |
 | Flat parts and percent-of-base buffs do feed conversions | E4 counts Dahlia A2's flat 50%; Robin counts Tingyun |
 | A snapshot counts a flat part only if it is already applied when the snapshot is cast. An aura counts it at any time | |
-| A threshold counts everything applied by then, including conversion output | |
+| A threshold counts everything applied by then, including conversion output. The exception is one that turns a stat into the same stat, which follows the same-type rule | Mydei and Tribbie A4 (HP into HP) leave out Fu Xuan's and Lynx's percent parts |
+| A check that only grants a buff, not a stat, runs at the very end. It is not listed for reordering | Iron Cavalry, Gallagher A2 |
+| An ATK check counts team-wide ATK buffs | Firefly, Rappa, the ATK ornaments |
+| Robin • Summeretto's ATK is a snapshot and takes its turn by team position | |
 | A bonus that stays on its owner is a threshold | Gepard, Silver Wolf, Jiaoqiu, Lingsha, Welt, Aglaea (so it counts Hanya's SPD) |
 | Sunday E6 and Aventurine A2 are thresholds, not conversions | |
 | A conversion does not count the owner's own copy of the buff | Hanya, Lynx |
-| Exception: Lynx E4 counts the Max HP from Lynx's own Skill | |
+| Exception: Lynx E4 turns HP into ATK, so it counts all of Lynx's Max HP, including Lynx's own Skill and Fu Xuan's | |
+| Castorice's Netherwing receives no HP buff of any kind. Its HP is fixed | |
 
 Source: the product owner, from a written answer they supplied as a screenshot. It has not been checked in game.
 
@@ -164,7 +169,7 @@ Bronya, Sunday (Beatified) and Sparkle are snapshots, so they can be moved. Thei
 
 | Type | Conversions |
 |---|---|
-| Snapshot | Hanya, Dahlia A2, Astra, Cyrene (Ode to Time), Lynx, Robin (Summeretto), Terravox, Tingyun, Bronya, Sunday (Beatified), Sparkle, Evernight, Rappa (pre-buff A6) |
+| Snapshot | Hanya, Dahlia A2, Astra, Cyrene (Ode to Time), Lynx, Robin (Summeretto), Terravox, Tingyun, Bronya, Sunday (Beatified), Sparkle, Evernight |
 | Aura | Harmony Trailblazer E4, Robin, Cerydra, Fu Xuan, RMC, Yao Guang, Ruan Mei |
 | Stays on its owner, so a threshold | Pearl, Tribbie A4, Aglaea |
 
@@ -174,16 +179,13 @@ Cyrene's text says "Effective for the entire battle", which the wording does not
 
 | Reader | Counts | Leaves out |
 |---|---|---|
-| Conversion, snapshot or aura | Flat parts, percent-of-base buffs, threshold output | Every percent-of-caster part |
+| Same-type conversion, snapshot or aura | Flat parts, percent-of-base buffs, threshold output, cross-type output | Percent-of-caster parts of same-type conversions |
+| Cross-type conversion | Everything applied by then | Nothing |
 | Threshold | Everything applied by then | Nothing |
 
-ATK, HP, DEF and CRIT DMG already follow this where the percent-of-caster part goes to the `X_` stat and reads skip `X_`. Stats with no `X_` version carry the converted amount on the entry (`converted`, read through `unconverted` in `kit.ts`). Break Effect uses it for Dahlia A2 and the Trailblazer's E4.
+Only same-type percent-of-caster parts go to the `X_` stat, and only same-type readers skip it. Stats with no `X_` version carry the converted amount on the entry (`converted`, read through `unconverted` in `kit.ts`). Cross-type output is written to the plain stat. `X_CRIT_DMG` also holds enemy-side bonuses, so a cross-type reader of CRIT DMG uses `getConvertibleCritDmg`.
 
-Gaps in the current code, to fix in step 2. Read from the code, not tested:
-
-- Bronya, Sunday and Sparkle write the flat and percent parts together into `X_CRIT_DMG`, so the flat part feeds no conversion. Check RMC for the same.
-- Cerydra (`getAtk()`) and Robin Summeretto (`getAtk()`, `getHP()`) read totals that include converted amounts.
-- Break Effect and SPD writers other than Dahlia A2 and E4 need checking for percent-of-caster parts.
+Still open: Bronya, Sunday and Sparkle write the flat and percent parts together into `X_CRIT_DMG`, so the flat part feeds no CRIT DMG conversion. Check RMC for the same.
 
 ## 5. C4 model
 
@@ -288,6 +290,8 @@ Relic sets (`src/data/db/artifacts.ts`), lines: 459 (Break Effect), 948 (EHR), 9
 
 Light Cones: `lc_bonus.ts` 180 (DEF), 301 (EHR), 391 (Effect RES), 799 (SPD), 968 (Break Effect), 1105 (CRIT DMG). `lc_conditionals.ts` 1223 (HP), 2380 (Break Effect).
 
+Superseded for buff-only entries (rule in 1.1): these now run at the output stage and are not listed for reordering. Black Swan (both), Gallagher A2, Heartlorn A6, Hycilens, Rappa_B A6, Ruan Mei A6, Xueyi, the Outgoing Healing parts of Lingsha and Hyacine, relics 119, 306, 309, 311, 320, 322 and 332, and Light Cones 21014, 21039, 23001, 23028, 23032 and 23039.
+
 ### 6.2 Callbacks that stay out of the list
 
 Stage 3, read stats only to build damage rows: Aglaea:448, Blade:330, Blade_B:358, EMC:439, Sparxie:496, Sparxie:509, `lc_bonus.ts` 548 and 884.
@@ -371,6 +375,15 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - `src/core/engine/effectQueue.ts` builds and runs the queue. `computeTeamStats` returns the listed entries as `effects`.
 - Post-stage conversions (6.3) join in step 2, so `effects` does not include them yet.
 
+### 9.2 Step 2 as built (slices A and B)
+
+- Conversions and thresholds from 6.3 are queue entries: `at: 'convert'` in `kit.ts`, `effect()` elsewhere. `refresh` and `settle` are gone.
+- Givers and early thresholds form a band (`EARLY_WEIGHT`) that runs ahead of the other entries.
+- Differs from 4.8: an aura is recalculated at three points (end of the band, after the casts below weight 999, and after the latest ones), not after every later entry. A threshold between those points, such as Fugue A6, reads the earlier value.
+- Fugue A6 and Dahlia A2 share one weight, so team order decides whether each sees the other.
+- Lynx E4 already follows its 1.1 exception, and Fu Xuan's Max HP is cast just ahead of it. Of 4.9, the flat parts of the CRIT DMG buffs are still open.
+- Netherwing's HP bonuses are cleared in the output stage, after every effect.
+
 ## 10. Testing without a test runner
 
 - `scripts/kit-compare/compare.js --gear` runs random teams with relic sets and Light Cones against a git baseline or a snapshot directory.
@@ -391,7 +404,7 @@ Adding a test runner would make this permanent. It is a separate decision.
 
 ## 12. Open questions
 
-1. **Robin SP default position.** Today it runs at 9999, after the weight 999 thresholds, so Astra A2 and Cerydra A2 never see its ATK. Is that correct in game? Default stays as is until answered.
+1. **Robin SP default position.** Answered: a snapshot among the other team-wide ones, in team order.
 2. **In-game order is not verified** for any effect. The current order remains the default, and the user decides what matches.
 3. Should entries with no possible effect in the current team be hidden or shown greyed out? Proposed: show all in the first release.
 4. `calculateFinal` ignores weights. Should it sort them? Proposed: leave unchanged.

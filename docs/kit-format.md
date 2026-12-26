@@ -11,7 +11,7 @@ How a kit is written with `defineKit` (`src/data/lib/stats/conditionals/kit.ts`)
 | `conditionals/conditionals.ts` | Registers the kit under its character ID |
 | `conditionals/conditionals_base.ts` | Registers `<Name>_B` kits, the pre-buff version of a character |
 
-Not every kit is converted yet. Legacy kits define `preCompute`, `preComputeShared` and `postCompute` by hand. Both kinds work side by side.
+Every kit uses `defineKit`.
 
 ## Template
 
@@ -56,7 +56,7 @@ The logic function receives `{ c, a, level, talents, team, index, exToggled }`. 
 | List | Who sees the toggle | Accepts |
 |---|---|---|
 | `content` | The kit owner | Toggle definitions |
-| `teammate` | Another member's screen, as the owner's team-wide toggles | IDs from `content` |
+| `teammate` | Another member's screen, as the owner's team-wide toggles | IDs from `content`, or a toggle definition |
 | `ally` | Another member's screen, to switch on an effect that targets that member | IDs from `content`, or a replacement object |
 
 ## Buffs
@@ -82,6 +82,11 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 | `others` | Allies only | Owner's form |
 | `ally` | Owner or ally | Each recipient's own form |
 | `slot` | The team slot chosen in `form[slot]` (1 to 4), memosprite included | Owner's form |
+| `memo` | The owner's memosprite only | Owner's form |
+
+Without `at`, a buff never reaches the owner's own memosprite on its own. Add `memo: true` to include it, or use `to: 'memo'`. Set `from: 'Name'` when the memosprite grants the buff: everyone else sees that name, and the memosprite sees `Self`. `memo` and `from` cannot be combined with `at`, which already reaches the memosprite.
+
+A `slot` buff with no slot picked can land on an empty team slot. Also check the pick in `when`.
 
 ### `at`: when it applies
 
@@ -99,9 +104,9 @@ Buffs at `convert` that share an `id` are one entry. They apply in the order wri
 
 ### Snapshot or aura
 
-A conversion is either a snapshot or an aura. The part of either that is a percentage of the caster's stat never feeds another conversion. Flat parts and percent-of-base buffs do. Thresholds count everything.
+A conversion is either a snapshot or an aura. Only a same-type chain (ATK into ATK, Break Effect into Break Effect) is a loop: the percent-of-caster part of a same-type conversion never feeds another conversion of that type. Flat parts and percent-of-base buffs do. A cross-type conversion (HP into ATK) gives an ordinary buff, and reads everything. Thresholds count everything.
 
-Where the stat has an `X_` version, write the percent-of-caster part there. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
+For a same-type conversion, where the stat has an `X_` version, write the percent-of-caster part there. Write cross-type output to the plain stat. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
 
 A snapshot is calculated once, at its place in the queue. An aura (`kind: 'aura'`) is cast at its place, then recalculated, so it also counts buffs its owner gets later. A snapshot cast in between keeps what it read and is not rerun. Harmony Trailblazer's E4 and Fu Xuan's Max HP are auras.
 
@@ -123,10 +128,10 @@ A bonus that stays on its owner is a threshold, not a conversion.
 | Name stats with `Stats.X` or `StatsObjectKeys.X`, never a quoted string | A typo fails the type check |
 | `debuff` cannot be combined with `at` | Debuffs are counted during set-up. `defineKit` throws |
 | `debuff` needs `to` of `self`, `team` or `ally` | Only the owner's pass counts it. `defineKit` throws |
-| A converted stat is written to its `X_` stat | Otherwise it feeds back into other conversions |
+| A same-type conversion writes to the `X_` stat; a cross-type one to the plain stat | Same-type chains are loops, cross-type ones are not |
 | A CRIT DMG conversion reads every non-`X_CRIT_DMG` source, including late ones | Use `at: 'final'` |
 | Read numbers with `percent(talents.x, i)` for percentages and `flat(talents.x, i)` for heals and shields | Level and curve then cannot disagree with the description |
-| `source` is set by the helper: `Self` for the owner, the kit name for others | Do not set it by hand |
+| `source` is set by the helper: `Self` for the owner, the kit name for others | Do not set it by hand. Use `from` for a memosprite's buff |
 
 ## Conversions and thresholds in hand-written code
 
@@ -152,13 +157,14 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'thre
 |---|---|---|
 | Set-up | Callbacks without an effect ID: fixed grants and `late` buffs | Slot order. They read no calculated stat |
 | Conversions and thresholds | Everything registered with `effect()` | The early band (`weight` at or below `EARLY_WEIGHT`, -10), then the rest. In each, effects that only read their owner, then team-wide ones; character effects before memosprite ones; then `weight`, then team order: slot 1 casts first |
-| Output | Damage rows: `output(callback)` and `deferRows(...)` | Each slot, then team-wide ones by `rows`, falling back to `weight` |
+| Output | Damage rows, and checks that only grant a buff: `output(callback)`, `output(effect(...))` and `deferRows(...)` | Each slot, then team-wide ones, each by `rows`, falling back to `weight`. Give `rows` to an entry whose stat weight changes, so its rows stay where they were |
 
+- **A check that only grants a buff** (DMG%, DEF ignore, Outgoing Healing) goes to the output stage, `output(effect(...))`, so it reads final stats. Only an entry that grants a stat has a place in the middle stage.
 - **A fixed grant never sits inside a weighted effect.** Stat checks run before it and miss it. Push it from a callback without an ID.
 - **A callback that changes stats and builds rows** wraps the row part in `deferRows(() => ...)`. Rows that copy other rows need every row to exist.
 - **Team order decides what a snapshot sees.** It counts the flat buffs cast before it.
-- **Auras are recalculated at two points:** after the early band (auras in that band), and after every cast below weight 999 (all of those auras again). A threshold that runs between an aura's cast and its recalculation reads the earlier value. An aura callback may only push to stat arrays, because recalculation takes those entries back.
-- **`weight` is for real dependencies only.** Current negative weights in the early band: Hanya's Ultimate (-30), thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -25), Lynx's Skill and Fu Xuan's Max HP (-20), Harmony Trailblazer's E4 (-19), Dahlia and Fugue (-18). After the band: Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
+- **Auras are recalculated at three points:** after the early band (auras in that band), after every cast below weight 999 (all of those auras again), and after the casts from 999 up. A threshold that runs between an aura's cast and its recalculation reads the earlier value. An aura callback may only push to stat arrays, because recalculation takes those entries back.
+- **`weight` is for real dependencies only.** Current negative weights in the early band: Hanya's Ultimate (-30), thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -25), Fu Xuan's Max HP (-21), Lynx's Skill (-20), Harmony Trailblazer's E4 (-19), Dahlia and Fugue (-18). After the band: Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after the second recalculation. A check of a CRIT DMG or ATK that team-wide buffs grant needs `cross: true` and a weight that puts it after them.
 - **`cross: true`** marks a slot callback that reads teammates, so it runs with the team-wide ones.
 
 ## Damage rows
@@ -184,6 +190,7 @@ Use these only for what `buffs` and `hits` cannot express.
 
 | Hatch | Signature | Typical content |
 |---|---|---|
+| `summon` | `(x) => StatsObject` | The memosprite. Runs first, so `x` holds the owner's stats before this kit applies anything. Buffs with no `at` reach it only with `memo: true` or `to: 'memo'` |
 | `self` | `(base, form, battle)` | Effects that change the form, loops over the enemy's weaknesses, callbacks |
 | `shared` | `(base, form, aForm, battle, own)` | Joint attacks that add rows to two characters |
 | `post` | `(base, form, battle, team, allForm, callbacks)` | Damage rows built from rows or stats that exist only by then, callbacks |

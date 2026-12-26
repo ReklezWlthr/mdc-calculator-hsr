@@ -5,10 +5,7 @@ export const HelpModal = observer(() => {
   return (
     <div className="w-[50vw] bg-primary-dark rounded-lg p-3 space-y-2">
       <p className="text-lg font-bold text-white">Quick Guide</p>
-      <Collapsible label="Terms and Descriptions">
-        <p>
-          <b className="text-desc">Mechanics</b>:
-        </p>
+      <Collapsible label="Mechanics Descriptions">
         <BulletPoint>
           <b>Hit Split</b> - When a character uses an attack that has multiple hits, each hit of the attack will deal a
           fixed percentage of the attack's total DMG to its target. Each hit has its own chance to score CRIT hit. Some
@@ -44,27 +41,29 @@ export const HelpModal = observer(() => {
           participating characters gain the <b className="text-blue">Certified Banger</b> state for the{' '}
           <b className="text-orange-400">Punchline</b> points taken into account.
         </BulletPoint>
-        <p>
-          <b className="text-desc">Damage Properties</b>:
-        </p>
         <BulletPoint>
-          <b>Normal</b> - A default damage type. Can be affected by every type of DMG Boost.
+          <b className="text-finality">Finality Chorus</b> - A global effect activated when the Finality Leader uses
+          their Finality Skill after reaching full Finality Energy. During this period, <b>Finality Countdown</b>{' '}
+          appears on the Action Order, and <b className="text-finality">Finality Chorus</b> ends when{' '}
+          <b>Finality Countdown</b> takes action. When <b className="text-finality">Finality Chorus</b> begins, units
+          possessing <b>Finality Overture</b> trigger its effect once.
+        </BulletPoint>
+      </Collapsible>
+      <Collapsible label="Damage Types">
+        <BulletPoint>
+          <b>Normal DMG</b> - A default damage type. Can be affected by every type of DMG Boost.
         </BulletPoint>
         <BulletPoint>
           <b>Additional DMG</b> - A single instance of damage dealt at the end of the main attack. Not considered a hit
           nor an attack. Usually only benefits from All-Type and Elemental DMG Boost.
         </BulletPoint>
         <BulletPoint>
-          <b>Frozen</b> - A sub-type of Additional DMG dealt when a <b className="text-hsr-ice">Frozen</b> unit is
+          <b>Frozen DMG</b> - A sub-type of Additional DMG dealt when a <b className="text-hsr-ice">Frozen</b> unit is
           unfrozen. Frozen DMG triggered by abilities can CRIT; those triggered by Weakness Break cannot.
         </BulletPoint>
         <BulletPoint>
           <b>Pure DMG</b> - A sub-type of Additional DMG dealt that is not affected by any of the attacker's buffs. As
           of now, the only source of Pure DMG is the Light Cone <b>Time Waits for No One</b>.
-          <BulletPoint color="text-red">
-            The calculation is still a bit janky because I can't really find how many things are taken into account when
-            calculating this type of DMG and I sadly don't own one.
-          </BulletPoint>
         </BulletPoint>
         <BulletPoint>
           <b>DoT</b> - Damage dealt by DoT debuffs at the start of a unit's turn or when detonated. Can be affected by
@@ -92,7 +91,20 @@ export const HelpModal = observer(() => {
           <b className="elation">Elation DMG</b> - Damage dealt mainly by Elation Skills. Scales with the attacker's
           level, Elation, <b className="text-orange-400">Punchline(s)</b> and Merrymaking.{' '}
           <b className="elation">Elation DMG</b> is not affected by DMG Boost effects, nor considered a hit or an
-          attack.
+          attack. Though, there are some exceptions.
+        </BulletPoint>
+        <BulletPoint>
+          <b>Direct DMG</b> - An umbrella term for Normal DMG and Follow-Up DMG.
+        </BulletPoint>
+        <BulletPoint>
+          <b className="text-indigo-300">Contra-Time DMG</b> - Direct Damage converted by Finality, basically a Direct
+          DMG with a few unique modifiers stacked on top.
+        </BulletPoint>
+        <BulletPoint>
+          <b className="text-violet-400">Contra-Break DMG</b> - Break Damage converted by Finality, also basically a
+          Break DMG with a few unique modifiers stacked on top. Unlike Break DMG,{' '}
+          <b className="text-violet-400">Contra-Break DMG</b> can CRIT. Also considered a{' '}
+          <b className="text-indigo-300">Contra-Time DMG</b> and benefits from modifiers affecting it.
         </BulletPoint>
       </Collapsible>
       <Collapsible label="Team Setup">

@@ -331,7 +331,7 @@ export default defineKit(
       post: (base) => {
         if (a.a6) {
           base.CALLBACK.push(
-            effect({ id: '1410:kit:a2', label: 'Hysilens: DMG from EHR', kind: 'threshold' }, (x, d, w, all) => {
+            output(effect({ id: '1410:kit:a2', label: 'Hysilens: DMG from EHR', kind: 'threshold' }, (x, d, w, all) => {
               const ehr = _.max([0, x.getValue(Stats.EHR) - 0.6])
               const buff = {
                 name: 'Ascension 6 Passive',
@@ -346,7 +346,7 @@ export default defineKit(
                 x[Stats.ALL_DMG].push(buff)
               }
               return x
-            }),
+            })),
           )
         }
         base.CALLBACK.push(

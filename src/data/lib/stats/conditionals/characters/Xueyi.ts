@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -111,14 +111,16 @@ export default defineKit(
     post: (base) => {
       if (a.a2)
         base.CALLBACK.push(
-          effect({ id: '1214:kit:a2', label: 'Xueyi: DMG from Break Effect', kind: 'threshold' }, (x) => {
-            x[Stats.ALL_DMG].push({
-              name: 'Ascension 2 Passive',
-              source: 'Self',
-              value: _.min([x.getValue(Stats.BE), 2.4]),
-            })
-            return x
-          }),
+          output(
+            effect({ id: '1214:kit:a2', label: 'Xueyi: DMG from Break Effect', kind: 'threshold' }, (x) => {
+              x[Stats.ALL_DMG].push({
+                name: 'Ascension 2 Passive',
+                source: 'Self',
+                value: _.min([x.getValue(Stats.BE), 2.4]),
+              })
+              return x
+            }),
+          ),
         )
     },
   }),

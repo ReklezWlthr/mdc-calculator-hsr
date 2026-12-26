@@ -3,7 +3,7 @@ import _ from 'lodash'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 import { DebuffTypes } from '@src/domain/constant'
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { heartlornText } from './text/Heartlorn'
@@ -319,7 +319,7 @@ export default defineKit(
       },
       post: (base, _1, _2, _3, _4, globalCallback) => {
         globalCallback.push(
-          effect(
+          output(effect(
             { id: '1602:kit:a6', label: 'Heartlorn: DMG from SPD', kind: 'threshold', weight: 999 },
             function (_x, _d, _w, all) {
               const spd = all[index].getSpd()
@@ -336,7 +336,7 @@ export default defineKit(
 
               return all
             },
-          ),
+          )),
         )
       },
     }

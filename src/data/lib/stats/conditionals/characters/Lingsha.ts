@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { toPercentage } from '@src/core/utils/data_format'
@@ -272,24 +272,26 @@ export default defineKit(
       post: (base) => {
         if (a.a2) {
           base.CALLBACK.push(
-            effect(
-              { id: '1222:kit:a2', label: 'Lingsha: ATK and Healing from Break Effect', kind: 'threshold' },
-              (x) => {
-                x[Stats.HEAL].push({
-                  name: `Ascension 2 Passive`,
-                  source: 'Self',
-                  value: _.min([x.getValue(Stats.BE) * 0.1, 0.2]),
-                  base: toPercentage(_.min([x.getValue(Stats.BE), 2])),
-                  multiplier: 0.1,
-                })
-                x[Stats.P_ATK].push({
-                  name: `Ascension 2 Passive`,
-                  source: 'Self',
-                  value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
-                })
-                return x
-              },
-            ),
+            output((x) => {
+              x[Stats.HEAL].push({
+                name: `Ascension 2 Passive`,
+                source: 'Self',
+                value: _.min([x.getValue(Stats.BE) * 0.1, 0.2]),
+                base: toPercentage(_.min([x.getValue(Stats.BE), 2])),
+                multiplier: 0.1,
+              })
+              return x
+            }),
+          )
+          base.CALLBACK.push(
+            effect({ id: '1222:kit:a2', label: 'Lingsha: ATK from Break Effect', kind: 'threshold' }, (x) => {
+              x[Stats.P_ATK].push({
+                name: `Ascension 2 Passive`,
+                source: 'Self',
+                value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
+              })
+              return x
+            }),
           )
         }
       },

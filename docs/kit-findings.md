@@ -24,6 +24,23 @@ Regenerate the leads with `node scripts/kit-compare/audit.js a0bcaf9`.
 | Jingliu_B | Talent ATK from HP | Sums every member's Max HP, Jingliu included | HP is consumed from all **other** allies | Code | |
 | Aha | `postCompute` | Throws `Cannot read properties of undefined (reading 'element')` for some teams with an empty slot, seen in random-team tests before and after the reorder work | Read a slot that may be empty | Code | |
 
+## Found while converting the last ten kits
+
+Read from the code, not checked in game.
+
+| Kit | Where | Suspected bug | Decision |
+|---|---|---|---|
+| EMC | E2 checks, `nihilux?.cons \|\| -1 >= 2` | Reads as `cons \|\| (-1 >= 2)`, so Nihilux at E1 counts as E2 | Fixed |
+| EMC | E2 toggle `emc_e2` | Read from the ally's form, but not offered to allies. With Nihilux, every ally got E2 | Fixed: with Nihilux, E2 is picked on one ally |
+| Cyrene | Toggle `true_knowledge` | No code read it | Fixed: needed with Ode to Reason |
+| Cyrene | Toggle `cyrene_hyacine` | Hidden on purpose, Ode to Sky is not implemented | Keep |
+| Cyrene | Non-Heir buff, ally memosprites | Pushed once for the ally's toggle and again for the memosprite's, so it can apply twice | |
+| FMC | Finality debuff count | Counted again for every ally and memosprite in `shared` | |
+| RobinSP | Memosprite's Vulnerability below 6 Vibes | Uses a different scaling from the value everyone else gets | |
+| RobinSP | `Eidolon 6` RES PEN entry | Applies from E2 | |
+| Welt | Ultimate's SPD Reduction | Allies get the entry; Welt's own stats only count the Imprisonment | Fixed |
+| Welt | CRIT Rate and CRIT DMG added at `c >= 6` | Tooltip entries are named `Eidolon 4` | Fixed |
+
 ## Wrong talent level
 
 | Kit | Where | Code uses | Description uses | Decision |
@@ -79,7 +96,7 @@ A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only 
 
 | Kit | Question |
 |---|---|
-| Cipher, Cyrene, Hyacine, FuXuan | They read SPD or HP during `post`, which runs in slot order, so they see Hanya's or Lynx's buff only when that character is in an earlier slot |
+| Cyrene | Ode to Trailblaze computes CRIT Rate with 36% to 7.2% per level, but the tooltip multiplier shows 30% to 6%. Which is right? |
 
 ## Unused code
 

@@ -210,9 +210,9 @@ export default defineKit(
       post: (base, form, _2, _3, _4, globalCallback) => {
         base.CALLBACK.push(
           effect(
-            { id: '1501:kit:a2', label: 'Sparxie: Elation from ATK', kind: 'threshold', weight: 99 },
+            { id: '1501:kit:a2', label: 'Sparxie: Elation from ATK', kind: 'threshold', cross: true, weight: 999 },
             function (x) {
-              const atk = x.getAtk(true)
+              const atk = x.getAtk()
               if (atk > 2000)
                 x.Elation.push({
                   name: `Ascension 2 Passive`,

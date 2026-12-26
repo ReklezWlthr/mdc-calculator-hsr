@@ -230,6 +230,7 @@ export interface RawBaseStatType {
 
   getAtk: (exclude?: boolean, statBonus?: number) => number
   getHP: (exclude?: boolean, statBonus?: number) => number
+  getConvertibleCritDmg: () => number
   getDef: (statBonus?: number) => number
   getSpd: () => number
   getTotalElation: () => number
@@ -284,7 +285,7 @@ export interface EffectMeta {
 }
 
 // Effects at this weight or below form an early band, ahead of every other conversion and check, which may
-// count what they grant. Inside the band only the weight and then the team order decide.
+// count what they grant. Inside the band: character effects, then memosprite ones, each by weight and then team order.
 export const EARLY_WEIGHT = -10
 // the band's default for thresholds. Conversions they count go below it, ones that count them above it.
 export const THRESHOLD_WEIGHT = -25

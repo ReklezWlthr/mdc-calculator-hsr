@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -172,27 +172,35 @@ export default defineKit(
     ],
     post: (base, form, _2, team) => {
       _.last(team).CALLBACK.push(
-        effect(
-          { id: '1317:kit:a6', label: 'Rappa: Break Vulnerability from ATK', kind: 'snapshot', weight: 99 },
-          function (b, d, w, all) {
-            const x = all[index]
-            _.forEach(all, (item) => {
-              if (form.rappa_a6) {
-                const base = _.min([_.max([0, x.getAtk() - 2400]) / 100, 8])
-                const multiplier = 0.01
-                item.BREAK_VUL.push({
-                  name: 'Ascension 6 Passive',
-                  source: 'Self',
-                  value: 0.02 + base * multiplier,
-                  base: `(${_.floor(base * 100).toLocaleString()} ÷ 100)`,
-                  multiplier,
-                  flat: '2%',
-                })
-              }
-            })
+        output(
+          effect(
+            {
+              id: '1317:kit:a6',
+              label: 'Rappa: Break Vulnerability from ATK',
+              kind: 'snapshot',
+              cross: true,
+              weight: 99,
+            },
+            function (b, d, w, all) {
+              const x = all[index]
+              _.forEach(all, (item) => {
+                if (form.rappa_a6) {
+                  const base = _.min([_.max([0, x.getAtk() - 2400]) / 100, 8])
+                  const multiplier = 0.01
+                  item.BREAK_VUL.push({
+                    name: 'Ascension 6 Passive',
+                    source: 'Self',
+                    value: 0.02 + base * multiplier,
+                    base: `(${_.floor(base * 100).toLocaleString()} ÷ 100)`,
+                    multiplier,
+                    flat: '2%',
+                  })
+                }
+              })
 
-            return b
-          },
+              return b
+            },
+          ),
         ),
       )
     },

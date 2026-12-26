@@ -200,7 +200,7 @@ export default defineKit(
 
                 if (scaling) {
                   _.forEach(all, (item, i) => {
-                    item.X_ELATION.push({
+                    item[Stats.ELATION].push({
                       name: `Eidolon 1`,
                       source: i === index ? 'Self' : 'Pearl',
                       value: scaling,
@@ -219,7 +219,7 @@ export default defineKit(
               { id: '1503:kit:heal', label: 'Pearl: healing from Elation', kind: 'threshold', weight: 99999 },
               function (_x, _d, _w, all) {
                 if (a.a2) {
-                  const elation = all[index].getValue(Stats.ELATION)
+                  const elation = all[index].getTotalElation()
 
                   all[index][Stats.HEAL].push({
                     name: `Ascension 2 Passive`,

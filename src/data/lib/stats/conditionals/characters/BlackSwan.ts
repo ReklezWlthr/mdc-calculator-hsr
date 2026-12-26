@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import { addDebuff } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -132,18 +132,20 @@ export default defineKit(
       post: (base, _1, { debuffs }, team) => {
         if (a.a6)
           base.CALLBACK.push(
-            effect({ id: '1307:kit:a6', label: 'Black Swan: DMG from EHR', kind: 'threshold' }, (x, _d, _w, a) => {
-              _.forEach(a, (item, i) => {
-                item[Stats.ALL_DMG].push({
-                  name: 'Ascension 6 Passive',
-                  source: index === i ? 'Self' : 'Black Swan',
-                  value: _.min([x.getValue(Stats.EHR) * 0.6, 0.72]),
-                  base: toPercentage(_.min([x.getValue(Stats.EHR), 1.2])),
-                  multiplier: 0.6,
+            output(
+              effect({ id: '1307:kit:a6', label: 'Black Swan: DMG from EHR', kind: 'threshold' }, (x, _d, _w, a) => {
+                _.forEach(a, (item, i) => {
+                  item[Stats.ALL_DMG].push({
+                    name: 'Ascension 6 Passive',
+                    source: index === i ? 'Self' : 'Black Swan',
+                    value: _.min([x.getValue(Stats.EHR) * 0.6, 0.72]),
+                    base: toPercentage(_.min([x.getValue(Stats.EHR), 1.2])),
+                    multiplier: 0.6,
+                  })
                 })
-              })
-              return x
-            }),
+                return x
+              }),
+            ),
           )
         if (c >= 1) {
           const wind =

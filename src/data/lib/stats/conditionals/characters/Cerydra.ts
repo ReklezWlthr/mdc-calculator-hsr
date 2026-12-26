@@ -81,11 +81,11 @@ export default defineKit(
         effect(
           { id: '1412:kit:military_merit', label: 'Cerydra: Military Merit ATK', kind: 'aura', weight: 99, rows: 3 },
           function (_x, _d, _w, all) {
-            const cap = percent(talents.talent) * all[index].getAtk()
+            const cap = percent(talents.talent) * all[index].getAtk(true)
             const atk = {
               name: 'Military Merit',
               value: cap,
-              base: all[index].getAtk(),
+              base: all[index].getAtk(true),
               multiplier: percent(talents.talent),
             }
             const cd = {

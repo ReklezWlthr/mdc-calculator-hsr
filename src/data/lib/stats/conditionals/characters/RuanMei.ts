@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { toPercentage } from '@src/core/utils/data_format'
@@ -123,24 +123,26 @@ export default defineKit(
       if (form.overtone) {
         _.forEach(team, (t, i) => {
           t.CALLBACK.push(
-            effect({ id: '1303:kit:a6', label: 'Ruan Mei: Skill DMG from Break Effect', kind: 'aura' }, (x) => {
-              const buff = {
-                name: 'Skill',
-                source: i === index ? 'Self' : 'Ruan Mei',
-                value:
-                  percent(talents.skill) +
-                  (a.a6 ? _.min([(_.max([base.getValue(Stats.BE) - 1.2, 0]) / 0.1) * 0.06, 0.36]) : 0),
-                flat: toPercentage(percent(talents.skill)),
-                base: toPercentage(_.min([_.max([base.getValue(Stats.BE) - 1.2, 0]) / 0.1, 0.6])),
-                multiplier: a.a6 ? 0.06 : 0,
-              }
-              x[Stats.ALL_DMG].push(buff)
-              if (x.SUMMON_STATS) {
-                x.SUMMON_STATS[Stats.ALL_DMG].push(buff)
-              }
+            output(
+              effect({ id: '1303:kit:a6', label: 'Ruan Mei: Skill DMG from Break Effect', kind: 'aura' }, (x) => {
+                const buff = {
+                  name: 'Skill',
+                  source: i === index ? 'Self' : 'Ruan Mei',
+                  value:
+                    percent(talents.skill) +
+                    (a.a6 ? _.min([(_.max([base.getValue(Stats.BE) - 1.2, 0]) / 0.1) * 0.06, 0.36]) : 0),
+                  flat: toPercentage(percent(talents.skill)),
+                  base: toPercentage(_.min([_.max([base.getValue(Stats.BE) - 1.2, 0]) / 0.1, 0.6])),
+                  multiplier: a.a6 ? 0.06 : 0,
+                }
+                x[Stats.ALL_DMG].push(buff)
+                if (x.SUMMON_STATS) {
+                  x.SUMMON_STATS[Stats.ALL_DMG].push(buff)
+                }
 
-              return x
-            }),
+                return x
+              }),
+            ),
           )
           t.BREAK_EFF.push({
             name: 'Skill',

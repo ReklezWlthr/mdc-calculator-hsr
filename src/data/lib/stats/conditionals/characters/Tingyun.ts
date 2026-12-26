@@ -113,8 +113,8 @@ export default defineKit(
                   )
                 })
                 const raw = percent(talents.skill) * target.BASE_ATK
-                const cap = percent(talents.skill, 1) * all[index].getAtk()
-                const base = cap > raw ? target.BASE_ATK : all[index].getAtk()
+                const cap = percent(talents.skill, 1) * all[index].getAtk(true)
+                const base = cap > raw ? target.BASE_ATK : all[index].getAtk(true)
                 const multiplier = cap > raw ? percent(talents.skill) : percent(talents.skill, 1)
                 target[Stats.ATK].push({
                   name: 'Skill',

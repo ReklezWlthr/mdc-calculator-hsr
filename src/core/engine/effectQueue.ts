@@ -39,7 +39,7 @@ export const listEffects = (queue: Entry[]): EffectSummary[] =>
 /**
  * Three stages. Setup: callbacks without an effect ID, mostly fixed grants. Conversions and thresholds: the early band,
  * then those that only read their owner, then those that read the team, each by weight and then by team order. Auras are
- * recalculated at the end of the early band and again once everything has been cast, ahead of the latest entries.
+ * recalculated at the end of the early band, ahead of the latest entries and once more after them.
  * Output: damage rows, in queue order.
  */
 export const runQueue = (
@@ -112,8 +112,8 @@ export const runQueue = (
       },
     )
 
-  // the order stays as sorted, the recalculations only go after the early band and ahead of the latest team-wide entries
-  const at = _.findIndex(ordered, ({ run, unit }) => unit < 0 && run.weight >= LATE_WEIGHT)
+  // the order stays as sorted, the recalculations only go after the early band and around the latest team-wide entries
+  const at = _.findIndex(ordered, ({ run, unit }) => (unit < 0 || run.cross) && run.weight >= LATE_WEIGHT)
   const [main, late] = at >= 0 ? [ordered.slice(0, at), ordered.slice(at)] : [ordered, []]
   const [band, rest] = _.partition(main, isEarly)
   _.forEach([...setup, ...band], cast)
@@ -121,10 +121,12 @@ export const runQueue = (
   _.forEach(rest, cast)
   recalculate(main)
   _.forEach(late, cast)
+  if (late.length) recalculate(main)
 
   // damage rows that copy other rows depend on this order, so it does not follow the stat weights
   const [shared, own] = _.partition(queue, ({ unit }) => unit < 0)
-  const byRows = [...own, ..._.sortBy(shared, ({ run }) => run.rows ?? run.weight ?? 0)]
+  const rowOrder = ({ run }: Entry) => run.rows ?? run.weight ?? 0
+  const byRows = [..._.sortBy(own, ['unit', 'memo', rowOrder]), ..._.sortBy(shared, rowOrder)]
   _.forEach(byRows, (entry) => {
     if (entry.run.output) apply(entry)
     else _.forEach(rows.get(entry), (build) => build())

@@ -1,0 +1,158 @@
+import { AbilityTag, ITalentLevel } from '@src/domain/constant'
+import { ITalent } from '@src/domain/conditional'
+import { effect } from '@src/domain/stats'
+
+export const robinSPText = (level: ITalentLevel): ITalent => {
+  const { basic, skill, ult, talent, memo_skill, memo_talent } = level
+  return {
+    normal: {
+      trace: 'Basic ATK',
+      title: 'The Sea Sings in My Key',
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Robin • Summeretto's Max HP to one enemy.`,
+      value: [{ base: 25, growth: 5, style: 'linear' }],
+      level: basic,
+      tag: AbilityTag.ST,
+      sp: 1,
+      energy: 20,
+      image: 'SkillIcon_1512_Normal.png',
+    },
+    skill: {
+      trace: 'Skill',
+      title: 'Summer Strums the Soul',
+      content: `Summons the memosprite <b>Summer Songbirds</b> Bessie. If any member of the <b>Summer Songbirds</b> is already on the field, restores their HP by an amount equal to {{0}}% of <b>Summer Songbirds</b>' Max HP, and gains <span class="text-desc">6</span> <b class="text-blue">Vibes</b>.`,
+      value: [{ base: 50, growth: 5, style: 'curved' }],
+      level: skill,
+      tag: AbilityTag.SUMMON,
+      sp: -1,
+      image: 'SkillIcon_1512_BP.png',
+    },
+    summon_skill: {
+      energy: 20,
+      trace: 'Memosprite Skill',
+      title: 'Chirrup Quartet',
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> to all enemies equal to {{0}}% of <b>Summer Songbirds</b>' Max HP.`,
+      value: [{ base: 75, growth: 15, style: 'linear' }],
+      level: memo_skill,
+      tag: AbilityTag.AOE,
+      image: 'SkillIcon_11512_Servant.png',
+    },
+    ult: {
+      trace: 'Ultimate',
+      title: `Ascend That Rhapsody in Blue`,
+      content: `Advances the action of one designated ally character (excluding Robin • Summeretto) by <span class="text-desc">100%</span> and regenerates a fixed amount of Energy equal to {{0}}% of their Max Energy. Then, grants them the <b class="text-desc">Special Guest</b> effect. When the <b class="text-desc">Special Guest</b> character or their summon attacks, they additionally grant Robin • Summeretto <span class="text-desc">2</span> <b class="text-blue">Vibes</b> but cannot make other friendly targets gain the action advance effect. This lasts for <span class="text-desc">2</span> turn(s), and its duration decreases by <span class="text-desc">1</span> at the start of this character's turn.`,
+      value: [{ base: 12, growth: 0.8, style: 'curved' }],
+      level: ult,
+      tag: AbilityTag.SUPPORT,
+      energy: 5,
+      image: 'SkillIcon_1512_Ultra.png',
+    },
+    talent: {
+      trace: 'Talent',
+      title: `Wings Heed No Borders`,
+      content: `Memosprite <b>Summer Songbirds</b> has an initial Max HP equal to <span class="text-desc">70%</span> of Robin • Summeretto's Max HP and an initial SPD equal to <span class="text-desc">180%</span> of Robin • Summeretto's SPD. When an ally target uses an attack, or when they provide healing or Shield for the first time in any target's turn, Robin • Summeretto gains <b class="text-blue">Vibes</b> by <span class="text-desc">1</span> point, capped at <span class="text-desc">50</span>. While <b>Summer Songbirds</b> Bessie is on the field, if Robin • Summeretto's <b class="text-blue">Vibes</b> is <span class="text-desc">6</span> or higher, immediately summons <b>Summer Songbirds</b> Drummie, and if <b class="text-blue">Vibes</b> is <span class="text-desc">12</span> or higher, immediately summons <b>Summer Songbirds</b> Paddie. When all <b>Summer Songbirds</b> take the stage, dispels all Crowd Control debuffs inflicted upon Robin • Summeretto and the <b>Summer Songbirds</b>, starts the <b class="text-orange-400">Fever</b> state, and deploys a Zone. When ally targets deal DMG within the Zone, they ignore a percentage of enemy targets' DEF equal to ({{0}}% + <b class="text-blue">Vibes</b> × <span class="text-desc">0.5%</span>).
+      <br />While in the <b class="text-orange-400">Fever</b> state, Robin • Summeretto and the <b>Summer Songbirds</b> are immune to Crowd Control debuffs. Robin • Summeretto will not enter her turn until the <b class="text-orange-400">Fever</b> state ends.`,
+      value: [{ base: 10, growth: 0.5, style: 'curved' }],
+      level: talent,
+      tag: AbilityTag.ENHANCE,
+      image: 'SkillIcon_1512_Passive.png',
+    },
+    summon_talent: {
+      trace: 'Memosprite Talent [1]',
+      title: `A Warble of Wings`,
+      content: `While in the <b class="text-orange-400">Fever</b> state, the <b>Summer Songbirds</b> and a countdown will appear on the Action Order. And the DMG dealt by Robin • Summeretto and <b>Summer Songbirds</b> increases by an amount equal to ({{0}}% + <b class="text-blue">Vibes</b> × {{1}}%). When <b>Summer Songbirds</b>' turn starts, uses the Memosprite Skill. The countdown has an initial SPD of <span class="text-desc">140</span>. And when its turn starts, deducts <span class="text-desc">50%</span> of the current <b class="text-blue">Vibes</b> (minimum <span class="text-desc">12</span> points). When the <b class="text-blue">Vibes</b> reaches <span class="text-desc">0</span>, the <b>Summer Songbirds</b> disappears and Robin • Summeretto exits the <b class="text-orange-400">Fever</b> state. While the <b>Summer Songbirds</b> is on the field, based on the number of its members present, increases the DMG taken by all enemies by {{2}}%/{{3}}%/{{4}}% respectively.`,
+      value: [
+        { base: 30, growth: 6, style: 'linear' },
+        { base: 1, growth: 0.2, style: 'linear' },
+        { base: 4, growth: 0.8, style: 'linear' },
+        { base: 6, growth: 1.2, style: 'linear' },
+        { base: 8, growth: 1.6, style: 'linear' },
+      ],
+      level: memo_talent,
+      tag: AbilityTag.SUPPORT,
+      image: 'SkillIcon_11512_ServantPassive.png',
+    },
+    summon_talent_2: {
+      trace: 'Memosprite Talent [2]',
+      title: `Near the Sea's Heartbeat`,
+      content: `When the <b>Summer Songbirds</b> are summoned, regenerates <span class="text-desc">20</span> Energy for Robin • Summeretto.`,
+      value: [],
+      level: memo_talent,
+      tag: AbilityTag.SUPPORT,
+      image: 'SkillIcon_11512_ServantPassive.png',
+    },
+    summon_talent_3: {
+      trace: 'Memosprite Talent [3]',
+      title: `Astride Summer's Nightwind`,
+      content: `When the <b>Summer Songbirds</b> disappear, Robin • Summeretto's action advances by <span class="text-desc">50%</span>.`,
+      value: [],
+      level: memo_talent,
+      tag: AbilityTag.SUPPORT,
+      image: 'SkillIcon_11512_ServantPassive.png',
+    },
+    technique: {
+      trace: 'Technique',
+      title: 'We Are the Melody',
+      content: `After using Technique, advances action by <span class="text-desc">20%</span> at the start of the next battle, immediately gains <span class="text-desc">6</span> <b class="text-blue">Vibes</b>, and increases all allies' DMG dealt by <span class="text-desc">30%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
+      tag: AbilityTag.ENHANCE,
+      image: 'SkillIcon_1512_Maze.png',
+    },
+    a2: {
+      trace: 'Ascension 2 Passive',
+      title: `Deviated Chords`,
+      content: `When an ally target causes Robin • Summeretto to gain <b class="text-blue">Vibes</b>, if their ATK is higher than Robin • Summeretto's, increases that target's ATK by an amount equal to (<span class="text-desc">16%</span> + <b class="text-blue">Vibes</b> × <span class="text-desc">0.4%</span>) of Robin • Summeretto's Max HP. Otherwise, increases that target's CRIT DMG by an amount equal to (<span class="text-desc">40%</span> + <b class="text-blue">Vibes</b> × <span class="text-desc">1.5%</span>). Lasts for <span class="text-desc">2</span> turn(s).`,
+      image: 'SkillIcon_1512_SkillTree1.png',
+    },
+    a4: {
+      trace: 'Ascension 4 Passive',
+      title: `Improvised Blues`,
+      content: `When Robin • Summeretto or the <b>Summer Songbirds</b> receive healing or a Shield provided by teammates, causes Robin • Summeretto to gain <span class="text-desc">12</span> stack(s) of <b class="text-heal">Groove</b>, capped at <span class="text-desc">12</span>. The first time Robin • Summeretto gains <b class="text-blue">Vibes</b> during any target's turn, if she has <b class="text-heal">Groove</b>, consumes <span class="text-desc">1</span> stack of <b class="text-heal">Groove</b> and regenerates a fixed <span class="text-desc">3</span> Energy.`,
+      image: 'SkillIcon_1512_SkillTree2.png',
+    },
+    a6: {
+      trace: 'Ascension 6 Passive',
+      title: `Rebuilt Harmony`,
+      content: `Increases the CRIT Rate of Robin • Summeretto and <b>Summer Songbirds</b> by <span class="text-desc">50%</span>.`,
+      image: 'SkillIcon_1512_SkillTree3.png',
+    },
+    c1: {
+      trace: 'Eidolon 1',
+      title: `Stray Bird of Summer`,
+      content: `<b>Summer Songbirds</b> will keep a tally of <span class="text-desc">100%</span> of the non-<b class="text-true">True DMG</b> dealt by ally targets. When using the Memosprite Skill, additionally deals <b class="text-true">True DMG</b> to the enemy target with the highest HP, equal to (<span class="text-desc">11%</span> + current <b class="text-blue">Vibes</b> × <span class="text-desc">0.1%</span>) of the total tally. Then, clears <span class="text-desc">50%</span> of the tally.`,
+      image: 'SkillIcon_1512_Rank1.png',
+    },
+    c2: {
+      trace: 'Eidolon 2',
+      title: `A Heart of Still Water`,
+      content: `Ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">18%</span>. The upper limit of Robin • Summeretto's <b class="text-blue">Vibes</b> increases by <span class="text-desc">20</span>. The first time an ally target uses an ability during any target's turn to cause Robin • Summeretto to gain <b class="text-blue">Vibes</b>, she gains an additional <span class="text-desc">2</span> points.`,
+      image: 'SkillIcon_1512_Rank2.png',
+    },
+    c3: {
+      trace: 'Eidolon 3',
+      title: `Echoes Left Along the Way`,
+      content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
+      <br />Talent Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
+      <br />Memosprite Talent Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
+      image: 'SkillIcon_1512_BP.png',
+    },
+    c4: {
+      trace: 'Eidolon 4',
+      title: 'Her Variation on the Theme',
+      content: `Upon entering the <b class="text-orange-400">Fever</b> state, immediately gains <span class="text-desc">12</span> <b class="text-blue">Vibes</b>, and increases the SPD of <b>Summer Songbirds</b> an amount equal to (<span class="text-desc">20%</span> + current <b class="text-blue">Vibes</b> × <span class="text-desc">0.5%</span>).`,
+      image: 'SkillIcon_1512_Rank4.png',
+    },
+    c5: {
+      trace: 'Eidolon 5',
+      title: `To Chase the Dawn Anew`,
+      content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Memosprite Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
+      image: 'SkillIcon_1512_Ultra.png',
+    },
+    c6: {
+      trace: 'Eidolon 6',
+      title: 'A Song Yet Unnamed',
+      content: `Increases the Memosprite Skill's DMG multiplier by <span class="text-desc">100%</span> of its original value. While in the <b class="text-orange-400">Fever</b> state, Robin • Summeretto store her Ultimate up to <span class="text-desc">2</span> times. After entering the <b class="text-orange-400">Fever</b> state for the first time in this battle or when the <b class="text-orange-400">Fever</b>'s turn starts, regenerates a fixed <span class="text-desc">140</span> Energy.`,
+      image: 'SkillIcon_1512_Rank6.png',
+    },
+  }
+}

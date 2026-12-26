@@ -191,8 +191,8 @@ export default defineKit(
               x.X_HP.push({
                 name: 'Vendetta',
                 source: 'Self',
-                value: x.getHP() * 0.5,
-                base: x.getHP(),
+                value: x.getHP(true) * 0.5,
+                base: x.getHP(true),
                 multiplier: 0.5,
               })
               x.BASE_DEF = 0

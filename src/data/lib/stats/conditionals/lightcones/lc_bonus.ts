@@ -177,14 +177,14 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `Destiny's Threads Forewoven`,
         value: calcRefinement(0.12, 0.02, r),
       })
-      base.CALLBACK.push(effect({ id: `${base.ID}:lc:21039`, label: "Destiny's Threads Forewoven", kind: 'threshold' }, (x) => {
+      base.CALLBACK.push(output(effect({ id: `${base.ID}:lc:21039`, label: "Destiny's Threads Forewoven", kind: 'threshold' }, (x) => {
         x[Stats.ALL_DMG].push({
           name: 'Passive',
           source: `Destiny's Threads Forewoven`,
           value: _.min([x.getDef() * calcRefinement(0.008, 0.001, r), calcRefinement(0.32, 0.04, r)]),
         })
         return x
-      }))
+      })))
       return base
     },
   },
@@ -388,14 +388,14 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Perfect Timing',
         value: calcRefinement(0.16, 0.04, r),
       })
-      base.CALLBACK.push(effect({ id: `${base.ID}:lc:21014`, label: "Perfect Timing", kind: 'threshold' }, (x) => {
+      base.CALLBACK.push(output(effect({ id: `${base.ID}:lc:21014`, label: "Perfect Timing", kind: 'threshold' }, (x) => {
         x[Stats.HEAL].push({
           name: 'Passive',
           source: 'Perfect Timing',
           value: _.min([x.getValue(Stats.E_RES) * calcRefinement(0.33, 0.03, r), calcRefinement(0.15, 0.03, r)]),
         })
         return x
-      }))
+      })))
       return base
     },
   },
@@ -796,7 +796,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'In the Night',
         value: calcRefinement(0.18, 0.03, r),
       })
-      base.CALLBACK.push(effect({ id: `${base.ID}:lc:23001`, label: "In the Night", kind: 'threshold' }, (x) => {
+      base.CALLBACK.push(output(effect({ id: `${base.ID}:lc:23001`, label: "In the Night", kind: 'threshold' }, (x) => {
         const stack = _.min([_.max([x.getSpd() - 100, 0]) / 10, 6])
         if (stack) {
           x.BASIC_DMG.push({
@@ -816,7 +816,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           })
         }
         return x
-      }))
+      })))
       return base
     },
   },
@@ -1102,8 +1102,8 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Yet Hope Is Priceless',
         value: calcRefinement(0.16, 0.03, r),
       })
-      base.CALLBACK.push(effect({ id: `${base.ID}:lc:23028`, label: "Yet Hope Is Priceless", kind: 'threshold' }, (x) => {
-        const exceed = _.min([_.max([0, x.getValue(Stats.CRIT_DMG) - 1.2]) / 0.2, 4])
+      base.CALLBACK.push(output(effect({ id: `${base.ID}:lc:23028`, label: "Yet Hope Is Priceless", kind: 'threshold' }, (x) => {
+        const exceed = _.min([_.max([0, x.getConvertibleCritDmg() - 1.2]) / 0.2, 4])
         if (exceed)
           x.FUA_DMG.push({
             name: 'Passive',
@@ -1111,7 +1111,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
             value: calcRefinement(0.12, 0.02, r) * exceed,
           })
         return x
-      }))
+      })))
       return base
     },
   },

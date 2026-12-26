@@ -105,8 +105,8 @@ export default defineKit(
               all[index].X_HP.push({
                 name: 'Ascension 4 Passive',
                 source: 'Self',
-                value: _.sumBy(all, (t) => t.getHP()) * 0.09,
-                base: _.sumBy(all, (t) => t.getHP()),
+                value: _.sumBy(all, (t) => t.getHP(true)) * 0.09,
+                base: _.sumBy(all, (t) => t.getHP(true)),
                 multiplier: 0.09,
               })
             }

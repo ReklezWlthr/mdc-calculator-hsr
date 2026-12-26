@@ -37,7 +37,7 @@ export const GlobalContents: (team: ITeamChar[]) => IContent[] = (team) =>
         text: `Enemies On-Field`,
         trace: 'Mechanic - Enemies On-Field',
         content: `Modifier determining the amount of enemies on the current field. Mostly used for DMG distribution and/or effect enhancement of some abilities or Light Cones.`,
-        title: 'Weakness Broken',
+        title: 'Enemies On-Field',
         show: true,
         unique: true,
         default: 3,
