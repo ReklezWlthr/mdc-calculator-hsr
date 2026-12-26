@@ -368,6 +368,15 @@ export const MainStatValue = [
   },
 ]
 
+export const MainStatValueMap: Record<number, Partial<Record<Stats, { base: number; growth: number }>>> =
+  MainStatValue.reduce((acc, entry) => {
+    const rarityMap = (acc[entry.rarity] ??= {})
+    for (const stat of entry.stat) {
+      rarityMap[stat] = { base: entry.base, growth: entry.growth }
+    }
+    return acc
+  }, {} as Record<number, Partial<Record<Stats, { base: number; growth: number }>>>)
+
 export const SubStat = [
   Stats.HP,
   Stats.P_HP,

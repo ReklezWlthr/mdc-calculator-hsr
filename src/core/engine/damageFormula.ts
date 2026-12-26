@@ -1,0 +1,668 @@
+import _ from 'lodash'
+import { StatsObject, StatsObjectKeys, TalentPropertyMap, TalentTypeMap } from '@src/data/lib/stats/baseConstant'
+import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
+import {
+  BreakDebuffType,
+  DebuffTypes,
+  Element,
+  GlobalModifiers,
+  Stats,
+  TalentProperty,
+  TalentType,
+} from '@src/domain/constant'
+import { BreakBaseLevel, BreakElementMult } from '@src/domain/scaling'
+import { checkIsDoT, findEnemy } from '../utils/finder'
+
+export interface EnemyFormulaInput {
+  enemy: string
+  hp: number
+  toughness: number
+  getDefMult: (level: number, defPen?: number, defRed?: number) => number
+  getResMult: (element: Element, resPen: number, absolute?: boolean) => number
+  getEffRes: (reduction?: number) => number
+}
+
+// ==========================================
+// Shared Multiplier Building Blocks
+// ==========================================
+
+const clampResMult = (rawResMult: number) => _.max([_.min([rawResMult, 2]), 0.1])
+
+const computeContraModifiers = (stats: StatsObject, isContra: boolean, includeBreak: boolean) => {
+  if (!isContra) return { contraBoost: 0, finalAmp: 0, baseContra: 0 }
+  return {
+    contraBoost:
+      (stats.getValue(StatsObjectKeys.CONTRA_TIME_BOOST) || 0) +
+      (includeBreak ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_BOOST) || 0 : 0),
+    finalAmp: stats.getValue(StatsObjectKeys.CONTRA_AMP) || 0,
+    baseContra:
+      (stats.getValue(StatsObjectKeys.BASE_CONTRA_TIME) || 0) +
+      (includeBreak ? stats.getValue(StatsObjectKeys.BASE_CONTRA_BREAK) || 0 : 0),
+  }
+}
+
+const computeBaseResPen = (stats: StatsObject, element: Element) =>
+  (stats.getValue(`${element.toUpperCase()}_RES_RED`) || 0) +
+  (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_RED) || 0)
+
+const computeElementalResPen = (stats: StatsObject, element: Element) =>
+  (stats.getValue(`${element.toUpperCase()}_RES_PEN`) || 0) +
+  (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_PEN) || 0)
+
+const computeCritProfile = (
+  stats: StatsObject,
+  element: Element,
+  type: TalentType,
+  property: TalentProperty | undefined,
+  isContra: boolean,
+  options?: {
+    cr?: number
+    cd?: number
+    overrideCr?: number
+    overrideCd?: number
+    isFua?: boolean
+    contraCd?: boolean
+  },
+) => {
+  const talentCr = stats.getValue(`${TalentTypeMap[type]}_CR`) || 0
+  const propertyCr = property ? stats.getValue(`${TalentPropertyMap[property]}_CR`) || 0 : 0
+  const totalCr =
+    options?.overrideCr ||
+    _.max([_.min([stats.getValue(Stats.CRIT_RATE) + (options?.cr || 0) + talentCr + propertyCr, 1]), 0])
+
+  const talentCd = stats.getValue(`${TalentTypeMap[type]}_CD`) || 0
+  const propertyCd =
+    (property ? stats.getValue(`${TalentPropertyMap[property]}_CD`) || 0 : 0) +
+    (options?.isFua ? stats.getValue(StatsObjectKeys.FUA_CD) || 0 : 0)
+  const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
+  const contraCd = isContra || options?.contraCd ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) || 0 : 0
+
+  const getTotalCd = (splitCd?: number) =>
+    options?.overrideCd ||
+    stats.getValue(Stats.CRIT_DMG) +
+      stats.getValue(StatsObjectKeys.X_CRIT_DMG) +
+      (splitCd || 0) +
+      (options?.cd || 0) +
+      talentCd +
+      elementCd +
+      propertyCd +
+      contraCd
+
+  return { talentCr, propertyCr, totalCr, talentCd, propertyCd, elementCd, getTotalCd }
+}
+
+// ==========================================
+// 1. Standard / Skill / DoT / Elation Damage
+// ==========================================
+
+export const computeStandardDamage = (
+  enemyCtx: EnemyFormulaInput,
+  globalMod: GlobalModifiers,
+  scaling: IScaling,
+  rawStats: StatsObject,
+  level: number,
+  debuffs?: { type: DebuffTypes; count: number }[],
+) => {
+  const element = scaling.element
+  const breakScale = scaling.property === TalentProperty.BREAK || scaling.wasBreak
+  const breakDoT = scaling.property === TalentProperty.BREAK_DOT
+  const isPure = scaling.property === TalentProperty.PURE
+  const isElation =
+    scaling.property === TalentProperty.ELATION ||
+    (_.size(scaling.value) && _.every(scaling.value, (v) => v.multiplier === Stats.ELATION))
+  const isContra =
+    scaling.contra ||
+    (rawStats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
+    (rawStats.CONTRA_BREAK_OVERRIDE && scaling.property === TalentProperty.BREAK)
+
+  const globalMultiplier =
+    (scaling.multiplier || 1) +
+    (rawStats.getValue(`${TalentPropertyMap[scaling.property]}_MULT`) || 0) +
+    (rawStats.getValue(`${TalentTypeMap[scaling.type]}_MULT`) || 0) +
+    (scaling.assist ? rawStats.getValue(StatsObjectKeys.ASSIST_MULT) || 0 : 0)
+
+  const isServant = scaling.type === TalentType.SERVANT
+  const isSplit = !!_.size(scaling.hitSplit)
+  const ownerHP = rawStats.getHP()
+  const stats = isServant ? _.cloneDeep(rawStats.SUMMON_STATS || rawStats) : rawStats
+
+  // Talent & Property Modifiers
+  const assistDmg = scaling.assist ? stats.getValue(StatsObjectKeys.ASSIST_DMG) || 0 : 0
+  const talentDmg = stats.getValue(`${TalentPropertyMap[scaling.property]}_DMG`) || 0
+  const typeDmg =
+    stats.getValue(`${TalentTypeMap[scaling.type]}_DMG`, stats[`${TalentPropertyMap[scaling.property]}_DMG`]) || 0
+  const talentFlat = stats.getValue(`${TalentPropertyMap[scaling.property]}_F_DMG`) || 0
+  const elementFlat = stats.getValue(`${element.toUpperCase()}_F_DMG`) || 0
+
+  // DEF / RES / VUL / Broken
+  const defPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
+    (scaling.isFua ? stats.getValue(StatsObjectKeys.FUA_DEF_PEN) || 0 : 0) +
+    (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
+    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (stats.getValue(`${TalentPropertyMap[scaling.property]}_DEF_PEN`) || 0) +
+    (scaling.def_pen || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0 : 0) +
+    (isContra && breakScale ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0 : 0) +
+    (scaling.property === TalentProperty.DOT && !scaling.detonate
+      ? stats.getValue(StatsObjectKeys.ON_TURN_DOT_DEF_PEN)
+      : 0)
+
+  const defMult = enemyCtx.getDefMult(level, isPure ? 0 : defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
+  const vulMult =
+    1 +
+    stats.getValue(StatsObjectKeys.VULNERABILITY) +
+    (scaling.isFua ? stats.getValue(StatsObjectKeys.FUA_VUL) || 0 : 0) +
+    (stats.getValue(`${TalentPropertyMap[scaling.property]}_VUL`) || 0) +
+    (scaling.type !== TalentType.SERVANT ? stats.getValue(`${TalentTypeMap[scaling.type]}_VUL`) || 0 : 0) +
+    (stats.getValue(`${scaling.element.toUpperCase()}_VUL`) || 0) +
+    (scaling.vul || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
+
+  const resPen =
+    computeBaseResPen(stats, element as Element) +
+    (isPure
+      ? 0
+      : (stats.getValue(`${TalentTypeMap[scaling.type]}_RES_PEN`) || 0) +
+        computeElementalResPen(stats, element as Element) +
+        (scaling.res_pen || 0))
+  const resMult = clampResMult(
+    enemyCtx.getResMult(
+      element as Element,
+      resPen,
+      _.find(debuffs, (d) => d.type === DebuffTypes.ABSOLUTE)?.count > 0,
+    ),
+  )
+
+  const brokenMult = globalMod.broken ? 1 : 0.9
+  const isDamage = !_.includes([TalentProperty.SHIELD, TalentProperty.HEAL], scaling.property) && !scaling.trueRaw
+  const enemyMod = isDamage ? defMult * resMult * vulMult * brokenMult : 1
+  const dmgReduction = stats.getEnemyDmgRed() || 0
+
+  // Base Stat Scaling & Bonus DMG%
+  const statForScale = {
+    [Stats.ATK]: stats.getAtk(false, scaling.atkBonus),
+    [Stats.DEF]: stats.getDef(),
+    [Stats.HP]: isServant && scaling.useOwnerStats ? ownerHP : stats.getHP(),
+    [Stats.EHP]: enemyCtx.hp,
+    [Stats.ELATION]: BreakBaseLevel[level - 1] * 2,
+  }
+
+  const bonusDMG = (splitBonus?: number) =>
+    (splitBonus || 0) +
+    (scaling.bonus || 0) +
+    (scaling.trueRaw
+      ? 0
+      : TalentProperty.SHIELD === scaling.property
+        ? stats.getValue(StatsObjectKeys.SHIELD)
+        : TalentProperty.HEAL === scaling.property
+          ? stats.getValue(Stats.HEAL) + stats.getValue(`${TalentTypeMap[scaling.type]}_HEAL`)
+          : stats.getValue(Stats.ALL_DMG) + stats.getValue(`${element} DMG%`) + talentDmg + typeDmg + assistDmg)
+
+  const globalBonus = _.sum(_.map(scaling.bonusSplit, (item, i) => item * scaling.hitSplit?.[i])) + bonusDMG()
+  const globalAtk = stats.getAtk(
+    false,
+    (scaling.atkBonus || 0) + _.sum(_.map(scaling.atkSplit, (item, i) => item * scaling.hitSplit?.[i])),
+  )
+  const totalFlat = (scaling.flat || 0) + elementFlat + talentFlat
+
+  const raw = (split: number, atkSplit: number) =>
+    _.sumBy(
+      scaling.value,
+      (item) =>
+        split *
+        item.scaling *
+        (item.hits || 1) *
+        (item.override ||
+          (item.multiplier === Stats.ATK && atkSplit
+            ? stats.getAtk(false, (scaling.atkBonus || 0) + atkSplit)
+            : statForScale[item.multiplier])),
+    ) + totalFlat
+
+  // Break / Elation / Contra Multipliers
+  const breakElementMult = BreakElementMult[scaling.element]
+  const breakLevel = BreakBaseLevel[level - 1]
+  const toughnessMult = 0.5 + _.min([enemyCtx.toughness, scaling.toughCap || enemyCtx.toughness]) / 40
+  const breakRaw = (split: number) => breakElementMult * breakLevel * toughnessMult * split
+
+  const cap = scaling.cap ? scaling.cap.scaling * statForScale[scaling.cap.multiplier] : 0
+  const capped = scaling.cap ? cap < raw(1, 0) : false
+
+  const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, breakScale)
+
+  const breakEffect = breakScale ? stats.getValue(Stats.BE) + (scaling.breakEffect || 0) : 0
+  const breakMult = breakScale
+    ? (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
+      (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
+    : 0
+  const breakDmg = breakScale ? (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (scaling.bonus || 0) : 0
+
+  const elation = _.max([stats.getTotalElation() + (scaling.bonus || 0), scaling.elation || 0])
+  const punchline = (scaling.punchline || +globalMod.punchline) + (scaling.punchlineBonus || 0)
+  const punchlineMultiplier = (5 * punchline) / (+punchline + 240)
+  const elationTotal =
+    (1 + elation) *
+    (1 + (stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) || 0) + (scaling.merrymake || 0)) *
+    (1 + punchlineMultiplier)
+
+  // Final Hit Splits, Crit & Average
+  const dmgSplit = _.map(
+    scaling.hitSplit || [1],
+    (split, i) =>
+      (capped ? cap : breakScale ? breakRaw(split) : raw(split, scaling.atkSplit?.[i] || 0)) *
+      (1 + (!isPure && !isElation && !breakScale ? bonusDMG(scaling.bonusSplit?.[i]) : 0)) *
+      (isElation ? elationTotal : 1) *
+      (1 + breakEffect) *
+      (1 + finalAmp) *
+      (1 + contraBoost) *
+      (1 + breakMult) *
+      (1 + breakDmg) *
+      (1 + baseContra) *
+      (globalMultiplier || 1) *
+      enemyMod *
+      (1 - dmgReduction),
+  )
+  const dmg = _.max([_.sum(dmgSplit), 1])
+
+  const crit = computeCritProfile(stats, element as Element, scaling.type, scaling.property, isContra, {
+    cr: scaling.cr,
+    cd: scaling.cd,
+    overrideCr: scaling.overrideCr,
+    overrideCd: scaling.overrideCd,
+    isFua: scaling.isFua,
+  })
+  const globalCd = _.size(scaling.cdSplit)
+    ? _.sum(_.map(scaling.cdSplit, (item, i) => item * scaling.hitSplit?.[i])) + crit.getTotalCd()
+    : crit.getTotalCd()
+
+  const splitCrit = _.map(dmgSplit, (split, i) => (1 + crit.getTotalCd(scaling.cdSplit?.[i])) * split)
+  const totalCrit = _.sum(splitCrit)
+  const splitAvg = _.map(dmgSplit, (split, i) => (1 + crit.getTotalCd(scaling.cdSplit?.[i]) * crit.totalCr) * split)
+  const totalAvg = _.sum(splitAvg)
+
+  return {
+    stats,
+    element,
+    breakScale,
+    breakDoT,
+    isPure,
+    isElation,
+    isContra,
+    isSplit,
+    isDamage,
+    globalMultiplier,
+    assistDmg,
+    talentDmg,
+    typeDmg,
+    defMult,
+    vulMult,
+    resMult,
+    brokenMult,
+    dmgReduction,
+    statForScale,
+    globalBonus,
+    globalAtk,
+    totalFlat,
+    capped,
+    breakElementMult,
+    breakLevel,
+    toughnessMult,
+    contraBoost,
+    finalAmp,
+    baseContra,
+    breakDmg,
+    elation,
+    punchline,
+    punchlineMultiplier,
+    dmgSplit,
+    dmg,
+    splitCrit,
+    totalCrit,
+    splitAvg,
+    totalAvg,
+    globalCd,
+    ...crit,
+  }
+}
+
+// ==========================================
+// 2. Break & Break DoT Damage
+// ==========================================
+
+export const computeBreakDamage = (
+  enemyCtx: EnemyFormulaInput,
+  globalMod: GlobalModifiers,
+  stats: StatsObject,
+  level: number,
+  multiplier?: number,
+) => {
+  const isDoT = checkIsDoT(stats?.ELEMENT)
+  const isContra = stats?.CONTRA_BREAK_OVERRIDE
+
+  const defPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
+    (isContra
+      ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
+        (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
+      : 0)
+  const debuffDefPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) + (isDoT ? stats.getValue(StatsObjectKeys.DOT_DEF_PEN) : 0)
+
+  const defMult = enemyCtx.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
+  const debuffDefMult = enemyCtx.getDefMult(level, debuffDefPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
+
+  const vulMult =
+    1 +
+    stats.getValue(StatsObjectKeys.VULNERABILITY) +
+    (stats.getValue(`${stats.ELEMENT.toUpperCase()}_VUL`) || 0) +
+    (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0)
+  const debuffVulMult =
+    1 +
+    stats.getValue(StatsObjectKeys.VULNERABILITY) +
+    (stats.getValue(`${stats.ELEMENT.toUpperCase()}_VUL`) || 0) +
+    (isDoT ? stats.getValue(StatsObjectKeys.DOT_VUL) : 0)
+
+  const resMult = clampResMult(
+    enemyCtx.getResMult(
+      stats.ELEMENT,
+      computeBaseResPen(stats, stats.ELEMENT) + computeElementalResPen(stats, stats.ELEMENT),
+    ),
+  )
+
+  const breakEffect = stats?.getValue(Stats.BE)
+  const breakElementMult = BreakElementMult[stats?.ELEMENT]
+  const breakLevel = BreakBaseLevel[level - 1]
+  const toughnessMult = 0.5 + enemyCtx.toughness / 40
+  const base = breakElementMult * breakLevel * toughnessMult
+  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
+
+  const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
+  const contraNatMult = isContra ? stats?.getValue(StatsObjectKeys.NATURAL_C_BREAK_MULT) || 0 : 0
+  const finalMult = (multiplier || 1) + contraNatMult
+
+  const final =
+    base *
+    (1 + contraBoost) *
+    (1 + finalAmp) *
+    (1 + baseContra) *
+    (1 + breakEffect) *
+    (1 + bonus) *
+    defMult *
+    vulMult *
+    resMult *
+    (globalMod.broken ? 1 : 0.9) *
+    finalMult
+
+  const enemy = findEnemy(enemyCtx.enemy)
+  const enemyType = enemy?.type
+  const bleedHp = (enemyType === 'Normal' ? 0.16 : 0.07) * enemyCtx.hp
+  const bleedCap = 2 * breakLevel * toughnessMult
+  const bleed = _.min([bleedHp, bleedCap])
+  const shock = breakLevel * 2
+  const entangle = 0.6 * breakLevel * toughnessMult
+
+  const debuffBase =
+    stats?.ELEMENT === Element.QUANTUM
+      ? entangle
+      : stats?.ELEMENT === Element.LIGHTNING
+        ? shock
+        : stats?.ELEMENT === Element.PHYSICAL
+          ? bleed
+          : breakLevel
+
+  const finalDebuff =
+    debuffBase * (1 + breakEffect) * debuffDefMult * debuffVulMult * resMult * (globalMod.broken ? 1 : 0.9) * (multiplier || 1)
+
+  const delay =
+    (stats?.ELEMENT === Element.QUANTUM ? 0.2 : stats?.ELEMENT === Element.IMAGINARY ? 0.3 : 0) * (1 + breakEffect)
+
+  const ccRes = enemy?.statusRes?.[DebuffTypes.CONTROL] || 0
+  const prob =
+    1.5 *
+    (1 - enemyCtx.getEffRes(stats.getValue(StatsObjectKeys.E_RES_RED))) *
+    (1 + stats.getValue(Stats.EHR)) *
+    (1 - (enemy?.statusRes?.[BreakDebuffType[stats?.ELEMENT]] || 0) - (isDoT ? 0 : ccRes))
+
+  return {
+    final,
+    finalDebuff,
+    prob,
+    delay,
+    defMult,
+    debuffDefMult,
+    vulMult,
+    debuffVulMult,
+    resMult,
+    breakEffect,
+    breakElementMult,
+    breakLevel,
+    toughnessMult,
+    contraBoost,
+    finalAmp,
+    baseContra,
+    finalMult,
+    bleedHp,
+    bleedCap,
+    enemyType,
+  }
+}
+
+// ==========================================
+// 3. Super Break Damage
+// ==========================================
+
+export const computeSuperBreakDamage = (
+  enemyCtx: EnemyFormulaInput,
+  globalMod: GlobalModifiers,
+  scaling: IScaling,
+  rawStats: StatsObject,
+  level: number,
+) => {
+  const element = scaling.element as Element
+  const stats = scaling.type === TalentType.SERVANT ? _.cloneDeep(rawStats.SUMMON_STATS || rawStats) : rawStats
+  const isContra = stats.CONTRA_BREAK_OVERRIDE
+
+  const defPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
+    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (isContra
+      ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
+        (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
+      : 0)
+
+  const defMult = enemyCtx.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
+  const vulMult =
+    1 +
+    stats.getValue(StatsObjectKeys.VULNERABILITY) +
+    (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0) +
+    (stats.getValue(StatsObjectKeys.SUPER_BREAK_VUL) || 0) +
+    (scaling.vul || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
+
+  const resMult = clampResMult(
+    enemyCtx.getResMult(
+      element,
+      computeBaseResPen(stats, element) + computeElementalResPen(stats, element) + (scaling.res_pen || 0),
+    ),
+  )
+
+  const weakness = _.includes(stats.WEAKNESS, element)
+  const bypass = _.max(_.concat(stats.WEAKNESS_BYPASS, scaling.weaknessBypass)) || 0
+  const brokenMult = globalMod.broken ? 1 : stats.DAHLIA_BYPASS ? 0.9 : 0
+  const enemyMod = defMult * resMult * vulMult * brokenMult * (weakness ? 1 : bypass)
+
+  const breakLevel = BreakBaseLevel[level - 1]
+  const toughnessMult = (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
+  const breakEffect = stats.getValue(Stats.BE) + (scaling.breakEffect || 0)
+  const breakDmg =
+    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) +
+    (scaling.bonus || 0) +
+    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
+  const breakMult =
+    stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
+    stats.getValue(`${TalentTypeMap[scaling.type]}_SUPER_BREAK`) +
+    (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
+
+  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
+  const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
+  const globalMultiplier = scaling.multiplier || 1
+
+  const dmg =
+    breakLevel *
+    toughnessMult *
+    (1 + breakEffect) *
+    (1 + bonus) *
+    breakMult *
+    (1 + breakDmg) *
+    (1 + finalAmp) *
+    (1 + contraBoost) *
+    (1 + baseContra) *
+    globalMultiplier *
+    enemyMod
+
+  const crit = computeCritProfile(stats, element, scaling.type, scaling.property, isContra, {
+    cr: scaling.cr,
+    cd: scaling.cd,
+    overrideCr: scaling.overrideCr,
+    overrideCd: scaling.overrideCd,
+    isFua: scaling.isFua,
+  })
+  const totalCd = crit.getTotalCd()
+  const totalCrit = (1 + totalCd) * dmg
+  const totalAvg = (1 + totalCd * crit.totalCr) * dmg
+
+  return {
+    dmg,
+    totalCrit,
+    totalAvg,
+    totalCd,
+    totalCr: crit.totalCr,
+    defMult,
+    resMult,
+    vulMult,
+    brokenMult,
+    weakness,
+    bypass,
+    breakLevel,
+    toughnessMult,
+    breakEffect,
+    breakDmg,
+    breakMult,
+    contraBoost,
+    finalAmp,
+    baseContra,
+    globalMultiplier,
+  }
+}
+
+// ==========================================
+// 4. Bonus Super Break Damage
+// ==========================================
+
+export const computeBonusSuperBreakDamage = (
+  enemyCtx: EnemyFormulaInput,
+  scaling: ISuperBreakScaling,
+  stats: StatsObject,
+  level: number,
+  type: TalentType,
+) => {
+  const element = scaling.element
+  const isContra = stats.CONTRA_BREAK_OVERRIDE
+
+  const defPen =
+    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
+    (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
+    (stats.getValue(`${TalentTypeMap[type]}_DEF_PEN`) || 0)
+
+  const defMult = enemyCtx.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
+  const vulMult = 1 + stats.getValue(StatsObjectKeys.VULNERABILITY) + (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0)
+  const resMult = clampResMult(
+    enemyCtx.getResMult(element, computeBaseResPen(stats, element) + computeElementalResPen(stats, element)),
+  )
+  const enemyMod = defMult * resMult * vulMult
+
+  const breakLevel = BreakBaseLevel[level - 1]
+  const toughnessMult = _.max([_.min([scaling.break * enemyCtx.toughness, scaling.max]), scaling.min]) / 10
+  const breakEffect = stats.getValue(Stats.BE)
+  const breakDmg =
+    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
+  const breakMult =
+    stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
+    (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
+
+  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
+  const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
+
+  const dmg =
+    breakLevel *
+    toughnessMult *
+    (1 + breakEffect) *
+    (1 + bonus) *
+    breakMult *
+    (1 + breakDmg) *
+    (1 + finalAmp) *
+    (1 + contraBoost) *
+    (1 + baseContra) *
+    enemyMod *
+    (scaling.multiplier ?? 1)
+
+  const propertyCd = stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) || 0
+  const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
+  const totalCd =
+    stats.getValue(Stats.CRIT_DMG) +
+    stats.getValue(StatsObjectKeys.X_CRIT_DMG) +
+    elementCd +
+    propertyCd +
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) : 0 || 0)
+  const totalCrit = (1 + totalCd) * dmg
+  const totalCr = _.max([_.min([stats.getValue(Stats.CRIT_RATE), 1]), 0])
+  const totalAvg = (1 + totalCd * totalCr) * dmg
+
+  return {
+    dmg,
+    totalCrit,
+    totalAvg,
+    totalCd,
+    totalCr,
+    defMult,
+    resMult,
+    vulMult,
+    breakLevel,
+    toughnessMult,
+    breakMult,
+  }
+}
+
+// ==========================================
+// 5. Debuff Application Chance
+// ==========================================
+
+export const computeDebuffChance = (
+  enemyCtx: EnemyFormulaInput,
+  stats: StatsObject,
+  base: number,
+  fixed: boolean,
+  element?: string,
+  bonus?: number,
+) => {
+  const property = BreakDebuffType[element]
+  const isCC = _.includes([DebuffTypes.FROZEN, DebuffTypes.ENTANGLE, DebuffTypes.IMPRISON], property)
+
+  const enemy = findEnemy(enemyCtx.enemy)
+  const ccRes = enemy?.statusRes?.[DebuffTypes.CONTROL] || 0
+  const ehr = stats?.getValue(Stats.EHR) + (bonus || 0)
+  const effRes = enemyCtx.getEffRes(stats?.getValue(StatsObjectKeys.E_RES_RED))
+  const debuffRes = enemy?.statusRes?.[property === TalentProperty.DOT ? BreakDebuffType[element] : property] || 0
+  const prob = fixed
+    ? base
+    : _.max([(base || 0) * (1 + ehr) * (1 - effRes) * (1 - debuffRes - (isCC ? ccRes : 0)), 0])
+
+  return { prob, ehr, effRes, debuffRes }
+}
+

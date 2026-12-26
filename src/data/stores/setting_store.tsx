@@ -54,7 +54,7 @@ export class SettingStore {
   settings: ISetting
 
   constructor() {
-    this.settings = defaultSetting
+    this.settings = _.cloneDeep(defaultSetting)
 
     makeAutoObservable(this)
   }

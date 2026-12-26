@@ -39,6 +39,7 @@ export class Build {
   editBuild = (bId: string, build: Partial<IBuild>) => {
     if (!build || !bId) return false
     const index = _.findIndex(this.builds, ['id', bId])
+    if (index < 0) return false
     this.builds[index] = { ...this.builds[index], ...build }
     this.builds = [...this.builds]
     return true
@@ -47,6 +48,7 @@ export class Build {
   deleteBuild = (bId: string) => {
     if (!bId) return false
     const index = _.findIndex(this.builds, ['id', bId])
+    if (index < 0) return false
     this.builds.splice(index, 1)
     this.builds = [...this.builds]
     return true
@@ -55,6 +57,7 @@ export class Build {
   setDefault = (bId: string) => {
     if (!bId) return
     const selected = _.find(this.builds, ['id', bId])
+    if (!selected) return
     const others = _.filter(this.builds, (item) => item.id !== bId && selected.cId === item.cId)
     selected.isDefault = true
     for (const item of others) {
@@ -70,6 +73,6 @@ export class Build {
   hydrate = (data: BuildStoreType) => {
     if (!data) return
 
-    this.builds = data.builds || Array(4)
+    this.builds = data.builds || []
   }
 }

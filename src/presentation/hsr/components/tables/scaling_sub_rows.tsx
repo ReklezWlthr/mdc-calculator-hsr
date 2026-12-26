@@ -87,7 +87,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
       !isContra) ||
     scaling.trueRaw
   const toughness =
-    scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF)) +
+    scaling.break * (1 + stats?.getValue(StatsObjectKeys.BREAK_EFF)) +
     _.min([
       _.max([calculatorStore.toughness * scaling.pBreak?.percantage || 0, scaling.pBreak?.min || 0]),
       scaling.pBreak?.max || 0,

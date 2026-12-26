@@ -45,6 +45,7 @@ export class Inventory {
   editArtifact = (aId: string, artifact: IArtifactEquip) => {
     if (!artifact || !aId) return false
     const index = _.findIndex(this.artifacts, ['id', aId])
+    if (index < 0) return false
     this.artifacts[index] = artifact
     this.artifacts = [...this.artifacts]
     return true
@@ -53,6 +54,7 @@ export class Inventory {
   deleteArtifact = (aId: string) => {
     if (!aId) return false
     const index = _.findIndex(this.artifacts, ['id', aId])
+    if (index < 0) return false
     this.artifacts.splice(index, 1)
     this.artifacts = [...this.artifacts]
     return true
@@ -69,6 +71,6 @@ export class Inventory {
   hydrate = (data: InventoryStoreType) => {
     if (!data) return
 
-    this.artifacts = data.artifacts || Array(4)
+    this.artifacts = data.artifacts || []
   }
 }

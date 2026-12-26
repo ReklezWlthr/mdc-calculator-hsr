@@ -189,7 +189,7 @@ export const AbilityBlock = observer(({ char, onChange, upgrade, talents, disabl
               type={talents?.summon_skill?.trace}
             />
             <div>
-              <p className="text-xs text-primary-lighter">E.Skill</p>
+              <p className="text-xs text-primary-lighter">Elation</p>
               <SelectInput
                 value={char?.talents?.elation?.toString()}
                 onChange={(value) => onChange('elation', parseInt(value))}
@@ -215,7 +215,7 @@ export const AbilityBlock = observer(({ char, onChange, upgrade, talents, disabl
               type={talents?.summon_skill?.trace}
             />
             <div>
-              <p className="text-xs text-primary-lighter">E.Skill</p>
+              <p className="text-xs text-primary-lighter">Finality</p>
               <SelectInput
                 value={char?.talents?.finality?.toString()}
                 onChange={(value) => onChange('finality', parseInt(value))}

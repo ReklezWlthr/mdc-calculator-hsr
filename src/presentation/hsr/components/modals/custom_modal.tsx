@@ -3,7 +3,7 @@ import classNames from 'classnames'
 import { observer } from 'mobx-react-lite'
 import { useState } from 'react'
 import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { Element, Stats } from '@src/domain/constant'
+import { Element, isFlatStat as isFlat, Stats } from '@src/domain/constant'
 import _ from 'lodash'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
@@ -11,8 +11,7 @@ import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { CustomSetterT } from '@src/data/stores/setup_store'
 import { Tooltip } from '@src/presentation/components/tooltip'
 
-export const isFlat = (key: string) =>
-  _.includes([Stats.ATK, Stats.HP, Stats.DEF, Stats.SPD], key) || _.includes(key, '_F_')
+export { isFlat }
 
 export const CustomModal = observer(({ setCustomValue, memo }: { setCustomValue?: CustomSetterT; memo?: boolean }) => {
   const { calculatorStore, modalStore } = useStore()

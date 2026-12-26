@@ -1,14 +1,10 @@
-import { IScaling } from '@src/domain/conditional'
-import { DebuffTypes } from '@src/domain/constant'
-import { findEnemy } from '../finder'
-import { BreakDebuffType, Element, StatIcons, Stats, TalentProperty } from '@src/domain/constant'
-import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { CalculatorStore } from '@src/data/stores/calculator_store'
-import _ from 'lodash'
-import { toPercentage } from '../data_format'
 import classNames from 'classnames'
-import { ElementColor } from '@src/presentation/hsr/components/tables/scaling_sub_rows'
+import { StatsObject } from '@src/data/lib/stats/baseConstant'
+import { ElementColor } from '@src/domain/constant'
+import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
+import { computeDebuffChance } from '@src/core/engine/damageFormula'
+import { toPercentage } from '../data_format'
 
 export const chanceStringConstruct = (
   calculatorStore: CalculatorStore | SetupStore,
@@ -18,15 +14,7 @@ export const chanceStringConstruct = (
   element?: string,
   bonus?: number,
 ) => {
-  const property = BreakDebuffType[element]
-  const isCC = _.includes([DebuffTypes.FROZEN, DebuffTypes.ENTANGLE, DebuffTypes.IMPRISON], property)
-
-  const enemy = findEnemy(calculatorStore.enemy)
-  const ccRes = enemy?.statusRes?.[DebuffTypes.CONTROL] || 0
-  const ehr = stats?.getValue(Stats.EHR) + (bonus || 0)
-  const effRes = calculatorStore.getEffRes(stats?.getValue(StatsObjectKeys.E_RES_RED))
-  const debuffRes = enemy?.statusRes?.[property === TalentProperty.DOT ? BreakDebuffType[element] : property] || 0
-  const prob = fixed ? base : _.max([(base || 0) * (1 + ehr) * (1 - effRes) * (1 - debuffRes - (isCC ? ccRes : 0)), 0])
+  const { prob, ehr, effRes, debuffRes } = computeDebuffChance(calculatorStore, stats, base, fixed, element, bonus)
 
   const ProbComponent = () => (
     <div>

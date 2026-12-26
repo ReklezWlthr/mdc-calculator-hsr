@@ -16,8 +16,18 @@ export const useLocalUpdater = (game: string) => {
   const key = `${game}_local_storage`
   const settingKey = 'mdc_settings'
 
+  const safeParse = (raw: string | null) => {
+    if (!raw) return null
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return null
+    }
+  }
+
   const updateData = (data: string) => {
-    const json = JSON.parse(data)
+    const json = safeParse(data)
+    if (!json) return
     json?.team && teamStore.hydrateCharacters(json?.team)
     json?.artifacts && artifactStore.hydrateArtifacts(json?.artifacts)
     json?.builds && buildStore.hydrateBuilds(json?.builds)
@@ -27,7 +37,8 @@ export const useLocalUpdater = (game: string) => {
   }
 
   const updateSettings = (data: string) => {
-    const json = JSON.parse(data)
+    const json = safeParse(data)
+    if (!json) return
     settingStore.setSettingValue(json)
     calculatorStore.setValue('level', json?.defaultEnemyLevel || 1)
     setupStore.setValue('level', json?.defaultEnemyLevel || 1)
@@ -71,7 +82,7 @@ export const useLocalUpdater = (game: string) => {
             buffed && settingStore.settings.buffed[c.cId]
               ? findCharacter(c.cId)?.novaTrace || findCharacter(c.cId)?.trace
               : findCharacter(c.cId)?.trace,
-            _.map(c.minor_traces, (v) => v.toggled),
+            _.map(c.minor_traces, (v) => v?.toggled || false),
             findCharacter(c.cId)?.overwrite,
           ),
         }
@@ -121,7 +132,7 @@ export const useLocalUpdater = (game: string) => {
     const data = localStorage.getItem(key)
     const settings = localStorage.getItem(settingKey)
 
-    if (JSON.parse(settings)?.storeData) updateData(data)
+    if (safeParse(settings)?.storeData) updateData(data)
     updateSettings(settings)
 
     setHydrated(true)

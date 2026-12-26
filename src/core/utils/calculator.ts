@@ -17,8 +17,7 @@ import {
   PathType,
   DefaultGlobalMod,
 } from '@src/domain/constant'
-import { findCharacter, findLightCone } from '../utils/finder'
-import { AllRelicSets, RelicSets } from '@src/data/db/artifacts'
+import { findArtifactSet, findCharacter, findLightCone } from '../utils/finder'
 import { baseStatsObject, StatsObject } from '@src/data/lib/stats/baseConstant'
 import LightConeBonus from '@src/data/lib/stats/conditionals/lightcones/lc_bonus'
 import { TalentScalingStyle } from '@src/domain/conditional'
@@ -133,22 +132,22 @@ export const addArtifactStats = (conditionals: StatsObject, artifacts: IArtifact
     })
   })
   _.forEach(setBonus, (value, key) => {
+    const relicSet = findArtifactSet(key)
+    if (!relicSet) return
     if (value >= 2) {
-      const bonuses = _.find(AllRelicSets, ['id', key])?.bonus
-      _.forEach(bonuses, (item) => {
+      _.forEach(relicSet.bonus, (item) => {
         conditionals[item.stat].push({
           name: '2-Piece',
-          source: _.find(AllRelicSets, ['id', key])?.name,
+          source: relicSet.name,
           value: item.value,
         })
       })
     }
     if (value >= 4) {
-      const bonuses = _.find(AllRelicSets, ['id', key])?.bonusAdd
-      _.forEach(bonuses, (item) => {
+      _.forEach(relicSet.bonusAdd, (item) => {
         conditionals[item.stat].push({
           name: '4-Piece',
-          source: _.find(AllRelicSets, ['id', key])?.name,
+          source: relicSet.name,
           value: item.value,
         })
       })
@@ -169,74 +168,46 @@ export const getTeamOutOfCombat = (chars: ITeamChar[], artifacts: IArtifactEquip
   )
 }
 
+const scalingStep: Record<TalentScalingStyle, (base: number, growth: number, index: number) => number> = {
+  linear: (_base, growth) => growth,
+  curved: (_base, growth, index) => (index > 4 && index <= 8 ? growth * 1.25 : growth),
+  heal: (_base, growth, index) => (index <= 3 ? growth : growth * 0.8),
+  flat: (_base, growth, index) =>
+    index === 0
+      ? growth
+      : index <= 2
+      ? growth * 0.75
+      : index <= 4
+      ? growth * 0.75 * (2 / 3)
+      : growth * 0.75 * 0.75 * (2 / 3),
+  dot: (_base, growth, index) =>
+    index <= 3
+      ? growth
+      : index === 4
+      ? growth * 1.5
+      : index === 5
+      ? growth * 2
+      : index === 6
+      ? growth * 2.5
+      : index <= 8
+      ? growth * 3
+      : growth * 1.3,
+  pure: (_base, growth, index) =>
+    index <= 1 ? growth : index === 2 ? growth * 1.4 : index <= 8 ? growth * 1.1 : growth * 0.6,
+  arcana: (_base, growth, index) =>
+    index <= 4 ? growth * 1.32 : index <= 6 ? growth * 1.2 : index <= 8 ? growth * 1.5 : growth,
+  hycilens: (base, growth, index) =>
+    index <= 4 ? growth : index <= 6 ? base * 0.15 : index <= 8 ? base * 0.1875 : base * 0.125,
+}
+
 export const calcScaling = (base: number, growth: number, level: number, type: TalentScalingStyle) => {
-  if (level === 1) return base
+  if (level <= 1) return base
   if (type === 'linear') return base + growth * (level - 1)
-  if (type === 'curved')
-    return _.round(
-      _.reduce(
-        Array(level - 1 || 0),
-        (acc, _, index) => acc + (index > 4 && index <= 8 ? growth * 1.25 : growth),
-        base
-      ),
-      4
-    )
-  if (type === 'heal')
-    return _.round(
-      _.reduce(Array(level - 1 || 0), (acc, _, index) => acc + (index <= 3 ? growth : growth * 0.8), base),
-      4
-    )
-  if (type === 'flat')
-    return _.reduce(
-      Array(level - 1 || 0),
-      (acc, _, index) =>
-        acc +
-        (index === 0
-          ? growth
-          : index <= 2
-          ? growth * 0.75
-          : index <= 4
-          ? growth * 0.75 * (2 / 3)
-          : growth * 0.75 * 0.75 * (2 / 3)),
-      base
-    )
-  if (type === 'dot')
-    return _.reduce(
-      Array(level - 1 || 0),
-      (acc, _, index) =>
-        acc +
-        (index <= 3
-          ? growth
-          : index === 4
-          ? growth * 1.5
-          : index === 5
-          ? growth * 2
-          : index === 6
-          ? growth * 2.5
-          : index <= 8
-          ? growth * 3
-          : growth * 1.3),
-      base
-    )
-  if (type === 'pure')
-    return _.reduce(
-      Array(level - 1 || 0),
-      (acc, _, index) =>
-        acc + (index <= 1 ? growth : index === 2 ? growth * 1.4 : index <= 8 ? growth * 1.1 : growth * 0.6),
-      base
-    )
-  if (type === 'arcana')
-    return _.reduce(
-      Array(level - 1 || 0),
-      (acc, _, index) =>
-        acc + (index <= 4 ? growth * 1.32 : index <= 6 ? growth * 1.2 : index <= 8 ? growth * 1.5 : growth),
-      base
-    )
-  if (type === 'hycilens')
-    return _.reduce(
-      Array(level - 1 || 0),
-      (acc, _, index) =>
-        acc + (index <= 4 ? growth : index <= 6 ? base * 0.15 : index <= 8 ? base * 0.1875 : base * 0.125),
-      base
-    )
+  const stepFn = scalingStep[type]
+  if (!stepFn) return base
+  let acc = base
+  for (let index = 0; index < level - 1; index++) {
+    acc += stepFn(base, growth, index)
+  }
+  return type === 'curved' || type === 'heal' ? _.round(acc, 4) : acc
 }

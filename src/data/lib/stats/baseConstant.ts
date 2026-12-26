@@ -1,17 +1,10 @@
 import { IScaling } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { Element, Stats, TalentProperty, PathType, TalentType } from '@src/domain/constant'
-import { BaseStatsType } from '@src/domain/stats'
+import { BaseStatsType, StatsArray } from '@src/domain/stats'
 import _ from 'lodash'
 
-export interface StatsArray {
-  name: string
-  source: string
-  value: number
-  base?: string | number
-  multiplier?: number
-  flat?: number | string
-}
+export type { StatsArray }
 
 export const baseStatsObject: BaseStatsType = {
   // Base Stats

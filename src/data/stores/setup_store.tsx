@@ -1,8 +1,24 @@
-import { DebuffTypes, DefaultGlobalMod, Element, GlobalModifiers, ITeamChar, TalentType } from '@src/domain/constant'
+import {
+  createDefaultGlobalMod,
+  DebuffTypes,
+  DefaultGlobalMod,
+  Element,
+  GlobalModifiers,
+  ITeamChar,
+  TalentType,
+} from '@src/domain/constant'
 import _ from 'lodash'
 import { makeAutoObservable } from 'mobx'
 import { enableStaticRendering } from 'mobx-react-lite'
 import { StatsObjectKeysT } from '../lib/stats/baseConstant'
+import { calcDefMult, calcEffRes, calcEhr, calcResMult } from '@src/core/engine/enemyMath'
+import {
+  assignTeamMemberWithSwap,
+  createDefaultResMap,
+  mergeConditionalForms,
+  removeArrayItem,
+  upsertArrayItem,
+} from './store_helpers'
 
 enableStaticRendering(typeof window === 'undefined')
 
@@ -18,7 +34,7 @@ export interface TSetupPlus extends TSetup {
   exEidolon: Record<string, boolean>
 }
 
-export const defaultTotal = {
+export const createDefaultTotal = (): TotalT => ({
   [TalentType.BA]: {},
   [TalentType.SKILL]: {},
   [TalentType.ULT]: {},
@@ -26,7 +42,9 @@ export const defaultTotal = {
   [TalentType.TECH]: {},
   [TalentType.SERVANT]: {},
   [TalentType.SERVANT_T]: {},
-}
+})
+
+export const defaultTotal = createDefaultTotal()
 
 export type CustomSetterT = (
   innerIndex: number,
@@ -147,31 +165,22 @@ export class SetupStore {
     this.team = []
     this.tab = 'mod'
     this.selected = [0, 0]
-    this.custom = Array(4).fill(Array(4).fill([]))
-    this.customDebuff = Array(4).fill([])
+    this.custom = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => []))
+    this.customDebuff = Array.from({ length: 4 }, () => [])
     this.main = null
     this.mainChar = null
     this.comparing = Array(3)
     this.forms = Array(4)
     this.scaling = '1'
-    this.res = {
-      [Element.PHYSICAL]: 0,
-      [Element.FIRE]: 0,
-      [Element.ICE]: 0,
-      [Element.LIGHTNING]: 0,
-      [Element.WIND]: 0,
-      [Element.QUANTUM]: 0,
-      [Element.IMAGINARY]: 0,
-      [Element.NONE]: 0,
-    }
+    this.res = createDefaultResMap()
     this.level = 1
     this.enemy = ''
     this.hp = 1
     this.toughness = 30
     this.effRes = 0
     this.weakness = []
-    this.globalMod = Array(4).fill(DefaultGlobalMod)
-    this.ahaSpd = Array(4).fill([])
+    this.globalMod = Array.from({ length: 4 }, () => createDefaultGlobalMod())
+    this.ahaSpd = Array.from({ length: 4 }, () => [])
 
     makeAutoObservable(this)
   }
@@ -186,25 +195,12 @@ export class SetupStore {
   }
 
   initForm = (i: number, initData: Record<string, any>[], exclude: string[]) => {
-    const mergedData = _.map(initData, (item, index) =>
-      _.mapValues(item, (value, key) => {
-        const old = this.forms[i]?.[index]?.[key]
-        return _.isUndefined(old) ? value : old
-      }),
-    )
-    const mergedMemo = _.map(initData, (item, index) =>
-      _.mapValues(item, (value, key) => {
-        if (_.includes(exclude, key)) return null
-        const old = this.forms[i]?.[index]?.memo?.[key]
-        return _.isUndefined(old) ? value : old
-      }),
-    )
-    this.forms[i] = _.map(mergedData, (item, i) => ({ ...item, memo: _.omitBy(mergedMemo[i], (m) => _.isNull(m)) }))
+    this.forms[i] = mergeConditionalForms(this.forms[i], initData, exclude)
   }
 
   setForm = (index: number, value: Record<string, any>[]) => {
     this.forms[index] = value
-    this.forms = _.cloneDeep(this.forms)
+    this.forms = [...this.forms]
   }
 
   setFormValue = (setupIndex: number, index: number, key: string, value: any, memo: boolean, sync: boolean) => {
@@ -221,7 +217,7 @@ export class SetupStore {
         }
       }
     }
-    this.forms = _.cloneDeep(this.forms)
+    this.forms = [...this.forms]
   }
 
   setTotal = (key: TalentType, index: number, name: string, value: number) => {
@@ -257,10 +253,10 @@ export class SetupStore {
   }
 
   clearTotal = () => {
-    if (this.main) this.main.total = defaultTotal
-    if (this.comparing[0]) this.comparing[0].total = defaultTotal
-    if (this.comparing[1]) this.comparing[1].total = defaultTotal
-    if (this.comparing[2]) this.comparing[2].total = defaultTotal
+    if (this.main) this.main.total = createDefaultTotal()
+    if (this.comparing[0]) this.comparing[0].total = createDefaultTotal()
+    if (this.comparing[1]) this.comparing[1].total = createDefaultTotal()
+    if (this.comparing[2]) this.comparing[2].total = createDefaultTotal()
   }
 
   getTotal = (key: TalentType, index: number) => {
@@ -275,59 +271,25 @@ export class SetupStore {
     this.res[element] = value
   }
 
-  getDefMult = (level: number, defPen: number = 0, defRed: number = 0) => {
-    const base = _.includes(this.enemy, 'Trot') ? 300 : 200
-    const growth = _.includes(this.enemy, 'Trot') ? 15 : 10
-    const def = (base + growth * (+this.level || 1)) * (1 - defPen - defRed)
+  getDefMult = (level: number, defPen: number = 0, defRed: number = 0) =>
+    calcDefMult(this.enemy, this.level, level, defPen, defRed)
 
-    return _.min([1 - def / (def + 200 + 10 * level), 1])
-  }
+  getResMult = (element: Element, resPen: number, absolute?: boolean) =>
+    calcResMult(this.res, element, resPen, absolute)
 
-  getResMult = (element: Element, resPen: number, absolute?: boolean) => {
-    if (this.res[element] === Infinity) return 0
-    let baseRes = this.res[element] / 100
-    if (absolute) baseRes = baseRes === 0 ? -0.2 : 0
-    const res = baseRes - resPen
-    return 1 - res
-  }
+  getEffRes = (reduction?: number) => calcEffRes(this.effRes, this.level, reduction)
 
-  getEffRes = (reduction?: number) => {
-    return this.effRes + (+this.level >= 51 ? _.min([0.1, 0.004 * (+this.level - 50)]) : 0) - reduction
-  }
-
-  getEhr = (reduction?: number) => {
-    return (+this.level >= 51 ? _.min([0.36, 0.008 * (+this.level - 50)]) : 0) - reduction
-  }
+  getEhr = (reduction?: number) => calcEhr(this.level, reduction)
 
   setComparing = (value: Partial<ITeamChar>) => {
     const [setupIndex, charIndex] = this.selected
     if (setupIndex === 0) {
-      const dupeIndex = _.findIndex(this.main.char, ['cId', value?.cId])
-      const oldData = _.cloneDeep(this.main.char[charIndex]) || null
-      if (value?.equipments?.artifacts)
-        _.forEach(value.equipments.artifacts, (aId) =>
-          _.forEach(this.main.char, (character, cI) => {
-            const i = _.findIndex(character.equipments.artifacts, (item) => item === aId)
-            if (i >= 0 && cI !== charIndex) character.equipments.artifacts[i] = null
-          }),
-        )
-      this.main.char[charIndex] = { ...this.main.char[charIndex], ...value }
-      if (dupeIndex >= 0 && dupeIndex !== charIndex) this.main.char[dupeIndex] = oldData
-      this.main = _.cloneDeep(this.main)
+      this.main.char = assignTeamMemberWithSwap(this.main.char, charIndex, value)
+      this.main = { ...this.main }
     } else {
       const arr = this.comparing[setupIndex - 1]
-      const dupeIndex = _.findIndex(arr.char, ['cId', value?.cId])
-      const oldData = _.cloneDeep(arr.char[charIndex]) || null
-      if (value?.equipments?.artifacts)
-        _.forEach(value.equipments.artifacts, (aId) =>
-          _.forEach(arr.char, (character, cI) => {
-            const i = _.findIndex(character.equipments.artifacts, (item) => item === aId)
-            if (i >= 0 && cI !== charIndex) character.equipments.artifacts[i] = null
-          }),
-        )
-      arr.char[charIndex] = { ...arr.char[charIndex], ...value }
-      if (dupeIndex >= 0 && dupeIndex !== charIndex) this.comparing[setupIndex - 1].char[dupeIndex] = oldData
-      this.comparing = _.cloneDeep(this.comparing)
+      arr.char = assignTeamMemberWithSwap(arr.char, charIndex, value)
+      this.comparing = [...this.comparing]
     }
   }
 
@@ -335,10 +297,10 @@ export class SetupStore {
     const [setupIndex, charIndex] = this.selected
     if (setupIndex === 0) {
       this.main.char[charIndex] = null
-      this.main = _.cloneDeep(this.main)
+      this.main = { ...this.main }
     } else {
       this.comparing[setupIndex - 1].char[charIndex] = null
-      this.comparing = _.cloneDeep(this.comparing)
+      this.comparing = [...this.comparing]
     }
   }
 
@@ -352,36 +314,33 @@ export class SetupStore {
   ) => {
     const [setupIndex, charIndex] = this.selected
     if (debuff) {
-      if (innerIndex < 0) {
-        this.customDebuff[setupIndex] = [
-          ...(this.customDebuff[setupIndex] || []),
-          { name: key, value, debuff, toggled },
-        ]
-      } else {
-        this.customDebuff[setupIndex].splice(innerIndex, 1, { name: key, value, debuff, toggled })
-      }
-      this.customDebuff = _.cloneDeep(this.customDebuff)
+      this.customDebuff[setupIndex] = upsertArrayItem(this.customDebuff[setupIndex], innerIndex, {
+        name: key,
+        value,
+        debuff,
+        toggled,
+      })
+      this.customDebuff = [...this.customDebuff]
     } else {
-      if (innerIndex < 0) {
-        this.custom[setupIndex][charIndex] = [
-          ...(this.custom[setupIndex][charIndex] || []),
-          { name: key, value, debuff, toggled, memo },
-        ]
-      } else {
-        this.custom[setupIndex][charIndex].splice(innerIndex, 1, { name: key, value, debuff, toggled, memo })
-      }
-      this.custom = _.cloneDeep(this.custom)
+      this.custom[setupIndex][charIndex] = upsertArrayItem(this.custom[setupIndex][charIndex], innerIndex, {
+        name: key,
+        value,
+        debuff,
+        toggled,
+        memo,
+      })
+      this.custom = [...this.custom]
     }
   }
 
   removeCustomValue = (_index: number, innerIndex: number, debuff: boolean = false) => {
     const [setupIndex, charIndex] = this.selected
     if (debuff) {
-      this.customDebuff[setupIndex].splice(innerIndex, 1)
-      this.customDebuff = _.cloneDeep(this.customDebuff)
+      this.customDebuff[setupIndex] = removeArrayItem(this.customDebuff[setupIndex], innerIndex)
+      this.customDebuff = [...this.customDebuff]
     } else {
-      this.custom[setupIndex][charIndex].splice(innerIndex, 1)
-      this.custom = _.cloneDeep(this.custom)
+      this.custom[setupIndex][charIndex] = removeArrayItem(this.custom[setupIndex][charIndex], innerIndex)
+      this.custom = [...this.custom]
     }
   }
 
@@ -394,6 +353,7 @@ export class SetupStore {
   editTeam = (tId: string, team: Partial<TSetup>) => {
     if (!team || !tId) return false
     const index = _.findIndex(this.team, ['id', tId])
+    if (index < 0) return false
     this.team[index] = { ...this.team[index], ...team }
     this.team = [...this.team]
     return true
@@ -402,6 +362,7 @@ export class SetupStore {
   deleteTeam = (tId: string) => {
     if (!tId) return false
     const index = _.findIndex(this.team, ['id', tId])
+    if (index < 0) return false
     this.team.splice(index, 1)
     this.team = [...this.team]
     return true

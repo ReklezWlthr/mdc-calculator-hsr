@@ -1,0 +1,147 @@
+import _ from 'lodash'
+import { BreakDebuffType, Element, ElementColor, IArtifactEquip, ITeamChar } from '@src/domain/constant'
+import { IContent } from '@src/domain/conditional'
+import { StatsObject } from '@src/data/lib/stats/baseConstant'
+import { getRelicConditionals } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
+import {
+  LCAllyConditionals,
+  LCConditionals,
+  LCTeamConditionals,
+} from '@src/data/lib/stats/conditionals/lightcones/lc_conditionals'
+import { checkIsDoT, findCharacter, findLightCone } from '../utils/finder'
+
+export const buildArtifactConditionals = (team: ITeamChar[], artifacts: IArtifactEquip[]) => {
+  const artifactById = new Map(artifacts.map((a) => [a.id, a]))
+  const perChar = _.map(team, (t) =>
+    getRelicConditionals(_.map(t?.equipments?.artifacts, (aId) => artifactById.get(aId))),
+  )
+  return _.map(perChar, (item) => ({
+    content: _.concat(
+      item.content,
+      _.flatMap(perChar, (i, owner) =>
+        _.map(i.allyContent, (ac) => ({
+          ...ac,
+          owner,
+          id: `${ac.id}_${owner}`,
+          text: `${ac.text} (${findCharacter(team[owner]?.cId)?.name})`,
+        })),
+      ),
+    ),
+    teamContent: item.teamContent,
+  }))
+}
+
+const isWeaponValidForChar = (item: ITeamChar) =>
+  findLightCone(item?.equipments?.weapon?.wId)?.type === findCharacter(item?.cId)?.path
+
+export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => {
+  const filterByWeapon = (list: any[], item: ITeamChar) =>
+    _.filter(list, (weapon) => _.includes(weapon.id, item?.equipments?.weapon?.wId) && isWeaponValidForChar(item))
+
+  const weaponConditionals = _.map(team, (item, index) =>
+    _.map(filterByWeapon(LCConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
+  )
+  const weaponTeamConditionals = _.map(team, (item, index) =>
+    _.map(filterByWeapon(LCTeamConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
+  )
+  const weaponAllyConditionals = _.map(team, (item, index) =>
+    _.map(filterByWeapon(LCAllyConditionals, item), (cond) => ({
+      ...cond,
+      id: `${cond.id}_${index}`,
+      title: '',
+      content: '',
+      index: selected,
+      owner: index,
+    })),
+  )
+
+  const flatTeam = _.flatten(weaponTeamConditionals)
+  const weaponAllySelectable = (i: number) => _.flatten(_.filter(weaponAllyConditionals, (_, i2) => i !== i2))
+  const weaponEligible = (i: number) => [...weaponConditionals[i], ...flatTeam]
+  const weaponSelectable = (i: number) => [...weaponEligible(i), ...weaponAllySelectable(i)]
+
+  return {
+    weaponConditionals,
+    weaponTeamConditionals,
+    weaponAllyConditionals,
+    weaponSelectable,
+  }
+}
+
+export const buildBreakContents = (baseStats: StatsObject[]): IContent[] =>
+  _.map(baseStats, (item) => {
+    const color = ElementColor[item.ELEMENT]
+    const type = BreakDebuffType[item.ELEMENT]
+    const windShear = item.ELEMENT === Element.WIND
+    return checkIsDoT(item.ELEMENT)
+      ? {
+          type: windShear ? 'number' : 'toggle',
+          id: `break_${item.NAME}`,
+          title: `${item.NAME}'s Break ${type}`,
+          text: `${item.NAME}'s Break ${type}`,
+          trace: 'Weakness Break',
+          content: `Using <b class="${color}">${item.ELEMENT}</b> attacks to trigger Weakness Break will deal <b class="${color}">${item.ELEMENT} DMG</b> and apply the <b class="${color}">${type}</b> Effect, dealing <b class="${color}">${item.ELEMENT} DoT</b>.`,
+          show: true,
+          default: windShear ? 0 : false,
+          min: 0,
+          max: 3,
+          debuff: true,
+          chance: { base: 1.5, fixed: false },
+          duration: 2,
+          debuffElement: item.ELEMENT,
+        }
+      : null
+  })
+
+export const buildInitialForms = ({
+  conditionals,
+  artifactConditionals,
+  weaponSelectable,
+  breakContents,
+  allyContents,
+  formMode,
+}: {
+  conditionals: any[]
+  artifactConditionals: ReturnType<typeof buildArtifactConditionals>
+  weaponSelectable: (i: number) => any[]
+  breakContents: IContent[]
+  allyContents: (i: number) => any[]
+  formMode: 'default' | 'min' | 'max'
+}) => {
+  const excluded: string[] = []
+  const forms = _.map(conditionals, (item, index) =>
+    _.reduce(
+      _.concat(
+        item?.content,
+        item?.teammateContent,
+        allyContents(index),
+        artifactConditionals[index]?.content,
+        artifactConditionals[index]?.teamContent,
+        ...weaponSelectable(index),
+        breakContents[index],
+      ),
+      (acc, curr: IContent & { owner?: number }) => {
+        if ((curr as any)?.excludeSummon) excluded.push(curr.id)
+        if (curr?.show) {
+          let value = curr.default
+          if (formMode === 'max') {
+            if (curr.type === 'toggle' && !_.isNumber(curr.owner)) value = true
+            if (curr.type === 'number') value = curr.max
+            if (curr.type === 'element') value = curr.max || curr.default
+          }
+          if (formMode === 'min') {
+            if (curr.type === 'toggle') value = false
+            if (curr.type === 'number') value = curr.min
+            if (curr.type === 'element') value = curr.min || curr.default
+          }
+          acc[curr.id] = value
+        }
+        return acc
+      },
+      {} as Record<string, any>,
+    ),
+  )
+
+  return { forms, excluded }
+}
+

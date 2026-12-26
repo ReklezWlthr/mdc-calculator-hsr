@@ -1,10 +1,24 @@
-import { DefaultGlobalMod, Element, GlobalModifiers, ICharStore, ITeamChar, TalentType } from '@src/domain/constant'
+import {
+  createDefaultGlobalMod,
+  DebuffTypes,
+  Element,
+  GlobalModifiers,
+  ICharStore,
+  ITeamChar,
+  TalentType,
+} from '@src/domain/constant'
 import _ from 'lodash'
 import { makeAutoObservable } from 'mobx'
 import { StatsObject, StatsObjectKeysT } from '../lib/stats/baseConstant'
-import { DebuffTypes } from '@src/domain/constant'
 import { enableStaticRendering } from 'mobx-react-lite'
-import { defaultTotal, TotalT } from './setup_store'
+import { createDefaultTotal, TotalT } from './setup_store'
+import { calcDefMult, calcEffRes, calcResMult } from '@src/core/engine/enemyMath'
+import {
+  createDefaultResMap,
+  mergeConditionalForms,
+  removeArrayItem,
+  upsertArrayItem,
+} from './store_helpers'
 
 enableStaticRendering(typeof window === 'undefined')
 
@@ -29,7 +43,7 @@ export interface CalculatorStoreType {
   globalMod: GlobalModifiers
   ahaSpd: number[]
   setValue: <k extends keyof this>(key: k, value: this[k]) => void
-  initForm: (initData: Record<string, any>[]) => void
+  initForm: (initData: Record<string, any>[], exclude: string[]) => void
   setFormValue: (index: number, key: string, value: any, memo: boolean) => void
   setCustomValue: (
     innerIndex: number,
@@ -72,7 +86,7 @@ export class CalculatorStore {
 
   constructor() {
     this.tab = 'mod'
-    this.total = Array(3).fill(defaultTotal)
+    this.total = Array.from({ length: 3 }, () => createDefaultTotal())
     this.team = Array(4)
     this.form = Array(4)
     this.computedStats = Array(4)
@@ -81,23 +95,14 @@ export class CalculatorStore {
     this.weakness = []
     this.enemy = ''
     this.scaling = '1'
-    this.res = {
-      [Element.PHYSICAL]: 0,
-      [Element.FIRE]: 0,
-      [Element.ICE]: 0,
-      [Element.LIGHTNING]: 0,
-      [Element.WIND]: 0,
-      [Element.QUANTUM]: 0,
-      [Element.IMAGINARY]: 0,
-      [Element.NONE]: 0,
-    }
-    this.custom = Array(4).fill([])
+    this.res = createDefaultResMap()
+    this.custom = Array.from({ length: 4 }, () => [])
     this.debuffs = []
     this.customDebuff = []
     this.hp = 1
     this.toughness = 30
     this.effRes = 0
-    this.globalMod = DefaultGlobalMod
+    this.globalMod = createDefaultGlobalMod()
     this.ahaSpd = []
 
     makeAutoObservable(this)
@@ -108,20 +113,7 @@ export class CalculatorStore {
   }
 
   initForm = (initData: Record<string, any>[], exclude: string[]) => {
-    const mergedData = _.map(initData, (item, index) =>
-      _.mapValues(item, (value, key) => {
-        const old = this.form[index]?.[key]
-        return _.isUndefined(old) ? value : old
-      }),
-    )
-    const mergedMemo = _.map(initData, (item, index) =>
-      _.mapValues(item, (value, key) => {
-        if (_.includes(exclude, key)) return null
-        const old = this.form[index]?.memo?.[key]
-        return _.isUndefined(old) ? value : old
-      }),
-    )
-    this.form = _.map(mergedData, (item, i) => ({ ...item, memo: _.omitBy(mergedMemo[i], (m) => _.isNull(m)) }))
+    this.form = mergeConditionalForms(this.form, initData, exclude)
   }
 
   setFormValue = (index: number, key: string, value: any, memo: boolean) => {
@@ -130,7 +122,7 @@ export class CalculatorStore {
     } else {
       this.form[index][key] = value
     }
-    this.form = _.cloneDeep(this.form)
+    this.form = [...this.form]
   }
 
   setCustomValue = (
@@ -142,30 +134,20 @@ export class CalculatorStore {
     memo: boolean = false,
   ) => {
     if (debuff) {
-      if (innerIndex < 0) {
-        this.customDebuff = [...(this.customDebuff || []), { name: key, value, debuff, toggled }]
-      } else {
-        this.customDebuff.splice(innerIndex, 1, { name: key, value, debuff, toggled })
-      }
-      this.customDebuff = _.cloneDeep(this.customDebuff)
+      this.customDebuff = upsertArrayItem(this.customDebuff, innerIndex, { name: key, value, debuff, toggled })
     } else {
       const index = this.selected
-      if (innerIndex < 0) {
-        this.custom[index] = [...(this.custom[index] || []), { name: key, value, debuff, toggled, memo }]
-      } else {
-        this.custom[index].splice(innerIndex, 1, { name: key, value, debuff, toggled, memo })
-      }
-      this.custom = _.cloneDeep(this.custom)
+      this.custom[index] = upsertArrayItem(this.custom[index], innerIndex, { name: key, value, debuff, toggled, memo })
+      this.custom = [...this.custom]
     }
   }
 
   removeCustomValue = (index: number, innerIndex: number, debuff: boolean = false) => {
     if (debuff) {
-      this.customDebuff.splice(innerIndex, 1)
-      this.customDebuff = _.cloneDeep(this.customDebuff)
+      this.customDebuff = removeArrayItem(this.customDebuff, innerIndex)
     } else {
-      this.custom[index].splice(innerIndex, 1)
-      this.custom = _.cloneDeep(this.custom)
+      this.custom[index] = removeArrayItem(this.custom[index], innerIndex)
+      this.custom = [...this.custom]
     }
   }
 
@@ -181,25 +163,18 @@ export class CalculatorStore {
     this.res[element] = value
   }
 
-  getDefMult = (level: number, defPen: number = 0, defRed: number = 0) => {
-    const base = _.includes(this.enemy, 'Trot') ? 300 : 200
-    const growth = _.includes(this.enemy, 'Trot') ? 15 : 10
-    const def = (base + growth * (+this.level || 1)) * _.max([1 - defPen - defRed, 0])
+  getDefMult = (level: number, defPen: number = 0, defRed: number = 0) =>
+    calcDefMult(this.enemy, this.level, level, defPen, defRed)
 
-    return 1 - def / (def + 200 + 10 * level)
-  }
+  getResMult = (element: Element, resPen: number) =>
+    calcResMult(
+      this.res,
+      element,
+      resPen,
+      Boolean(_.find(this.debuffs, (v) => v.type === DebuffTypes.ABSOLUTE)?.count),
+    )
 
-  getResMult = (element: Element, resPen: number) => {
-    if (this.res[element] === Infinity) return 0
-    let baseRes = this.res[element] / 100
-    if (_.find(this.debuffs, (v) => v.type === DebuffTypes.ABSOLUTE).count) baseRes = baseRes === 0 ? -0.2 : 0
-    const res = baseRes - resPen
-    return 1 - res
-  }
-
-  getEffRes = (reduction?: number) => {
-    return this.effRes + (+this.level >= 51 ? _.min([0.1, 0.004 * (+this.level - 50)]) : 0) - reduction
-  }
+  getEffRes = (reduction?: number) => calcEffRes(this.effRes, this.level, reduction)
 
   hydrate = (data: CalculatorStoreType) => {
     if (!data) return

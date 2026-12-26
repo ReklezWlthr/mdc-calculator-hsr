@@ -7,20 +7,27 @@ import { DebuffTypes } from '@src/domain/constant'
 import { Element } from '@src/domain/constant'
 import _ from 'lodash'
 
-export const findLightCone = (wId: string) => _.find(LightCones, (item) => item.id === wId)
+const lightConeById = new Map(LightCones.map((item) => [item.id, item]))
+const characterById = new Map(Characters.map((item) => [item.id, item]))
+const artifactSetById = new Map(AllRelicSets.map((item) => [item.id, item]))
+const enemyByName = new Map(Enemies.map((item) => [item.name, item]))
 
-export const findCharacter = (cId: string) => _.find(Characters, (item) => item.id === cId)
+export const findLightCone = (wId: string) => lightConeById.get(wId)
 
-export const findArtifactSet = (id: string) => _.find(AllRelicSets, (item) => item.id === id)
+export const findCharacter = (cId: string) => characterById.get(cId)
 
-export const findEnemy = (name: string) => _.find(Enemies, (item) => item.name === name)
+export const findArtifactSet = (id: string) => artifactSetById.get(id)
+
+export const findEnemy = (name: string) => enemyByName.get(name)
 
 export const findContentById = (content: any[], id: string) => _.find(content, ['id', id])
 
 export const isSubsetOf = (a: any[], b: any[]) => _.every(a, (item) => _.includes(b, item))
 
-export const addDebuff = (debuffs: { type: DebuffTypes; count: number }[], type: DebuffTypes, count: number = 1) =>
-  (_.find(debuffs, (item) => item.type === type).count += count)
+export const addDebuff = (debuffs: { type: DebuffTypes; count: number }[], type: DebuffTypes, count: number = 1) => {
+  const entry = _.find(debuffs, (item) => item.type === type)
+  if (entry) entry.count += count
+}
 
 export const countDot = (debuffs: { type: DebuffTypes; count: number }[], type?: DebuffTypes) =>
   _.sumBy(
@@ -69,9 +76,7 @@ export const countOwnDebuffs = (own: typeof baseStatsObject, index: number) => {
     _.filter(
       _.concat(
         own.EHR_RED,
-        own.EHR_RED,
         own.ATK_REDUCTION,
-        own.DEF_REDUCTION,
         own.DEF_REDUCTION,
         own.SPD_REDUCTION,
         own.ICE_RES_RED,

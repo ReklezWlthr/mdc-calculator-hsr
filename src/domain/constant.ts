@@ -1,5 +1,4 @@
-import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { DefaultWeapon } from '@src/data/stores/team_store'
+import { BaseStatsType } from './stats'
 
 export const NANOKA = `https://static.nanoka.cc/assets/hsr`
 export const YATTA = `https://sr.yatta.moe/hsr/assets/UI`
@@ -23,19 +22,32 @@ export interface GlobalModifiers {
   finality_leader: string
 }
 
-export const DefaultGlobalMod: GlobalModifiers = {
+export const createDefaultGlobalMod = (): GlobalModifiers => ({
   punchline: 20,
   enemy_count: 3,
   broken: false,
   frozen: false,
   finality: true,
   finality_leader: null,
-}
+})
 
-export const DefaultBuild = {
-  weapon: DefaultWeapon,
+export const DefaultGlobalMod: GlobalModifiers = createDefaultGlobalMod()
+
+export const createDefaultWeapon = (): IWeaponEquip => ({
+  level: 1,
+  ascension: 0,
+  refinement: 1,
+  wId: null,
+})
+
+export const DefaultWeapon: IWeaponEquip = createDefaultWeapon()
+
+export const createDefaultBuild = () => ({
+  weapon: createDefaultWeapon(),
   artifacts: Array(6).fill(null),
-}
+})
+
+export const DefaultBuild = createDefaultBuild()
 
 export interface ICharacterStats {
   baseAtk: number
@@ -105,8 +117,8 @@ export interface IArtifact {
   icon: string
   bonus: { stat: Stats; value: number }[]
   bonusAdd: { stat: Stats; value: number }[]
-  half?: (conditionals: StatsObject, all: StatsObject[]) => StatsObject
-  add?: (conditionals: StatsObject) => StatsObject
+  half?: (conditionals: BaseStatsType, all: BaseStatsType[]) => BaseStatsType
+  add?: (conditionals: BaseStatsType) => BaseStatsType
   desc: string[]
   set?: string[]
   beta?: boolean
@@ -507,7 +519,7 @@ export const CustomConditionalMap = {
 
   PHYSICAL_RES_PEN: 'Physical RES PEN',
   FIRE_RES_PEN: 'Fire RES PEN',
-  ICE_RES_PEN: 'Icd RES PEN',
+  ICE_RES_PEN: 'Ice RES PEN',
   WIND_RES_PEN: 'Wind RES PEN',
   LIGHTNING_RES_PEN: 'Lightning RES PEN',
   QUANTUM_RES_PEN: 'Quantum RES PEN',
@@ -609,3 +621,27 @@ export enum AbilityTag {
   RESTORE = 'Restore',
   SUMMON = 'Summon',
 }
+
+export const propertyColor = {
+  [TalentProperty.HEAL]: 'text-heal',
+  [TalentProperty.SHIELD]: 'text-indigo-300',
+}
+
+export const BaseElementColor = {
+  [Element.PHYSICAL]: 'text-hsr-physical',
+  [Element.FIRE]: 'text-hsr-fire',
+  [Element.ICE]: 'text-hsr-ice',
+  [Element.LIGHTNING]: 'text-hsr-lightning',
+  [Element.WIND]: 'text-hsr-wind',
+  [Element.QUANTUM]: 'text-hsr-quantum',
+  [Element.IMAGINARY]: 'text-hsr-imaginary',
+  [Element.NONE]: 'text-true',
+}
+
+export const ElementColor = {
+  ...BaseElementColor,
+  ...propertyColor,
+}
+
+export const isFlatStat = (key: string) =>
+  key === Stats.ATK || key === Stats.HP || key === Stats.DEF || key === Stats.SPD || key.includes('_F_')

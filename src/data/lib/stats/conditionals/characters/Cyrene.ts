@@ -19,7 +19,7 @@ import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
 import { CallbackType } from '@src/domain/stats'
-import { ElementColor } from '@src/presentation/hsr/components/tables/scaling_sub_rows'
+import { ElementColor } from '@src/domain/constant'
 
 const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {

@@ -1,4 +1,4 @@
-import { MainStatValue, SubStatMap } from '@src/domain/artifact'
+import { MainStatValueMap, SubStatMap } from '@src/domain/artifact'
 import { Element, IArtifactEquip, ICharacter, ITeamChar, PathType, Stats, SummonName } from '@src/domain/constant'
 import _ from 'lodash'
 import { findCharacter } from './finder'
@@ -52,7 +52,7 @@ export const getWeaponBonus = (base: number, level: number) => {
 }
 
 export const getMainStat = (main: Stats, quality: number, level: number) => {
-  const entry = _.find(MainStatValue, (item) => item.rarity === quality && _.includes(item.stat, main))
+  const entry = MainStatValueMap[quality]?.[main]
   return entry?.base + entry?.growth * level
 }
 

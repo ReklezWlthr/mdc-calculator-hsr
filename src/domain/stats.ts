@@ -1,7 +1,14 @@
-import { StatsArray } from '@src/data/lib/stats/baseConstant'
-import { Element, GlobalModifiers, PathType, Stats } from './constant'
+import { Element, GlobalModifiers, PathType, Stats, DebuffTypes } from './constant'
 import { IScaling, ISuperBreakScaling } from './conditional'
-import { DebuffTypes } from './constant'
+
+export interface StatsArray {
+  name: string
+  source: string
+  value: number
+  base?: string | number
+  multiplier?: number
+  flat?: number | string
+}
 
 export interface RawBaseStatType {
   BASE_ATK_C: number

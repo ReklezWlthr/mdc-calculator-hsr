@@ -1,14 +1,11 @@
-import { StatsObject, StatsObjectKeys, TalentPropertyMap, TalentTypeMap } from '@src/data/lib/stats/baseConstant'
-import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
-import { Element, StatIcons, Stats, TalentProperty, TalentType } from '@src/domain/constant'
-import { toPercentage } from '../data_format'
-import { ElementColor } from '@src/presentation/hsr/components/tables/super_break_sub_rows'
 import _ from 'lodash'
-import { propertyColor } from '@src/presentation/hsr/components/tables/scaling_sub_rows'
-import { BreakBaseLevel } from '@src/domain/scaling'
-
+import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
+import { ISuperBreakScaling } from '@src/domain/conditional'
+import { Stats, TalentType } from '@src/domain/constant'
 import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
+import { computeBonusSuperBreakDamage } from '@src/core/engine/damageFormula'
+import { toPercentage } from '../data_format'
 
 export const bonusSuperBreakStringConstruct = (
   calculatorStore: CalculatorStore | SetupStore,
@@ -17,82 +14,20 @@ export const bonusSuperBreakStringConstruct = (
   level: number,
   type: TalentType,
 ) => {
-  if (!scaling || !stats || !level) return
+  if (!scaling || !stats || !level) {
+    return {
+      formulaString: '',
+      dmg: 0,
+      critString: '',
+      avgString: '',
+      totalCrit: 0,
+      totalAvg: 0,
+    }
+  }
 
-  const element = scaling.element
-  const isContra = stats.CONTRA_BREAK_OVERRIDE
+  const { dmg, totalCrit, totalAvg, totalCd, totalCr, defMult, resMult, vulMult, breakLevel, toughnessMult, breakMult } =
+    computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
 
-  const defPen =
-    (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
-    (stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
-    (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
-    (stats.getValue(`${TalentTypeMap[type]}_DEF_PEN`) || 0)
-
-  const defMult = calculatorStore.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
-  const vulMult = 1 + stats.getValue(StatsObjectKeys.VULNERABILITY) + (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0)
-  const resMult = _.max([
-    _.min([
-      calculatorStore.getResMult(
-        element as Element,
-        (stats.getValue(`${element.toUpperCase()}_RES_RED`) || 0) +
-          (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_RED) || 0) +
-          (stats.getValue(`${element.toUpperCase()}_RES_PEN`) || 0) +
-          (stats.getValue(StatsObjectKeys.ALL_TYPE_RES_PEN) || 0),
-      ),
-      2,
-    ]),
-    0.1,
-  ])
-  const enemyMod = defMult * resMult * vulMult
-
-  const breakLevel = BreakBaseLevel[level - 1]
-  const toughnessMult = _.max([_.min([scaling.break * calculatorStore.toughness, scaling.max]), scaling.min]) / 10
-  const breakEffect = stats.getValue(Stats.BE)
-  const breakDmg =
-    (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0)
-  const breakMult =
-    stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
-    (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
-    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
-
-  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
-  const contraBoost = isContra
-    ? (stats?.getValue(StatsObjectKeys.CONTRA_TIME_BOOST) || 0) +
-      (stats?.getValue(StatsObjectKeys.CONTRA_BREAK_BOOST) || 0)
-    : 0
-  const finalAmp = isContra ? stats?.getValue(StatsObjectKeys.CONTRA_AMP) || 0 : 0
-  const baseContra = isContra
-    ? (stats.getValue(StatsObjectKeys.BASE_CONTRA_TIME) || 0) + (stats.getValue(StatsObjectKeys.BASE_CONTRA_BREAK) || 0)
-    : 0
-
-  const raw = breakLevel * toughnessMult
-  const dmg =
-    raw *
-    (1 + breakEffect) *
-    (1 + bonus) *
-    breakMult *
-    (1 + breakDmg) *
-    (1 + finalAmp) *
-    (1 + contraBoost) *
-    (1 + baseContra) *
-    enemyMod *
-    (scaling.multiplier ?? 1)
-
-  // const talentCd = stats.getValue(`${TalentTypeMap[scaling.type]}_CD`) || 0
-  const propertyCd = stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) || 0
-  const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
-  const totalCd =
-    stats.getValue(Stats.CRIT_DMG) +
-    stats.getValue(StatsObjectKeys.X_CRIT_DMG) +
-    elementCd +
-    propertyCd +
-    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) : 0 || 0)
-  const totalCrit = (1 + totalCd) * dmg
-
-  const totalCr = _.max([_.min([stats.getValue(Stats.CRIT_RATE), 1]), 0])
-  const totalAvg = (1 + totalCd * totalCr) * dmg
-
-  // String Construct
   const baseBreakScaling = `(<b>${_.round(
     breakLevel,
   ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(

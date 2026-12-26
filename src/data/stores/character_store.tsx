@@ -55,7 +55,7 @@ export const MaxedCharacterStore: ICharStore = {
 }
 
 export const DefaultAccount = _.map(['8001', '1001', '1002'], (item) => ({
-  ...DefaultCharacterStore,
+  ..._.cloneDeep(DefaultCharacterStore),
   cId: item,
   minor_traces: formatMinorTrace(findCharacter(item)?.trace, Array(10).fill(false), findCharacter(item)?.overwrite),
 }))
@@ -100,6 +100,7 @@ export class CharacterStore {
   editChar = (id: string, char: ICharStore) => {
     if (!char || !id) return false
     const index = _.findIndex(this.characters, ['cId', id])
+    if (index < 0) return false
     this.characters[index] = char
     this.characters = [...this.characters]
     return true
@@ -108,6 +109,7 @@ export class CharacterStore {
   deleteChar = (id: string) => {
     if (!id) return false
     const index = _.findIndex(this.characters, ['cId', id])
+    if (index < 0) return false
     this.characters.splice(index, 1)
     this.characters = [...this.characters]
     return true
