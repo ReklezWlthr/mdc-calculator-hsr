@@ -10,13 +10,13 @@ export const HelpModal = observer(() => {
           <b className="text-desc">Mechanics</b>:
         </p>
         <BulletPoint>
-          <b>Hit Split</b> - When a character uses an attack that has multiple hit, each hit of the attack will deal a
+          <b>Hit Split</b> - When a character uses an attack that has multiple hits, each hit of the attack will deal a
           fixed percentage of the attack's total DMG to its target. Each hit has its own chance to score CRIT hit. Some
           combat effects are also affected by Hit Split. E.g. <b>DHIL</b>'s <b>Righteous Heart</b> and <b>Outroar</b>,{' '}
           <b>Swordplay</b> Light Cone, or Super Break DMG.
           <BulletPoint color="text-desc">
             Tooltips for DMG formula will also display DMG of each hit of the attack if it has Hit Split; otherwise,
-            nothing will be shown. Some hit that has a DMG Bonus/CRIT DMG applied exclusively to that hit will also
+            nothing will be shown. Some hits that have a DMG Bonus/CRIT DMG applied exclusively to that hit will also
             display it as <b>Hit Boost</b>.
           </BulletPoint>
         </BulletPoint>
@@ -96,7 +96,7 @@ export const HelpModal = observer(() => {
         </BulletPoint>
       </Collapsible>
       <Collapsible label="Team Setup">
-        <p>This page contains 3 main sections:</p>
+        <p>This page contains 4 main sections:</p>
         <p>
           1. <b className="text-desc">Character</b>: allows you to select your character for the slot, as well as
           specifying their level, ascension, Eidolon, and talent levels.
@@ -111,13 +111,13 @@ export const HelpModal = observer(() => {
           not include additional level gained through Eidolon.
         </BulletPoint>
         <BulletPoint>
-          Character's stats are also displayed below. These values does not take any conditional effects into account.
-          To view the character's final stats after conditionals, please head to the{' '}
+          Character's stats are also displayed below. These values do not take any conditional effects into account. To
+          view the character's final stats after conditionals, please head to the{' '}
           <b className="text-red">Damage Calculator</b> page.
         </BulletPoint>
         <BulletPoint>
           You can save builds for each character and assign one of them as your default build. Once set, every time you
-          select the character, the app will automatically equips them with the weapon and artifacts from the default
+          select the character, the app will automatically equip it with the weapon and artifacts from the default
           build.
         </BulletPoint>
         <p className="pt-1">
@@ -139,15 +139,14 @@ export const HelpModal = observer(() => {
           4. <b className="text-desc">Relics</b>: allows you to customize your character's relics.
         </p>
         <BulletPoint>
-          Adding a new relic will create it in your <b className="text-red">Relic Inventory</b> while equipping an relic
+          Adding a new relic will create it in your <b className="text-red">Relic Inventory</b> while equipping a relic
           will instead allow you to choose any existing ones from there.
         </BulletPoint>
         <BulletPoint>
           Once equipped, hover over the relic card for options to edit, swap, unequip or delete the relic.
         </BulletPoint>
         <BulletPoint>
-          The set bonus for equipped relics and the team's elemental resonance can be found at the bottom. Hover their
-          name to display the effects.
+          The set bonuses from equipped relics are shown at the bottom. Hover their names to see what they do.
         </BulletPoint>
         <BulletPoint>
           You may save a set of relics as build using the button on the bottom right of the page. You can also
@@ -155,10 +154,7 @@ export const HelpModal = observer(() => {
         </BulletPoint>
       </Collapsible>
       <Collapsible label="Damage Calculator">
-        <p>
-          You can see the damage each character deals here, including those from Reactions. Hover over each number for a
-          formula breakdown.
-        </p>
+        <p>You can see the damage each character deals here. Hover over each number for a formula breakdown.</p>
         <BulletPoint>
           Toggle the checkbox at the end of each damage row to include it in the Total row down below. Some are toggled
           on by default. Adjust as you see fit.
@@ -186,6 +182,54 @@ export const HelpModal = observer(() => {
           <span className="text-desc">Debuff</span> menu that displays all current debuffs the enemy target is
           sustaining.
         </BulletPoint>
+        <BulletPoint>
+          Characters on the Path of Remembrance also get a <span className="text-desc">Memosprite</span> tab for their
+          memosprite's modifiers and stats.
+        </BulletPoint>
+        <BulletPoint>
+          Missing a buff or debuff? You can add your own at the bottom of the{' '}
+          <span className="text-desc">Modifiers</span> tab.
+        </BulletPoint>
+        <BulletPoint>
+          Some characters have a <span className="text-desc">Novaflare</span> or{' '}
+          <span className="text-desc">Affinitive Eidolon</span> switch at the top of the{' '}
+          <span className="text-desc">Modifiers</span> tab.
+        </BulletPoint>
+        <p className="pt-1">
+          <b className="text-desc">Team order matters</b>: some buffs are based on someone's stats, like the caster's
+          ATK or Max HP, so the order of your team can change the result.
+        </p>
+        <BulletPoint>
+          <b>Snapshot</b> buffs, like Tingyun's or Lynx's Skill, are worked out once. They only count what is already
+          active at that moment.
+        </BulletPoint>
+        <BulletPoint>
+          <b>Aura</b> buffs, like Robin's Ultimate or Fu Xuan's Skill, keep updating, so they also pick up buffs that
+          come in later.
+        </BulletPoint>
+        <BulletPoint>
+          The calculator doesn't know when you cast each skill. When two of these buffs are on equal footing, the
+          character in the earlier slot goes first.
+        </BulletPoint>
+        <BulletPoint>
+          A buff based on the caster's stats usually won't make another buff of that kind any bigger.
+        </BulletPoint>
+      </Collapsible>
+      <Collapsible label="Compare">
+        <p>Here you can see how one character's damage changes between different setups.</p>
+        <BulletPoint>
+          Your <span className="text-desc">Main</span> setup is the baseline. Every Sub setup needs to include the
+          character you're comparing.
+        </BulletPoint>
+        <BulletPoint>
+          Differences are shown against the Main setup. Damage that the Main setup doesn't have is marked{' '}
+          <b className="text-desc">NEW</b>.
+        </BulletPoint>
+        <BulletPoint>All setups face the same enemy.</BulletPoint>
+        <BulletPoint>Changes you make here stay on this page.</BulletPoint>
+        <BulletPoint>
+          Switching to another character ends the session and removes all Sub setups, so set up your Main first.
+        </BulletPoint>
       </Collapsible>
       <Collapsible label="Account Data">
         <BulletPoint>
@@ -194,8 +238,8 @@ export const HelpModal = observer(() => {
           check and modify them in each respective section.
         </BulletPoint>
         <BulletPoint>
-          You may manually input your data or alternatively import it from either an{' '}
-          <span className="text-desc">Exported JSON File</span> or with <span className="text-desc">UID</span>.
+          You can enter your data by hand, or import it from an <span className="text-desc">Exported JSON File</span>,{' '}
+          <span className="text-desc">Scanner Data</span> or your <span className="text-desc">UID</span>.
         </BulletPoint>
         <BulletPoint>
           Changes made in <span className="text-desc">Team Setup</span> Page will not affect your account data.
