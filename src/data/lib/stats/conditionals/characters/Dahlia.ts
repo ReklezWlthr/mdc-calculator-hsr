@@ -192,8 +192,11 @@ export default defineKit(
           // characters only, not memosprites
           when: (f, x) => f.dahlia_a2 && !x.SUMMON_ID,
           to: 'others',
-          // before the callbacks, so their Break Effect thresholds count it
-          at: 'post',
+          // early, so Break Effect thresholds count it
+          at: 'convert',
+          id: 'a2',
+          kind: 'snapshot',
+          weight: -18,
         },
         { implant: Element.FIRE, when: (f) => +f.dance_partner && f.wilt },
         { implant: (_f, x) => x.ELEMENT, when: (f, x) => f.wilt && isPartner(f, x), to: 'others' },

@@ -394,10 +394,6 @@ export const computeTeamStats = ({
   )
   // 6. Post-compute conditionals
   const s6 = runPostConditionals(s5, conditionals, forms, debuffs, weakness, globalCallback, effectiveGlobalMod)
-  // aura conversions are recalculated once every postCompute snapshot is in place
-  _.forEach(conditionals, (item, i) =>
-    item?.settle?.(s6, forms[i], forms, weakness, effectiveGlobalMod.broken, effectiveGlobalMod),
-  )
   // 7. Relic set callbacks
   const s7 = applyRelicSetCallbacks(s6, team, artifacts)
   // 8. Final per-character & global callbacks

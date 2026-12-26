@@ -52,8 +52,10 @@ interface Targeting {
    * final: after every character's and every global callback, so it sees all of their buffs
    */
   at?: 'post' | 'late' | 'final' | 'convert'
-  id?: string // for at: 'convert', the last part of the entry's ID
-  kind?: EffectMeta['kind'] // for at: 'convert'
+  // for at: 'convert'. Buffs sharing an id are one entry, applied in the order written, described by the first.
+  id?: string // the last part of the entry's ID
+  kind?: EffectMeta['kind']
+  weight?: number // required unless kind is 'threshold'
 }
 
 /** A number, or the full breakdown entry shown in the stat tooltip. */
@@ -72,12 +74,6 @@ export interface StatBuff extends Targeting {
   // stat should write to its X_ stat, or it feeds back into what later characters read.
   value?: number | ((form: Form, target: StatsObject, battle: Battle, owner?: StatsObject) => Amount) // markers have none
   debuff?: DebuffTypes // counted once, by the owner; cannot be combined with `at`
-  // With `at: 'post'` on an owner stat that later callbacks still change: applied at post so relic checks
-  // see it, then recalculated once those changes are in.
-  refresh?: boolean
-  // With `at: 'post'`: a conversion that keeps following the owner's stat. It is recalculated once every
-  // postCompute has run, so it counts what other kits add at post, whatever their slot.
-  aura?: boolean
 }
 
 /** Sets a field instead of adding a stat entry. */
@@ -172,18 +168,9 @@ interface Apply {
   debuffs?: any[] // where to count debuffs, on the owner's pass
 }
 
-// `key` marks entries that are recalculated later
-const statEntry = (
-  buff: StatBuff,
-  x: StatsObject,
-  form: Form,
-  source: string,
-  battle: Battle,
-  owner?: StatsObject,
-  key?: string,
-) => {
+const statEntry = (buff: StatBuff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
   const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
-  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...(key ? { key } : {}) }
+  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }) }
 }
 
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
@@ -224,8 +211,6 @@ interface Delivery {
   battle: Battle
 }
 
-const refreshKey = (name: string, buff: Buff) => `${name}:${(buff as StatBuff).stat}:${(buff as StatBuff).name}`
-
 /** Every unit a buff applies to, summons included, with the form whose switches control it. */
 const recipients = (buff: Buff, { all, form, allForm, name, index, battle }: Delivery) =>
   _.flatMap(all, (unit, i) => {
@@ -244,47 +229,20 @@ const recipients = (buff: Buff, { all, form, allForm, name, index, battle }: Del
   })
 
 /**
- * Buffs applied from postCompute reach every recipient at once. All amounts of a buff are worked out before
- * any is applied, so an owner who receives their own buff does not raise it for the slots after them.
+ * Buffs applied from postCompute or a callback reach every recipient at once. All amounts of a buff are worked out
+ * before any is applied, so an owner who receives their own buff does not raise it for the slots after them.
  */
 const deliver = (buffs: Buff[], delivery: Delivery) =>
   _.forEach(buffs, (buff) => {
-    const { all, index, battle, name } = delivery
+    const { all, index, battle } = delivery
     const units = recipients(buff, delivery)
     if (!('stat' in buff)) return _.forEach(units, (u) => pushBuff(buff, u.target, u.form, u.source, battle))
-    const key = buff.refresh || buff.aura ? refreshKey(name, buff) : undefined
-    const entries = _.map(units, (u) => statEntry(buff, u.target, u.form, u.source, battle, all[index], key))
+    const entries = _.map(units, (u) => statEntry(buff, u.target, u.form, u.source, battle, all[index]))
     _.forEach(units, (u, i) => u.target[buff.stat as string].push(entries[i]))
   })
 
-/** Recalculates `refresh` entries where they stand, so an entry something removed stays removed. */
-const refresh = (buffs: StatBuff[], delivery: Delivery) => {
-  const { all, index, battle, name } = delivery
-  const units = _.compact(_.flatMap(all, (unit) => [unit, unit?.SUMMON_STATS as StatsObject]))
-  const found = _.map(buffs, (buff) =>
-    _.flatMap(units, (target) =>
-      _.map(_.filter(target[buff.stat as string], { key: refreshKey(name, buff) }), (entry: any) => ({
-        target,
-        entry,
-      })),
-    ),
-  )
-  // cleared first, so no amount is built on an earlier one
-  _.forEach(found, (list) =>
-    _.forEach(list, ({ entry }) => Object.assign(entry, { value: 0 }, entry.converted ? { converted: 0 } : {})),
-  )
-  _.forEach(buffs, (buff, i) => {
-    const next = _.map(found[i], ({ target, entry }) =>
-      statEntry(buff, target, delivery.form, entry.source, battle, all[index], entry.key),
-    )
-    _.forEach(found[i], ({ entry }, j) => Object.assign(entry, next[j]))
-  })
-}
-
 // Above every other stat callback. Only Pearl's heal (99999) runs later.
 export const FINAL_WEIGHT = 10000
-// A global callback, so it runs after every per-character one, and before the team-wide casts at 99 and up.
-const REFRESH_WEIGHT = 4
 
 interface KitSpec {
   content: IContent[]
@@ -321,18 +279,11 @@ export const defineKit =
     if (_.some(spec.buffs, (b) => _.includes(['others', 'slot'], b.to) && 'debuff' in b && b.debuff))
       throw new Error(`${name}: a debuff must be 'self', 'team' or 'ally' to be counted`)
     if (_.some(spec.buffs, (b) => b.at && 'implant' in b)) throw new Error(`${name}: an implant cannot have \`at\``)
-    if (_.some(spec.buffs, (b) => 'refresh' in b && b.refresh && b.at !== 'post'))
-      throw new Error(`${name}: only an \`at: 'post'\` buff can be refreshed`)
-    if (_.some(spec.buffs, (b) => 'aura' in b && b.aura && b.at !== 'post'))
-      throw new Error(`${name}: an aura must be \`at: 'post'\``)
-    // only entries that stay on their owner can be listed this way for now
-    if (
-      _.some(
-        spec.buffs,
-        (b) => b.at === 'convert' && (!b.id || !b.kind || !('stat' in b) || (b.to || 'self') !== 'self'),
+    const converts = _.filter(spec.buffs, { at: 'convert' }) as StatBuff[]
+    if (_.some(converts, (b) => !b.id || !b.kind || !b.stat || (b.kind !== 'threshold' && b.weight === undefined)))
+      throw new Error(
+        `${name}: an \`at: 'convert'\` buff needs a stat, an \`id\`, a \`kind\` and, unless a threshold, a \`weight\``,
       )
-    )
-      throw new Error(`${name}: an \`at: 'convert'\` buff must be a 'self' stat buff with an \`id\` and a \`kind\``)
     // one row per kit for each stage, named after its first buff
     const listed = (buff: Buff, weight: number) => {
       const stat = (buff as StatBuff).name
@@ -380,18 +331,6 @@ export const defineKit =
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
         return base
       },
-      // runs once for the team, after every kit's postCompute
-      settle: (
-        all: StatsObject[],
-        form: Form,
-        allForm: Form[],
-        weakness?: Element[],
-        broken?: boolean,
-        globalMod?: GlobalModifiers,
-      ) => {
-        const auras = _.filter(spec.buffs, { aura: true }) as StatBuff[]
-        if (auras.length) refresh(auras, { all, form, allForm, name, index, battle: { weakness, broken, globalMod } })
-      },
       postCompute: (
         base: StatsObject,
         form: Form,
@@ -409,20 +348,13 @@ export const defineKit =
           const now = { debuffs, weakness, broken, globalMod }
           const post = _.filter(spec.buffs, { at: 'post' })
           deliver(post, { ...delivery, all, battle: now })
-          const late = _.filter(post, { refresh: true }) as StatBuff[]
-          if (late.length)
-            callbacks.push(
-              effect(listed(late[0], REFRESH_WEIGHT), (_x, active, weak, team) => {
-                refresh(late, { ...delivery, all: team as any, battle: { ...now, debuffs: active, weakness: weak } })
-                return team
-              }),
-            )
-          _.forEach(_.filter(spec.buffs, { at: 'convert' }) as StatBuff[], (buff) => {
-            const meta = { id: `${id}:kit:${buff.id}`, label: `${name}: ${buff.name}`, kind: buff.kind }
+          _.forEach(_.groupBy(converts, 'id'), (group) => {
+            const [first] = group
+            const meta = { id: `${id}:kit:${first.id}`, label: `${name}: ${first.name}`, kind: first.kind }
             base.CALLBACK.push(
-              effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x, active, weak, team) => {
+              effect({ ...meta, weight: first.weight ?? THRESHOLD_WEIGHT }, (x, active, weak, team) => {
                 const battle = { ...now, debuffs: active, weakness: weak }
-                deliver([buff], { ...delivery, all: team as any, battle })
+                deliver(group, { ...delivery, all: team as any, battle })
                 return x
               }),
             )

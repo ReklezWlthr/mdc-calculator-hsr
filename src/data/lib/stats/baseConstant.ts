@@ -226,6 +226,7 @@ export const baseStatsObject: BaseStatsType = {
   WEAKNESS: [],
   WEAKNESS_BYPASS: [],
   DAHLIA_BYPASS: false,
+  SPD_LOCKED: false,
 
   getAtk: function (exclude?: boolean, statBonus?: number) {
     return (

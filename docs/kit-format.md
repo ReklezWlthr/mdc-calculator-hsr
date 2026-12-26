@@ -89,19 +89,21 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 |---|---|---|
 | omitted | While the team is set up | Flat buffs and debuffs |
 | `post` | Owner's `postCompute`, before any callback | Effects that depend on the owner's set-up stats |
-| `convert` | The owner's callbacks, as a listed entry. Needs `id` and `kind`; `to` must be `self` for now | Thresholds that read a calculated stat (Gepard A6) |
+| `convert` | The owner's callbacks, as a listed entry. Needs a `stat`, an `id`, a `kind` and, unless it is a threshold, a `weight` | Conversions and thresholds that read a calculated stat (Lynx's Skill, Gepard A6) |
 | `late` | The target's callbacks | Conditions such as "enemy is debuffed" |
 | `final` | After all other stat callbacks | Conversions of a stat that others raise late |
 
-Each buff at `post` or `final` works out every recipient's amount before applying any, so an owner who receives their own buff does not raise it for later slots.
+Each buff at `post`, `convert` or `final` works out every recipient's amount before applying any, so an owner who receives their own buff does not raise it for later slots.
 
-### `aura`: a conversion that follows the owner's stat
+Buffs at `convert` that share an `id` are one entry. They apply in the order written, and the first one gives the label, `kind` and `weight`. A threshold without a `weight` uses `THRESHOLD_WEIGHT`.
+
+### Snapshot or aura
 
 A conversion is either a snapshot or an aura. The part of either that is a percentage of the caster's stat never feeds another conversion. Flat parts and percent-of-base buffs do. Thresholds count everything.
 
 Where the stat has an `X_` version, write the percent-of-caster part there. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
 
-`at: 'post'` with `aura: true` applies the amount at `post`, then recalculates it once every kit's `postCompute` has run, so it counts what other kits add, whatever their slot. Harmony Trailblazer's E4 is an aura.
+A snapshot is calculated once, at its place in the queue. An aura (`kind: 'aura'`) is cast at its place, then recalculated, so it also counts buffs its owner gets later. A snapshot cast in between keeps what it read and is not rerun. Harmony Trailblazer's E4 and Fu Xuan's Max HP are auras.
 
 Rule of thumb for the type, read from the ability text:
 
@@ -113,14 +115,6 @@ Rule of thumb for the type, read from the ability text:
 "When" and "while" are the clearest signs. A turn limit says nothing, because some states have one too. For text with neither word, ask.
 
 A bonus that stays on its owner is a threshold, not a conversion.
-
-### `refresh`: a conversion that must be visible early and complete late
-
-`at: 'post'` with `refresh: true` applies the amount at `post`, so relic set checks see it, then recalculates it in place from the global callback queue at weight 4, after the callbacks that add SPD and Max HP. Hanya's Ultimate and Lynx's Skill use it.
-
-- Mark every buff of the owner's that feeds the amount, so it is cleared during recalculation. Lynx's flat HP is marked for this reason.
-- Declare them in the order they depend on each other.
-- The global queue runs after every per-character callback, whatever its weight. Relic sets, light cones and per-character callbacks (Aglaea, Tribbie) therefore see the `post` amount.
 
 ### Rules
 
@@ -157,13 +151,14 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'thre
 | Stage | Holds | Order |
 |---|---|---|
 | Set-up | Callbacks without an effect ID: fixed grants and `late` buffs | Slot order. They read no calculated stat |
-| Conversions and thresholds | Everything registered with `effect()` | Effects that only read their owner, then team-wide ones. Then `weight`, then team order: slot 1 casts first |
+| Conversions and thresholds | Everything registered with `effect()` | The early band (`weight` at or below `EARLY_WEIGHT`, -10), then the rest. In each, effects that only read their owner, then team-wide ones; character effects before memosprite ones; then `weight`, then team order: slot 1 casts first |
 | Output | Damage rows: `output(callback)` and `deferRows(...)` | Each slot, then team-wide ones by `rows`, falling back to `weight` |
 
 - **A fixed grant never sits inside a weighted effect.** Stat checks run before it and miss it. Push it from a callback without an ID.
 - **A callback that changes stats and builds rows** wraps the row part in `deferRows(() => ...)`. Rows that copy other rows need every row to exist.
-- **Team order decides what a snapshot sees.** It counts the flat buffs cast before it. Auras are recalculated after every team-wide cast, so they count them all. An aura callback may only push to stat arrays, because recalculation takes those entries back.
-- **`weight` is for real dependencies only.** Current negative weights: thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -4), Fu Xuan's Max HP (-3), Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
+- **Team order decides what a snapshot sees.** It counts the flat buffs cast before it.
+- **Auras are recalculated at two points:** after the early band (auras in that band), and after every cast below weight 999 (all of those auras again). A threshold that runs between an aura's cast and its recalculation reads the earlier value. An aura callback may only push to stat arrays, because recalculation takes those entries back.
+- **`weight` is for real dependencies only.** Current negative weights in the early band: Hanya's Ultimate (-30), thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -25), Lynx's Skill and Fu Xuan's Max HP (-20), Harmony Trailblazer's E4 (-19), Dahlia and Fugue (-18). After the band: Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
 - **`cross: true`** marks a slot callback that reads teammates, so it runs with the team-wide ones.
 
 ## Damage rows

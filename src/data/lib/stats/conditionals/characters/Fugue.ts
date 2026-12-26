@@ -125,6 +125,18 @@ export default defineKit(
           value: 0.3,
           when: () => a.a4,
         },
+        {
+          stat: Stats.BE,
+          name: 'Ascension 6 Passive',
+          value: (f, _x, _b, fugue) => (fugue.getValue(Stats.BE) >= 2.1 ? 0.18 : 0.06) * f.fugue_a6,
+          when: (f) => f.fugue_a6,
+          to: 'others',
+          // level with Dahlia's A2, so team order decides whether each sees the other
+          at: 'convert',
+          id: 'a6',
+          kind: 'threshold',
+          weight: -18,
+        },
         { flag: StatsObjectKeys.BA_ALT, when: (f) => +f.foxian_prayer },
         { flag: StatsObjectKeys.SUPER_BREAK, when: () => true, to: 'team' },
       ],
@@ -189,25 +201,6 @@ export default defineKit(
               value: 0.5,
             })
           }
-        }
-      },
-      post: (base, form, _2, team) => {
-        if (form.fugue_a6) {
-          _.forEach(team, (t, i) => {
-            if (index !== i)
-              t[Stats.BE].push({
-                name: 'Ascension 6 Passive',
-                source: 'Fugue',
-                value: (base.getValue(Stats.BE) >= 2.1 ? 0.18 : 0.06) * form.fugue_a6,
-              })
-            if (t.SUMMON_STATS) {
-              t.SUMMON_STATS?.[Stats.BE].push({
-                name: 'Ascension 6 Passive',
-                source: 'Fugue',
-                value: (base.getValue(Stats.BE) >= 2.1 ? 0.18 : 0.06) * form.fugue_a6,
-              })
-            }
-          })
         }
       },
     }

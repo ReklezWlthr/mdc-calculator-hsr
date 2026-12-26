@@ -1,4 +1,4 @@
-import { effect } from '@src/domain/stats'
+import { output } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -96,13 +96,17 @@ export default defineKit(
       {
         stat: StatsObjectKeys.X_HP,
         name: `Skill`,
-        value: (_f, x) => ({
-          value: percent(talents.skill) * x.getHP(true),
-          base: x.getHP(true),
+        value: (_f, _x, _b, owner) => ({
+          value: percent(talents.skill) * owner.getHP(true),
+          base: owner.getHP(true),
           multiplier: percent(talents.skill),
         }),
         when: (f) => f.knowledge,
-        at: 'post',
+        to: 'team',
+        at: 'convert',
+        id: 'skill_hp',
+        kind: 'aura',
+        weight: -20,
       },
     ],
     shared: (base, form) => {
@@ -112,18 +116,6 @@ export default defineKit(
           source: 'Fu Xuan',
           value: percent(talents.skill, 1),
         })
-        base.CALLBACK.push(
-          effect({ id: '1208:kit:skill_hp', label: 'Fu Xuan: Max HP buff', kind: 'aura', weight: -3 }, (x, d, w, all) => {
-            x.X_HP.push({
-              name: `Skill`,
-              source: 'Fu Xuan',
-              value: percent(talents.skill) * all[index].getHP(true),
-              base: all[index].getHP(true),
-              multiplier: percent(talents.skill),
-            })
-            return x
-          }),
-        )
         if (c >= 1)
           base[Stats.CRIT_DMG].push({
             name: `Eidolon 6`,
@@ -133,11 +125,19 @@ export default defineKit(
       }
     },
     post: (base, form) => {
+      // read once every Max HP buff is in
+      if (form.fx_c6)
+        base.CALLBACK.push(
+          output((x) => {
+            _.find(x.ULT_SCALING, { name: 'AoE' }).flat = _.min([x.getHP() * 1.2, form.fx_c6 * 2])
+            return x
+          }),
+        )
       base.ULT_SCALING = [
         {
           name: 'AoE',
           value: [{ scaling: percent(talents.ult), multiplier: Stats.HP }],
-          flat: form.fx_c6 ? _.min([base.getHP() * 1.2, form.fx_c6 * 2]) : 0,
+          flat: 0,
           element: Element.QUANTUM,
           property: TalentProperty.NORMAL,
           type: TalentType.ULT,

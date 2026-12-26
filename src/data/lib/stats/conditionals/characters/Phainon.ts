@@ -250,6 +250,7 @@ export default defineKit(
         base.BASE_SPD = base.BASE_SPD * ((c >= 1 ? 0.66 : 0.6) + (form.phainon_e1_spd || 0) * 0.015)
         base[Stats.SPD] = []
         base[Stats.P_SPD] = []
+        base.SPD_LOCKED = true
       }
     },
   }),

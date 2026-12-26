@@ -47,12 +47,9 @@ export const IntroModal = observer(() => {
           performance will drop significantly, and it requires a complete overhaul of the infrastructure.
         </BulletPoint>
         <BulletPoint>
-          To add to the point above, some buffs like Tingyun's or Lynx's skill <u>snapshot</u> its value while others
-          like Robin's ultimate does not. Be wary that the calculator assumes that all buffs are applied
-          near-simultaneously. For example, normally, if Tingyun applies her skill to a DPS before Robin uses her
-          ultimate, the skill will not be affected by the ultimate. However, if you toggle on both buffs in the
-          calculator, Tingyun's skill will always be affected by Robin's ultimate. Finding a workaround to this issue
-          could result in a very messy interface since it needs to determine which buffs is applied at what time.
+          To add to the point above, some buffs like Tingyun's or Lynx's skill <u>snapshot</u> their value while others
+          like Robin's ultimate do not. The calculator has no cast timing, so team order stands in for it. For example,
+          Tingyun's skill includes the ATK from Robin's ultimate only if Robin is in an earlier slot than Tingyun.
         </BulletPoint>
         <BulletPoint>
           It is not recommended to use this app on mobiles or vertical screens. This is partly due to most information

@@ -84,8 +84,10 @@ export default defineKit(
         },
         when: (f) => f.survival_response,
         to: 'ally',
-        at: 'post',
-        refresh: true,
+        at: 'convert',
+        id: 'skill',
+        kind: 'snapshot',
+        weight: -20,
       },
       {
         stat: Stats.HP,
@@ -93,18 +95,26 @@ export default defineKit(
         value: () => ({ value: flat(talents.skill, 1), flat: flat(talents.skill, 1) }),
         when: (f) => f.survival_response,
         to: 'ally',
-        at: 'post',
-        // recalculated with the X_HP above, so it stays out of that amount
-        refresh: true,
+        // after the X_HP above, so it stays out of that amount
+        at: 'convert',
+        id: 'skill',
+        kind: 'snapshot',
+        weight: -20,
       },
       {
         stat: StatsObjectKeys.X_ATK,
         name: 'Eidolon 4',
-        value: (_f, _x, _b, owner) => ({ value: 0.03 * owner.getHP(), base: owner.getHP(), multiplier: 0.03 }),
+        // counts the Max HP from Lynx's own Skill, and no other percent-of-caster part
+        value: (_f, _x, _b, owner) => {
+          const hp = owner.getHP(true) + _.sumBy(_.filter(owner.X_HP, { name: 'Skill', source: 'Self' }), 'value')
+          return { value: 0.03 * hp, base: hp, multiplier: 0.03 }
+        },
         when: (f) => f.survival_response && c >= 4,
         to: 'ally',
-        at: 'post',
-        refresh: true,
+        at: 'convert',
+        id: 'skill',
+        kind: 'snapshot',
+        weight: -20,
       },
       {
         stat: Stats.E_RES,

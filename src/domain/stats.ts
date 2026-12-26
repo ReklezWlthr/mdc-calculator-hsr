@@ -226,6 +226,7 @@ export interface RawBaseStatType {
   WEAKNESS: Element[]
   WEAKNESS_BYPASS: number[]
   DAHLIA_BYPASS: boolean
+  SPD_LOCKED: boolean // SPD bonuses were cleared, and later ones must not be added
 
   getAtk: (exclude?: boolean, statBonus?: number) => number
   getHP: (exclude?: boolean, statBonus?: number) => number
@@ -282,8 +283,11 @@ export interface EffectMeta {
   cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's
 }
 
-// Thresholds that only add to what others read run ahead of the conversions and checks that may count them
-export const THRESHOLD_WEIGHT = -4
+// Effects at this weight or below form an early band, ahead of every other conversion and check, which may
+// count what they grant. Inside the band only the weight and then the team order decide.
+export const EARLY_WEIGHT = -10
+// the band's default for thresholds. Conversions they count go below it, ones that count them above it.
+export const THRESHOLD_WEIGHT = -25
 
 export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)
 

@@ -95,8 +95,11 @@ export default defineKit(
         },
         when: () => c >= 4,
         to: 'others',
-        at: 'post',
-        aura: true,
+        at: 'convert',
+        id: 'e4',
+        kind: 'aura',
+        // before the Break Effect checks that count it
+        weight: -19,
       },
     ],
   }),
