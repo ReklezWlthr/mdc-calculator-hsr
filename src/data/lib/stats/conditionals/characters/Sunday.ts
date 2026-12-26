@@ -120,7 +120,7 @@ export default defineKit(
         when: () => true,
         to: 'slot',
         slot: 'sunday_ult',
-        at: 'late',
+        at: 'final',
       },
       {
         stat: Stats.ALL_DMG,

@@ -1,3 +1,4 @@
+import { CallbackType, ordered } from '@src/domain/stats'
 import { findCharacter, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -249,19 +250,6 @@ const SparkleBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
     ) => {
       base.MAX_SP += c >= 4 ? 3 : 2
 
-      if (aForm.sparkle_skill && (c < 6 || !form.cipher)) {
-        base.CALLBACK.push((x, d, w, all) => {
-          x.X_CRIT_DMG.push({
-            name: `Skill`,
-            source: 'Sparkle',
-            value: calcScaling(0.27, 0.018, skill, 'curved') + multiplier * all[index].getValue(Stats.CRIT_DMG),
-            multiplier,
-            base: toPercentage(all[index].getValue(Stats.CRIT_DMG)),
-            flat: toPercentage(calcScaling(0.27, 0.018, skill, 'curved')),
-          })
-          return x
-        })
-      }
       if (form.red_herring) {
         base[Stats.ALL_DMG].push({
           name: `Talent`,
@@ -318,30 +306,43 @@ const SparkleBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
       base: StatsObject,
       form: Record<string, any>,
       team: StatsObject[],
-      allForm: Record<string, any>[]
+      allForm: Record<string, any>[],
+      debuffs: { type: DebuffTypes; count: number }[],
+      weakness: Element[],
+      broken: boolean,
+      globalCallback: CallbackType[],
     ) => {
-      if (form.sparkle_skill && (c < 6 || !form.cipher)) {
-        base.X_CRIT_DMG.push({
-          name: `Skill`,
-          source: 'Self',
-          value: calcScaling(0.27, 0.018, skill, 'curved') + multiplier * base.getValue(Stats.CRIT_DMG),
-          multiplier,
-          base: toPercentage(base.getValue(Stats.CRIT_DMG)),
-          flat: toPercentage(calcScaling(0.27, 0.018, skill, 'curved')),
-        })
-      }
-      if (c >= 6 && _.some(allForm, (item) => item.sparkle_skill) && form.cipher) {
-        for (const y of team) {
-          y.X_CRIT_DMG.push({
+
+      // Skill CRIT DMG comes after every other bonus, so it counts all of Sparkle's own
+      globalCallback.push(
+        ordered(10000, (_x, _d, _w, all) => {
+          const flat = calcScaling(0.27, 0.018, skill, 'curved')
+          const critDmg = all[index].getValue(Stats.CRIT_DMG)
+          const entry = (source: string) => ({
             name: `Skill`,
-            source: 'Sparkle',
-            value: calcScaling(0.27, 0.018, skill, 'curved') + multiplier * base.getValue(Stats.CRIT_DMG),
+            source,
+            value: flat + multiplier * critDmg,
             multiplier,
-            base: toPercentage(base.getValue(Stats.CRIT_DMG)),
-            flat: toPercentage(calcScaling(0.27, 0.018, skill, 'curved')),
+            base: toPercentage(critDmg),
+            flat: toPercentage(flat),
           })
-        }
-      }
+          // E6 with Cipher gives it to the whole team, but not to memosprites
+          const teamWide = c >= 6 && form.cipher
+          _.forEach(all, (unit, i) => {
+            if (teamWide) {
+              if (_.some(allForm, (item) => item.sparkle_skill)) unit.X_CRIT_DMG.push(entry('Sparkle'))
+              return
+            }
+            if (i === index) {
+              if (form.sparkle_skill) unit.X_CRIT_DMG.push(entry('Self'))
+              return
+            }
+            if (allForm[i]?.sparkle_skill) unit.X_CRIT_DMG.push(entry('Sparkle'))
+            if (allForm[i]?.memo?.sparkle_skill) unit.SUMMON_STATS?.X_CRIT_DMG.push(entry('Sparkle'))
+          })
+          return all
+        }),
+      )
 
       return base
     },
