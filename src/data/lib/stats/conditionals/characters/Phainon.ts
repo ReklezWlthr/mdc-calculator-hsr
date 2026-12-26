@@ -69,8 +69,8 @@ const Phainon = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       <br />While in the <b class="text-amber-500">Soulscorch</b> state, Khaslana takes <span class="text-desc">75%</span> reduced DMG. After an enemy target attacks or takes action, gains <span class="text-desc">1</span> more stack of <b class="text-amber-500">Soulscorch</b>. After said enemy targets finish their actions, immediately launches <u>Counter</u>, deals <b class="text-hsr-physical">Physical DMG</b> to all enemies equal to {{0}}% of Khaslana's ATK, and additionally deals <span class="text-desc">4</span> instance(s) of DMG, with each instance being <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Khaslana's ATK dealt to one random enemy. Afterward, <b class="text-amber-500">Soulscorch</b> is dispelled. Each <b class="text-amber-500">Soulscorch</b> stack increases the DMG multiplier of said <u>Counter</u> by <span class="text-desc">20%</span> of its original multiplier value.
       <br />DMG dealt through this ability is considered as Skill DMG. If <b class="text-amber-500">Soulscorch</b> is still active at the start of Khaslana's extra turn, immediately launches <u>Counter</u>.`,
       value: [
-        { base: 150, growth: 15, style: 'curved' },
-        { base: 60, growth: 6, style: 'curved' },
+        { base: 20, growth: 2, style: 'curved' },
+        { base: 15, growth: 1.5, style: 'curved' },
       ],
       level: skill,
       tag: AbilityTag.ENHANCE,

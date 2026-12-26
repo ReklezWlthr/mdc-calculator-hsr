@@ -375,7 +375,7 @@ const Aglea = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         base.VULNERABILITY.push({
           name: `Eidolon 1`,
           source: 'Self',
-          value: 0.14,
+          value: 0.15,
         })
         addDebuff(debuffs, DebuffTypes.OTHER)
       }
@@ -402,7 +402,7 @@ const Aglea = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         base.VULNERABILITY.push({
           name: `Eidolon 1`,
           source: 'Aglaea',
-          value: 0.08,
+          value: 0.15,
         })
       }
 

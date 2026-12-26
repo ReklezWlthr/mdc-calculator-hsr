@@ -213,7 +213,7 @@ const Serval = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       base.ULT_SCALING = [
         {
           name: 'AoE',
-          value: [{ scaling: calcScaling(0.5, 0.1, ult, 'curved'), multiplier: Stats.ATK }],
+          value: [{ scaling: calcScaling(1.08, 0.072, ult, 'curved'), multiplier: Stats.ATK }],
           element: Element.LIGHTNING,
           property: TalentProperty.NORMAL,
           type: TalentType.ULT,

@@ -240,7 +240,7 @@ const Pela = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
         base.DEF_REDUCTION.push({
           name: 'Ultimate',
           source: 'Self',
-          value: calcScaling(0.3, 0.01, talent, 'curved'),
+          value: calcScaling(0.3, 0.01, ult, 'curved'),
         })
         addDebuff(debuffs, DebuffTypes.DEF_RED)
       }
@@ -253,7 +253,7 @@ const Pela = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
         addDebuff(debuffs, DebuffTypes.DEF_RED)
       }
       if (a.a4)
-        base[Stats.E_RES].push({
+        base[Stats.EHR].push({
           name: 'Ascension 4 Passive',
           source: 'Self',
           value: 0.1,
@@ -304,7 +304,7 @@ const Pela = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
         base.DEF_REDUCTION.push({
           name: 'Ultimate',
           source: 'Pela',
-          value: calcScaling(0.3, 0.01, talent, 'curved'),
+          value: calcScaling(0.3, 0.01, ult, 'curved'),
         })
       if (form.pela_tech)
         base.DEF_REDUCTION.push({
@@ -313,7 +313,7 @@ const Pela = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalen
           value: 0.2,
         })
       if (a.a4)
-        base[Stats.E_RES].push({
+        base[Stats.EHR].push({
           name: 'Ascension 4 Passive',
           source: 'Pela',
           value: 0.1,

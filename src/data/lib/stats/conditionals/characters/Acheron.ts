@@ -41,7 +41,7 @@ const Acheron = (
     2,
   ])
   const baseCount = c >= 2 ? 0 : 1
-  const multiplier = nihilCount >= baseCount + 1 ? 1.6 : nihilCount >= baseCount ? 1.1 : undefined
+  const multiplier = nihilCount >= baseCount + 1 ? 1.6 : nihilCount >= baseCount ? 1.15 : undefined
 
   const talents: ITalent = {
     normal: {

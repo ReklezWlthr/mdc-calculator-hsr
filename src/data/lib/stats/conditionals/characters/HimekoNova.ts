@@ -439,24 +439,24 @@ const HimekoNova = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base[Stats.ALL_DMG].push({
           name: `Companion Protocol: Verdict`,
           source: 'Self',
-          value: calcScaling(0.5, 0.05, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
         base.ULT_DMG.push({
           name: `Companion Protocol: Verdict`,
           source: 'Self',
-          value: calcScaling(0.5, 0.05, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
       }
       if (form.companion_protocol === 'decimation') {
         base[Stats.CRIT_DMG].push({
           name: `Companion Protocol: Decimation`,
           source: 'Self',
-          value: calcScaling(0.5, 0.05, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
         base.SKILL_CD.push({
           name: `Companion Protocol: Decimation`,
           source: 'Self',
-          value: calcScaling(0.5, 0.05, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
       }
       base.ALL_TYPE_RES_PEN.push({
@@ -516,12 +516,12 @@ const HimekoNova = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: 
         base[Stats.CRIT_DMG].push({
           name: `Companion Protocol: Decimation`,
           source: 'Himeko • Nova',
-          value: calcScaling(0.25, 0.025, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
         base.SKILL_CD.push({
           name: `Companion Protocol: Decimation`,
           source: 'Himeko • Nova',
-          value: calcScaling(0.25, 0.025, skill, 'curved'),
+          value: calcScaling(0.5, 0.05, talent, 'curved'),
         })
       }
       if (form.nova_assist && c >= 4) {
