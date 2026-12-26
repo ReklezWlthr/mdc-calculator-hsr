@@ -21,7 +21,11 @@ import { useParams } from '@src/core/hooks/useParams'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { toPercentage } from '@src/core/utils/data_format'
 import { CharDetailModal } from '@src/presentation/hsr/components/modals/char_detail_modal'
-import OldConditionalsObject, { buffedList, exList } from '@src/data/lib/stats/conditionals/conditionals_base'
+import OldConditionalsObject, {
+  buffedList,
+  exList,
+  usesBaseKit,
+} from '@src/data/lib/stats/conditionals/conditionals_base'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
 
@@ -45,7 +49,8 @@ export const CharDetail = observer(() => {
   const charUpgrade = _.find(charStore.characters, ['cId', selected])
   const buffed = _.includes(buffedList, selected) && !(settingStore.settings.liveOnly && data.novaBeta)
   const ex = _.includes(exList, selected) && !(settingStore.settings.liveOnly && data.exBeta)
-  const cond = _.find(buffToggled || !buffed ? ConditionalsObject : OldConditionalsObject, [
+  const baseKit = usesBaseKit(selected, buffToggled, settingStore.settings.liveOnly)
+  const cond = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
     'id',
     charStore.selected,
   ])?.conditionals(

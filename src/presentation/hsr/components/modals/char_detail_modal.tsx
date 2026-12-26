@@ -14,7 +14,7 @@ import { TraceBlock } from '@src/presentation/hsr/components/trace_block'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { CommonModal } from '@src/presentation/components/common_modal'
-import { buffedList } from '@src/data/lib/stats/conditionals/conditionals_base'
+import OldConditionalsObject, { buffedList, usesBaseKit } from '@src/data/lib/stats/conditionals/conditionals_base'
 
 export const CharDetailModal = observer(
   ({ char, cId, buffToggled }: { char: ICharStore; cId: string; buffToggled: boolean }) => {
@@ -63,7 +63,8 @@ export const CharDetailModal = observer(
       [params.ascension],
     )
 
-    const talent = _.find(ConditionalsObject, ['id', cId])?.conditionals(
+    const baseKit = usesBaseKit(cId, buffToggled, settingStore.settings.liveOnly)
+    const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', cId])?.conditionals(
       params?.cons,
       params?.major_traces,
       params?.talents,

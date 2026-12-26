@@ -2,7 +2,7 @@ import { useStore } from '@src/data/providers/app_store_provider'
 import { useCallback, useEffect, useMemo } from 'react'
 import { getTeamOutOfCombat } from '../utils/calculator'
 import ConditionalsObject from '@src/data/lib/stats/conditionals/conditionals'
-import OldConditionalsObject, { buffedList } from '@src/data/lib/stats/conditionals/conditionals_base'
+import OldConditionalsObject, { usesBaseKit } from '@src/data/lib/stats/conditionals/conditionals_base'
 import _ from 'lodash'
 import { Element, GlobalModifiers, ITeamChar } from '@src/domain/constant'
 import { StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
@@ -79,15 +79,16 @@ export const useCalculator = ({
       _.map(team, (item) => {
         if (!item) return null
         const data = talentOverride?.cId === item?.cId ? talentOverride : item
-        const buffed = _.includes(buffedList, item?.cId)
         const exToggled = exEidolon[item?.cId]
 
-        return _.find(buffer[item?.cId] || !buffed ? ConditionalsObject : OldConditionalsObject, [
+        const baseKit = usesBaseKit(item?.cId, buffer[item?.cId], settingStore.settings.liveOnly)
+
+        return _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
           'id',
           item.cId,
         ])?.conditionals(data.cons, data.major_traces, data.talents, team, exToggled)
       }),
-    [team, buffer, exEidolon, talentOverride],
+    [team, buffer, exEidolon, talentOverride, settingStore.settings.liveOnly],
   )
 
   const artifactConditionals = useMemo(

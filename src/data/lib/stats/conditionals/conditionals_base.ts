@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { findCharacter } from '@src/core/utils/finder'
 import BladeBase from './characters/Blade_B'
 import JingliuBase from './characters/Jingliu_B'
 import KafkaBase from './characters/Kafka_B'
@@ -32,6 +33,10 @@ const baseConditional = [
 ]
 
 export const buffedList = _.map(baseConditional, (item) => item.id)
+
+/** True when the pre-buff kit applies: the buff is toggled off, or it is beta content that is hidden. */
+export const usesBaseKit = (cId: string, toggled: boolean, liveOnly: boolean) =>
+  _.includes(buffedList, cId) && (!toggled || (liveOnly && !!findCharacter(cId)?.novaBeta))
 
 export const exList = ['1204', '1213', '1308']
 

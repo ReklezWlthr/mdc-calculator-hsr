@@ -16,7 +16,11 @@ import { CommonModal } from '@src/presentation/components/common_modal'
 import { CharacterSelect } from '../components/character_select'
 import { TalentIcon } from '../components/tables/scaling_wrapper'
 import ConditionalsObject from '@src/data/lib/stats/conditionals/conditionals'
-import OldConditionalsObject, { buffedList, exList } from '@src/data/lib/stats/conditionals/conditionals_base'
+import OldConditionalsObject, {
+  buffedList,
+  exList,
+  usesBaseKit,
+} from '@src/data/lib/stats/conditionals/conditionals_base'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { calculateFinal, calculateOutOfCombat } from '@src/core/utils/calculator'
 import { baseStatsObject } from '@src/data/lib/stats/baseConstant'
@@ -123,7 +127,8 @@ export const TeamSetup = observer(() => {
   const exEidolon = _.includes(exList, char.cId) && !(settingStore.settings.liveOnly && charData.exBeta)
   const exToggled = settingStore.settings.exEidolon[char.cId]
 
-  const talent = _.find(buffToggled || !buffed ? ConditionalsObject : OldConditionalsObject, [
+  const baseKit = usesBaseKit(char.cId, buffToggled, settingStore.settings.liveOnly)
+  const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
     'id',
     char.cId,
   ])?.conditionals(char?.cons, char?.major_traces, char?.talents, teamStore.characters, exToggled)

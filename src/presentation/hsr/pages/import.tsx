@@ -14,6 +14,7 @@ import { CharacterSelect } from '../components/character_select'
 import { CharacterBlock } from '../components/character_block'
 import { TalentIcon } from '../components/tables/scaling_wrapper'
 import ConditionalsObject from '@src/data/lib/stats/conditionals/conditionals'
+import OldConditionalsObject, { usesBaseKit } from '@src/data/lib/stats/conditionals/conditionals_base'
 import { StatBlock } from '../components/stat_block'
 import { calculateFinal, calculateOutOfCombat } from '@src/core/utils/calculator'
 import { baseStatsObject } from '@src/data/lib/stats/baseConstant'
@@ -96,7 +97,8 @@ export const ImportExport = observer(() => {
 
   const char = importStore.characters[selected]
   const charData = findCharacter(char?.cId)
-  const talent = _.find(ConditionalsObject, ['id', char?.cId])?.conditionals(
+  const baseKit = usesBaseKit(char?.cId, settingStore.settings.buffed[char?.cId], settingStore.settings.liveOnly)
+  const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', char?.cId])?.conditionals(
     char?.cons,
     char?.major_traces,
     char?.talents,

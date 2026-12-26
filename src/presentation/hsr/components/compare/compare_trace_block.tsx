@@ -21,7 +21,11 @@ import { AbilityBlock } from '@src/presentation/hsr/components/ability_block'
 import { BonusAbilityBlock } from '@src/presentation/hsr/components/bonus_ability_block'
 import { CharacterModal } from '../modals/character_modal'
 import { PillInput } from '@src/presentation/components/inputs/pill_input'
-import { buffedList, exList } from '@src/data/lib/stats/conditionals/conditionals_base'
+import OldConditionalsObject, {
+  buffedList,
+  exList,
+  usesBaseKit,
+} from '@src/data/lib/stats/conditionals/conditionals_base'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
 
@@ -40,7 +44,8 @@ export const CompareTraceBlock = observer(({ char, team }: { char: ITeamChar; te
       ? setupStore.main.exEidolon?.[char?.cId]
       : setupStore.comparing[setupIndex - 1]?.exEidolon?.[char?.cId]
 
-  const talent = _.find(ConditionalsObject, ['id', char?.cId])?.conditionals(
+  const baseKit = usesBaseKit(char?.cId, buffToggled, settingStore.settings.liveOnly)
+  const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', char?.cId])?.conditionals(
     char?.cons,
     char?.major_traces,
     char?.talents,
