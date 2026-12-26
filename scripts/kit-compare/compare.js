@@ -123,7 +123,7 @@ function normalize(x, seen = new Set()) {
     return isEntries ? items.map((v) => JSON.stringify(v)).sort() : items
   }
   const result = {}
-  for (const key of Object.keys(x).sort()) if (!['CALLBACK', 'key', 'aura'].includes(key)) result[key] = normalize(x[key], seen)
+  for (const key of Object.keys(x).sort()) if (!['CALLBACK', 'key', 'aura', 'converted'].includes(key)) result[key] = normalize(x[key], seen)
   return result
 }
 

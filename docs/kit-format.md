@@ -96,9 +96,11 @@ Each buff at `post` or `final` works out every recipient's amount before applyin
 
 ### `aura`: a conversion that follows the owner's stat
 
-A conversion is either a snapshot or an aura. An aura counts snapshots and never another aura. A snapshot counts earlier snapshots, and an aura only if it is cast after the aura is applied. Cast order cannot be chosen yet, so snapshots leave auras out.
+A conversion is either a snapshot or an aura. The part of either that is a percentage of the caster's stat never feeds another conversion. Flat parts and percent-of-base buffs do. Thresholds count everything.
 
-`at: 'post'` with `aura: true` applies the amount at `post`, then recalculates it once every kit's `postCompute` has run, so slot order does not matter. Harmony Trailblazer's E4 is an aura. A snapshot that reads the same stat leaves aura entries out, as Dahlia's Ascension 2 does: `x.getValue(Stats.BE, _.filter(x[Stats.BE], 'aura'))`.
+Where the stat has an `X_` version, write the percent-of-caster part there. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
+
+`at: 'post'` with `aura: true` applies the amount at `post`, then recalculates it once every kit's `postCompute` has run, so it counts what other kits add, whatever their slot. Harmony Trailblazer's E4 is an aura.
 
 Rule of thumb for the type, read from the ability text:
 
@@ -109,7 +111,7 @@ Rule of thumb for the type, read from the ability text:
 
 "When" and "while" are the clearest signs. A turn limit says nothing, because some states have one too. For text with neither word, ask.
 
-A snapshot can count earlier snapshots. A bonus that stays on its owner is a threshold, not a conversion.
+A bonus that stays on its owner is a threshold, not a conversion.
 
 ### `refresh`: a conversion that must be visible early and complete late
 

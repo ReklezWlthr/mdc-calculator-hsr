@@ -68,7 +68,7 @@ Rin's E4 stacking applies to Rin only, per its description. No change.
 | Luocha | Keep | Contra-Time Overture applies with Finality Chorus off |
 | Anaxa | Fix | The 5-weakness check and Ascension 6 DEF PEN count weaknesses implanted by every slot |
 | FMC | Fix | The E6 check and the Finality vulnerability tiers count weaknesses implanted by every slot |
-| Dahlia, HMC | Fix | Dahlia's A2 (snapshot) no longer counts the Trailblazer's E4 (aura), and E4 counts A2 from any slot. E4 also counts Fugue's A6 Break Effect from any slot |
+| Dahlia, HMC | Fix | The Trailblazer's E4 counts the flat 50% of Dahlia's A2 and not the 24% part, and Dahlia's A2 does not count E4, in any slot order. E4 also counts Fugue's A6 Break Effect from any slot |
 
 A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only from `post` on. Silver Wolf's E6, also read at `post`, includes it only when Anaxa is in an earlier slot.
 

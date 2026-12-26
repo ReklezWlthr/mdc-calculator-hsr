@@ -2,7 +2,7 @@ import { StatsObjectKeys } from '../../baseConstant'
 import _ from 'lodash'
 import { Element, Stats, TalentType } from '@src/domain/constant'
 import { toPercentage } from '@src/core/utils/data_format'
-import { defineKit, hitsFor, percent } from '../kit'
+import { defineKit, hitsFor, percent, unconverted } from '../kit'
 import { hmcText } from './text/HMC'
 
 const hit = hitsFor(Element.IMAGINARY)
@@ -90,8 +90,8 @@ export default defineKit(
         stat: Stats.BE,
         name: 'Eidolon 4',
         value: (_f, _x, _b, owner) => {
-          const be = owner.getValue(Stats.BE)
-          return { value: 0.15 * be, base: toPercentage(be), multiplier: 0.15 }
+          const be = unconverted(owner, Stats.BE)
+          return { value: 0.15 * be, converted: 0.15 * be, base: toPercentage(be), multiplier: 0.15 }
         },
         when: () => c >= 4,
         to: 'others',

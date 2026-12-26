@@ -54,7 +54,13 @@ interface Targeting {
 }
 
 /** A number, or the full breakdown entry shown in the stat tooltip. */
-type Amount = number | { value: number; base?: number | string; multiplier?: number; flat?: number | string }
+// converted: the part of value that is a percentage of the caster's stat
+type Amount =
+  number | { value: number; converted?: number; base?: number | string; multiplier?: number; flat?: number | string }
+
+/** A stat as a conversion reads it: percent-of-caster parts of other conversions never feed one. */
+export const unconverted = (x: StatsObject, stat: StatsObjectKeysT) =>
+  x.getValue(stat as string) - _.sumBy(x[stat as string] as any[], (entry) => entry.converted || 0)
 
 export interface StatBuff extends Targeting {
   stat: StatsObjectKeysT
@@ -67,8 +73,7 @@ export interface StatBuff extends Targeting {
   // see it, then recalculated once those changes are in.
   refresh?: boolean
   // With `at: 'post'`: a conversion that keeps following the owner's stat. It is recalculated once every
-  // postCompute has run, so it counts snapshot conversions from any slot. Snapshots cast before it, which is
-  // every snapshot until the order can be chosen, must not count it.
+  // postCompute has run, so it counts what other kits add at post, whatever their slot.
   aura?: boolean
 }
 
@@ -175,8 +180,7 @@ const statEntry = (
   key?: string,
 ) => {
   const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
-  const tags = { ...(key ? { key } : {}), ...(buff.aura ? { aura: true } : {}) }
-  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...tags }
+  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...(key ? { key } : {}) }
 }
 
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
@@ -263,7 +267,9 @@ const refresh = (buffs: StatBuff[], delivery: Delivery) => {
     ),
   )
   // cleared first, so no amount is built on an earlier one
-  _.forEach(found, (list) => _.forEach(list, ({ entry }) => (entry.value = 0)))
+  _.forEach(found, (list) =>
+    _.forEach(list, ({ entry }) => Object.assign(entry, { value: 0 }, entry.converted ? { converted: 0 } : {})),
+  )
   _.forEach(buffs, (buff, i) => {
     const next = _.map(found[i], ({ target, entry }) =>
       statEntry(buff, target, delivery.form, entry.source, battle, all[index], entry.key),

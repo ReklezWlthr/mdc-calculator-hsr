@@ -4,7 +4,7 @@ import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { IContent, ISuperBreakScaling } from '@src/domain/conditional'
 import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObject, StatsObjectKeys } from '../../baseConstant'
-import { defineKit, hitsFor, percent } from '../kit'
+import { defineKit, hitsFor, percent, unconverted } from '../kit'
 import { dahliaText } from './text/Dahlia'
 
 const hit = hitsFor(Element.FIRE)
@@ -185,9 +185,9 @@ export default defineKit(
           stat: Stats.BE,
           name: 'Ascension 2 Passive',
           value: (_f, _x, _b, dahlia) => {
-            // a snapshot: it does not follow aura conversions, such as Harmony Trailblazer's E4
-            const be = dahlia.getValue(Stats.BE, _.filter(dahlia[Stats.BE], 'aura'))
-            return { value: 0.5 + 0.24 * be, flat: '50%', base: toPercentage(be), multiplier: 0.24 }
+            const be = unconverted(dahlia, Stats.BE)
+            const converted = 0.24 * be
+            return { value: 0.5 + converted, converted, flat: '50%', base: toPercentage(be), multiplier: 0.24 }
           },
           // characters only, not memosprites
           when: (f, x) => f.dahlia_a2 && !x.SUMMON_ID,
