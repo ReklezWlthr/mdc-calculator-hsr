@@ -25,8 +25,20 @@ export const bonusSuperBreakStringConstruct = (
     }
   }
 
-  const { dmg, totalCrit, totalAvg, totalCd, totalCr, defMult, resMult, vulMult, breakLevel, toughnessMult, breakMult } =
-    computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
+  const {
+    dmg,
+    totalCrit,
+    totalAvg,
+    totalCd,
+    totalCr,
+    defMult,
+    resMult,
+    vulMult,
+    breakLevel,
+    toughnessMult,
+    breakDmg,
+    breakMult,
+  } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
 
   const baseBreakScaling = `(<b>${_.round(
     breakLevel,
@@ -40,8 +52,8 @@ export const bonusSuperBreakStringConstruct = (
       ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE))}</b> <i class="text-[10px]">BREAK</i>)`
       : ''
   }${
-    stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) > 0
-      ? ` \u{00d7} (1 + <b class="">${toPercentage(stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG))}</b>)`
+    breakDmg
+      ? ` \u{00d7} (1 + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)`
       : ''
   }${
     breakMult > 0

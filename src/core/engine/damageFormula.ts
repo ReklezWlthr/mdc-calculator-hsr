@@ -507,7 +507,6 @@ export const computeSuperBreakDamage = (
     (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
 
-  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
   const globalMultiplier = scaling.multiplier || 1
 
@@ -515,7 +514,6 @@ export const computeSuperBreakDamage = (
     breakLevel *
     toughnessMult *
     (1 + breakEffect) *
-    (1 + bonus) *
     breakMult *
     (1 + breakDmg) *
     (1 + finalAmp) *
@@ -596,14 +594,12 @@ export const computeBonusSuperBreakDamage = (
     (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0 : 0)
 
-  const bonus = stats?.getValue(StatsObjectKeys.BREAK_DMG) || 0
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
 
   const dmg =
     breakLevel *
     toughnessMult *
     (1 + breakEffect) *
-    (1 + bonus) *
     breakMult *
     (1 + breakDmg) *
     (1 + finalAmp) *
@@ -612,14 +608,12 @@ export const computeBonusSuperBreakDamage = (
     enemyMod *
     (scaling.multiplier ?? 1)
 
-  const propertyCd = stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) || 0
   const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
   const totalCd =
     stats.getValue(Stats.CRIT_DMG) +
     stats.getValue(StatsObjectKeys.X_CRIT_DMG) +
     elementCd +
-    propertyCd +
-    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) : 0 || 0)
+    (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_CD) || 0 : 0)
   const totalCrit = (1 + totalCd) * dmg
   const totalCr = _.max([_.min([stats.getValue(Stats.CRIT_RATE), 1]), 0])
   const totalAvg = (1 + totalCd * totalCr) * dmg
@@ -635,6 +629,7 @@ export const computeBonusSuperBreakDamage = (
     vulMult,
     breakLevel,
     toughnessMult,
+    breakDmg,
     breakMult,
   }
 }

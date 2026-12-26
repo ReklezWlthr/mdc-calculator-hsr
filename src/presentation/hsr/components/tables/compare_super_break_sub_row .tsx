@@ -58,7 +58,7 @@ export const CompareSuperBreakSubRows = observer(
         setupStore,
         setupStore.globalMod[index],
         scaling[index],
-        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[0]?.overrideIndex] : stats[index],
+        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
         level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
       ),
     )
