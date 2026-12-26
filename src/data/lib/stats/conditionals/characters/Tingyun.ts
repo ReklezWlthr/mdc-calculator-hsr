@@ -1,6 +1,6 @@
 import _ from 'lodash'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, SummonName, TalentProperty, TalentType } from '@src/domain/constant'
 import { ordered } from '@src/domain/stats'
 import { defineKit, hitsFor, percent } from '../kit'
 import { tingyunText } from './text/Tingyun'
@@ -35,8 +35,8 @@ export default defineKit(
         type: 'toggle',
         id: 'tingyun_a2',
         text: `A2 SPD Bonus`,
-        ...talents.a6,
-        show: a.a6,
+        ...talents.a2,
+        show: a.a2,
         default: true,
         duration: 1,
       },
@@ -61,7 +61,14 @@ export default defineKit(
       { stat: Stats.ALL_DMG, name: 'Ultimate', value: percent(talents.ult), when: (f) => f.tingyun_ult, to: 'ally' },
       { stat: Stats.P_SPD, name: 'Ascension 2 Passive', value: 0.2, when: (f) => f.tingyun_a2 },
       { stat: 'BASIC_DMG', name: 'Ascension 4 Passive', value: 0.4, when: () => a.a4 },
-      { stat: Stats.P_SPD, name: 'Eidolon 1', value: 0.2, when: (f) => f.tingyun_c1, to: 'ally' },
+      // only whoever holds Benediction, and not their summon
+      {
+        stat: Stats.P_SPD,
+        name: 'Eidolon 1',
+        value: 0.2,
+        when: (f, x) => f.tingyun_c1 && !x.SUMMON_ID && team[+f.tingyun_skill - 1]?.cId === x.ID,
+        to: 'team',
+      },
     ],
     // Benediction goes to one chosen slot and reads that ally's stats
     post: (base, form, _battle, stats, _allForm, callbacks) => {
@@ -82,29 +89,27 @@ export default defineKit(
               type: TalentType.NONE,
               sum: true,
             }
+            // slots 0 to 3 are characters, 10 to 13 are their summons
             if (_.includes([i, i + 10], buffIndex)) {
-              const target = i >= 10 ? f?.SUMMON_STATS : f
+              const onSummon = buffIndex >= 10
+              const target = onSummon ? f?.SUMMON_STATS : f
+              if (!target) return
+              // damage rows stay on the character; SERVANT rows are calculated with the summon's stats
+              const type = onSummon ? TalentType.SERVANT : TalentType.NONE
               _.forEach(
                 [
-                  target.BASIC_SCALING,
-                  target.SKILL_SCALING,
-                  target.ULT_SCALING,
-                  target.TALENT_SCALING,
-                  target.MEMO_SKILL_SCALING,
-                  target.MEMO_TALENT_SCALING,
+                  f.BASIC_SCALING,
+                  f.SKILL_SCALING,
+                  f.ULT_SCALING,
+                  f.TALENT_SCALING,
+                  f.MEMO_SKILL_SCALING,
+                  f.MEMO_TALENT_SCALING,
                 ],
-                (s) => {
-                  if (
-                    _.some(s, (item) =>
-                      _.includes(
-                        i >= 10
-                          ? [TalentProperty.SERVANT]
-                          : [TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION],
-                        item.property,
-                      ),
-                    )
-                  )
-                    s.push(add)
+                (rows) => {
+                  const attacks = onSummon
+                    ? [TalentProperty.SERVANT]
+                    : [TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION]
+                  if (_.some(rows, (item) => _.includes(attacks, item.property))) rows.push({ ...add, type })
                 },
               )
               const raw = percent(talents.skill) * target.BASE_ATK
@@ -120,11 +125,11 @@ export default defineKit(
               })
               if (i !== index)
                 stats[index].TALENT_SCALING.push({
-                  name: `${target.NAME}'s Additional DMG`,
+                  name: `${onSummon ? SummonName[f.ID] : f.NAME}'s Additional DMG`,
                   value: [{ scaling: percent(talents.talent), multiplier: Stats.ATK }],
                   element: Element.LIGHTNING,
                   property: TalentProperty.ADD,
-                  type: TalentType.NONE,
+                  type,
                   overrideIndex: i,
                   sum: true,
                 })
