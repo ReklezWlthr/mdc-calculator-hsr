@@ -23,7 +23,7 @@ export const CustomModal = observer(({ setCustomValue, memo }: { setCustomValue?
 
   const set = setCustomValue || calculatorStore.setCustomValue
 
-  const [key, setKey] = useState(StatsObjectKeys[Stats.HP])
+  const [key, setKey] = useState<string>(StatsObjectKeys[Stats.HP])
   const [value, setValue] = useState('0')
 
   const options = {

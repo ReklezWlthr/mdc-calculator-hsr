@@ -2,6 +2,7 @@ import _ from 'lodash'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 import { Element, Stats, SummonName, TalentProperty, TalentType } from '@src/domain/constant'
 import { ordered } from '@src/domain/stats'
+import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { tingyunText } from './text/Tingyun'
 
@@ -60,7 +61,7 @@ export default defineKit(
     buffs: [
       { stat: Stats.ALL_DMG, name: 'Ultimate', value: percent(talents.ult), when: (f) => f.tingyun_ult, to: 'ally' },
       { stat: Stats.P_SPD, name: 'Ascension 2 Passive', value: 0.2, when: (f) => f.tingyun_a2 },
-      { stat: 'BASIC_DMG', name: 'Ascension 4 Passive', value: 0.4, when: () => a.a4 },
+      { stat: StatsObjectKeys.BASIC_DMG, name: 'Ascension 4 Passive', value: 0.4, when: () => a.a4 },
       // only whoever holds Benediction, and not their summon
       {
         stat: Stats.P_SPD,

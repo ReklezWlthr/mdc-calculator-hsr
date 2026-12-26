@@ -21,7 +21,7 @@ export const CustomDebuffModal = observer(({ setCustomValue }: { setCustomValue?
 
   const set = setCustomValue || calculatorStore.setCustomValue
 
-  const [key, setKey] = useState(StatsObjectKeys.DEF_REDUCTION)
+  const [key, setKey] = useState<string>(StatsObjectKeys.DEF_REDUCTION)
   const [value, setValue] = useState('0')
 
   const options = {

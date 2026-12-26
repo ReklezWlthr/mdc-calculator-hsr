@@ -328,4 +328,4 @@ export const TalentPropertyMap = {
 export type StatsObject = typeof baseStatsObject
 export type StatsObjectKeysT = keyof typeof baseStatsObject
 
-export const StatsObjectKeys = _.mapValues(baseStatsObject, (_, key) => key)
+export const StatsObjectKeys = _.mapValues(baseStatsObject, (_, key) => key) as { [K in StatsObjectKeysT]: K }

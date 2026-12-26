@@ -3,7 +3,7 @@ import { findContentById } from '@src/core/utils/finder'
 import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { IContent, ISuperBreakScaling } from '@src/domain/conditional'
 import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
-import { StatsObject } from '../../baseConstant'
+import { StatsObject, StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { dahliaText } from './text/Dahlia'
 
@@ -124,22 +124,22 @@ export default defineKit(
           : [],
       }),
       buffs: [
-        { flag: 'SUPER_BREAK', when: hasSuperBreak, to: 'team' },
+        { flag: StatsObjectKeys.SUPER_BREAK, when: hasSuperBreak, to: 'team' },
         {
-          stat: 'SUPER_BREAK_MULT',
+          stat: StatsObjectKeys.SUPER_BREAK_MULT,
           name: 'Talent',
           value: (f, x) => percent(talents.talent) + (c >= 1 && isDancer(f, x) ? 0.4 : 0),
           when: hasSuperBreak,
           to: 'team',
         },
         {
-          stat: 'TALENT_SUPER_BREAK',
+          stat: StatsObjectKeys.TALENT_SUPER_BREAK,
           name: 'Talent',
           value: percent(talents.talent, 2),
           when: (f) => +f.dance_partner,
         },
         {
-          stat: 'DEF_REDUCTION',
+          stat: StatsObjectKeys.DEF_REDUCTION,
           name: 'Wilt',
           value: percent(talents.ult, 1),
           when: (f) => f.wilt,
@@ -147,16 +147,16 @@ export default defineKit(
           debuff: DebuffTypes.DEF_RED,
         },
         {
-          stat: 'ALL_TYPE_RES_RED',
+          stat: StatsObjectKeys.ALL_TYPE_RES_RED,
           name: 'Eidolon 2',
           value: 0.18,
           when: () => c >= 2,
           to: 'team',
           debuff: DebuffTypes.OTHER,
         },
-        { stat: 'BREAK_EFF', name: 'Skill', value: 0.5, when: (f) => f.dahlia_zone, to: 'team' },
-        { flag: 'DAHLIA_BYPASS', when: (f) => f.dahlia_zone, to: 'team' },
-        { stat: 'TECHNIQUE_SUPER_BREAK', name: 'Technique', value: 0.6, when: (f) => f.dahlia_tech, to: 'others' },
+        { stat: StatsObjectKeys.BREAK_EFF, name: 'Skill', value: 0.5, when: (f) => f.dahlia_zone, to: 'team' },
+        { flag: StatsObjectKeys.DAHLIA_BYPASS, when: (f) => f.dahlia_zone, to: 'team' },
+        { stat: StatsObjectKeys.TECHNIQUE_SUPER_BREAK, name: 'Technique', value: 0.6, when: (f) => f.dahlia_tech, to: 'others' },
         { stat: Stats.P_SPD, name: 'Ascension 6 Passive', value: 0.3, when: (f) => f.dahlia_a6, to: 'ally' },
         { stat: Stats.BE, name: 'Eidolon 6', value: 1.5, when: () => c >= 6 },
         {
@@ -168,7 +168,7 @@ export default defineKit(
           slot: 'dance_partner',
         },
         {
-          stat: 'VULNERABILITY',
+          stat: StatsObjectKeys.VULNERABILITY,
           name: 'Eidolon 4',
           value: 0.12,
           when: (f) => f.dahlia_e4,

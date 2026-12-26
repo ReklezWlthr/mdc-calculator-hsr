@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { toPercentage } from '@src/core/utils/data_format'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
-import { StatsObject } from '../../baseConstant'
+import { StatsObject, StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { bronyaText } from './text/Bronya'
 
@@ -66,7 +66,7 @@ export default defineKit(
         BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { energy: 20, sum: true })],
       },
       buffs: [
-        { stat: 'BASIC_CR', name: 'Ascension 2 Passive', value: 1, when: () => a.a2 },
+        { stat: StatsObjectKeys.BASIC_CR, name: 'Ascension 2 Passive', value: 1, when: () => a.a2 },
         { stat: Stats.ALL_DMG, name: 'Skill', value: percent(talents.skill), when: (f) => f.bronya_skill, to: 'ally' },
         {
           stat: Stats.P_SPD,
@@ -80,7 +80,7 @@ export default defineKit(
         { stat: Stats.P_DEF, name: 'Ascension 4 Passive', value: 0.2, when: (f) => f.bronya_a4, to: 'team' },
         { stat: Stats.ALL_DMG, name: 'Ascension 6 Passive', value: 0.1, when: () => a.a6, to: 'team' },
         {
-          stat: 'X_CRIT_DMG',
+          stat: StatsObjectKeys.X_CRIT_DMG,
           name: 'Ultimate',
           value: (_f, _x, bronya) => marchCritDmg(bronya),
           when: (f) => f.bronya_ult,

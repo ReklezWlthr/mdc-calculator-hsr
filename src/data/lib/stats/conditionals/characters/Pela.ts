@@ -1,5 +1,6 @@
 import { countDebuff } from '@src/core/utils/finder'
 import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { pelaText } from './text/Pela'
 
@@ -75,7 +76,7 @@ export default defineKit(
     },
     buffs: [
       {
-        stat: 'DEF_REDUCTION',
+        stat: StatsObjectKeys.DEF_REDUCTION,
         name: 'Ultimate',
         value: percent(talents.ult, 1),
         when: (f) => f.exposed,
@@ -83,7 +84,7 @@ export default defineKit(
         debuff: DebuffTypes.DEF_RED,
       },
       {
-        stat: 'DEF_REDUCTION',
+        stat: StatsObjectKeys.DEF_REDUCTION,
         name: 'Technique',
         value: 0.2,
         when: (f) => f.pela_tech,
@@ -94,7 +95,7 @@ export default defineKit(
       { stat: Stats.ALL_DMG, name: 'Ascension 6 Passive', value: 0.2, when: (f) => f.pela_a6 },
       { stat: Stats.P_SPD, name: 'Eidolon 2', value: 0.1, when: (f) => f.pela_c2 },
       {
-        stat: 'ICE_RES_RED',
+        stat: StatsObjectKeys.ICE_RES_RED,
         name: 'Eidolon 4',
         value: 0.12,
         when: (f) => f.pela_c4,

@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { Element, Stats, TalentType } from '@src/domain/constant'
-import { StatsObject } from '../../baseConstant'
+import { StatsObject, StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { sundayText } from './text/Sunday'
 
@@ -88,7 +88,7 @@ export default defineKit(
         when: (f) => f.sunday_skill && c < 6,
         to: 'ally',
       },
-      { stat: 'DEF_PEN', name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, to: 'ally' },
+      { stat: StatsObjectKeys.DEF_PEN, name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, to: 'ally' },
       {
         stat: Stats.CRIT_RATE,
         name: 'Talent',
