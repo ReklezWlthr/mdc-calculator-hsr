@@ -12,6 +12,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
+import { ordered } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '../baseConstant'
 
 type Form = Record<string, any>
@@ -37,11 +38,17 @@ export interface KitContext {
 export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot'
 
 interface Targeting {
-  // debuffs is only passed to late buffs, once every kit has registered its own
+  // debuffs is only passed to buffs with `at`, once every kit has registered its own
   when: (form: Form, target: StatsObject, debuffs?: any[]) => unknown
   to?: Recipient // defaults to 'self'
   slot?: string // the form key holding the slot, for to: 'slot'
-  late?: boolean // applied in a callback, after every kit has set up the target
+  /**
+   * When the buff is applied. Leave out to apply it while the team is being set up.
+   * post: in the owner's postCompute, before any callback
+   * late: in the target's callbacks
+   * final: after every character's and every global callback, so it sees all of their buffs
+   */
+  at?: 'post' | 'late' | 'final'
 }
 
 /** A number, or the full breakdown entry shown in the stat tooltip. */
@@ -50,8 +57,8 @@ type Amount = number | { value: number; base?: number | string; multiplier?: num
 export interface StatBuff extends Targeting {
   stat: StatsObjectKeysT
   name: string
-  // owner (the kit owner's stats) is only passed to late buffs. A buff that converts an owner stat
-  // should write to its X_ stat, or it feeds back into what later characters read.
+  // owner (the kit owner's stats) is only passed to buffs with `at`. A buff that converts an owner
+  // stat should write to its X_ stat, or it feeds back into what later characters read.
   value: number | ((form: Form, target: StatsObject, owner?: StatsObject) => Amount)
   debuff?: DebuffTypes // counted once, by the owner
 }
@@ -102,28 +109,59 @@ interface Apply {
   debuffs?: any[]
 }
 
+const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, owner?: StatsObject) => {
+  if ('flag' in buff) {
+    ;(x as any)[buff.flag] = buff.set ?? true
+    return x
+  }
+  const value = typeof buff.value === 'function' ? buff.value(form, x, owner) : buff.value
+  x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'number' ? { value } : value) })
+  return x
+}
+
 const applyBuffs = (buffs: Buff[], { target, form, source, team, index, debuffs }: Apply) =>
   _.forEach(buffs, (buff) => {
+    if (buff.at === 'post' || buff.at === 'final') return // see deliver
     if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
-    if (!buff.late && !buff.when(form, target)) return
+    if (!buff.at && !buff.when(form, target)) return
 
-    const push = (x: StatsObject, owner?: StatsObject) => {
-      if ('flag' in buff) {
-        ;(x as any)[buff.flag] = buff.set ?? true
-        return x
-      }
-      const value = typeof buff.value === 'function' ? buff.value(form, x, owner) : buff.value
-      x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'number' ? { value } : value) })
-      return x
-    }
-
-    if (buff.late)
+    if (buff.at === 'late')
       target.CALLBACK.push((x, active, _weakness, all) =>
-        buff.when(form, x as any, active) ? push(x as any, all?.[index] as any) : x,
+        buff.when(form, x as any, active) ? pushBuff(buff, x as any, form, source, all?.[index] as any) : x,
       )
-    else push(target)
+    else pushBuff(buff, target, form, source)
     if ('debuff' in buff && buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
   })
+
+interface Delivery {
+  all: StatsObject[]
+  form: Form // the owner's
+  allForm: Form[]
+  name: string
+  index: number
+  debuffs: any[]
+}
+
+/** Buffs applied from postCompute reach every recipient at once, summons included. */
+const deliver = (buffs: Buff[], { all, form, allForm, name, index, debuffs }: Delivery) =>
+  _.forEach(all, (unit, i) => {
+    const isOwner = i === index
+    _.forEach([unit, unit?.SUMMON_STATS as StatsObject], (target, isSummon) => {
+      if (!target) return
+      _.forEach(buffs, (buff) => {
+        const to = buff.to || 'self'
+        if (to === 'self' && (!isOwner || isSummon)) return
+        if (to === 'others' && isOwner) return
+        if (to === 'slot' && +form[buff.slot] - 1 !== i) return
+        const switches = to === 'ally' && !isOwner ? (isSummon ? allForm[i]?.memo : allForm[i]) : form
+        if (switches && buff.when(switches, target, debuffs))
+          pushBuff(buff, target, switches, isOwner ? 'Self' : name, all[index])
+      })
+    })
+  })
+
+// above every other global callback
+const FINAL_WEIGHT = 10000
 
 interface KitSpec {
   content: IContent[]
@@ -206,6 +244,19 @@ export const defineKit =
         callbacks?: any[],
         globalMod?: GlobalModifiers,
       ) => {
+        // postCompute runs a second time for the owner's memosprite, which deliver already covers
+        if (!base.SUMMON_ID) {
+          const delivery = { form, allForm, name, index }
+          deliver(_.filter(spec.buffs, { at: 'post' }), { ...delivery, all, debuffs })
+          const final = _.filter(spec.buffs, { at: 'final' })
+          if (final.length)
+            callbacks.push(
+              ordered(FINAL_WEIGHT, (_x, active, _weakness, team) => {
+                deliver(final, { ...delivery, all: team as any, debuffs: active })
+                return team
+              }),
+            )
+        }
         spec.post?.(base, form, { debuffs, weakness, broken, globalMod }, all, allForm, callbacks)
         return base
       },

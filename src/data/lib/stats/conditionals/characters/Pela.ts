@@ -80,7 +80,7 @@ export default defineKit(
         name: 'Ascension 2 Passive',
         value: 0.2,
         when: (_f, _x, debuffs) => a.a2 && countDebuff(debuffs),
-        late: true,
+        at: 'late',
       },
       {
         stat: StatsObjectKeys.DEF_REDUCTION,

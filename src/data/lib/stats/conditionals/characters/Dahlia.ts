@@ -156,7 +156,13 @@ export default defineKit(
         },
         { stat: StatsObjectKeys.BREAK_EFF, name: 'Skill', value: 0.5, when: (f) => f.dahlia_zone, to: 'team' },
         { flag: StatsObjectKeys.DAHLIA_BYPASS, when: (f) => f.dahlia_zone, to: 'team' },
-        { stat: StatsObjectKeys.TECHNIQUE_SUPER_BREAK, name: 'Technique', value: 0.6, when: (f) => f.dahlia_tech, to: 'others' },
+        {
+          stat: StatsObjectKeys.TECHNIQUE_SUPER_BREAK,
+          name: 'Technique',
+          value: 0.6,
+          when: (f) => f.dahlia_tech,
+          to: 'others',
+        },
         { stat: Stats.P_SPD, name: 'Ascension 6 Passive', value: 0.3, when: (f) => f.dahlia_a6, to: 'ally' },
         { stat: Stats.BE, name: 'Eidolon 6', value: 1.5, when: () => c >= 6 },
         {
@@ -175,6 +181,19 @@ export default defineKit(
           to: 'team',
           debuff: DebuffTypes.OTHER,
         },
+        {
+          stat: Stats.BE,
+          name: 'Ascension 2 Passive',
+          value: (_f, _x, dahlia) => {
+            const be = dahlia.getValue(Stats.BE)
+            return { value: 0.5 + 0.24 * be, flat: '50%', base: toPercentage(be), multiplier: 0.24 }
+          },
+          // characters only, not memosprites
+          when: (f, x) => f.dahlia_a2 && !x.SUMMON_ID,
+          to: 'others',
+          // before the callbacks, so their Break Effect thresholds count it
+          at: 'post',
+        },
       ],
       // weakness and damage rows are not stat buffs
       self: (base, form, { weakness }) => {
@@ -186,20 +205,6 @@ export default defineKit(
         if (!isPartner(form, base)) return
         if (form.wilt) weakness.push(base.ELEMENT)
         if (form.dahlia_e1) base.SUPER_BREAK_SCALING.push(toughnessRow())
-      },
-      post: (base, form, _battle, stats) => {
-        if (!form.dahlia_a2) return
-        _.forEach(stats, (x, i) => {
-          if (index !== i)
-            x[Stats.BE].push({
-              name: 'Ascension 2 Passive',
-              source: 'The Dahlia',
-              value: 0.5 + 0.24 * base.getValue(Stats.BE),
-              flat: '50%',
-              base: toPercentage(base.getValue(Stats.BE)),
-              multiplier: 0.24,
-            })
-        })
       },
     }
   },

@@ -79,7 +79,7 @@ export default defineKit(
           percent(talents.skill) + (x.SUMMON || x.SUMMON_STATS?.SUMMON_ID ? percent(talents.skill, 1) : 0),
         when: (f) => f.sunday_skill,
         to: 'ally',
-        late: true,
+        at: 'late',
       },
       {
         stat: Stats.CRIT_RATE,
@@ -88,7 +88,13 @@ export default defineKit(
         when: (f) => f.sunday_skill && c < 6,
         to: 'ally',
       },
-      { stat: StatsObjectKeys.DEF_PEN, name: 'Eidolon 1', value: 0.16, when: (f) => f.sunday_skill && c >= 1, to: 'ally' },
+      {
+        stat: StatsObjectKeys.DEF_PEN,
+        name: 'Eidolon 1',
+        value: 0.16,
+        when: (f) => f.sunday_skill && c >= 1,
+        to: 'ally',
+      },
       {
         stat: Stats.CRIT_RATE,
         name: 'Talent',
@@ -104,12 +110,17 @@ export default defineKit(
           const flat = percent(talents.ult, 1)
           const multiplier = percent(talents.ult)
           const critDmg = sunday.getValue(Stats.CRIT_DMG)
-          return { value: flat + multiplier * critDmg, multiplier, base: toPercentage(critDmg), flat: toPercentage(flat) }
+          return {
+            value: flat + multiplier * critDmg,
+            multiplier,
+            base: toPercentage(critDmg),
+            flat: toPercentage(flat),
+          }
         },
         when: () => true,
         to: 'slot',
         slot: 'sunday_ult',
-        late: true,
+        at: 'late',
       },
       {
         stat: Stats.ALL_DMG,

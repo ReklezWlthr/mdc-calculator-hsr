@@ -84,13 +84,11 @@ export default defineKit(
           name: 'Ultimate',
           value: (_f, _x, bronya) => marchCritDmg(bronya),
           when: (f) => f.bronya_ult,
-          to: 'others',
-          late: true,
+          to: 'team',
+          at: 'final',
         },
       ],
-      // Bronya's own copy is read before the callbacks run, unlike the allies'
       post: (base, form, { weakness }) => {
-        if (form.bronya_ult) base.X_CRIT_DMG.push({ name: 'Ultimate', source: 'Self', ...marchCritDmg(base) })
         if (_.includes(weakness, Element.WIND) && c >= 4)
           base.SKILL_SCALING.push(
             hit(TalentType.NONE, 'E4 Follow-Up', percent(talents.normal) * 0.8, 10, {
