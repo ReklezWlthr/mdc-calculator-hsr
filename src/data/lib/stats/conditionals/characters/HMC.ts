@@ -96,6 +96,7 @@ export default defineKit(
         when: () => c >= 4,
         to: 'others',
         at: 'post',
+        aura: true,
       },
     ],
   }),

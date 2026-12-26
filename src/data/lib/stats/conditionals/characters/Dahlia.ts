@@ -185,7 +185,8 @@ export default defineKit(
           stat: Stats.BE,
           name: 'Ascension 2 Passive',
           value: (_f, _x, _b, dahlia) => {
-            const be = dahlia.getValue(Stats.BE)
+            // a snapshot: it does not follow aura conversions, such as Harmony Trailblazer's E4
+            const be = dahlia.getValue(Stats.BE, _.filter(dahlia[Stats.BE], 'aura'))
             return { value: 0.5 + 0.24 * be, flat: '50%', base: toPercentage(be), multiplier: 0.24 }
           },
           // characters only, not memosprites

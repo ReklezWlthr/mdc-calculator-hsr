@@ -66,6 +66,10 @@ export interface StatBuff extends Targeting {
   // With `at: 'post'` on an owner stat that later callbacks still change: applied at post so relic checks
   // see it, then recalculated once those changes are in.
   refresh?: boolean
+  // With `at: 'post'`: a conversion that keeps following the owner's stat. It is recalculated once every
+  // postCompute has run, so it counts snapshot conversions from any slot. Snapshots cast before it, which is
+  // every snapshot until the order can be chosen, must not count it.
+  aura?: boolean
 }
 
 /** Sets a field instead of adding a stat entry. */
@@ -171,7 +175,8 @@ const statEntry = (
   key?: string,
 ) => {
   const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
-  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...(key ? { key } : {}) }
+  const tags = { ...(key ? { key } : {}), ...(buff.aura ? { aura: true } : {}) }
+  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...tags }
 }
 
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
@@ -240,7 +245,7 @@ const deliver = (buffs: Buff[], delivery: Delivery) =>
     const { all, index, battle, name } = delivery
     const units = recipients(buff, delivery)
     if (!('stat' in buff)) return _.forEach(units, (u) => pushBuff(buff, u.target, u.form, u.source, battle))
-    const key = buff.refresh ? refreshKey(name, buff) : undefined
+    const key = buff.refresh || buff.aura ? refreshKey(name, buff) : undefined
     const entries = _.map(units, (u) => statEntry(buff, u.target, u.form, u.source, battle, all[index], key))
     _.forEach(units, (u, i) => u.target[buff.stat as string].push(entries[i]))
   })
@@ -310,6 +315,8 @@ export const defineKit =
     if (_.some(spec.buffs, (b) => b.at && 'implant' in b)) throw new Error(`${name}: an implant cannot have \`at\``)
     if (_.some(spec.buffs, (b) => 'refresh' in b && b.refresh && b.at !== 'post'))
       throw new Error(`${name}: only an \`at: 'post'\` buff can be refreshed`)
+    if (_.some(spec.buffs, (b) => 'aura' in b && b.aura && b.at !== 'post'))
+      throw new Error(`${name}: an aura must be \`at: 'post'\``)
     const pick = (ids: (string | IContent)[] = []) =>
       ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
 
@@ -351,6 +358,18 @@ export const defineKit =
         applyBuffs(buffsFor(spec.buffs, 'ally'), { ...given, form: aForm })
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
         return base
+      },
+      // runs once for the team, after every kit's postCompute
+      settle: (
+        all: StatsObject[],
+        form: Form,
+        allForm: Form[],
+        weakness?: Element[],
+        broken?: boolean,
+        globalMod?: GlobalModifiers,
+      ) => {
+        const auras = _.filter(spec.buffs, { aura: true }) as StatBuff[]
+        if (auras.length) refresh(auras, { all, form, allForm, name, index, battle: { weakness, broken, globalMod } })
       },
       postCompute: (
         base: StatsObject,
