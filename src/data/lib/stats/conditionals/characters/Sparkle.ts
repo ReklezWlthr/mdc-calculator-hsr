@@ -309,15 +309,12 @@ const Sparkle = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           })
         }
       }
-      if (c >= 6 && _.some(allForm, (item) => item.sparkle_skill) && form.cipher) {
+      // the A6 RES PEN that comes with the Skill spreads the same way
+      if (c >= 6 && form.cipher && a.a6 && _.some(allForm, (item) => item.sparkle_skill || item.memo?.sparkle_skill)) {
+        const resPen = { name: `Ascension 6 Passive`, source: 'Sparkle', value: 0.1 }
         for (const y of team) {
-          if (a.a6) {
-            y.ALL_TYPE_RES_PEN.push({
-              name: `Ascension 6 Passive`,
-              source: 'Sparkle',
-              value: 0.1,
-            })
-          }
+          y.ALL_TYPE_RES_PEN.push(resPen)
+          y.SUMMON_STATS?.ALL_TYPE_RES_PEN.push(resPen)
         }
       }
 
@@ -334,11 +331,14 @@ const Sparkle = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
             base: toPercentage(critDmg),
             flat: toPercentage(flat),
           })
-          // E6 with Cipher gives it to the whole team, but not to memosprites
+          // E6 with Cipher gives it to the whole team, memosprites included, once anyone has the Skill
           const teamWide = c >= 6 && form.cipher
           _.forEach(all, (unit, i) => {
             if (teamWide) {
-              if (_.some(allForm, (item) => item.sparkle_skill)) unit.X_CRIT_DMG.push(entry('Sparkle'))
+              if (_.some(allForm, (item) => item.sparkle_skill || item.memo?.sparkle_skill)) {
+                unit.X_CRIT_DMG.push(entry('Sparkle'))
+                unit.SUMMON_STATS?.X_CRIT_DMG.push(entry('Sparkle'))
+              }
               return
             }
             if (i === index) {

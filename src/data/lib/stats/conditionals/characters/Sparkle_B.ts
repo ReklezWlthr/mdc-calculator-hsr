@@ -326,11 +326,14 @@ const SparkleBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t:
             base: toPercentage(critDmg),
             flat: toPercentage(flat),
           })
-          // E6 with Cipher gives it to the whole team, but not to memosprites
+          // E6 with Cipher gives it to the whole team, memosprites included, once anyone has the Skill
           const teamWide = c >= 6 && form.cipher
           _.forEach(all, (unit, i) => {
             if (teamWide) {
-              if (_.some(allForm, (item) => item.sparkle_skill)) unit.X_CRIT_DMG.push(entry('Sparkle'))
+              if (_.some(allForm, (item) => item.sparkle_skill || item.memo?.sparkle_skill)) {
+                unit.X_CRIT_DMG.push(entry('Sparkle'))
+                unit.SUMMON_STATS?.X_CRIT_DMG.push(entry('Sparkle'))
+              }
               return
             }
             if (i === index) {
