@@ -72,6 +72,7 @@ const Heartlorn = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       level: skill,
       tag: AbilityTag.AOE,
       energy: 30,
+      image: 'SkillIcon_1602_BP.webp',
     },
     ult: {
       trace: 'Ultimate',

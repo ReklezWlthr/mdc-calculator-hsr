@@ -134,6 +134,8 @@ export const CharDetail = observer(() => {
     'Memosprite Talent [2]': 'ServantPassive',
     'Memosprite Talent [3]': 'ServantPassive',
     'Exclusive Talent': 'Passive',
+    'Finality Skill [1]': 'Finality',
+    'Finality Skill [2]': 'Finality',
   }
 
   const consImage = {

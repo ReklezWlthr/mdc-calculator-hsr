@@ -207,7 +207,7 @@ export const AbilityBlock = observer(({ char, onChange, upgrade, talents, disabl
             <TalentIcon
               talent={talents?.summon_skill}
               element={charData?.element}
-              icon={`SkillIcon_1${charData?.id}_Finality.png`}
+              icon={`SkillIcon_${charData?.id}_Finality.png`}
               size="w-9 h-9"
               upgraded={upgrade?.finality}
               level={char?.talents?.finality}
