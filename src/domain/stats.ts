@@ -282,6 +282,9 @@ export interface EffectMeta {
   cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's
 }
 
+// Thresholds that only add to what others read run ahead of the conversions and checks that may count them
+export const THRESHOLD_WEIGHT = -4
+
 export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)
 
 /**

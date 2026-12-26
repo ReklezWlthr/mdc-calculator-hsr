@@ -12,7 +12,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
-import { effect } from '@src/domain/stats'
+import { effect, EffectMeta, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '../baseConstant'
 
 type Form = Record<string, any>
@@ -48,9 +48,12 @@ interface Targeting {
    * When the buff is applied. Leave out to apply it while the team is being set up.
    * post: in the owner's postCompute, before any callback
    * late: in the target's callbacks
+   * convert: in the owner's callbacks, as a listed entry that reads calculated stats. Needs `id` and `kind`.
    * final: after every character's and every global callback, so it sees all of their buffs
    */
-  at?: 'post' | 'late' | 'final'
+  at?: 'post' | 'late' | 'final' | 'convert'
+  id?: string // for at: 'convert', the last part of the entry's ID
+  kind?: EffectMeta['kind'] // for at: 'convert'
 }
 
 /** A number, or the full breakdown entry shown in the stat tooltip. */
@@ -199,7 +202,7 @@ const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle
 
 const applyBuffs = (buffs: Buff[], { target, form, source, team, index, battle, debuffs }: Apply) =>
   _.forEach(buffs, (buff) => {
-    if (buff.at === 'post' || buff.at === 'final') return // see deliver
+    if (buff.at === 'post' || buff.at === 'final' || buff.at === 'convert') return // see deliver
     if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
     if (!buff.at && !buff.when(form, target, battle)) return
 
@@ -322,6 +325,14 @@ export const defineKit =
       throw new Error(`${name}: only an \`at: 'post'\` buff can be refreshed`)
     if (_.some(spec.buffs, (b) => 'aura' in b && b.aura && b.at !== 'post'))
       throw new Error(`${name}: an aura must be \`at: 'post'\``)
+    // only entries that stay on their owner can be listed this way for now
+    if (
+      _.some(
+        spec.buffs,
+        (b) => b.at === 'convert' && (!b.id || !b.kind || !('stat' in b) || (b.to || 'self') !== 'self'),
+      )
+    )
+      throw new Error(`${name}: an \`at: 'convert'\` buff must be a 'self' stat buff with an \`id\` and a \`kind\``)
     // one row per kit for each stage, named after its first buff
     const listed = (buff: Buff, weight: number) => {
       const stat = (buff as StatBuff).name
@@ -406,6 +417,16 @@ export const defineKit =
                 return team
               }),
             )
+          _.forEach(_.filter(spec.buffs, { at: 'convert' }) as StatBuff[], (buff) => {
+            const meta = { id: `${id}:kit:${buff.id}`, label: `${name}: ${buff.name}`, kind: buff.kind }
+            base.CALLBACK.push(
+              effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x, active, weak, team) => {
+                const battle = { ...now, debuffs: active, weakness: weak }
+                deliver([buff], { ...delivery, all: team as any, battle })
+                return x
+              }),
+            )
+          })
           const final = _.filter(spec.buffs, { at: 'final' })
           if (final.length)
             callbacks.push(

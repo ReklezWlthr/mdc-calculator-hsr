@@ -167,7 +167,9 @@ export default defineKit(
           name: `Ascension 6 Passive`,
           value: (_f, x) => _.min([0.5, x.getValue(Stats.EHR)]),
           when: () => a.a6,
-          at: 'post',
+          at: 'convert',
+          id: 'a6',
+          kind: 'threshold',
         },
         {
           stat: Stats.ALL_DMG,

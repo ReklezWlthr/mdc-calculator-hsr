@@ -12,6 +12,7 @@ import {
   TalentType,
 } from '@src/domain/constant'
 
+import { effect, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
@@ -513,41 +514,50 @@ const Hyacine = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       weakness: Element[],
       broken: boolean,
     ) => {
-      const spd = base.getSpd()
+      // the memosprite's pass would grant it a second time
+      if (a.a6 && !base.SUMMON_ID) {
+        const meta = { id: '1409:kit:a6', label: 'Hyacine: Ascension 6 Passive', kind: 'threshold' as const }
+        base.CALLBACK.push(
+          effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
+            const spd = x.getSpd()
 
-      if (a.a6 && spd >= 200) {
-        base[Stats.P_HP].push({
-          name: `Ascension 6 Passive`,
-          source: 'Self',
-          value: 0.2,
-        })
-        base.SUMMON_STATS[Stats.P_HP].push({
-          name: `Ascension 6 Passive`,
-          source: 'Hyacine',
-          value: 0.2,
-        })
-        base[Stats.HEAL].push({
-          name: `Ascension 6 Passive`,
-          source: 'Self',
-          value: _.floor(_.min([spd - 200, 200])) / 100,
-        })
-        base.SUMMON_STATS[Stats.HEAL].push({
-          name: `Ascension 6 Passive`,
-          source: 'Hyacine',
-          value: _.floor(_.min([spd - 200, 200])) / 100,
-        })
-        if (c >= 4) {
-          base[Stats.CRIT_DMG].push({
-            name: `Eidolon 4`,
-            source: 'Self',
-            value: _.floor(_.min([spd - 200, 200])) / 50,
-          })
-          base.SUMMON_STATS[Stats.CRIT_DMG].push({
-            name: `Eidolon 4`,
-            source: 'Hyacine',
-            value: _.floor(_.min([spd - 200, 200])) / 50,
-          })
-        }
+            if (spd >= 200) {
+              x[Stats.P_HP].push({
+                name: `Ascension 6 Passive`,
+                source: 'Self',
+                value: 0.2,
+              })
+              x.SUMMON_STATS[Stats.P_HP].push({
+                name: `Ascension 6 Passive`,
+                source: 'Hyacine',
+                value: 0.2,
+              })
+              x[Stats.HEAL].push({
+                name: `Ascension 6 Passive`,
+                source: 'Self',
+                value: _.floor(_.min([spd - 200, 200])) / 100,
+              })
+              x.SUMMON_STATS[Stats.HEAL].push({
+                name: `Ascension 6 Passive`,
+                source: 'Hyacine',
+                value: _.floor(_.min([spd - 200, 200])) / 100,
+              })
+              if (c >= 4) {
+                x[Stats.CRIT_DMG].push({
+                  name: `Eidolon 4`,
+                  source: 'Self',
+                  value: _.floor(_.min([spd - 200, 200])) / 50,
+                })
+                x.SUMMON_STATS[Stats.CRIT_DMG].push({
+                  name: `Eidolon 4`,
+                  source: 'Hyacine',
+                  value: _.floor(_.min([spd - 200, 200])) / 50,
+                })
+              }
+            }
+            return x
+          }),
+        )
       }
 
       return base

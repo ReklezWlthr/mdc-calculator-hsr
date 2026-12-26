@@ -1,4 +1,4 @@
-import { output } from '@src/domain/stats'
+import { effect, output, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
@@ -186,13 +186,20 @@ export default defineKit(
       },
     ],
     post: (base, form, _2, team) => {
-      const spd = base.getSpd()
-      if (spd >= 140 && a.a2) {
-        base[Stats.CRIT_RATE].push({
-          name: 'Ascension 2 Passive',
-          source: 'Cipher',
-          value: spd >= 170 ? 0.5 : 0.25,
-        })
+      if (a.a2) {
+        const meta = { id: '1406:kit:a2', label: 'Cipher: Ascension 2 Passive', kind: 'threshold' as const }
+        base.CALLBACK.push(
+          effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
+            const spd = x.getSpd()
+            if (spd >= 140)
+              x[Stats.CRIT_RATE].push({
+                name: 'Ascension 2 Passive',
+                source: 'Cipher',
+                value: spd >= 170 ? 0.5 : 0.25,
+              })
+            return x
+          }),
+        )
       }
       if (form.recorded_dmg && c >= 4) {
         _.forEach(team, (f, i) => {

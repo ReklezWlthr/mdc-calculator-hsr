@@ -18,7 +18,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { checkBuffExist } from '../../../../../core/utils/finder'
-import { CallbackType, effect, deferRows } from '@src/domain/stats'
+import { CallbackType, effect, deferRows, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { ElementColor } from '@src/domain/constant'
 
 const Cyrene = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -1131,37 +1131,46 @@ t.TALENT_SCALING.push(
           return all
         }))
       }
-      const spd = x.getSpd()
+      // the memosprite's pass would grant it a second time
+      if (a.a6 && !x.SUMMON_ID) {
+        const meta = { id: '1415:kit:a6', label: 'Cyrene: Ascension 6 Passive', kind: 'threshold' as const }
+        x.CALLBACK.push(
+          effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x, _d, _w, all) => {
+            const spd = x.getSpd()
 
-      if (a.a6 && spd >= 180) {
-        _.forEach(all, (t, ii) => {
-          t[Stats.ALL_DMG].push({
-            name: `Ascension 6 Passive`,
-            source: index === ii ? 'Self' : 'Cyrene',
-            value: 0.2,
-          })
-          if (t.SUMMON_STATS) {
-            t.SUMMON_STATS[Stats.ALL_DMG].push({
+          if (spd >= 180) {
+            _.forEach(all, (t, ii) => {
+              t[Stats.ALL_DMG].push({
+                name: `Ascension 6 Passive`,
+                source: index === ii ? 'Self' : 'Cyrene',
+                value: 0.2,
+              })
+              if (t.SUMMON_STATS) {
+                t.SUMMON_STATS[Stats.ALL_DMG].push({
+                  name: `Ascension 6 Passive`,
+                  source: 'Cyrene',
+                  value: 0.2,
+                })
+              }
+            })
+            x.ICE_RES_PEN.push({
+              name: `Ascension 6 Passive`,
+              source: 'Self',
+              value: _.min([spd - 180, 60]) / 50,
+              multiplier: 0.02,
+              base: _.min([spd - 180, 60]),
+            })
+            x.SUMMON_STATS.ICE_RES_PEN.push({
               name: `Ascension 6 Passive`,
               source: 'Cyrene',
-              value: 0.2,
+              value: _.min([spd - 180, 60]) / 50,
+              multiplier: 0.02,
+              base: _.min([spd - 180, 60]),
             })
           }
-        })
-        x.ICE_RES_PEN.push({
-          name: `Ascension 6 Passive`,
-          source: 'Self',
-          value: _.min([spd - 180, 60]) / 50,
-          multiplier: 0.02,
-          base: _.min([spd - 180, 60]),
-        })
-        x.SUMMON_STATS.ICE_RES_PEN.push({
-          name: `Ascension 6 Passive`,
-          source: 'Cyrene',
-          value: _.min([spd - 180, 60]) / 50,
-          multiplier: 0.02,
-          base: _.min([spd - 180, 60]),
-        })
+            return x
+          }),
+        )
       }
 
       return x

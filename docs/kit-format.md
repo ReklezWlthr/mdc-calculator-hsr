@@ -89,6 +89,7 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 |---|---|---|
 | omitted | While the team is set up | Flat buffs and debuffs |
 | `post` | Owner's `postCompute`, before any callback | Effects that depend on the owner's set-up stats |
+| `convert` | The owner's callbacks, as a listed entry. Needs `id` and `kind`; `to` must be `self` for now | Thresholds that read a calculated stat (Gepard A6) |
 | `late` | The target's callbacks | Conditions such as "enemy is debuffed" |
 | `final` | After all other stat callbacks | Conversions of a stat that others raise late |
 
@@ -162,7 +163,7 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'thre
 - **A fixed grant never sits inside a weighted effect.** Stat checks run before it and miss it. Push it from a callback without an ID.
 - **A callback that changes stats and builds rows** wraps the row part in `deferRows(() => ...)`. Rows that copy other rows need every row to exist.
 - **Team order decides what a snapshot sees.** It counts the flat buffs cast before it. Auras are recalculated after every team-wide cast, so they count them all. An aura callback may only push to stat arrays, because recalculation takes those entries back.
-- **`weight` is for real dependencies only.** Current negative weights: Fu Xuan's Max HP (-3), Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
+- **`weight` is for real dependencies only.** Current negative weights: thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -4), Fu Xuan's Max HP (-3), Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after auras are final.
 - **`cross: true`** marks a slot callback that reads teammates, so it runs with the team-wide ones.
 
 ## Damage rows

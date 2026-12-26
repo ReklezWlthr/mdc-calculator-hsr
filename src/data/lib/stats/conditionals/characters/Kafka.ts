@@ -1,4 +1,5 @@
-import { output } from '@src/domain/stats'
+import { StatsObject } from '../../baseConstant'
+import { effect, output, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { findCharacter } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -21,6 +22,17 @@ export default defineKit(
   kafkaText,
   ({ c, a, talents, team, index }) => {
     const names = _.map(team, (item) => findCharacter(item?.cId)?.name)
+    // the threshold is checked on whoever receives the ATK
+    const a2 = (target: StatsObject, source: string) => {
+      const meta = { id: '1005:kit:a2', label: 'Kafka: Ascension 2 Passive', kind: 'threshold' as const }
+      target.CALLBACK.push(
+        effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
+          if (x.getValue(Stats.EHR) > 0.75) x[Stats.P_ATK].push({ name: `Ascension 2 Passive`, source, value: 1 })
+          return x
+        }),
+      )
+    }
+
     return {
       content: [
         {
@@ -113,22 +125,10 @@ export default defineKit(
         { when: (f) => f.kafka_ult, debuff: DebuffTypes.SHOCKED },
       ],
       self: (base, form, { debuffs }) => {
-        if (a.a2 && base.getValue(Stats.EHR) > 0.75) {
-          base[Stats.P_ATK].push({
-            name: `Ascension 2 Passive`,
-            source: 'Self',
-            value: 1,
-          })
-        }
+        if (a.a2) a2(base, 'Self')
       },
       shared: (base) => {
-        if (a.a2 && base.getValue(Stats.EHR) > 0.75) {
-          base[Stats.P_ATK].push({
-            name: `Ascension 2 Passive`,
-            source: 'Kafka',
-            value: 1,
-          })
-        }
+        if (a.a2) a2(base, 'Kafka')
       },
       post: (base) => {
         base.CALLBACK.push(

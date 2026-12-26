@@ -1,4 +1,4 @@
-import { ordered, effect, output } from '@src/domain/stats'
+import { ordered, effect, output, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { IArtifact, Stats, PathType, Element, TalentProperty } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject } from '../lib/stats/baseConstant'
@@ -879,16 +879,21 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_ATK, value: 0.12 }],
     bonusAdd: [],
     half: (base) => {
-      if (base.getSpd() >= 120)
-        base[Stats.P_ATK] = _.map(base[Stats.P_ATK], (item) =>
-          item.source === 'Space Sealing Station'
-            ? {
-                ...item,
-                value: item.value + 0.12,
-              }
-            : item,
-        )
-
+      const meta = { id: `${base.ID}:relic:301`, label: 'Space Sealing Station', kind: 'threshold' as const }
+      base.CALLBACK.push(
+        effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject) => {
+          if (x.getSpd() >= 120)
+            x[Stats.P_ATK] = _.map(x[Stats.P_ATK], (item) =>
+              item.source === 'Space Sealing Station'
+                ? {
+                    ...item,
+                    value: item.value + 0.12,
+                  }
+                : item,
+            )
+          return x
+        }),
+      )
       return base
     },
     desc: [
@@ -902,16 +907,21 @@ export const PlanarSets: IArtifact[] = [
     icon: '71013',
     bonus: [{ stat: Stats.P_HP, value: 0.12 }],
     bonusAdd: [],
-    half: (base, all) => {
-      if (base.getSpd() >= 120)
-        _.forEach(all, (item) => {
-          item[Stats.P_ATK].push({
-            name: 'Fleet of the Ageless',
-            source: base.NAME === item.NAME ? 'Self' : base.NAME,
-            value: 0.08,
-          })
-        })
-
+    half: (base) => {
+      const meta = { id: `${base.ID}:relic:302`, label: 'Fleet of the Ageless', kind: 'threshold' as const }
+      base.CALLBACK.push(
+        effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject, _d, _w, team) => {
+          if (x.getSpd() >= 120)
+            _.forEach(team, (item) => {
+              item[Stats.P_ATK].push({
+                name: 'Fleet of the Ageless',
+                source: x.NAME === item.NAME ? 'Self' : x.NAME,
+                value: 0.08,
+              })
+            })
+          return x
+        }),
+      )
       return base
     },
     desc: [
@@ -926,11 +936,17 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.EHR, value: 0.1 }],
     bonusAdd: [],
     half: (base) => {
-      base[Stats.P_ATK].push({
-        name: '2-Piece',
-        source: 'Pan-Cosmic Commercial Enterprise',
-        value: _.min([0.25 * base.getValue(Stats.EHR), 0.25]),
-      })
+      const meta = { id: `${base.ID}:relic:303`, label: 'Pan-Cosmic Commercial Enterprise', kind: 'threshold' as const }
+      base.CALLBACK.push(
+        effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject) => {
+          x[Stats.P_ATK].push({
+            name: '2-Piece',
+            source: 'Pan-Cosmic Commercial Enterprise',
+            value: _.min([0.25 * x.getValue(Stats.EHR), 0.25]),
+          })
+          return x
+        }),
+      )
       return base
     },
     desc: [
@@ -1011,15 +1027,21 @@ export const PlanarSets: IArtifact[] = [
     bonus: [{ stat: Stats.BE, value: 0.16 }],
     bonusAdd: [],
     half: (base) => {
-      if (base.getSpd() >= 145)
-        base[Stats.BE] = _.map(base[Stats.BE], (item) =>
-          item.source === 'Talia: Kingdom of Banditry'
-            ? {
-                ...item,
-                value: item.value + 0.2,
-              }
-            : item,
-        )
+      const meta = { id: `${base.ID}:relic:307`, label: 'Talia: Kingdom of Banditry', kind: 'threshold' as const }
+      base.CALLBACK.push(
+        effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject) => {
+          if (x.getSpd() >= 145)
+            x[Stats.BE] = _.map(x[Stats.BE], (item) =>
+              item.source === 'Talia: Kingdom of Banditry'
+                ? {
+                    ...item,
+                    value: item.value + 0.2,
+                  }
+                : item,
+            )
+          return x
+        }),
+      )
       return base
     },
     desc: [
