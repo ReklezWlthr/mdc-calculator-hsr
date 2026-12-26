@@ -1,4 +1,4 @@
-import { addDebuff, findCharacter } from '@src/core/utils/finder'
+import { findCharacter } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
@@ -171,42 +171,29 @@ export default defineKit(
           when: () => c >= 6,
         },
         {
+          stat: Stats.CRIT_RATE,
+          name: `Eidolon 1`,
+          value: 0.18,
+          // late, so debuffs from every slot are counted
+          when: (_f, _x, { debuffs }) => c >= 1 && _.sumBy(debuffs, (item) => item.count) >= 1,
+          at: 'late',
+        },
+        {
           stat: StatsObjectKeys.ADD_DEBUFF,
           name: 'Crimson Knot',
           when: (f) => f.crimson_knot,
-          to: 'others',
+          debuff: DebuffTypes.OTHER,
+          to: 'team',
         },
         {
           stat: StatsObjectKeys.ULT_VUL,
           name: `Eidolon 4`,
           value: 0.08,
           when: (f) => f.arch_c4,
-          to: 'others',
+          debuff: DebuffTypes.OTHER,
+          to: 'team',
         },
       ],
-      self: (base, form, { debuffs }) => {
-        if (form.crimson_knot) {
-          base.ADD_DEBUFF.push({
-            name: 'Crimson Knot',
-            source: 'Self',
-          })
-          addDebuff(debuffs, DebuffTypes.OTHER)
-        }
-        if (c >= 1 && _.sumBy(debuffs, (item) => item.count) >= 1)
-          base[Stats.CRIT_RATE].push({
-            name: `Eidolon 1`,
-            source: 'Self',
-            value: 0.18,
-          })
-        if (form.arch_c4) {
-          base.ULT_VUL.push({
-            name: `Eidolon 4`,
-            source: 'Self',
-            value: 0.08,
-          })
-          addDebuff(debuffs, DebuffTypes.OTHER)
-        }
-      },
     }
   },
 )

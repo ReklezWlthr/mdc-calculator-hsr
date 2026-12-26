@@ -367,13 +367,6 @@ const FMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
             })
           }
         }
-        if (c >= 6 && _.size(weakness) >= 3) {
-          base.TALENT_CD.push({
-            name: 'Eidolon 6',
-            source: 'Self',
-            value: 1,
-          })
-        }
       }
 
       base.BASE_CONTRA_TIME.push({
@@ -430,18 +423,6 @@ const FMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       }
 
       if (globalMod.finality) {
-        base.CONTRA_TIME_VUL.push({
-          name: 'Finality Skill',
-          source: 'Self',
-          value:
-            _.size(weakness) >= 7
-              ? calcScaling(0.125, 0.0125, finality, 'curved')
-              : _.size(weakness) >= 5
-                ? calcScaling(0.075, 0.0075, finality, 'curved')
-                : _.size(weakness) >= 3
-                  ? calcScaling(0.05, 0.005, finality, 'curved')
-                  : 0,
-        })
         addDebuff(debuffs, DebuffTypes.OTHER)
 
         if (c >= 2) {
@@ -484,18 +465,6 @@ const FMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
         })
       }
       if (globalMod.finality) {
-        base.CONTRA_TIME_VUL.push({
-          name: 'Finality Skill',
-          source: 'Trailblazer',
-          value:
-            _.size(weakness) >= 7
-              ? calcScaling(0.125, 0.0125, finality, 'curved')
-              : _.size(weakness) >= 5
-                ? calcScaling(0.075, 0.0075, finality, 'curved')
-                : _.size(weakness) >= 3
-                  ? calcScaling(0.05, 0.005, finality, 'curved')
-                  : 0,
-        })
         addDebuff(debuffs, DebuffTypes.OTHER)
       }
 
@@ -549,7 +518,36 @@ const FMC = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalent
       weakness: Element[],
       broken: boolean,
       globalCallback: CallbackType[],
+      globalMod: GlobalModifiers,
     ) => {
+      // weakness counts are read here, after every slot has implanted its own
+      if (globalMod.finality) {
+        if (c >= 6 && _.size(weakness) >= 3) {
+          base.TALENT_CD.push({
+            name: 'Eidolon 6',
+            source: 'Self',
+            value: 1,
+          })
+        }
+        const vul =
+          _.size(weakness) >= 7
+            ? calcScaling(0.125, 0.0125, finality, 'curved')
+            : _.size(weakness) >= 5
+              ? calcScaling(0.075, 0.0075, finality, 'curved')
+              : _.size(weakness) >= 3
+                ? calcScaling(0.05, 0.005, finality, 'curved')
+                : 0
+        _.forEach(team, (unit, i) => {
+          _.forEach([unit, unit?.SUMMON_STATS as StatsObject], (target) => {
+            target?.CONTRA_TIME_VUL.push({
+              name: 'Finality Skill',
+              source: i === index ? 'Self' : 'Trailblazer',
+              value: vul,
+            })
+          })
+        })
+      }
+
       return base
     },
   }

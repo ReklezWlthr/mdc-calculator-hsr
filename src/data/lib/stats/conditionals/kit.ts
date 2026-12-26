@@ -63,6 +63,9 @@ export interface StatBuff extends Targeting {
   // stat should write to its X_ stat, or it feeds back into what later characters read.
   value?: number | ((form: Form, target: StatsObject, battle: Battle, owner?: StatsObject) => Amount) // markers have none
   debuff?: DebuffTypes // counted once, by the owner; cannot be combined with `at`
+  // With `at: 'post'` on an owner stat that later callbacks still change: applied at post so relic checks
+  // see it, then recalculated once those changes are in.
+  refresh?: boolean
 }
 
 /** Sets a field instead of adding a stat entry. */
@@ -157,18 +160,31 @@ interface Apply {
   debuffs?: any[] // where to count debuffs, on the owner's pass
 }
 
+// `key` marks entries that are recalculated later
+const statEntry = (
+  buff: StatBuff,
+  x: StatsObject,
+  form: Form,
+  source: string,
+  battle: Battle,
+  owner?: StatsObject,
+  key?: string,
+) => {
+  const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
+  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }), ...(key ? { key } : {}) }
+}
+
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
   if ('flag' in buff)
     (x as any)[buff.flag] = typeof buff.set === 'function' ? buff.set(form, x, battle) : (buff.set ?? true)
   else if ('add' in buff) (x as any)[buff.add] += buff.amount
-  else if ('implant' in buff)
-    battle.weakness.push(
-      ..._.castArray(typeof buff.implant === 'function' ? buff.implant(form, x, battle) : buff.implant),
-    )
-  else if ('stat' in buff) {
-    const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
-    x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'object' ? value : { value }) })
-  }
+  else if ('implant' in buff) {
+    const implant = typeof buff.implant === 'function' ? buff.implant(form, x, battle) : buff.implant
+    // an element the enemy is already weak to must not count twice
+    _.forEach(_.castArray(implant), (element) => {
+      if (element && element !== Element.NONE && !_.includes(battle.weakness, element)) battle.weakness.push(element)
+    })
+  } else if ('stat' in buff) x[buff.stat as string].push(statEntry(buff, x, form, source, battle, owner))
   return x
 }
 
@@ -196,26 +212,66 @@ interface Delivery {
   battle: Battle
 }
 
-/** Buffs applied from postCompute reach every recipient at once, summons included. */
-const deliver = (buffs: Buff[], { all, form, allForm, name, index, battle }: Delivery) =>
-  _.forEach(all, (unit, i) => {
+const refreshKey = (name: string, buff: Buff) => `${name}:${(buff as StatBuff).stat}:${(buff as StatBuff).name}`
+
+/** Every unit a buff applies to, summons included, with the form whose switches control it. */
+const recipients = (buff: Buff, { all, form, allForm, name, index, battle }: Delivery) =>
+  _.flatMap(all, (unit, i) => {
     const isOwner = i === index
-    _.forEach([unit, unit?.SUMMON_STATS as StatsObject], (target, isSummon) => {
-      if (!target) return
-      _.forEach(buffs, (buff) => {
-        const to = buff.to || 'self'
-        if (to === 'self' && (!isOwner || isSummon)) return
-        if (to === 'others' && isOwner) return
-        if (to === 'slot' && +form[buff.slot] - 1 !== i) return
+    const to = buff.to || 'self'
+    if ((to === 'others' && isOwner) || (to === 'self' && !isOwner)) return []
+    if (to === 'slot' && +form[buff.slot] - 1 !== i) return []
+    return _.compact(
+      _.map([unit, unit?.SUMMON_STATS as StatsObject], (target, isSummon) => {
+        if (!target || (to === 'self' && isSummon)) return null
         const switches = to === 'ally' && !isOwner ? (isSummon ? allForm[i]?.memo : allForm[i]) : form
-        if (switches && buff.when(switches, target, battle))
-          pushBuff(buff, target, switches, isOwner ? 'Self' : name, battle, all[index])
-      })
-    })
+        if (!switches || !buff.when(switches, target, battle)) return null
+        return { target, form: switches, source: isOwner ? 'Self' : name }
+      }),
+    )
   })
+
+/**
+ * Buffs applied from postCompute reach every recipient at once. All amounts of a buff are worked out before
+ * any is applied, so an owner who receives their own buff does not raise it for the slots after them.
+ */
+const deliver = (buffs: Buff[], delivery: Delivery) =>
+  _.forEach(buffs, (buff) => {
+    const { all, index, battle, name } = delivery
+    const units = recipients(buff, delivery)
+    if (!('stat' in buff)) return _.forEach(units, (u) => pushBuff(buff, u.target, u.form, u.source, battle))
+    const key = buff.refresh ? refreshKey(name, buff) : undefined
+    const entries = _.map(units, (u) => statEntry(buff, u.target, u.form, u.source, battle, all[index], key))
+    _.forEach(units, (u, i) => u.target[buff.stat as string].push(entries[i]))
+  })
+
+/** Recalculates `refresh` entries where they stand, so an entry something removed stays removed. */
+const refresh = (buffs: StatBuff[], delivery: Delivery) => {
+  const { all, index, battle, name } = delivery
+  const units = _.compact(_.flatMap(all, (unit) => [unit, unit?.SUMMON_STATS as StatsObject]))
+  const found = _.map(buffs, (buff) =>
+    _.flatMap(units, (target) =>
+      _.map(_.filter(target[buff.stat as string], { key: refreshKey(name, buff) }), (entry: any) => ({
+        target,
+        entry,
+      })),
+    ),
+  )
+  // cleared first, so no amount is built on an earlier one
+  _.forEach(found, (list) => _.forEach(list, ({ entry }) => (entry.value = 0)))
+  _.forEach(buffs, (buff, i) => {
+    const next = _.map(found[i], ({ target, entry }) =>
+      statEntry(buff, target, delivery.form, entry.source, battle, all[index], entry.key),
+    )
+    _.forEach(found[i], ({ entry }, j) => Object.assign(entry, next[j]))
+  })
+}
 
 // Above every other stat callback. Only Pearl's heal (99999) runs later.
 export const FINAL_WEIGHT = 10000
+// A global callback, so it runs after every per-character one. Also after the global SPD writers (Yao Guang 1,
+// Cerydra 3) and before the global conversions at 99 and up.
+const REFRESH_WEIGHT = 4
 
 interface KitSpec {
   content: IContent[]
@@ -252,6 +308,8 @@ export const defineKit =
     if (_.some(spec.buffs, (b) => _.includes(['others', 'slot'], b.to) && 'debuff' in b && b.debuff))
       throw new Error(`${name}: a debuff must be 'self', 'team' or 'ally' to be counted`)
     if (_.some(spec.buffs, (b) => b.at && 'implant' in b)) throw new Error(`${name}: an implant cannot have \`at\``)
+    if (_.some(spec.buffs, (b) => 'refresh' in b && b.refresh && b.at !== 'post'))
+      throw new Error(`${name}: only an \`at: 'post'\` buff can be refreshed`)
     const pick = (ids: (string | IContent)[] = []) =>
       ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
 
@@ -309,7 +367,16 @@ export const defineKit =
         if (!base.SUMMON_ID) {
           const delivery = { form, allForm, name, index }
           const now = { debuffs, weakness, broken, globalMod }
-          deliver(_.filter(spec.buffs, { at: 'post' }), { ...delivery, all, battle: now })
+          const post = _.filter(spec.buffs, { at: 'post' })
+          deliver(post, { ...delivery, all, battle: now })
+          const late = _.filter(post, { refresh: true }) as StatBuff[]
+          if (late.length)
+            callbacks.push(
+              ordered(REFRESH_WEIGHT, (_x, active, weak, team) => {
+                refresh(late, { ...delivery, all: team as any, battle: { ...now, debuffs: active, weakness: weak } })
+                return team
+              }),
+            )
           const final = _.filter(spec.buffs, { at: 'final' })
           if (final.length)
             callbacks.push(

@@ -1,6 +1,6 @@
 import { addDebuff, findCharacter } from '@src/core/utils/finder'
 import _ from 'lodash'
-import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, PathType, Stats, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, percent, hitsFor } from '../kit'
@@ -20,6 +20,7 @@ export default defineKit(
   anaxaText,
   ({ c, a, talents, team }) => {
     let globalImplant = []
+    let disclosed = false // Qualitative Disclosure was counted during set-up
     const eruditionCount = _.filter(team, (m) => findCharacter(m.cId)?.path === PathType.ERUDITION).length
     return {
       content: [
@@ -139,11 +140,27 @@ export default defineKit(
           when: () => (a.a4 && eruditionCount >= 2) || c >= 6,
           to: 'others',
         },
+        // the weakness count is read at post, after every slot has implanted its own
         {
           stat: StatsObjectKeys.ADD_DEBUFF,
           name: 'Qualitative Disclosure',
           when: (_f, _x, { weakness }) => _.size(weakness) >= 5,
-          to: 'others',
+          to: 'team',
+          at: 'post',
+        },
+        {
+          stat: Stats.ALL_DMG,
+          name: `Qualitative Disclosure`,
+          value: percent(talents.talent),
+          when: (_f, _x, { weakness }) => _.size(weakness) >= 5,
+          at: 'post',
+        },
+        {
+          stat: StatsObjectKeys.DEF_PEN,
+          name: `Ascension 6 Passive`,
+          value: (_f, _x, { weakness }) => 0.04 * _.size(weakness),
+          when: () => a.a6,
+          at: 'post',
         },
       ],
       self: (base, form, { debuffs, weakness, globalMod }) => {
@@ -172,25 +189,8 @@ export default defineKit(
           })
         }
         addDebuff(debuffs, DebuffTypes.OTHER)
-        if (_.size(weakness) >= 5) {
-          base[Stats.ALL_DMG].push({
-            name: `Qualitative Disclosure`,
-            source: 'Self',
-            value: percent(talents.talent),
-          })
-          base.ADD_DEBUFF.push({
-            name: 'Qualitative Disclosure',
-            source: 'Self',
-          })
-          addDebuff(debuffs, DebuffTypes.OTHER)
-        }
-        if (a.a6) {
-          base.DEF_PEN.push({
-            name: `Ascension 6 Passive`,
-            source: 'Self',
-            value: 0.04 * _.size(weakness),
-          })
-        }
+        disclosed = _.size(weakness) >= 5
+        if (disclosed) addDebuff(debuffs, DebuffTypes.OTHER)
       },
       shared: (base, form, _2, { weakness }) => {
         if (_.size(form.anaxa_implant)) {
@@ -201,6 +201,10 @@ export default defineKit(
             }),
           )
         }
+      },
+      // counted here if a later slot's implant was what reached 5 weaknesses
+      post: (base, _form, { debuffs, weakness }) => {
+        if (!base.SUMMON_ID && !disclosed && _.size(weakness) >= 5) addDebuff(debuffs, DebuffTypes.OTHER)
       },
     }
   },

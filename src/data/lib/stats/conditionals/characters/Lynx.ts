@@ -1,6 +1,6 @@
 import { StatsObjectKeys } from '../../baseConstant'
 import _ from 'lodash'
-import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, PathType, Stats, TalentType } from '@src/domain/constant'
 import { defineKit, flat, percent, hitsFor, heal } from '../kit'
 import { lynxText } from './text/Lynx'
 
@@ -85,6 +85,7 @@ export default defineKit(
         when: (f) => f.survival_response,
         to: 'ally',
         at: 'post',
+        refresh: true,
       },
       {
         stat: Stats.HP,
@@ -93,6 +94,8 @@ export default defineKit(
         when: (f) => f.survival_response,
         to: 'ally',
         at: 'post',
+        // recalculated with the X_HP above, so it stays out of that amount
+        refresh: true,
       },
       {
         stat: StatsObjectKeys.X_ATK,
@@ -101,6 +104,7 @@ export default defineKit(
         when: (f) => f.survival_response && c >= 4,
         to: 'ally',
         at: 'post',
+        refresh: true,
       },
       {
         stat: Stats.E_RES,

@@ -99,6 +99,7 @@ export default defineKit(
         when: (f) => f.hanya_ult,
         to: 'ally',
         at: 'post',
+        refresh: true,
       },
     ],
   }),
