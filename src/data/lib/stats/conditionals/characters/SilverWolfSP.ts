@@ -16,7 +16,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const SilverWolfSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -507,7 +507,7 @@ const SilverWolfSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
       globalCallback: CallbackType[],
       globalMod: GlobalModifiers,
     ) => {
-      globalCallback.push(function P999(_x, _d, _w, all) {
+      globalCallback.push(ordered(999, function (_x, _d, _w, all) {
         const spd = all[index].getSpd()
         if (spd >= 160 && a.a2) {
           all[index][Stats.ELATION].push({
@@ -521,8 +521,8 @@ const SilverWolfSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
         }
 
         return all
-      })
-      base.CALLBACK.push(function P99(x) {
+      }))
+      base.CALLBACK.push(ordered(99, function (x) {
         if (form.invincible_player) {
           const cr = _.min([x.getValue(Stats.CRIT_RATE), 1])
           const stacksForCr = _.ceil((1 - cr) / calcScaling(0.002, 0.0002, talent, 'curved'))
@@ -545,7 +545,7 @@ const SilverWolfSP = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t
         }
 
         return x
-      })
+      }))
       return base
     },
   }

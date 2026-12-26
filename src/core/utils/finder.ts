@@ -59,13 +59,6 @@ export const findValidName = (names: string[], name: string, count: number = 0) 
   }
 }
 
-export const compareWeight = (a: string, b: string) => {
-  const aWeight = a ? Number(a.replaceAll('P', '').replaceAll('N', '-')) : 0
-  const bWeight = b ? Number(b.replaceAll('P', '').replaceAll('N', '-')) : 0
-
-  return aWeight - bWeight
-}
-
 export const checkInclusiveKey = (form: Record<string, any>, id: string) =>
   _.some(form, (value, key) => !!value && _.startsWith(key, id))
 

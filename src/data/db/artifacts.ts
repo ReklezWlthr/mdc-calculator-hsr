@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { IArtifact, Stats, PathType, Element, TalentProperty } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject } from '../lib/stats/baseConstant'
@@ -310,7 +311,7 @@ export const RelicSets: IArtifact[] = [
       return base
     },
     add: (base) => {
-      base.CALLBACK.push(function P99(x) {
+      base.CALLBACK.push(ordered(99, function (x) {
         _.forEach(
           [
             x.BASIC_SCALING,
@@ -332,7 +333,7 @@ export const RelicSets: IArtifact[] = [
           },
         )
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -571,7 +572,7 @@ export const RelicSets: IArtifact[] = [
     bonus: [{ stat: Stats.QUANTUM_DMG, value: 0.1 }],
     bonusAdd: [{ stat: Stats.P_SPD, value: -0.08 }],
     add: (base) => {
-      base.CALLBACK.push(function P999(x) {
+      base.CALLBACK.push(ordered(999, function (x) {
         if (x.getOFCSpd() < 110) {
           base[Stats.CRIT_RATE].push({
             name: '4-Piece',
@@ -587,7 +588,7 @@ export const RelicSets: IArtifact[] = [
           }
         }
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -704,7 +705,7 @@ export const RelicSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_SPD, value: 0.06 }],
     bonusAdd: [],
     add: (base) => {
-      base.CALLBACK.push(function P999(x) {
+      base.CALLBACK.push(ordered(999, function (x) {
         if (x.getOFCSpd() >= 120) {
           base[Stats.CRIT_RATE].push({
             name: '4-Piece',
@@ -713,7 +714,7 @@ export const RelicSets: IArtifact[] = [
           })
         }
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -751,7 +752,7 @@ export const RelicSets: IArtifact[] = [
     bonus: [{ stat: Stats.P_HP, value: 0.12 }],
     bonusAdd: [],
     add: (base) => {
-      base.CALLBACK.push(function P999(x, d) {
+      base.CALLBACK.push(ordered(999, function (x, d) {
         if (_.find(d, (item) => item.type === DebuffTypes.DEF_RED)?.count >= 1) {
           base.X_CRIT_DMG.push({
             name: '4-Piece',
@@ -760,7 +761,7 @@ export const RelicSets: IArtifact[] = [
           })
         }
         return x
-      })
+      }))
       return base
     },
     desc: [
@@ -1241,7 +1242,7 @@ export const PlanarSets: IArtifact[] = [
       `Increases the wearer's Max HP by <span class="text-desc">12%</span>. When the wearer's Max HP is <span class="text-desc">5,000</span> or higher, increases the wearer's and their memosprite's CRIT DMG by <span class="text-desc">28%</span>.`,
     ],
     half: (base, all) => {
-      base.CALLBACK.push(function P999(x) {
+      base.CALLBACK.push(ordered(999, function (x) {
         if (x.getHP() > 5000) {
           base[Stats.CRIT_DMG].push({
             name: '2-Piece',
@@ -1257,7 +1258,7 @@ export const PlanarSets: IArtifact[] = [
           }
         }
         return x
-      })
+      }))
       return base
     },
     beta: false,

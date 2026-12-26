@@ -23,7 +23,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 
 const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -408,7 +408,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       globalCallback: CallbackType[],
     ) => {
       if (form.astra_skill) {
-        globalCallback.push(function P99(_b, _d, _w, a) {
+        globalCallback.push(ordered(99, function (_b, _d, _w, a) {
           const atk = a[index].getAtk(true)
           _.forEach(a, (x, i) => {
             const multiplier = calcScaling(0.12, 0.012, skill, 'curved') + (c >= 2 ? 0.12 : 0)
@@ -433,7 +433,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
             }
           })
           return a
-        })
+        }))
       }
 
       if (form.astra_ult) {
@@ -499,7 +499,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       }
 
       if (a.a2) {
-        globalCallback.push(function P999(_1, _2, _3, a) {
+        globalCallback.push(ordered(999, function (_1, _2, _3, a) {
           const base = _.max([a[index].getAtk() - 2000, 0])
           a[index][Stats.CRIT_DMG].push({
             name: 'Ascension 2 Passive',
@@ -509,7 +509,7 @@ const Astra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
             multiplier: 0.2,
           })
           return a
-        })
+        }))
       }
 
       return base

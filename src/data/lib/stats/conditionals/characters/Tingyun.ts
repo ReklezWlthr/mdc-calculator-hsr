@@ -17,7 +17,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 
 const Tingyun = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -273,7 +273,7 @@ const Tingyun = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       broken: boolean,
       globalCallback: CallbackType[],
     ) => {
-      globalCallback.push(function P2(_x, _d, _w, all) {
+      globalCallback.push(ordered(2, function (_x, _d, _w, all) {
         _.forEach(all, (f, i) => {
           const buffIndex = +form.tingyun_skill - 1
           const add = {
@@ -339,7 +339,7 @@ const Tingyun = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           }
         })
         return all
-      })
+      }))
 
       return base
     },

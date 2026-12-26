@@ -261,11 +261,19 @@ export interface BaseStatsType extends RawBaseStatType {
   SUMMON_STATS?: RawBaseStatType
 }
 
-export type CallbackType = (
+export type CallbackType = ((
   base: BaseStatsType,
   debuffs: { type: DebuffTypes; count: number }[],
   weakness: Element[],
   all: BaseStatsType[],
   battle: boolean,
   globalMod: GlobalModifiers,
-) => any
+) => any) & { weight?: number }
+
+/**
+ * Callbacks run from the lowest weight to the highest, unweighted ones at 0.
+ * The weight is a property because the production minifier strips function names.
+ */
+export const ordered = (weight: number, callback: CallbackType) => Object.assign(callback, { weight })
+
+export const compareWeight = (a: CallbackType, b: CallbackType) => (a?.weight || 0) - (b?.weight || 0)

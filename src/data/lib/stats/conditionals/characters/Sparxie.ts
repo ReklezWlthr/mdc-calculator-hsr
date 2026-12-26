@@ -16,7 +16,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const Sparxie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -493,7 +493,7 @@ const Sparxie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       globalCallback: CallbackType[],
       globalMod: GlobalModifiers,
     ) => {
-      base.CALLBACK.push(function P99(x) {
+      base.CALLBACK.push(ordered(99, function (x) {
         const atk = x.getAtk(true)
         if (atk > 2000)
           x.Elation.push({
@@ -505,8 +505,8 @@ const Sparxie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           })
 
         return x
-      })
-      globalCallback.push(function P99(_x, _d, _w, a) {
+      }))
+      globalCallback.push(ordered(99, function (_x, _d, _w, a) {
         a[index].ULT_SCALING = [
           {
             name: 'AoE',
@@ -533,7 +533,7 @@ const Sparxie = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           })
         }
         return a
-      })
+      }))
       return base
     },
   }

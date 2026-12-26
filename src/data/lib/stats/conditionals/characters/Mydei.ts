@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -384,7 +385,7 @@ const Mydei = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       weakness: Element[],
       broken: boolean,
     ) => {
-      base.CALLBACK.push(function P3(x, _d, _w, _all) {
+      base.CALLBACK.push(ordered(3, function (x, _d, _w, _all) {
         if (form.vendetta) {
           x.X_HP.push({
             name: 'Vendetta',
@@ -417,7 +418,7 @@ const Mydei = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
         }
 
         return x
-      })
+      }))
 
       return base
     },

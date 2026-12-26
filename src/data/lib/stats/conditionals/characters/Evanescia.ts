@@ -16,7 +16,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { Banger, IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const Evanescia = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -492,7 +492,7 @@ const Evanescia = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       globalCallback: CallbackType[],
       globalMod: GlobalModifiers,
     ) => {
-      globalCallback.push(function P999(_x, _d, _w, a) {
+      globalCallback.push(ordered(999, function (_x, _d, _w, a) {
         const cdmg = a[index].getValue(Stats.CRIT_DMG)
         a[index][Stats.ELATION].push({
           name: `Talent`,
@@ -503,7 +503,7 @@ const Evanescia = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
         })
 
         return a
-      })
+      }))
 
       return base
     },

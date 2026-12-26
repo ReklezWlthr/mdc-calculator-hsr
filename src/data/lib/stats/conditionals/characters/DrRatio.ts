@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { addDebuff, findContentById } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -243,7 +244,7 @@ const DrRatio = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       team: StatsObject[],
       allForm: Record<string, any>[]
     ) => {
-      base.CALLBACK.push(function N999(x, d) {
+      base.CALLBACK.push(ordered(-999, function (x, d) {
         const count = _.sumBy(d, (item) => item.count)
         base.TALENT_SCALING = [
           {
@@ -273,7 +274,7 @@ const DrRatio = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
             sum: true,
           })
         return x
-      })
+      }))
       return base
     },
   }

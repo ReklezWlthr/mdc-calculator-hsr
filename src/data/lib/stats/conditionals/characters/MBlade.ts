@@ -17,7 +17,7 @@ import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { PathType } from '../../../../../domain/constant'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const MBlade = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -479,14 +479,14 @@ const MBlade = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITal
       globalMod: GlobalModifiers,
     ) => {
       if (c >= 2) {
-        globalCallback.push(function P999(_b, _d, _w, all) {
+        globalCallback.push(ordered(999, function (_b, _d, _w, all) {
           _.forEach(all, (t) => {
             t.ULT_SCALING = _.map(t.ULT_SCALING, (s) =>
               s.property === TalentProperty.NORMAL ? { ...s, property: TalentProperty.FUA } : s,
             )
           })
           return all
-        })
+        }))
       }
       return base
     },

@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject, StatsObjectKeys } from '../../baseConstant'
@@ -585,7 +586,7 @@ const Castorice = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       broken: boolean,
     ) => {
       // Clear Bonus HP for Netherwing
-      base.CALLBACK.push(function P999(x) {
+      base.CALLBACK.push(ordered(999, function (x) {
         if (x.SUMMON_STATS) {
           x.SUMMON_STATS[Stats.HP] = []
           x.SUMMON_STATS[Stats.P_HP] = []
@@ -593,7 +594,7 @@ const Castorice = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
         }
 
         return x
-      })
+      }))
       return base
     },
   }

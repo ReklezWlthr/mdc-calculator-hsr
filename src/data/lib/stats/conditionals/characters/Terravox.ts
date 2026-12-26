@@ -16,7 +16,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 
 const Terravox = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -290,7 +290,7 @@ const Terravox = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
       broken: boolean,
       globalCallback: CallbackType[],
     ) => {
-      globalCallback.push(function P99(_b, _d, _w, all) {
+      globalCallback.push(ordered(99, function (_b, _d, _w, all) {
         const atk = all[index].getAtk(true)
         const xATK = {
           name: 'Bondmate',
@@ -361,7 +361,7 @@ const Terravox = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
           }
         })
         return all
-      })
+      }))
 
       return base
     },

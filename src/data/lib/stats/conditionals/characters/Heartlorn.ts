@@ -17,7 +17,7 @@ import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
 import { IContent, IScaling, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const Heartlorn = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -560,7 +560,7 @@ const Heartlorn = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       broken: boolean,
       globalCallback: CallbackType[],
     ) => {
-      globalCallback.push(function P999(_x, _d, _w, all) {
+      globalCallback.push(ordered(999, function (_x, _d, _w, all) {
         const spd = all[index].getSpd()
         if (spd >= 120 && a.a6) {
           all[index][Stats.ALL_DMG].push({
@@ -574,7 +574,7 @@ const Heartlorn = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
         }
 
         return all
-      })
+      }))
 
       return base
     },

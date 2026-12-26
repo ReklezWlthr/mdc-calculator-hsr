@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { calcRefinement } from '@src/core/utils/data_format'
 import {
   addDebuff,
@@ -1219,7 +1220,7 @@ export const LCConditionals: IWeaponContent[] = [
     id: '23039',
     scaling: (base, form, r) => {
       if (form['23039']) {
-        base.CALLBACK.push(function P99(x) {
+        base.CALLBACK.push(ordered(99, function (x) {
           const value = calcRefinement(0.3, 0.05, r) * (x.getHP() / calcRefinement(0.06, 0.005, r) > 500 ? 2 : 1)
           x.SKILL_DMG.push({
             name: 'Passive',
@@ -1233,7 +1234,7 @@ export const LCConditionals: IWeaponContent[] = [
           })
 
           return x
-        })
+        }))
       }
       return base
     },

@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { addDebuff, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -540,7 +541,7 @@ const Hysilens = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         })
       }
 
-      base.CALLBACK.push(function P99(x, d, w, all) {
+      base.CALLBACK.push(ordered(99, function (x, d, w, all) {
         _.map(all, (char) => {
           _.map([char.BASIC_SCALING, char.SKILL_SCALING, char.ULT_SCALING, char.TALENT_SCALING], (item) => {
             const dot = _.filter(item, (v) => v.property === TalentProperty.DOT && _.endsWith(v.name, 'Detonation'))
@@ -566,7 +567,7 @@ const Hysilens = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: IT
         })
 
         return x
-      })
+      }))
 
       if (a.a4) {
         base.CALLBACK.push((x, d, w, all) => {

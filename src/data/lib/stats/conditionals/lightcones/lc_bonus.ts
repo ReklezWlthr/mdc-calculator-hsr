@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObject } from '../../baseConstant'
 import _ from 'lodash'
@@ -544,7 +545,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Warmth Shortens Cold Nights',
         value: calcRefinement(0.16, 0.04, r),
       })
-      base.CALLBACK.push(function P999(x, _d, _w, a) {
+      base.CALLBACK.push(ordered(999, function (x, _d, _w, a) {
         const scaling = _.filter(
           _.map(a, (item) =>
             item.NAME
@@ -560,7 +561,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         )
         x.BASIC_SCALING.push(...scaling)
         return x
-      })
+      }))
       return base
     },
   },
@@ -880,7 +881,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Night of Fright',
         value: calcRefinement(0.12, 0.02, r),
       })
-      base.CALLBACK.push(function P999(x, _d, _w, a) {
+      base.CALLBACK.push(ordered(999, function (x, _d, _w, a) {
         const index = _.findIndex(a, (t) => t.NAME === x.NAME)
         _.forEach(a, (t) =>
           t.ULT_SCALING.push({
@@ -893,7 +894,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
           }),
         )
         return x
-      })
+      }))
       return base
     },
   },
@@ -1893,12 +1894,12 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `A Little Getaway`,
         value: calcRefinement(0.2, 0.05, r),
       })
-      base.CALLBACK.push(function P100(x) {
+      base.CALLBACK.push(ordered(100, function (x) {
         x.MEMO_SKILL_SCALING = _.map(x.MEMO_SKILL_SCALING, (s) =>
           s.type === TalentType.ELATION ? { ...s, def_pen: calcRefinement(0.08, 0.02, r) } : s,
         )
         return x
-      })
+      }))
       return base
     },
   },

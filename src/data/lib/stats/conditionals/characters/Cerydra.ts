@@ -23,7 +23,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 import { teamOptionGenerator } from '@src/core/utils/data_format'
 
 const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
@@ -257,7 +257,7 @@ const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       broken: boolean,
       globalCallback: CallbackType[],
     ) => {
-      globalCallback.push(function P3(_x, _d, _w, all) {
+      globalCallback.push(ordered(3, function (_x, _d, _w, all) {
         const cap = calcScaling(0.18, 0.006, talent, 'curved') * all[index].getAtk()
         const atk = {
           name: 'Military Merit',
@@ -341,7 +341,7 @@ const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
           }
         })
         return all
-      })
+      }))
 
       if (+form.military_merit - 1 >= 0 && +form.military_merit - 1 !== index) {
         if (form.cerydra_a6) {
@@ -368,7 +368,7 @@ const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
       }
 
       if (a.a2) {
-        globalCallback.push(function P999(_1, _2, _3, a) {
+        globalCallback.push(ordered(999, function (_1, _2, _3, a) {
           const base = _.max([a[index].getAtk() - 2000, 0])
           a[index][Stats.CRIT_DMG].push({
             name: 'Ascension 2 Passive',
@@ -378,7 +378,7 @@ const Cerydra = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITa
             multiplier: 0.18,
           })
           return a
-        })
+        }))
       }
 
       return base

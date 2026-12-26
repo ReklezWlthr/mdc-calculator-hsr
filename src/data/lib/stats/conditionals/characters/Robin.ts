@@ -16,7 +16,7 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { IContent, ITalent } from '@src/domain/conditional'
 import { DebuffTypes } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, ordered } from '@src/domain/stats'
 
 const Robin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITalentLevel, team: ITeamChar[]) => {
   const upgrade = {
@@ -304,7 +304,7 @@ const Robin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
       globalCallback: CallbackType[],
     ) => {
       if (form.concerto) {
-        globalCallback.push(function P99(_b, _d, _w, a) {
+        globalCallback.push(ordered(99, function (_b, _d, _w, a) {
           const atk = a[index].getAtk(true)
           _.forEach(a, (x, i) => {
             const multiplier = calcScaling(0.152, 0.0076, ult, 'curved')
@@ -366,7 +366,7 @@ const Robin = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: ITale
               )
           })
           return a
-        })
+        }))
       }
 
       return base

@@ -1,3 +1,4 @@
+import { ordered } from '@src/domain/stats'
 import { addDebuff, countDebuff, countDot, findCharacter, findContentById } from '@src/core/utils/finder'
 import _, { chain } from 'lodash'
 import { baseStatsObject, StatsObject } from '../../baseConstant'
@@ -371,7 +372,7 @@ const RappaBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
       weakness: Element[],
       broken: boolean,
     ) => {
-      _.last(team).CALLBACK.push(function P99(b, d, w, all) {
+      _.last(team).CALLBACK.push(ordered(99, function (b, d, w, all) {
         const x = all[index]
         _.forEach(all, (item) => {
           if (form.rappa_a6) {
@@ -389,7 +390,7 @@ const RappaBase = (c: number, a: { a2: boolean; a4: boolean; a6: boolean }, t: I
         })
 
         return b
-      })
+      }))
 
       return base
     },

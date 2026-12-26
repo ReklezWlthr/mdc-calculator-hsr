@@ -11,7 +11,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
-import { CallbackType } from '@src/domain/stats'
+import { CallbackType, compareWeight } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
 import {
   calculateAllyRelic,
@@ -20,7 +20,7 @@ import {
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
 import { getSetCount } from '../utils/data_format'
-import { addDebuff, compareWeight, findArtifactSet, findCharacter } from '../utils/finder'
+import { addDebuff, findArtifactSet, findCharacter } from '../utils/finder'
 
 export interface CustomStatEntry {
   name: StatsObjectKeysT
@@ -352,12 +352,12 @@ const runFinalCallbacks = (
 ) => {
   const perChar = _.map(stats, (base) => {
     let x = base
-    const cbs = [...base.CALLBACK].sort((a, b) => compareWeight(a.name, b.name))
+    const cbs = [...base.CALLBACK].sort(compareWeight)
     _.forEach(cbs, (cb) => {
       if (cb) x = cb(x, debuffs, weakness, stats, true, globalMod)
     })
     if (base.SUMMON_STATS) {
-      const mcbs = [...base.SUMMON_STATS.CALLBACK].sort((a, b) => compareWeight(a.name, b.name))
+      const mcbs = [...base.SUMMON_STATS.CALLBACK].sort(compareWeight)
       _.forEach(mcbs, (cb) => {
         if (cb) x.SUMMON_STATS = cb(x.SUMMON_STATS, debuffs, weakness, stats, true, globalMod)
       })
@@ -366,7 +366,7 @@ const runFinalCallbacks = (
   })
 
   let cleaned = perChar
-  const sortedGlobal = [...globalCallback].sort((a, b) => compareWeight(a.name, b.name))
+  const sortedGlobal = [...globalCallback].sort(compareWeight)
   _.forEach(sortedGlobal, (cb) => {
     if (cb) cleaned = cb(null, debuffs, weakness, cleaned, true, globalMod)
   })
