@@ -66,8 +66,9 @@ export default defineKit(
         stat: Stats.P_SPD,
         name: 'Eidolon 1',
         value: 0.2,
-        when: (f, x) => f.tingyun_c1 && !x.SUMMON_ID && team[+f.tingyun_skill - 1]?.cId === x.ID,
-        to: 'team',
+        when: (f, x) => f.tingyun_c1 && !x.SUMMON_ID,
+        to: 'slot',
+        slot: 'tingyun_skill',
       },
     ],
     // Benediction goes to one chosen slot and reads that ally's stats

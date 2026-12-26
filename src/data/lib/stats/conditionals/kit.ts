@@ -32,18 +32,36 @@ export interface KitContext {
  * team: the owner and all allies, switched by the owner's form
  * others: allies only, switched by the owner's form
  * ally: the owner or an ally, each switched by their own form
+ * slot: only the character (and summon) in the team slot picked by form[slot], values 1 to 4
  */
-export type Recipient = 'self' | 'team' | 'others' | 'ally'
+export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot'
 
-export interface Buff {
-  stat: StatsObjectKeysT
-  name: string
-  value: number | ((form: Form, target: StatsObject) => number)
+interface Targeting {
   when: (form: Form, target: StatsObject) => unknown
   to?: Recipient // defaults to 'self'
+  slot?: string // the form key holding the slot, for to: 'slot'
   late?: boolean // applied in a callback, after every kit has set up the target
+}
+
+/** A number, or the full breakdown entry shown in the stat tooltip. */
+type Amount = number | { value: number; base?: number | string; multiplier?: number; flat?: number | string }
+
+export interface StatBuff extends Targeting {
+  stat: StatsObjectKeysT
+  name: string
+  // owner (the kit owner's stats) is only passed to late buffs. A buff that converts an owner stat
+  // should write to its X_ stat, or it feeds back into what later characters read.
+  value: number | ((form: Form, target: StatsObject, owner?: StatsObject) => Amount)
   debuff?: DebuffTypes // counted once, by the owner
 }
+
+/** Sets a field instead of adding a stat entry. */
+export interface FlagBuff extends Targeting {
+  flag: keyof StatsObject
+  set?: unknown // defaults to true
+}
+
+export type Buff = StatBuff | FlagBuff
 
 export interface Battle {
   debuffs: any[]
@@ -74,24 +92,40 @@ export const hitsFor =
 
 const buffsFor = (buffs: Buff[], ...to: Recipient[]) => _.filter(buffs, (b) => _.includes(to, b.to || 'self'))
 
-const applyBuffs = (buffs: Buff[], target: StatsObject, form: Form, source: string, debuffs?: any[]) =>
+interface Apply {
+  target: StatsObject
+  form: Form
+  source: string
+  team: ITeamChar[]
+  index: number // the owner's slot
+  debuffs?: any[]
+}
+
+const applyBuffs = (buffs: Buff[], { target, form, source, team, index, debuffs }: Apply) =>
   _.forEach(buffs, (buff) => {
+    if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
     if (!buff.when(form, target)) return
-    const push = (x: StatsObject) => {
-      const value = typeof buff.value === 'function' ? buff.value(form, x) : buff.value
-      x[buff.stat as string].push({ name: buff.name, source, value })
+
+    const push = (x: StatsObject, owner?: StatsObject) => {
+      if ('flag' in buff) {
+        ;(x as any)[buff.flag] = buff.set ?? true
+        return x
+      }
+      const value = typeof buff.value === 'function' ? buff.value(form, x, owner) : buff.value
+      x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'number' ? { value } : value) })
       return x
     }
-    if (buff.late) target.CALLBACK.push(push)
+
+    if (buff.late) target.CALLBACK.push((x, _debuffs, _weakness, all) => push(x as any, all?.[index] as any))
     else push(target)
-    if (buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
+    if ('debuff' in buff && buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
   })
 
 interface KitSpec {
   content: IContent[]
   teammate?: string[]
-  ally?: string[]
-  hits: Hits | ((form: Form) => Hits)
+  ally?: (string | IContent)[] // an object replaces the toggle allies see
+  hits: Hits | ((form: Form, battle: Battle) => Hits)
   buffs: Buff[]
   // escape hatches for callbacks, summons and ally-targeted effects
   self?: (base: StatsObject, form: Form, battle: Battle) => void
@@ -116,7 +150,8 @@ export const defineKit =
     const talents = text(level)
     const index = _.findIndex(team, (member) => member?.cId === id)
     const spec = logic({ c, a, level, talents, team, index, exToggled })
-    const pick = (ids: string[] = []) => ids.map((key) => findContentById(spec.content, key))
+    const pick = (ids: (string | IContent)[] = []) =>
+      ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
 
     return {
       upgrade,
@@ -133,9 +168,11 @@ export const defineKit =
         globalMod?: GlobalModifiers,
       ) => {
         const base = _.cloneDeep(x)
-        _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form) : spec.hits))
-        applyBuffs(buffsFor(spec.buffs, 'self', 'team', 'ally'), base, form, 'Self', debuffs)
-        spec.self?.(base, form, { debuffs, weakness, broken, globalMod })
+        const battle = { debuffs, weakness, broken, globalMod }
+        _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form, battle) : spec.hits))
+        const own = buffsFor(spec.buffs, 'self', 'team', 'ally', 'slot')
+        applyBuffs(own, { target: base, form, source: 'Self', team, index, debuffs })
+        spec.self?.(base, form, battle)
         return base
       },
       preComputeShared: (
@@ -148,8 +185,9 @@ export const defineKit =
         broken?: boolean,
         globalMod?: GlobalModifiers,
       ) => {
-        applyBuffs(buffsFor(spec.buffs, 'team', 'others'), base, form, name)
-        applyBuffs(buffsFor(spec.buffs, 'ally'), base, aForm, name)
+        const given = { target: base, source: name, team, index }
+        applyBuffs(buffsFor(spec.buffs, 'team', 'others', 'slot'), { ...given, form })
+        applyBuffs(buffsFor(spec.buffs, 'ally'), { ...given, form: aForm })
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
         return base
       },
