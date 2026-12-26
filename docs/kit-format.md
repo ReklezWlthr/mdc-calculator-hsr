@@ -94,6 +94,23 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 
 Each buff at `post` or `final` works out every recipient's amount before applying any, so an owner who receives their own buff does not raise it for later slots.
 
+### `aura`: a conversion that follows the owner's stat
+
+A conversion is either a snapshot or an aura. An aura counts snapshots and never another aura. A snapshot counts earlier snapshots, and an aura only if it is cast after the aura is applied. Cast order cannot be chosen yet, so snapshots leave auras out.
+
+`at: 'post'` with `aura: true` applies the amount at `post`, then recalculates it once every kit's `postCompute` has run, so slot order does not matter. Harmony Trailblazer's E4 is an aura. A snapshot that reads the same stat leaves aura entries out, as Dahlia's Ascension 2 does: `x.getValue(Stats.BE, _.filter(x[Stats.BE], 'aura'))`.
+
+Rule of thumb for the type, read from the ability text:
+
+| Type | Typical wording |
+|---|---|
+| Aura: recalculated whenever stats update | "While on the field", "While in the state", "While the Zone is active" |
+| Snapshot: calculated once when applied | "When entering combat", "When using Skill or Ultimate" |
+
+"When" and "while" are the clearest signs. A turn limit says nothing, because some states have one too. For text with neither word, ask.
+
+A snapshot can count earlier snapshots. A bonus that stays on its owner is a threshold, not a conversion.
+
 ### `refresh`: a conversion that must be visible early and complete late
 
 `at: 'post'` with `refresh: true` applies the amount at `post`, so relic set checks see it, then recalculates it in place from the global callback queue at weight 4, after the callbacks that add SPD and Max HP. Hanya's Ultimate and Lynx's Skill use it.
@@ -200,5 +217,6 @@ There is no old version to compare against, so check each item by hand.
 - [ ] Ally-facing toggles are listed in `teammate` or `ally`.
 - [ ] Each ability, trace and Eidolon effect has a row, a buff or a hatch.
 - [ ] `to` and `at` match the in-game wording and timing.
+- [ ] Each conversion is marked snapshot or aura by its wording.
 - [ ] `npx tsc --noEmit -p .` passes.
 - [ ] Values checked in the app at E0 and E6.
