@@ -51,6 +51,8 @@ export const CompareBonusSuperBreakSubRows = observer(
     const mode = setupStore.mode
 
     const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
+      // a setup without this row has nothing to build, so it shows a dash
+      scaling[index] &&
       bonusSuperBreakStringConstruct(
         setupStore,
         scaling[index],
@@ -82,7 +84,7 @@ export const CompareBonusSuperBreakSubRows = observer(
       setSum(true)
     }, [scaling[0]])
 
-    const isContra = _.some(stats, (item) => item.CONTRA_BREAK_OVERRIDE)
+    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE)
 
     const SubDmgBlock = ({ title, obj }: { title: string; obj: SuperBreakStringConstructor }) => {
       const compare = getDmg(obj) - getDmg(main)

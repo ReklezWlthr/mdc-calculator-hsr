@@ -58,6 +58,8 @@ export const CompareSubRows = observer(
 
     const mode = setupStore.mode
     const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
+      // a setup without this row has nothing to build, so it shows a dash
+      scaling[index] &&
       damageStringConstruct(
         setupStore,
         setupStore.globalMod[index],

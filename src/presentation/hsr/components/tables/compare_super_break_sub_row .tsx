@@ -54,6 +54,8 @@ export const CompareSuperBreakSubRows = observer(
     const mode = setupStore.mode
 
     const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
+      // a setup without this row has nothing to build, so it shows a dash
+      scaling[index] &&
       superBreakStringConstruct(
         setupStore,
         setupStore.globalMod[index],
@@ -143,7 +145,7 @@ export const CompareSuperBreakSubRows = observer(
       )
     }
 
-    const isContra = _.some(stats, (item) => item.CONTRA_BREAK_OVERRIDE)
+    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE)
 
     return (
       !!_.sum(_.map([main, sub1, sub2, sub3], (item) => getDmg(item))) && (
