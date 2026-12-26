@@ -2,10 +2,10 @@
  * Compares character kits in the working tree against a git baseline by running random teams
  * through the real engine.
  *
- *   node scripts/kit-compare/compare.js <baseline-ref> <Kit> [<Kit> ...] [--runs 400]
+ *   node scripts/kit-compare/compare.js <baseline-ref> <Kit> [<Kit> ...] [--runs 400] [--gear]
  *
  * <Kit> is a file name in conditionals/characters, e.g. Pela or Huohuo_B.
- * Light cones, relics and custom stats are not included.
+ * --gear adds random relic sets and light cones. Custom stats are not included.
  */
 const fs = require('fs')
 const os = require('os')
@@ -17,6 +17,8 @@ const root = path.resolve(__dirname, '../..')
 const args = process.argv.slice(2)
 const runsAt = args.indexOf('--runs')
 const RUNS = runsAt >= 0 ? +args.splice(runsAt, 2)[1] : 400
+const gearAt = args.indexOf('--gear')
+const GEAR = gearAt >= 0 && !!args.splice(gearAt, 1)
 const [ref, ...kits] = args
 if (!ref || !kits.length) {
   console.error('usage: node scripts/kit-compare/compare.js <baseline-ref> <Kit> [...] [--runs n]')
@@ -48,6 +50,7 @@ function build(name, prepare) {
     'src/core/engine/computeStats.ts',
     `${conditionals}/conditionals.ts`,
     `${conditionals}/conditionals_base.ts`,
+    'src/core/engine/conditionalSetup.ts',
   ]
   fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify(config))
   // type errors are tsc's job elsewhere; only the emitted files matter here
@@ -82,6 +85,10 @@ function load(out) {
     base: exportsOf('conditionals_base.js'),
     engine: at('core/engine/computeStats.js'),
     constant: at('domain/constant.js'),
+    setup: at('core/engine/conditionalSetup.js'),
+    relics: at('data/db/artifacts.js'),
+    cones: at('data/db/lightcone.js').LightCones,
+    characters: at('data/db/characters.js').Characters,
     kit: (name) => at(`data/lib/stats/conditionals/characters/${name}.js`).default,
   }
 }
@@ -149,6 +156,32 @@ function allDifferences(a, b, at = '', found = []) {
   return found
 }
 
+// substats large enough that stat thresholds are reached often
+function equip(team) {
+  const { Stats } = before.constant
+  const big = [
+    [Stats.SPD, 60], [Stats.CRIT_RATE, 0.6], [Stats.CRIT_DMG, 1], [Stats.BE, 2.5], [Stats.EHR, 1],
+    [Stats.E_RES, 0.5], [Stats.P_ATK, 1.2], [Stats.P_HP, 1.2], [Stats.P_DEF, 1],
+  ]
+  const artifacts = []
+  team.forEach((member, i) => {
+    if (!member.cId) return
+    const outer = before.relics.RelicSets.map((r) => r.id)
+    const planar = pick(before.relics.PlanarSets).id
+    const sets = chance(0.7) ? Array(4).fill(pick(outer)) : [...Array(2).fill(pick(outer)), ...Array(2).fill(pick(outer))]
+    ;[...sets, planar, planar].forEach((setId, n) => {
+      const id = `${i}-${n}`
+      const subList = big.filter(() => chance(0.15)).map(([stat, max]) => ({ stat, value: rand() * max }))
+      artifacts.push({ id, setId, type: n + 1, level: 15, quality: 5, main: Stats.HP, subList })
+      member.equipments.artifacts.push(id)
+    })
+    const path = before.characters.find((c) => c.id === member.cId)?.path
+    const cones = before.cones.filter((c) => c.type === path)
+    if (cones.length) member.equipments.weapon = { wId: pick(cones).id, level: 80, ascension: 6, refinement: int(1, 5) }
+  })
+  return artifacts
+}
+
 function scenario(name) {
   const { id, list } = idOf(name)
   const slot = int(0, 3)
@@ -167,7 +200,29 @@ function scenario(name) {
     talents: { basic: int(1, 6), skill: int(1, 10), ult: int(1, 10), talent: int(1, 10), memo_skill: int(1, 6), memo_talent: int(1, 6), elation: int(1, 10), finality: int(1, 10) },
     equipments: { weapon: null, artifacts: [] },
   }))
-  return { ids, slot, id, list, team, ex: ids.map(() => chance(0.3)), seed }
+  return { ids, slot, id, list, team, ex: ids.map(() => chance(0.3)), seed, artifacts: GEAR ? equip(team) : [] }
+}
+
+const seen = new Set() // ids of the effects the new build listed
+
+function weapons(world, sc) {
+  if (!GEAR) return { weaponConditionals: [[], [], [], []], weaponTeamConditionals: [[], [], [], []], weaponAllyConditionals: [[], [], [], []] }
+  const { weaponConditionals, weaponTeamConditionals, weaponAllyConditionals } = world.setup.buildWeaponConditionals(sc.team, sc.slot)
+  return { weaponConditionals, weaponTeamConditionals, weaponAllyConditionals }
+}
+
+/** The toggles gear adds to one unit's form. */
+function gearContent(sc, i) {
+  if (!GEAR) return []
+  const relics = before.setup.buildArtifactConditionals(sc.team, sc.artifacts)[i]
+  const cones = before.setup.buildWeaponConditionals(sc.team, i)
+  return [
+    ...relics.content,
+    ...relics.teamContent,
+    ...cones.weaponConditionals[i],
+    ...cones.weaponTeamConditionals[i],
+    ...cones.weaponAllyConditionals.flatMap((list, j) => (j === i ? [] : list)),
+  ]
 }
 
 function run(world, sc, inputs) {
@@ -188,17 +243,17 @@ function run(world, sc, inputs) {
   const clone = (v) => JSON.parse(JSON.stringify(v))
   const result = world.engine.computeTeamStats({
     team: clone(sc.team),
-    artifacts: [],
+    artifacts: clone(sc.artifacts),
     conditionals: instances,
     forms: clone(inputs.forms),
     custom: [[], [], [], []],
     customDebuff: [],
     weakness: [...inputs.weakness],
     globalMod: clone(inputs.globalMod),
-    weaponConditionals: [[], [], [], []],
-    weaponTeamConditionals: [[], [], [], []],
-    weaponAllyConditionals: [[], [], [], []],
+    ...weapons(world, sc),
   })
+  result.effects?.forEach((e) => seen.add(e.id))
+  delete result.effects
   return { meta, stats: normalize(result) }
 }
 
@@ -230,7 +285,8 @@ for (const name of kits) {
       // as in the app: a unit's form holds its own toggles and the ones allies offer it
       const form = (i) => {
         const offered = instances.flatMap((k, j) => (k && j !== i ? k.allyContent : []))
-        const contents = [...(instances[i]?.content || []), ...offered].filter(Boolean)
+        current = oldOut
+        const contents = [...(instances[i]?.content || []), ...offered, ...gearContent(sc, i)].filter(Boolean)
         return Object.fromEntries(contents.map((c) => [c.id, value(c)]))
       }
       inputs = {
@@ -283,4 +339,5 @@ for (const name of kits) {
 }
 fs.rmSync(tmp, { recursive: true, force: true })
 console.log(`${kits.length - failed}/${kits.length} identical over ${RUNS} teams each`)
+if (process.env.SEEN) fs.writeFileSync(process.env.SEEN, [...seen].sort().join('\n'))
 process.exit(failed ? 1 : 0)
