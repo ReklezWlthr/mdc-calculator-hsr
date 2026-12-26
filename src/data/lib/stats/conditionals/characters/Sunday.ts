@@ -106,7 +106,7 @@ export default defineKit(
       {
         stat: StatsObjectKeys.X_CRIT_DMG,
         name: 'The Beatified',
-        value: (_f, _x, sunday) => {
+        value: (_f, _x, _b, sunday) => {
           const flat = percent(talents.ult, 1)
           const multiplier = percent(talents.ult)
           const critDmg = sunday.getValue(Stats.CRIT_DMG)

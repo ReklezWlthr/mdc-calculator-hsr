@@ -82,7 +82,7 @@ export default defineKit(
         {
           stat: StatsObjectKeys.X_CRIT_DMG,
           name: 'Ultimate',
-          value: (_f, _x, bronya) => marchCritDmg(bronya),
+          value: (_f, _x, _b, bronya) => marchCritDmg(bronya),
           when: (f) => f.bronya_ult,
           to: 'team',
           at: 'final',

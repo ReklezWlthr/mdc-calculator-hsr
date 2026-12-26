@@ -79,7 +79,7 @@ export default defineKit(
         stat: Stats.ALL_DMG,
         name: 'Ascension 2 Passive',
         value: 0.2,
-        when: (_f, _x, debuffs) => a.a2 && countDebuff(debuffs),
+        when: (_f, _x, { debuffs }) => a.a2 && countDebuff(debuffs),
         at: 'late',
       },
       {

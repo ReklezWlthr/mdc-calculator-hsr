@@ -78,19 +78,13 @@ export default defineKit(
         ordered(2, function (_x, _d, _w, all) {
           _.forEach(all, (f, i) => {
             const buffIndex = +form.tingyun_skill - 1
-            const add = {
-              name: `Benediction's Additional DMG`,
-              value: [
-                {
-                  scaling: percent(talents.skill, 2) + (c >= 4 ? 0.2 : 0),
-                  multiplier: Stats.ATK,
-                },
-              ],
-              element: Element.LIGHTNING,
-              property: TalentProperty.ADD,
-              type: TalentType.NONE,
-              sum: true,
-            }
+            const add = hit(
+              TalentType.NONE,
+              `Benediction's Additional DMG`,
+              percent(talents.skill, 2) + (c >= 4 ? 0.2 : 0),
+              0,
+              { property: TalentProperty.ADD, sum: true },
+            )
             // slots 0 to 3 are characters, 10 to 13 are their summons
             if (_.includes([i, i + 10], buffIndex)) {
               const onSummon = buffIndex >= 10
@@ -126,15 +120,13 @@ export default defineKit(
                 multiplier,
               })
               if (i !== index)
-                stats[index].TALENT_SCALING.push({
-                  name: `${onSummon ? SummonName[f.ID] : f.NAME}'s Additional DMG`,
-                  value: [{ scaling: percent(talents.talent), multiplier: Stats.ATK }],
-                  element: Element.LIGHTNING,
-                  property: TalentProperty.ADD,
-                  type,
-                  overrideIndex: i,
-                  sum: true,
-                })
+                stats[index].TALENT_SCALING.push(
+                  hit(type, `${onSummon ? SummonName[f.ID] : f.NAME}'s Additional DMG`, percent(talents.talent), 0, {
+                    property: TalentProperty.ADD,
+                    overrideIndex: i,
+                    sum: true,
+                  }),
+                )
             }
           })
           return all

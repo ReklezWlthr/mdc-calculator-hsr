@@ -184,7 +184,7 @@ export default defineKit(
         {
           stat: Stats.BE,
           name: 'Ascension 2 Passive',
-          value: (_f, _x, dahlia) => {
+          value: (_f, _x, _b, dahlia) => {
             const be = dahlia.getValue(Stats.BE)
             return { value: 0.5 + 0.24 * be, flat: '50%', base: toPercentage(be), multiplier: 0.24 }
           },
@@ -194,16 +194,16 @@ export default defineKit(
           // before the callbacks, so their Break Effect thresholds count it
           at: 'post',
         },
+        { implant: Element.FIRE, when: (f) => +f.dance_partner && f.wilt },
+        { implant: (_f, x) => x.ELEMENT, when: (f, x) => f.wilt && isPartner(f, x), to: 'others' },
       ],
-      // weakness and damage rows are not stat buffs
-      self: (base, form, { weakness }) => {
+      // toughness damage rows that depend on the Dance Partner
+      self: (base, form) => {
         if (!+form.dance_partner) return
-        if (form.wilt) weakness.push(Element.FIRE)
         if (form.dahlia_e1) base.SUPER_BREAK_SCALING.push(toughnessRow())
       },
-      shared: (base, form, _aForm, { weakness }) => {
+      shared: (base, form) => {
         if (!isPartner(form, base)) return
-        if (form.wilt) weakness.push(base.ELEMENT)
         if (form.dahlia_e1) base.SUPER_BREAK_SCALING.push(toughnessRow())
       },
     }

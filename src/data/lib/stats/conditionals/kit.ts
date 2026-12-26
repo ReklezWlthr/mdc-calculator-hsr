@@ -37,9 +37,11 @@ export interface KitContext {
  */
 export type Recipient = 'self' | 'team' | 'others' | 'ally' | 'slot'
 
+/** A value read from the form, the recipient and the battle. */
+type Read<T> = (form: Form, target: StatsObject, battle: Battle) => T
+
 interface Targeting {
-  // debuffs is only passed to buffs with `at`, once every kit has registered its own
-  when: (form: Form, target: StatsObject, debuffs?: any[]) => unknown
+  when: Read<unknown>
   to?: Recipient // defaults to 'self'
   slot?: string // the form key holding the slot, for to: 'slot'
   /**
@@ -59,20 +61,39 @@ export interface StatBuff extends Targeting {
   name: string
   // owner (the kit owner's stats) is only passed to buffs with `at`. A buff that converts an owner
   // stat should write to its X_ stat, or it feeds back into what later characters read.
-  value: number | ((form: Form, target: StatsObject, owner?: StatsObject) => Amount)
-  debuff?: DebuffTypes // counted once, by the owner
+  value?: number | ((form: Form, target: StatsObject, battle: Battle, owner?: StatsObject) => Amount) // markers have none
+  debuff?: DebuffTypes // counted once, by the owner; cannot be combined with `at`
 }
 
 /** Sets a field instead of adding a stat entry. */
 export interface FlagBuff extends Targeting {
   flag: keyof StatsObject
-  set?: unknown // defaults to true
+  set?: unknown // a value or a Read; defaults to true
+  debuff?: DebuffTypes
 }
 
-export type Buff = StatBuff | FlagBuff
+/** Adds to a numeric field that has no tooltip, such as MAX_SP. */
+export interface AddBuff extends Targeting {
+  add: keyof StatsObject
+  amount: number
+  debuff?: DebuffTypes
+}
+
+/** Adds a weakness to the enemy. */
+export interface ImplantBuff extends Targeting {
+  implant: Element | Read<Element | Element[]>
+  debuff?: DebuffTypes
+}
+
+/** Only counts a debuff. */
+export interface DebuffBuff extends Targeting {
+  debuff: DebuffTypes
+}
+
+export type Buff = StatBuff | FlagBuff | AddBuff | ImplantBuff | DebuffBuff
 
 export interface Battle {
-  debuffs: any[]
+  debuffs?: any[] // only passed to buffs with `at`, once every kit has registered its own
   weakness: Element[]
   broken: boolean
   globalMod?: GlobalModifiers
@@ -86,17 +107,43 @@ export const flat = (t: ITalentDisplay, i = 0) =>
 export const percent = (t: ITalentDisplay, i = 0) =>
   calcScaling(t.value[i].base / 100, t.value[i].growth / 100, t.level, t.value[i].style)
 
+type Parts = IScaling['value']
+
+/**
+ * A damage row of the kit's element. `scaling` is a number on the kit's stat, or the full list of parts
+ * (empty for Break rows). Pass 0 toughness for rows that deal none.
+ */
 export const hitsFor =
-  (element: Element) =>
-  (type: TalentType, name: string, scaling: number, toughness: number, extra: Partial<IScaling> = {}): IScaling => ({
+  (element: Element, stat: Stats = Stats.ATK) =>
+  (
+    type: TalentType,
+    name: string,
+    scaling: number | Parts,
+    toughness = 0,
+    extra: Partial<IScaling> = {},
+  ): IScaling => ({
     name,
-    value: [{ scaling, multiplier: Stats.ATK }],
+    value: Array.isArray(scaling) ? scaling : [{ scaling, multiplier: stat }],
     element,
     property: TalentProperty.NORMAL,
     type,
-    break: toughness,
+    ...(toughness ? { break: toughness } : {}),
     ...extra,
   })
+
+const support =
+  (kind: TalentProperty.HEAL | TalentProperty.SHIELD) =>
+  (name: string, value: Parts, extra: Partial<IScaling> = {}): IScaling => ({
+    name,
+    value,
+    element: kind,
+    property: kind,
+    type: TalentType.NONE,
+    ...extra,
+  })
+
+export const heal = support(TalentProperty.HEAL)
+export const shield = support(TalentProperty.SHIELD)
 
 const buffsFor = (buffs: Buff[], ...to: Recipient[]) => _.filter(buffs, (b) => _.includes(to, b.to || 'self'))
 
@@ -106,30 +153,37 @@ interface Apply {
   source: string
   team: ITeamChar[]
   index: number // the owner's slot
-  debuffs?: any[]
+  battle: Battle // without debuff counts, which depend on slot order during set-up
+  debuffs?: any[] // where to count debuffs, on the owner's pass
 }
 
-const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, owner?: StatsObject) => {
-  if ('flag' in buff) {
-    ;(x as any)[buff.flag] = buff.set ?? true
-    return x
+const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
+  if ('flag' in buff)
+    (x as any)[buff.flag] = typeof buff.set === 'function' ? buff.set(form, x, battle) : (buff.set ?? true)
+  else if ('add' in buff) (x as any)[buff.add] += buff.amount
+  else if ('implant' in buff)
+    battle.weakness.push(
+      ..._.castArray(typeof buff.implant === 'function' ? buff.implant(form, x, battle) : buff.implant),
+    )
+  else if ('stat' in buff) {
+    const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
+    x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'object' ? value : { value }) })
   }
-  const value = typeof buff.value === 'function' ? buff.value(form, x, owner) : buff.value
-  x[buff.stat as string].push({ name: buff.name, source, ...(typeof value === 'number' ? { value } : value) })
   return x
 }
 
-const applyBuffs = (buffs: Buff[], { target, form, source, team, index, debuffs }: Apply) =>
+const applyBuffs = (buffs: Buff[], { target, form, source, team, index, battle, debuffs }: Apply) =>
   _.forEach(buffs, (buff) => {
     if (buff.at === 'post' || buff.at === 'final') return // see deliver
     if (buff.to === 'slot' && +form[buff.slot] - 1 !== _.findIndex(team, (m) => m?.cId === target.ID)) return
-    if (!buff.at && !buff.when(form, target)) return
+    if (!buff.at && !buff.when(form, target, battle)) return
 
     if (buff.at === 'late')
-      target.CALLBACK.push((x, active, _weakness, all) =>
-        buff.when(form, x as any, active) ? pushBuff(buff, x as any, form, source, all?.[index] as any) : x,
-      )
-    else pushBuff(buff, target, form, source)
+      target.CALLBACK.push((x, active, weakness, all, _inBattle, globalMod) => {
+        const now = { ...battle, debuffs: active, weakness, globalMod: globalMod || battle.globalMod }
+        return buff.when(form, x as any, now) ? pushBuff(buff, x as any, form, source, now, all?.[index] as any) : x
+      })
+    else pushBuff(buff, target, form, source, battle)
     if ('debuff' in buff && buff.debuff && debuffs) addDebuff(debuffs, buff.debuff)
   })
 
@@ -139,11 +193,11 @@ interface Delivery {
   allForm: Form[]
   name: string
   index: number
-  debuffs: any[]
+  battle: Battle
 }
 
 /** Buffs applied from postCompute reach every recipient at once, summons included. */
-const deliver = (buffs: Buff[], { all, form, allForm, name, index, debuffs }: Delivery) =>
+const deliver = (buffs: Buff[], { all, form, allForm, name, index, battle }: Delivery) =>
   _.forEach(all, (unit, i) => {
     const isOwner = i === index
     _.forEach([unit, unit?.SUMMON_STATS as StatsObject], (target, isSummon) => {
@@ -154,14 +208,14 @@ const deliver = (buffs: Buff[], { all, form, allForm, name, index, debuffs }: De
         if (to === 'others' && isOwner) return
         if (to === 'slot' && +form[buff.slot] - 1 !== i) return
         const switches = to === 'ally' && !isOwner ? (isSummon ? allForm[i]?.memo : allForm[i]) : form
-        if (switches && buff.when(switches, target, debuffs))
-          pushBuff(buff, target, switches, isOwner ? 'Self' : name, all[index])
+        if (switches && buff.when(switches, target, battle))
+          pushBuff(buff, target, switches, isOwner ? 'Self' : name, battle, all[index])
       })
     })
   })
 
-// above every other global callback
-const FINAL_WEIGHT = 10000
+// Above every other stat callback. Only Pearl's heal (99999) runs later.
+export const FINAL_WEIGHT = 10000
 
 interface KitSpec {
   content: IContent[]
@@ -176,22 +230,28 @@ interface KitSpec {
   post?: (base: StatsObject, form: Form, battle: Battle, team: StatsObject[], allForm: Form[], callbacks: any[]) => void
 }
 
-type Hits = Partial<Record<keyof StatsObject, IScaling[]>>
+type Hits = Partial<StatsObject> // the *_SCALING lists
 
 export const defineKit =
   (
     id: string,
     name: string,
     upgrades: (c: number) => Partial<ITalentLevel>,
-    text: (level: ITalentLevel) => ITalent,
+    text: (level: ITalentLevel, ctx: { c: number; a: Traces; exToggled?: boolean }) => ITalent,
     logic: (ctx: KitContext) => KitSpec,
   ) =>
   (c: number, a: Traces, t: ITalentLevel, team: ITeamChar[], exToggled?: boolean) => {
     const upgrade = upgrades(c) as ITalentLevel
     const level = _.mapValues(t, (v, k) => v + (upgrade[k] || 0)) as unknown as ITalentLevel
-    const talents = text(level)
+    const talents = text(level, { c, a, exToggled })
     const index = _.findIndex(team, (member) => member?.cId === id)
     const spec = logic({ c, a, level, talents, team, index, exToggled })
+    // debuffs are counted while the team is being set up, which is over by the time `at` buffs run
+    if (_.some(spec.buffs, (b) => b.at && 'debuff' in b && b.debuff))
+      throw new Error(`${name}: a buff cannot have both \`at\` and \`debuff\``)
+    if (_.some(spec.buffs, (b) => _.includes(['others', 'slot'], b.to) && 'debuff' in b && b.debuff))
+      throw new Error(`${name}: a debuff must be 'self', 'team' or 'ally' to be counted`)
+    if (_.some(spec.buffs, (b) => b.at && 'implant' in b)) throw new Error(`${name}: an implant cannot have \`at\``)
     const pick = (ids: (string | IContent)[] = []) =>
       ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
 
@@ -211,9 +271,10 @@ export const defineKit =
       ) => {
         const base = _.cloneDeep(x)
         const battle = { debuffs, weakness, broken, globalMod }
+        const setUp = { weakness, broken, globalMod }
         _.assign(base, _.cloneDeep(typeof spec.hits === 'function' ? spec.hits(form, battle) : spec.hits))
         const own = buffsFor(spec.buffs, 'self', 'team', 'ally', 'slot')
-        applyBuffs(own, { target: base, form, source: 'Self', team, index, debuffs })
+        applyBuffs(own, { target: base, form, source: 'Self', team, index, battle: setUp, debuffs })
         spec.self?.(base, form, battle)
         return base
       },
@@ -227,7 +288,7 @@ export const defineKit =
         broken?: boolean,
         globalMod?: GlobalModifiers,
       ) => {
-        const given = { target: base, source: name, team, index }
+        const given = { target: base, source: name, team, index, battle: { weakness, broken, globalMod } }
         applyBuffs(buffsFor(spec.buffs, 'team', 'others', 'slot'), { ...given, form })
         applyBuffs(buffsFor(spec.buffs, 'ally'), { ...given, form: aForm })
         spec.shared?.(base, form, aForm, { debuffs, weakness, broken, globalMod }, own)
@@ -247,12 +308,13 @@ export const defineKit =
         // postCompute runs a second time for the owner's memosprite, which deliver already covers
         if (!base.SUMMON_ID) {
           const delivery = { form, allForm, name, index }
-          deliver(_.filter(spec.buffs, { at: 'post' }), { ...delivery, all, debuffs })
+          const now = { debuffs, weakness, broken, globalMod }
+          deliver(_.filter(spec.buffs, { at: 'post' }), { ...delivery, all, battle: now })
           const final = _.filter(spec.buffs, { at: 'final' })
           if (final.length)
             callbacks.push(
-              ordered(FINAL_WEIGHT, (_x, active, _weakness, team) => {
-                deliver(final, { ...delivery, all: team as any, debuffs: active })
+              ordered(FINAL_WEIGHT, (_x, active, weak, team) => {
+                deliver(final, { ...delivery, all: team as any, battle: { ...now, debuffs: active, weakness: weak } })
                 return team
               }),
             )
