@@ -1,3 +1,4 @@
+import { afterAllRows } from '../../trueDmg'
 import { addDebuff } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { AbilityTag, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -273,6 +274,13 @@ export default defineKit(
         }
       },
       post: (base, form, _2, _3, _4, globalCallback) => {
+        // the sword is a share of the loot box it comes with
+        afterAllRows(globalCallback, (all) => {
+          const list = all[index].ULT_SCALING
+          const box = _.find(list, { name: 'Top Loot Box AoE' })
+          const sword = _.findIndex(list, { name: 'Big Flipping Sword True DMG' })
+          if (box && sword >= 0) list[sword] = { ...list[sword], trueOf: { hit: box, share: 0.2 } }
+        })
         globalCallback.push(
           effect(
             {

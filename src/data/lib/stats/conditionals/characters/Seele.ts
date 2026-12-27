@@ -1,3 +1,4 @@
+import { afterAllRows, trueCopy } from '../../trueDmg'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
@@ -140,43 +141,44 @@ export default defineKit(
         debuff: DebuffTypes.OTHER,
       },
     ],
-    post: (base, form, _2, team) => {
+    post: (base, form, _2, _3, _4, globalCallback) => {
       if (form.seele_c6) {
-        _.forEach(team, (t) => {
-          _.forEach(
-            [
-              t.BASIC_SCALING,
-              t.SKILL_SCALING,
-              t.ULT_SCALING,
-              t.TALENT_SCALING,
-              t.MEMO_SKILL_SCALING,
-              t.MEMO_TALENT_SCALING,
-            ],
-            (s) => {
-              const add = {
-                name: 'Blutterfly Flurry Additional DMG',
-                value: [{ scaling: percent(talents.ult) * 0.3, multiplier: Stats.ATK }],
-                element: Element.QUANTUM,
-                property: TalentProperty.TRUE,
-                type: TalentType.NONE,
-                overrideIndex: index,
-                sum: true,
-              }
-              if (
-                _.some(s, (item) =>
-                  _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], item.property),
-                )
-              ) {
-                s.push(add)
-              }
-              if (_.some(s, (item) => item.property === TalentProperty.SERVANT)) {
-                s.push({
-                  ...add,
-                  name: add.name + ` (${t.SUMMON_STATS?.NAME})`,
-                })
-              }
-            },
-          )
+        afterAllRows(globalCallback, (all) => {
+          const ult = _.find(all[index].ULT_SCALING, { name: 'Single Target' })
+          _.forEach(all, (t) => {
+            _.forEach(
+              [
+                t.BASIC_SCALING,
+                t.SKILL_SCALING,
+                t.ULT_SCALING,
+                t.TALENT_SCALING,
+                t.MEMO_SKILL_SCALING,
+                t.MEMO_TALENT_SCALING,
+              ],
+              (s) => {
+                const add = {
+                  ...trueCopy(ult, 0.3, ''),
+                  name: 'Blutterfly Flurry Additional DMG',
+                  break: undefined,
+                  overrideIndex: index,
+                  sum: true,
+                }
+                if (
+                  _.some(s, (item) =>
+                    _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], item.property),
+                  )
+                ) {
+                  s.push(add)
+                }
+                if (_.some(s, (item) => item.property === TalentProperty.SERVANT)) {
+                  s.push({
+                    ...add,
+                    name: add.name + ` (${t.SUMMON_STATS?.NAME})`,
+                  })
+                }
+              },
+            )
+          })
         })
       }
     },

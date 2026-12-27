@@ -1,3 +1,4 @@
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling } from '@src/domain/conditional'
@@ -243,37 +244,32 @@ export default defineKit(
         own.TALENT_SCALING.push(...joint)
       }
     },
-    post: (base) => {
+    post: (base, _f, _2, _3, _4, globalCallback) => {
       if (c >= 6) {
-        _.forEach(
-          [
-            base.BASIC_SCALING,
-            base.SKILL_SCALING,
-            base.ULT_SCALING,
-            base.TALENT_SCALING,
-            base.TECHNIQUE_SCALING,
-            base.MEMO_SKILL_SCALING,
-            base.MEMO_TALENT_SCALING,
-          ],
-          (s) => {
-            _.forEach(s, (ss) => {
-              if (
-                ss.contra &&
-                ss.property === TalentProperty.BREAK &&
-                (ss.overrideIndex === index || !ss.overrideIndex)
-              ) {
-                s.push({
-                  ...ss,
-                  name: `${ss.name} - Firefly E6`,
-                  multiplier: (ss.multiplier || 1) * 0.2,
-                  property: TalentProperty.TRUE,
-                  break: ss.break,
-                  wasBreak: true,
-                })
-              }
-            })
-          },
-        )
+        afterAllRows(globalCallback, (all) => {
+          const unit = all[index]
+          _.forEach(
+            [
+              unit.BASIC_SCALING,
+              unit.SKILL_SCALING,
+              unit.ULT_SCALING,
+              unit.TALENT_SCALING,
+              unit.TECHNIQUE_SCALING,
+              unit.MEMO_SKILL_SCALING,
+              unit.MEMO_TALENT_SCALING,
+            ],
+            (list) =>
+              addTrueCopies(
+                list,
+                0.2,
+                'Firefly E6',
+                (row) =>
+                  row.contra &&
+                  row.property === TalentProperty.BREAK &&
+                  (row.overrideIndex === index || !row.overrideIndex),
+              ),
+          )
+        })
         _.forEach(base.ULT_SUPER_BREAK_SCALING, (ss) => {
           if (ss.property !== TalentProperty.TRUE) {
             base.ULT_SUPER_BREAK_SCALING.push({

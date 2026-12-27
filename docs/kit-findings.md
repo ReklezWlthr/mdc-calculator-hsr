@@ -306,8 +306,42 @@ Read from the code while moving row damage into `core/engine/rowDamage.ts`. Not 
 
 | Where | Suspected bug | Decision |
 |---|---|---|
-| RES, `scaling_sub_rows.tsx` | The Calculator calls `damageStringConstruct` without the debuff list, Compare passes it. The only thing read from it is the `ABSOLUTE` debuff, so RES can differ between the two pages | |
+| RES, corrected 2026-12-28 | First logged the wrong way round. The Calculator does apply Absolute Weakness (Silver Wolf LV.999 E6): its store reads its own debuff list. Compare applies it to normal hits only, because Break, Super Break and bonus Super Break do not pass `absolute` to `getResMult` and the Compare store has no list of its own to read | |
 | Super Break totals, `compare_super_break_sub_row .tsx` and `compare_bonus_super_break_sub_row .tsx` | Compare always totals the non-CRIT value. The Calculator totals CRIT and average once the unit's Super Break is converted to Contra-Break | |
+
+## Other characters' True DMG (2026-12-28), fixed 2026-12-28
+
+Robin Summeretto, Cipher and Aha deal True DMG from a tally that is typed in, so it does not depend on another row. The rest is a share of a hit and is calculated again as a `True` row, the method Mem's Support used before it was fixed. Measured through the engine (600 random teams with gear per kit), average damage of the copy against its share of the original. Not reproduced in the app. Behaviour left as it was.
+
+| Source | Hit copies that differ | Copy ÷ expected | Super Break copies (all differ) |
+|---|---|---|---|
+| Cyrene Skill Zone | 1017 of 7898 | 0.30 to 4.22 | 132, 2.08 to 7.58 |
+| Tribbie E1 | 737 of 10421 | 0.37 to 6.51 | 94, 4.17 |
+| Astra E1 | 26 of 2325 | 0.59 to 1.00 | 24, 4.17 |
+| Firefly Afterflare E6 | 72 of 663 | 0.77 to 2.92 | 5, 5.00 |
+| Phainon E6 | 0 of 159 | | 6, 2.78 |
+| Seele butterfly (30% of Ultimate) | 886 of 4077 | 0.48 to 1.45 | none |
+| Silver Wolf LV.999 sword (20%) | 163 of 707 | 0.71 to 8.50 | none |
+
+Seele and Silver Wolf are compared with their main Ultimate hit, which is my reading of the text.
+
+Rows added later get no copy, as with Mem's Support before: Cyrene 107 of 9560 eligible rows, Tribbie E1 363 of 12323, Astra E1 1 of 2757. Mostly Great Boon, Concerto, Pearl and Benediction extra hits. Phainon, Firefly, Seele and Silver Wolf were not counted.
+
+| Decision | |
+|---|---|
+| Use `trueOf` for these, and copy after all rows are built | Done |
+
+After the fix, over 600 random teams per kit with Break DoT switched on: every copy equals its share of the original (including Super Break), no eligible row is missed, and no other row changed.
+
+Still open: Silver Wolf LV.999's sword is 20% of the loot box row, which is one enemy's share of an evenly split total. The text says "20% of the total DMG dealt this time", which may mean the total over all enemies.
+
+## Extra hits a memosprite deals itself (2026-12-28)
+
+Owner's rule: an extra hit takes the stats of whoever the text says deals it, usually "[buffer] deals". Hits that name the buffer already carry their `overrideIndex` (Robin, Tribbie, Astra, Seele, Moze, Jade, Cipher, Cerydra). Hits the attacker deals, such as Great Boon, use the attacker's stats. The exception is the memosprite's version, such as `Great Boon DMG (Mem)`: it has no `Servant` type, so it uses the owner's stats. Read from the code. Behaviour left as it was.
+
+| Decision | |
+|---|---|
+| Calculate these with the memosprite's stats | |
 
 ## Damage rows that share a name (2026-12-27, traced 2026-12-28)
 

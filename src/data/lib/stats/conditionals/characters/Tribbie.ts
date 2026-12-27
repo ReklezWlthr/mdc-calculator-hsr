@@ -1,3 +1,4 @@
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import { effect, deferRows } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -96,7 +97,32 @@ export default defineKit(
         when: (f) => f.tribbie_a2,
       },
     ],
-    post: (base, form, _2, team) => {
+    post: (base, form, _2, team, _4, globalCallback) => {
+      if (form.tribbie_ult && c >= 1) {
+        afterAllRows(globalCallback, (all) =>
+          _.forEach(all, (unit) =>
+            _.forEach(
+              [
+                unit.BASIC_SCALING,
+                unit.SKILL_SCALING,
+                unit.ULT_SCALING,
+                unit.TALENT_SCALING,
+                unit.MEMO_SKILL_SCALING,
+                unit.MEMO_TALENT_SCALING,
+              ],
+              (list) =>
+                addTrueCopies(
+                  list,
+                  0.24,
+                  'Tribbie E1',
+                  (row) =>
+                    ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
+                    (row.property !== TalentProperty.DOT || row.detonate),
+                ),
+            ),
+          ),
+        )
+      }
       _.last(team).CALLBACK.push(
         effect(
           {
@@ -147,27 +173,6 @@ export default defineKit(
                         s.push({
                           ...add,
                           name: add.name + ` (${t.SUMMON_STATS?.NAME})`,
-                        })
-                      }
-                      if (c >= 1) {
-                        _.forEach(s, (ss) => {
-                          if (
-                            !_.includes(
-                              [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE],
-                              ss.property,
-                            ) &&
-                            (ss.property !== TalentProperty.DOT || ss.detonate)
-                          ) {
-                            s.push({
-                              ...ss,
-                              name: `${ss.name} - Tribbie E1`,
-                              multiplier: (ss.multiplier || 1) * 0.24,
-                              property: TalentProperty.TRUE,
-                              break: ss.break,
-                              chance: null,
-                              wasBreak: ss.property === TalentProperty.BREAK,
-                            })
-                          }
                         })
                       }
                     },

@@ -1,3 +1,4 @@
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import _, { add } from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
@@ -150,6 +151,32 @@ export default defineKit(
           ),
         )
       }
+      if (form.astra_ult && c >= 1) {
+        afterAllRows(globalCallback, (all) =>
+          _.forEach(all, (unit) =>
+            _.forEach(
+              [
+                unit.BASIC_SCALING,
+                unit.SKILL_SCALING,
+                unit.ULT_SCALING,
+                unit.TALENT_SCALING,
+                unit.MEMO_SKILL_SCALING,
+                unit.MEMO_TALENT_SCALING,
+              ],
+              (list) =>
+                addTrueCopies(
+                  list,
+                  0.24,
+                  'Astra E1',
+                  (row) =>
+                    ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
+                    (row.property !== TalentProperty.DOT || row.detonate) &&
+                    row.type === TalentType.BA,
+                ),
+            ),
+          ),
+        )
+      }
       if (form.astra_ult) {
         _.forEach(team, (t, i) => {
           const lists = [
@@ -180,26 +207,6 @@ export default defineKit(
               )
             ) {
               s.push(add)
-            }
-
-            if (c >= 1) {
-              _.forEach(s, (ss) => {
-                if (
-                  !_.includes([TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE], ss.property) &&
-                  (ss.property !== TalentProperty.DOT || ss.detonate) &&
-                  ss.type === TalentType.BA
-                ) {
-                  s.push({
-                    ...ss,
-                    name: `${ss.name} - Astra E1`,
-                    multiplier: (ss.multiplier || 1) * 0.24,
-                    property: TalentProperty.TRUE,
-                    break: ss.break,
-                    chance: null,
-                    wasBreak: ss.property === TalentProperty.BREAK,
-                  })
-                }
-              })
             }
           })
         })

@@ -1,3 +1,4 @@
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -16,7 +17,7 @@ export default defineKit(
     talent: c >= 5 ? 2 : 0,
   }),
   phainonText,
-  ({ c, a, talents }) => ({
+  ({ c, a, talents, index }) => ({
     content: [
       {
         type: 'toggle',
@@ -229,22 +230,16 @@ export default defineKit(
       { flag: StatsObjectKeys.BA_ALT, when: (f) => f.phainon_transform },
       { flag: StatsObjectKeys.SKILL_ALT, when: (f) => f.phainon_transform },
     ],
-    post: (base, form) => {
+    post: (base, form, _2, _3, _4, globalCallback) => {
       if (c >= 6) {
-        _.forEach([base.MEMO_SKILL_SCALING], (s) => {
-          _.forEach(s, (ss) => {
-            if (!_.includes([TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE], ss.property)) {
-              s.push({
-                ...ss,
-                name: `${ss.name} - Phainon E6`,
-                multiplier: (ss.multiplier || 1) * 0.36,
-                property: TalentProperty.TRUE,
-                break: ss.break,
-                wasBreak: ss.property === TalentProperty.BREAK,
-              })
-            }
-          })
-        })
+        afterAllRows(globalCallback, (all) =>
+          addTrueCopies(
+            all[index].MEMO_SKILL_SCALING,
+            0.36,
+            'Phainon E6',
+            (row) => ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property),
+          ),
+        )
       }
       if (form.phainon_transform) {
         base.BASE_SPD = base.BASE_SPD * ((c >= 1 ? 0.66 : 0.6) + (form.phainon_e1_spd || 0) * 0.015)

@@ -1,3 +1,4 @@
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import { addDebuff, findCharacter } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -599,6 +600,32 @@ export default defineKit(
             })
             return all
           })
+          if (form.cyrene_skill) {
+            const share = percent(talents.skill) + (0.06 * form.cyrene_e2 || 0)
+            afterAllRows(globalCallback, (all) =>
+              _.forEach(all, (unit) =>
+                _.forEach(
+                  [
+                    unit.BASIC_SCALING,
+                    unit.SKILL_SCALING,
+                    unit.ULT_SCALING,
+                    unit.TALENT_SCALING,
+                    unit.MEMO_SKILL_SCALING,
+                    unit.MEMO_TALENT_SCALING,
+                  ],
+                  (list) =>
+                    addTrueCopies(
+                      list,
+                      share,
+                      'Cyrene',
+                      (row) =>
+                        ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
+                        (row.property !== TalentProperty.DOT || row.detonate),
+                    ),
+                ),
+              ),
+            )
+          }
           globalCallback.push(
             effect(
               {
@@ -666,27 +693,6 @@ export default defineKit(
                               ),
                             )
                           }
-                          // Skill True DMG
-                          _.forEach(s, (ss) => {
-                            if (
-                              !_.includes(
-                                [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE],
-                                ss.property,
-                              ) &&
-                              (ss.property !== TalentProperty.DOT || ss.detonate)
-                            ) {
-                              s.push({
-                                ...ss,
-                                name: `${ss.name} - Cyrene`,
-                                multiplier:
-                                  (ss.multiplier || 1) * (percent(talents.skill) + (0.06 * form.cyrene_e2 || 0)),
-                                property: TalentProperty.TRUE,
-                                break: ss.break,
-                                chance: null,
-                                wasBreak: ss.property === TalentProperty.BREAK,
-                              })
-                            }
-                          })
                         },
                       )
                     })

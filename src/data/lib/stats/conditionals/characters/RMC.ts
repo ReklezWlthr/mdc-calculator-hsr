@@ -1,4 +1,5 @@
-import { effect, output } from '@src/domain/stats'
+import { addTrueCopies, afterAllRows } from '../../trueDmg'
+import { effect } from '@src/domain/stats'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -168,20 +169,8 @@ export default defineKit(
           },
         ),
       )
-      // Last of all: other effects add hits and replace whole lists, and True DMG has to follow every one of them
-      const copyRows = output((_base, _d, _w, all) => {
+      afterAllRows(globalCallback, (all) => {
         const multiplier = percent(talents.summon_skill_2)
-        const copy = (list: any[], m: number, applies: (row: any) => boolean) =>
-          _.forEach(list, (ss) => {
-            if (!applies(ss)) return
-            list.push({
-              ...ss,
-              name: `${ss.name} - Mem's Support`,
-              property: TalentProperty.TRUE,
-              chance: null,
-              trueOf: { hit: ss, share: m },
-            })
-          })
 
         _.forEach(allForm, (f, i) => {
           const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
@@ -203,9 +192,10 @@ export default defineKit(
                   unit.MEMO_TALENT_SCALING,
                 ],
                 (list) =>
-                  copy(
+                  addTrueCopies(
                     list,
                     m,
+                    `Mem's Support`,
                     (ss) =>
                       !_.includes(
                         [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
@@ -232,15 +222,17 @@ export default defineKit(
                   unit.MEMO_TALENT_SCALING,
                 ],
                 (list) =>
-                  copy(list, m, (ss) => ss.property === TalentProperty.SERVANT && (ss.overrideIndex ?? j) === i),
+                  addTrueCopies(
+                    list,
+                    m,
+                    `Mem's Support`,
+                    (ss) => ss.property === TalentProperty.SERVANT && (ss.overrideIndex ?? j) === i,
+                  ),
               )
             })
           }
         })
-
-        return all
       })
-      globalCallback.push(Object.assign(copyRows, { rows: Number.MAX_SAFE_INTEGER }))
     },
   }),
 )
