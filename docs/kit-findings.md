@@ -333,9 +333,15 @@ Rows added later get no copy, as with Mem's Support before: Cyrene 107 of 9560 e
 
 After the fix, over 600 random teams per kit with Break DoT switched on: every copy equals its share of the original (including Super Break) and no other row changed. Missed rows were counted for Cyrene, Tribbie E1 and Astra E1 only, with none found.
 
-Phainon E6 copies only his own hits. Tribbie E1 copies every hit in the list, including extra hits another unit deals, such as Concerto. Whether "the total DMG of this attack" includes those is not confirmed.
+Owner, 2026-12-28: "the total DMG of this attack" includes extra hits from any unit, such as Concerto, Military Merit and Tribbie's own. Tribbie E1 and Phainon E6 copy them.
 
-Still open: Silver Wolf LV.999's sword is 20% of the loot box row, which is one enemy's share of an evenly split total. The text says "20% of the total DMG dealt this time", which may mean the total over all enemies.
+Astra E1 has the same wording but copies only rows of type Basic ATK, which leaves out those extra hits.
+
+| Decision | |
+|---|---|
+| Copy extra hits for Astra E1 too | |
+
+Silver Wolf LV.999's sword is 20% of the whole loot box over all enemies (owner, 2026-12-28), fixed. The calculator otherwise models one enemy.
 
 ## Extra hits a memosprite deals itself (2026-12-28), fixed 2026-12-28
 

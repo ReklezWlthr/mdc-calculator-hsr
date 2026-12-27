@@ -274,12 +274,13 @@ export default defineKit(
         }
       },
       post: (base, form, _2, _3, _4, globalCallback) => {
-        // the sword is a share of the loot box it comes with
+        // the sword is a share of the whole loot box, not of the part each enemy takes
         afterAllRows(globalCallback, (all) => {
           const list = all[index].ULT_SCALING
           const box = _.find(list, { name: 'Top Loot Box AoE' })
           const sword = _.findIndex(list, { name: 'Big Flipping Sword True DMG' })
-          if (box && sword >= 0) list[sword] = { ...list[sword], trueOf: { hit: box, share: 0.2 } }
+          if (box && sword >= 0)
+            list[sword] = { ...list[sword], trueOf: { hit: { ...box, multiplier: 1 }, share: 0.2 } }
         })
         globalCallback.push(
           effect(
