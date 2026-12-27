@@ -3,13 +3,17 @@
     "version": "1.2-4",
     "date": "Dec 28th, 2026",
     "desc": [
+      "Added: a badge in the team row showing who the Finality Leader is",
+      "Updated: <span class=\"text-desc\">Technique DMG</span> now only counts buffs active when the battle starts, including <span class=\"text-hsr-physical\">Yunli</span>'s later counter timing",
       "Fixed: <span class=\"text-hsr-ice\">Trailblazer (Remembrance)</span>'s <b class=\"text-hsr-ice\">Mem's Support</b> added <b class=\"true\">True DMG</b> that some units should not get, which raised their totals",
       "Fixed: <b class=\"text-hsr-ice\">Mem's Support</b> missed some hits, including <span class=\"text-hsr-wind\">Blade</span>'s Ultimate, <span class=\"text-hsr-fire\">Firefly</span>'s Enhanced Skill, <span class=\"text-hsr-fire\">Sparxie</span>'s Ultimate, and extra hits added by teammates",
       "Fixed: <b class=\"true\">True DMG</b> from <b class=\"text-hsr-ice\">Mem's Support</b> is now its percentage of the original hit's DMG, including <b>Super Break DMG</b>",
       "Fixed: <b class=\"true\">True DMG</b> from <span class=\"text-hsr-ice\">Cyrene</span>, <span class=\"text-hsr-quantum\">Tribbie</span>, <span class=\"text-hsr-quantum\">Astra Yao</span>, <span class=\"text-hsr-physical\">Phainon</span>, <span class=\"text-hsr-fire\">Firefly • Afterflare</span>, <span class=\"text-hsr-quantum\">Seele</span>, and <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span> now follows the original hit, including <b>Super Break DMG</b> and hits added by teammates",
       "Fixed: <span class=\"text-desc\">Compare</span> now applies <b>Absolute Weakness</b> to Break DoT and Super Break DMG, and counts CRIT for <b class=\"text-violet-400\">Contra-Break</b> Super Break like the Calculator",
       "Fixed: <span class=\"text-hsr-physical\">Yao Guang</span>'s Great Boon and <span class=\"text-hsr-ice\">Pearl</span>'s extra hit dealt by a memosprite now use the memosprite's stats",
-      "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s Skill, including its <b>Elation DMG</b>, now counts as <b>Skill DMG</b>"
+      "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s Skill, including its <b>Elation DMG</b>, now counts as <b>Skill DMG</b>",
+      "Fixed: <span class=\"text-hsr-lightning\">Serval</span>'s Shock now counts as a debuff, so her E6 and other Shock checks apply",
+      "Fixed: <b class=\"text-violet-400\">Contra-Break DMG</b> from abilities and converted Super Break no longer gets attack type bonuses"
     ]
   },
   {

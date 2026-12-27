@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { useCalculator } from '@src/core/hooks/useCalculator'
 import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -207,7 +208,7 @@ export const CompareBlock = observer(() => {
           debuffs={allDebuffs}
         />
       ))}
-      {_.some(sumStats, (item) => item?.SUPER_BREAK) && (
+      {_.some(sumStats, (item) => atBattleStart(talent, item).stats?.SUPER_BREAK) && (
         <div className="pt-2 space-y-0.5">
           {_.map(
             _.filter(mainComputed?.[type], (item) => !!item.break),
@@ -230,11 +231,11 @@ export const CompareBlock = observer(() => {
             ),
           )}
           {!!_.size(_.filter(mainComputed?.[type], (item) => !!item.break)) &&
-            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
+            _.map(atBattleStart(talent, mainComputed).stats?.SUPER_BREAK_SCALING, (item) => (
               <CompareBonusSuperBreakSubRows
                 key={item.name}
                 scaling={_.map(
-                  _.map(sumStats, (f) => f?.SUPER_BREAK_SCALING),
+                  _.map(sumStats, (f) => atBattleStart(talent, f).stats?.SUPER_BREAK_SCALING),
                   (s) => _.find(s, (a) => a.name === item.name),
                 )}
                 stats={sumStats}

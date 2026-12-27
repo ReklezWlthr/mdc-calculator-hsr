@@ -40,6 +40,7 @@ export default defineKit(
         debuff: true,
         chance: { base: 1, fixed: false },
         duration: 3,
+        debuffElement: Element.LIGHTNING,
       },
       {
         type: 'toggle',
@@ -111,6 +112,8 @@ export default defineKit(
         when: (_f, _x, { debuffs }) => c >= 6 && countDot(debuffs, DebuffTypes.SHOCKED),
         at: 'post',
       },
+      // the Skill and the Technique inflict the same Shock
+      { when: (f) => f.serval_skill || f.serval_tech, debuff: DebuffTypes.SHOCKED },
     ],
   }),
 )

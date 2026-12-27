@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { DebuffTypes, Element, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling } from '@src/domain/conditional'
 import classNames from 'classnames'
@@ -54,6 +55,15 @@ export const CompareSuperBreakSubRows = observer(
 
     const mode = setupStore.mode
 
+    // each row is worked out with these, battle-start ones for a Technique
+    const at = _.map(Array(4), (_v, index) =>
+      atBattleStart(
+        type,
+        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+        scaling[index]?.property,
+        debuffs[index],
+      ),
+    )
     const rows = _.map(
       Array(4),
       (_v, index) =>
@@ -63,18 +73,16 @@ export const CompareSuperBreakSubRows = observer(
           setupStore,
           setupStore.globalMod[index],
           scaling[index],
-          scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+          at[index].stats,
           level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
-          debuffs[index],
+          at[index].debuffs,
         ),
     )
 
     // Super Break only CRITs once converted to Contra-Break, as in the Calculator
     const [main, sub1, sub2, sub3] = _.map(rows, (row, index) => {
       if (!row) return undefined
-      const crits =
-        !!(scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index])
-          ?.CONTRA_BREAK_STATE && mode !== 'base'
+      const crits = !!at[index].stats?.CONTRA_BREAK_STATE && mode !== 'base'
       return { ...row, value: !crits ? row.dmg : mode === 'crit' ? row.totalCrit : row.totalAvg }
     })
 
@@ -158,7 +166,7 @@ export const CompareSuperBreakSubRows = observer(
       )
     }
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
+    const isContra = _.some(stats, (item) => atBattleStart(type, item).stats?.CONTRA_BREAK_STATE)
 
     return (
       !!_.sum(_.map([main, sub1, sub2, sub3], (item) => getDmg(item))) && (

@@ -59,6 +59,10 @@ The logic function receives `{ c, a, level, talents, team, index, exToggled }`. 
 | `teammate` | Another member's screen, as the owner's team-wide toggles | IDs from `content`, or a toggle definition |
 | `ally` | Another member's screen, to switch on an effect that targets that member | IDs from `content`, or a replacement object |
 
+## Technique damage
+
+Technique hits are worked out a second time with every toggle and stack switched off, except the IDs listed in `src/core/engine/battleStart.ts`. A new toggle that is active as the battle starts must be added there, or Technique damage reads low. Buffs without a toggle always count, so give an effect that needs a combat state a toggle in its `when`. The rules are in [the design](specs/2026-12-28-technique-battle-start.md).
+
 ## Buffs
 
 Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for what the tables below cannot express.
@@ -268,6 +272,8 @@ There is no old version to compare against, so check each item by hand.
 - [ ] Text file holds every number the logic reads.
 - [ ] Kit is registered in `conditionals.ts`, and the character exists in `data/db/characters.ts`.
 - [ ] Every toggle in `content` is read somewhere.
+- [ ] Toggles active as the battle starts are listed in `battleStart.ts`.
+- [ ] Effects that a damaging or attacking Technique attaches to the team or enemies go in `LATE_OPENERS` there.
 - [ ] Ally-facing toggles are listed in `teammate` or `ally`.
 - [ ] Each ability, trace and Eidolon effect has a row, a buff or a hatch.
 - [ ] `to` and `at` match the in-game wording and timing.

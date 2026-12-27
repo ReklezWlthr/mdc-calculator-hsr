@@ -20,6 +20,7 @@ import {
   calculateTeamRelic,
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
+import { attachBattleStart, battleStartForms, lateOpener } from './battleStart'
 import { buildQueue, EffectList, runQueue } from './effectQueue'
 import { getSetCount } from '../utils/data_format'
 import { addDebuff, findArtifactSet, findCharacter, findFinalityLeader } from '../utils/finder'
@@ -354,7 +355,7 @@ const applyRelicSetCallbacks = (
   })
 }
 
-export const computeTeamStats = ({
+const computeStatsFrom = ({
   team,
   artifacts,
   conditionals,
@@ -428,4 +429,24 @@ export const computeTeamStats = ({
     debuffs,
     elationSpd,
   }
+}
+
+export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStatsResult => {
+  const result = computeStatsFrom(input)
+  if (!_.some(result.finalStats, (item) => _.size(item.TECHNIQUE_SCALING))) return result
+  // the Finality state is entered during combat
+  const globalMod = { ...input.globalMod, finality: false }
+  // most of the team shares one pass; a late opener needs its own
+  const startWith = _.memoize((cId: string) =>
+    computeStatsFrom({
+      ...input,
+      globalMod,
+      forms: battleStartForms(input.team, input.forms, lateOpener(cId, input.weakness)),
+    }),
+  )
+  attachBattleStart(
+    result,
+    _.map(input.team, (member) => startWith(lateOpener(member?.cId, input.weakness) ? member.cId : '')),
+  )
+  return result
 }

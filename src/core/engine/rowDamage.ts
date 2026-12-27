@@ -8,6 +8,7 @@ import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
 import { DebuffTypes, GlobalModifiers, TalentProperty, TalentType } from '@src/domain/constant'
 import _ from 'lodash'
+import { atBattleStart } from './battleStart'
 import {
   computeBonusSuperBreakDamage,
   computeBreakDamage,
@@ -88,10 +89,12 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
     scaling,
   }))
   const breaking = _.filter(list, (scaling) => !!scaling.break)
-  if (!stats?.SUPER_BREAK || !breaking.length) return hits
+  // a Technique takes Super Break from the stats at battle start
+  const own: StatsObject = atBattleStart(type, stats).stats
+  if (!own?.SUPER_BREAK || !breaking.length) return hits
   const bonus = [
-    ...(stats.SUPER_BREAK_SCALING || []),
-    ...((type === TalentType.ULT && stats.ULT_SUPER_BREAK_SCALING) || []),
+    ...(own.SUPER_BREAK_SCALING || []),
+    ...((type === TalentType.ULT && own.ULT_SUPER_BREAK_SCALING) || []),
   ]
   return [
     ...hits,
@@ -117,22 +120,23 @@ export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType
   const { enemy, globalMod, team, levels, selected, debuffs } = context
   // a bonus Super Break row always belongs to the unit whose abilities are listed
   const index = row.kind === 'bonusSuperBreak' ? selected : (row.scaling.overrideIndex ?? selected)
-  const stats = team[index]
   const level = levels[index]
-  if (!stats || !level) return NOTHING
+  if (!team[index] || !level) return NOTHING
+  const at = atBattleStart(type, team[index], row.scaling.property, debuffs)
+  const stats: StatsObject = at.stats
 
   if (row.kind === 'hit') {
-    const d = computeStandardDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
+    const d = computeStandardDamage(enemy, globalMod, row.scaling, stats, level, at.debuffs)
     const breakDebuff = d.breakDoT
-      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier * (d.trueShare ?? 1), debuffs)
+      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier * (d.trueShare ?? 1), at.debuffs)
           .finalDebuff
       : 0
     return toTotals(standardFigures(d, breakDebuff), hasNoCrit(row.scaling, stats))
   }
   const figures =
     row.kind === 'bonusSuperBreak'
-      ? computeBonusSuperBreakDamage(enemy, row.scaling, stats, level, type, debuffs)
-      : computeSuperBreakDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
+      ? computeBonusSuperBreakDamage(enemy, row.scaling, stats, level, type, at.debuffs)
+      : computeSuperBreakDamage(enemy, globalMod, row.scaling, stats, level, at.debuffs)
   // Super Break only CRITs once converted to Contra-Break
   return toTotals(figures, !stats.CONTRA_BREAK_STATE)
 }

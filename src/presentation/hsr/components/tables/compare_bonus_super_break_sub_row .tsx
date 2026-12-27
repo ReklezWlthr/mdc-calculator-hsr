@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { DebuffTypes, Element, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
 import classNames from 'classnames'
@@ -51,6 +52,10 @@ export const CompareBonusSuperBreakSubRows = observer(
 
     const mode = setupStore.mode
 
+    // each row is worked out with these, battle-start ones for a Technique
+    const at = _.map(Array(4), (_v, index) =>
+      atBattleStart(type, stats[index], scaling[index]?.property, debuffs[index]),
+    )
     const rows = _.map(
       Array(4),
       (_v, index) =>
@@ -59,17 +64,17 @@ export const CompareBonusSuperBreakSubRows = observer(
         bonusSuperBreakStringConstruct(
           setupStore,
           scaling[index],
-          stats[index],
+          at[index].stats,
           level[index].level[level[index].selected],
           type,
-          debuffs[index],
+          at[index].debuffs,
         ),
     )
 
     // Super Break only CRITs once converted to Contra-Break, as in the Calculator
     const [main, sub1, sub2, sub3] = _.map(rows, (row, index) => {
       if (!row) return undefined
-      const crits = !!stats[index]?.CONTRA_BREAK_STATE && mode !== 'base'
+      const crits = !!at[index].stats?.CONTRA_BREAK_STATE && mode !== 'base'
       return { ...row, value: !crits ? row.dmg : mode === 'crit' ? row.totalCrit : row.totalAvg }
     })
 
@@ -95,7 +100,7 @@ export const CompareBonusSuperBreakSubRows = observer(
       setSum(true)
     }, [scaling[0]])
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
+    const isContra = _.some(stats, (item) => atBattleStart(type, item).stats?.CONTRA_BREAK_STATE)
 
     const SubDmgBlock = ({ title, obj }: { title: string; obj: SuperBreakStringConstructor }) => {
       const compare = getDmg(obj) - getDmg(main)
