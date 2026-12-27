@@ -99,6 +99,8 @@ export default defineKit(
       { flag: StatsObjectKeys.BA_ALT, when: (f) => f.mem_eba },
     ],
     post: (x, _1, _2, _3, allForm) => {
+      // the memosprite's pass would copy every row a second time, reading its forms as the units'
+      if (x.SUMMON_ID) return
       // E1 is a fixed grant, not part of the conversion below, so it runs with the set-up callbacks
       x.CALLBACK.push(function (base, _b, _w, all) {
         const index = _.findIndex(team, (item) => item.cId === '8007')
@@ -189,7 +191,7 @@ export default defineKit(
                             // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
                             (ss.property === TalentProperty.DOT
                               ? ss.detonate && ss.overrideIndex === i
-                              : i === j || ss.overrideIndex === i)
+                              : (ss.overrideIndex ?? j) === i)
                           ) {
                             s.push({
                               ...ss,
@@ -216,10 +218,7 @@ export default defineKit(
                       [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.MEMO_SKILL_SCALING, a.MEMO_TALENT_SCALING],
                       (s) => {
                         _.forEach(s, (ss) => {
-                          if (
-                            _.includes([TalentProperty.SERVANT], ss.property) &&
-                            (ss.overrideIndex === i || i === j)
-                          ) {
+                          if (_.includes([TalentProperty.SERVANT], ss.property) && (ss.overrideIndex ?? j) === i) {
                             s.push({
                               ...ss,
                               name: `${ss.name} - Mem's Support`,

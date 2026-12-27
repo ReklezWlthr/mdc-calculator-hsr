@@ -311,29 +311,38 @@ Read from the code while moving row damage into `core/engine/rowDamage.ts`. Not 
 
 ## Damage rows that share a name (2026-12-27, traced 2026-12-28)
 
-Totals are keyed by row name, so of two rows with the same name in one ability only the later one is counted. Found over 100 random teams with gear for each of the 113 kits, then traced with controlled toggle settings through the engine. Not reproduced in the app. Behaviour left as it was.
+Totals are keyed by row name, so of two rows with the same name in one ability only the later one is counted. Found over 100 random teams with gear for each of the 113 kits, then traced with controlled toggle settings through the engine. Not reproduced in the app.
 
-### Mem's Support (Trailblazer: Remembrance)
+### Mem's Support (Trailblazer: Remembrance), fixed 2026-12-28
 
-Cause: `runPostConditionals` calls a kit's `postCompute` for the unit, and again for its memosprite with the memosprite forms in place of the unit forms. RMC's `post` registers its row callbacks both times, so a Mem's Support toggle on a memosprite tab is acted on twice.
-
-| Case | Effect | Decision |
+| Fault | Effect | Fix |
 |---|---|---|
-| Toggle on a memosprite tab, Trailblazer E1 or higher | Each True DMG row is listed twice with identical values. It is counted once, so the total is right | |
-| Toggle on Mem's tab only, Trailblazer E0 | The Trailblazer's own hits also get True DMG and it is counted. The description gives that only from E1, so the total is too high. From the code, this applies to any memosprite and its owner (tested with Mem only) | |
-| Toggle on a unit's own tab | No repeat | |
+| The memosprite's pass registered the kit's row callbacks again, reading memosprite forms as unit forms | With a toggle on a memosprite tab, rows were listed twice, and at E0 the Trailblazer's own hits got True DMG, so the total was too high | The `post` step returns for the memosprite (`x.SUMMON_ID`) |
+| Rows in the supported unit's list that belong to a teammate (`overrideIndex`) were copied too | Total too high | Only rows that belong to the supported unit are copied |
 
-The second registration does not double RMC's other effects: the CRIT DMG share needs `base.SUMMON_STATS`, which Mem does not have, and the E1 CRIT Rate is added once (`checkBuffExist`). The other memosprite kits with a `post` step (Aglaea, Castorice, Cyrene, Evernight, Hyacine, Robin SP) guard theirs, by checking for `SUMMON_STATS` or `SUMMON_ID`. Read from the code, not tested.
+Several allies can hold Mem's Support at once (owner, 2026-12-28: rare and not very practical in play, but possible). Since the second fix, each row is copied once however many hold it.
 
-Separately, the app lets Mem's Support be switched on for several units. The Skill grants it to one ally per cast, for 3 turns; whether two can hold it at once is for the owner to decide. When it is on for several, repeated rows differ in value and one is dropped from the total.
+Checked over 1500 random RMC teams with gear, memosprite toggles only on units that have a memosprite, 1307 of them with two or more holders. Before: 5147 repeated names with identical values, 111 with differing values, 252 copies for a unit without the buff. After: none of the three, and nothing changed outside the Mem's Support rows.
 
-### Mem's Support copies another unit's rows
+### Mem's Support misses rows added by other effects (2026-12-28)
 
-A separate fault from the repeats. Rows that sit in the supported unit's list but belong to a teammate (`overrideIndex`) are copied too, because the condition is `i === j || ss.overrideIndex === i`. The description gives True DMG for DMG dealt by the target, and the DoT branch already asks for `overrideIndex === i`. With one holder, toggle on its own tab, over 300 random RMC teams: 13 of 85 copies of rows with an `overrideIndex` belonged to someone else, so the total is too high. A likely fix is `(ss.overrideIndex ?? j) === i`, not implemented.
+In the same teams, 1076 eligible rows of a supported unit got no True DMG copy, the same before and after the fix. Not fixed.
+
+**Ordinary ability hits.** These get no True DMG at all, so totals are too low:
+
+| Character | Hits without a copy (times seen) |
+|---|---|
+| Blade (1205) | Ultimate: Main Target, Adjacent (13 each) |
+| Firefly (1310) | Skill: Main Target, Adjacent (18 each) |
+| Sparxie (1501) | Ultimate: AoE (22) |
+
+Each kit replaces that whole list in a late step (`output` or `deferRows`), which fits the copies being lost. Not traced further. This search matched only hits named Main Target, Adjacent, AoE, Single Target or Bounce, so other kits may be affected too.
+
+**Extra hits added by other effects**, for example Great Boon DMG, Concerto's Additional DMG, Benediction's Additional DMG and Souldragon Additional DMG. The likely cause is that they are added after Mem's Support has copied the list; not traced. Whether each of them counts as DMG dealt by the target has not been checked.
 
 | Decision | |
 |---|---|
-| Copy only the holder's own rows | |
+| Copy these rows too | |
 
 ### Rarer repeats
 
