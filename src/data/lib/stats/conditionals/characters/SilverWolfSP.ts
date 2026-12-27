@@ -102,7 +102,7 @@ export default defineKit(
         return {
           SKILL_SCALING: [
             hit(TalentType.SKILL, 'AoE', percent(talents.skill), 10, { sum: true }),
-            ...(form.banger ? [add] : []),
+            ...(form.banger ? [{ ...add, type: TalentType.SKILL }] : []),
           ],
           BASIC_SCALING: [
             ...(form.invincible_player
