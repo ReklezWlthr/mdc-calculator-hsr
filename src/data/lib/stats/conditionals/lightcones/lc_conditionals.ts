@@ -2882,15 +2882,16 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     id: '23056',
     scaling: (base, form, r, { index, owner, debuffs }) => {
+      // every wearer keeps their own ATK, only the enemy debuff does not stack
+      if (form['23056'] && index === owner) {
+        base[Stats.P_ATK].push({
+          name: `Umbra Devourer`,
+          source: 'The Finale of a Lie',
+          value: calcRefinement(0.4, 0.1, r),
+        })
+      }
       if (form['23056'] && !checkBuffExist(base.VULNERABILITY, { name: `Umbra Devourer` })) {
-        if (index === owner) {
-          base[Stats.P_ATK].push({
-            name: `Umbra Devourer`,
-            source: 'The Finale of a Lie',
-            value: calcRefinement(0.4, 0.1, r),
-          })
-          addDebuff(debuffs, DebuffTypes.OTHER)
-        }
+        if (index === owner) addDebuff(debuffs, DebuffTypes.OTHER)
         base.VULNERABILITY.push({
           name: `Umbra Devourer`,
           source: 'The Finale of a Lie',

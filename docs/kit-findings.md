@@ -126,6 +126,12 @@ Order dependence that follows existing rules:
 
 Those Many Springs (Cornered, Unarmored) is not order dependent. The test renumbered its picker as if it were a team slot.
 
+## Duplicate Light Cones (2026-12-27)
+
+| Light Cone | Suspected bug | How it was found | Decision |
+|---|---|---|---|
+| The Finale of a Lie (23056) | With two wearers, only one gets the Umbra Devourer ATK bonus, and which one depends on team order. The non-stacking check covers the wearer's own ATK as well as the enemy debuff | Random teams where units of the same path share a Light Cone | Fixed |
+
 ## Targeting check (2026-12-27)
 
 Who receives each effect, measured through the engine for all 113 kits with E6, all traces and all toggles on, then compared with the description text. Light Cones and relic sets are not covered. Items 1 to 33 are fixed. The "Code" column describes the behaviour before the fix.
