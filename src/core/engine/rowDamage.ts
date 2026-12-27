@@ -64,7 +64,9 @@ export const standardFigures = (d: ReturnType<typeof computeStandardDamage>, bre
   totalAvg: d.totalAvg,
 })
 
-export const hasNoCrit = (scaling: IScaling, stats: StatsObject) => {
+export const hasNoCrit = (row: IScaling, stats: StatsObject) => {
+  // a True DMG copy CRITs when the hit it copies does
+  const scaling = row.trueOf?.hit || row
   const isContra =
     scaling.contra ||
     (stats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
@@ -122,7 +124,7 @@ export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType
   if (row.kind === 'hit') {
     const d = computeStandardDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
     const breakDebuff = d.breakDoT
-      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier).finalDebuff
+      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier * (d.trueShare ?? 1)).finalDebuff
       : 0
     return toTotals(standardFigures(d, breakDebuff), hasNoCrit(row.scaling, stats))
   }

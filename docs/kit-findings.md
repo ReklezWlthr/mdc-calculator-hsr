@@ -334,19 +334,17 @@ Checked over 3000 random RMC teams with gear: eligible hits without a copy went 
 
 ### Super Break of a Mem's Support copy, fixed 2026-12-28
 
-Super Break ignores a row's `multiplier`, so the True DMG copy of a Toughness-reducing hit showed the full Super Break DMG, not its percentage. The copy now carries `trueShare`, which Super Break applies. Checked on 2163 Super Break copies: all equal the percentage of the original. Bonus Super Break rows (`SUPER_BREAK_SCALING`) still get no True DMG copy.
+Super Break ignores a row's `multiplier`, so the True DMG copy of a Toughness-reducing hit showed the full Super Break DMG, not its percentage. The copy now takes its share of the original (see below). Checked on 2163 Super Break copies: all equal the percentage of the original. Bonus Super Break rows (`SUPER_BREAK_SCALING`) still get no True DMG copy.
 
-### Mem's Support copies that are not the set percentage of the original (2026-12-28)
+### Mem's Support copies worked out from the original, fixed 2026-12-28
 
-A copy is calculated again as a `True` row, so it loses what depends on the original's property. About 4100 of 39500 copies differed from percentage times original, in both directions. Sample ratios of copy to expected, one per kind: Follow-Up 0.57, Elation 0.88 (includes Great Boon), Servant 0.83, Break 0.91, DoT detonation 0.90, Basic (`NORMAL`) 1.73, Pure 1.6. These are examples, not ranges, and the causes are not traced. Older than these fixes, apart from the newly copied rows sharing it. Not reproduced in the app. Behaviour left as it was.
+A copy used to be calculated again as a `True` row, so it lost what depends on the original's property. About 4100 of 39500 copies differed from percentage times original, in both directions. A copy now carries `trueOf` (the original hit and the share), and the calculator works out the original and takes the share, including Super Break, CRIT and average. The CRIT rule follows the original too, so a Break hit's copy no longer CRITs.
 
-| Decision | |
-|---|---|
-| Calculate a copy from the original's result | |
+Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Super Break copies equal the share of the original in all three totals, and no other row changed. Break DoT detonations take the share on their debuff figure; a second run with Break DoT switched on matched all 39899 hit copies (405 of them Break DoT) and 2163 Super Break copies. The Compare page and the tooltips were not checked in the app. True DMG rows of other characters are calculated as before and have not been checked.
 
 ### Memosprites' extra hits follow their owner's Mem's Support (2026-12-28)
 
-Extra hits that other effects give a memosprite, such as `Concerto's Additional DMG (Mem)`, have no `Servant` property. They are copied as the owner's hits. Below E1 this decides whether they are copied at all, since the buff is not shared. At any Eidolon it can change the size, since the owner's copy uses the owner's Max Energy bonuses and a memosprite copy uses only the memosprite's. Behaviour left as it was.
+Extra hits that other effects give a memosprite, such as `Great Boon DMG (Mem)`, have no `Servant` property. Concerto's extra hit is not part of this: it belongs to Robin and follows her buff. They are copied as the owner's hits. Below E1 this decides whether they are copied at all, since the buff is not shared. At any Eidolon it can change the size, since the owner's copy uses the owner's Max Energy bonuses and a memosprite copy uses only the memosprite's. Behaviour left as it was.
 
 | Decision | |
 |---|---|

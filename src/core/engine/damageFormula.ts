@@ -108,6 +108,22 @@ export const computeStandardDamage = (
   level: number,
   debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
+  if (scaling.trueOf) {
+    const { hit, share } = scaling.trueOf
+    const original = computeStandardDamage(enemyCtx, globalMod, hit, rawStats, level, debuffs)
+    const take = (list: number[]) => _.map(list, (value) => value * share)
+    return {
+      ...original,
+      trueShare: share,
+      dmg: original.dmg * share,
+      totalCrit: original.totalCrit * share,
+      totalAvg: original.totalAvg * share,
+      dmgSplit: take(original.dmgSplit),
+      splitCrit: take(original.splitCrit),
+      splitAvg: take(original.splitAvg),
+    }
+  }
+
   const element = scaling.element
   const breakScale = scaling.property === TalentProperty.BREAK || scaling.wasBreak
   const breakDoT = scaling.property === TalentProperty.BREAK_DOT
@@ -300,6 +316,7 @@ export const computeStandardDamage = (
   const totalAvg = _.sum(splitAvg)
 
   return {
+    trueShare: undefined as number,
     stats,
     element,
     breakScale,
@@ -499,6 +516,18 @@ export const computeSuperBreakDamage = (
   rawStats: StatsObject,
   level: number,
 ) => {
+  if (scaling.trueOf) {
+    const { hit, share } = scaling.trueOf
+    const original = computeSuperBreakDamage(enemyCtx, globalMod, hit, rawStats, level)
+    return {
+      ...original,
+      trueShare: share,
+      dmg: original.dmg * share,
+      totalCrit: original.totalCrit * share,
+      totalAvg: original.totalAvg * share,
+    }
+  }
+
   const element = scaling.element as Element
   const stats = scaling.type === TalentType.SERVANT ? _.cloneDeep(rawStats.SUMMON_STATS || rawStats) : rawStats
   const isContra = stats.CONTRA_BREAK_STATE
@@ -562,8 +591,7 @@ export const computeSuperBreakDamage = (
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
-    enemyMod *
-    (scaling.trueShare ?? 1)
+    enemyMod
 
   // converted to Contra-Break it is Break DMG, not the DMG of the attack that triggered it
   const critType = isContra ? TalentType.NONE : scaling.type
@@ -580,6 +608,7 @@ export const computeSuperBreakDamage = (
   const totalAvg = (1 + totalCd * crit.totalCr) * dmg
 
   return {
+    trueShare: undefined as number,
     dmg,
     totalCrit,
     totalAvg,

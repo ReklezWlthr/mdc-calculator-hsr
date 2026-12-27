@@ -5,7 +5,7 @@
     "desc": [
       "Fixed: <span class=\"text-hsr-ice\">Trailblazer (Remembrance)</span>'s <b class=\"text-hsr-ice\">Mem's Support</b> added <b class=\"true\">True DMG</b> that some units should not get, which raised their totals",
       "Fixed: <b class=\"text-hsr-ice\">Mem's Support</b> missed some hits, including <span class=\"text-hsr-wind\">Blade</span>'s Ultimate, <span class=\"text-hsr-fire\">Firefly</span>'s Enhanced Skill, <span class=\"text-hsr-fire\">Sparxie</span>'s Ultimate, and extra hits added by teammates",
-      "Fixed: <b class=\"true\">True DMG</b> from <b class=\"text-hsr-ice\">Mem's Support</b> on <b>Super Break DMG</b> now uses its percentage, instead of repeating the full DMG"
+      "Fixed: <b class=\"true\">True DMG</b> from <b class=\"text-hsr-ice\">Mem's Support</b> is now its percentage of the original hit's DMG, including <b>Super Break DMG</b>"
     ]
   },
   {

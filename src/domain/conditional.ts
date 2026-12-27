@@ -38,7 +38,8 @@ export interface IScaling {
     max: number
   } // Percentage break value based on enemy's Max Toughness
   wasBreak?: boolean
-  trueShare?: number // a True DMG copy's share of the original, for Super Break, which ignores `multiplier`
+  // a True DMG copy of another hit: worked out as that hit, then taken at `share`
+  trueOf?: { hit: IScaling; share: number }
   energy?: number
   chance?: { base: number; fixed: boolean }
   overrideIndex?: number

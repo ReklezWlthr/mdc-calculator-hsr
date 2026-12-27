@@ -57,25 +57,29 @@ export const CompareSubRows = observer(
     const [sum, setSum] = useState(_.some(scaling, (item) => item?.sum))
 
     const mode = setupStore.mode
-    const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
-      // a setup without this row has nothing to build, so it shows a dash
-      scaling[index] &&
-      damageStringConstruct(
-        setupStore,
-        setupStore.globalMod[index],
-        scaling[index],
-        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
-        level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
-        false,
-        debuffs[index],
-      ),
+    const [main, sub1, sub2, sub3] = _.map(
+      Array(4),
+      (_v, index) =>
+        // a setup without this row has nothing to build, so it shows a dash
+        scaling[index] &&
+        damageStringConstruct(
+          setupStore,
+          setupStore.globalMod[index],
+          scaling[index],
+          scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+          level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
+          false,
+          debuffs[index],
+        ),
     )
 
+    // a True DMG copy CRITs when the hit it copies does
+    const critProperty: string = _.find(scaling, (item) => !!item?.trueOf)?.trueOf.hit.property || property
     const isContra =
       _.some(scaling, (item) => item?.contra) ||
       (_.some(stats, (item) => item?.CONTRA_TIME_OVERRIDE) &&
-        _.includes([TalentProperty.NORMAL, TalentProperty.FUA], property)) ||
-      (_.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE) && property === TalentProperty.BREAK)
+        _.includes([TalentProperty.NORMAL, TalentProperty.FUA], critProperty)) ||
+      (_.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE) && critProperty === TalentProperty.BREAK)
     const noCrit =
       (_.includes(
         [
@@ -86,7 +90,7 @@ export const CompareSubRows = observer(
           TalentProperty.BREAK_DOT,
           TalentProperty.SUPER_BREAK,
         ],
-        property,
+        critProperty,
       ) &&
         !isContra) ||
       _.some(scaling, (item) => item?.trueRaw)

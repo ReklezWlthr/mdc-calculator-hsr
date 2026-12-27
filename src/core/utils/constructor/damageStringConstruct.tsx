@@ -78,15 +78,24 @@ export const damageStringConstruct = (
   }
 
   const d = computeStandardDamage(calculatorStore, globalMod, scaling, stats, level, debuffs)
+  // a True DMG copy shows the formula of the hit it copies
+  const hit = scaling.trueOf?.hit || scaling
 
   const {
     string: { debuffString },
     number: { finalDebuff },
-  } = breakDamageStringConstruct(calculatorStore, globalMod, d.stats, level, d.globalMultiplier)
+  } = breakDamageStringConstruct(
+    calculatorStore,
+    globalMod,
+    d.stats,
+    level,
+    // a Break DoT row shows the debuff's damage, so a True DMG copy takes its share here
+    d.globalMultiplier * (d.trueShare ?? 1),
+  )
 
   // String Construct
   const scalingArray = _.map(
-    d.capped ? [scaling.cap] : scaling.value,
+    d.capped ? [hit.cap] : hit.value,
     (item) =>
       `(<b>${_.floor(
         item.override || (item.multiplier === Stats.ATK ? d.globalAtk : d.statForScale[item.multiplier]),
@@ -100,11 +109,11 @@ export const damageStringConstruct = (
   const baseBreakScaling = `(${
     d.contraBreak
       ? `<b class="text-violet-400">${_.round(contraBreakLevel(level)).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
-      : `<b class="${ElementColor[scaling.element]}">${d.breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
+      : `<b class="${ElementColor[hit.element]}">${d.breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
           d.breakLevel,
         ).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
   } \u{00d7} <b>${_.round(d.toughnessMult, 3)}</b> <i class="text-[10px]">TOUGHNESS</i>)`
-  const shouldWrap = (!!d.totalFlat || scaling.value.length > 1) && !!_.size(scaling.value)
+  const shouldWrap = (!!d.totalFlat || hit.value.length > 1) && !!_.size(hit.value)
   const baseWithFlat = d.totalFlat
     ? baseScaling
       ? _.join([baseScaling, _.round(d.totalFlat).toLocaleString()], ' + ')
@@ -112,13 +121,13 @@ export const damageStringConstruct = (
     : baseScaling
 
   const propColor = propertyColor[scaling.property] || 'text-red'
-  const elemColor = ElementColor[scaling.element]
+  const elemColor = ElementColor[hit.element]
 
   const formulaString = `<b class="${propColor}">${_.floor(d.dmg).toLocaleString()}</b> = ${
     d.breakScale ? baseBreakScaling : shouldWrap ? `(${baseWithFlat})` : baseWithFlat
   }${
-    d.breakScale && d.stats.getValue(Stats.BE) + (scaling.breakEffect || 0) > 0
-      ? ` \u{00d7} (1 + <b>${toPercentage(d.stats.getValue(Stats.BE) + (scaling.breakEffect || 0))}</b> <i class="text-[10px]">BREAK</i>)`
+    d.breakScale && d.stats.getValue(Stats.BE) + (hit.breakEffect || 0) > 0
+      ? ` \u{00d7} (1 + <b>${toPercentage(d.stats.getValue(Stats.BE) + (hit.breakEffect || 0))}</b> <i class="text-[10px]">BREAK</i>)`
       : d.elation && d.isElation
         ? ` \u{00d7} (1 + <b class="${elemColor}">${toPercentage(d.elation)}</b> <i class="text-[10px]">ELATION</i>)`
         : d.globalBonus > 0 && !d.isPure
@@ -156,13 +165,13 @@ export const damageStringConstruct = (
   }${
     d.punchline && d.isElation
       ? ` \u{00d7} (1 + <b class="text-orange-400">${toPercentage(d.punchlineMultiplier, 2)}</b> <i class="text-[10px]">${
-          scaling.punchline ? 'BANGER' : 'PUNCHLINE'
+          hit.punchline ? 'BANGER' : 'PUNCHLINE'
         }</i>)`
       : ''
   }${
-    d.stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) + (scaling.merrymake || 0) && d.isElation
+    d.stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) + (hit.merrymake || 0) && d.isElation
       ? ` \u{00d7} (1 + <b class="text-desc">${toPercentage(
-          d.stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) + (scaling.merrymake || 0),
+          d.stats.getValue(StatsObjectKeys.ELATION_MERRYMAKE) + (hit.merrymake || 0),
           2,
         )}</b> <i class="text-[10px]">MERRYMAKE</i>)`
       : ''
@@ -185,6 +194,10 @@ export const damageStringConstruct = (
             : ''
         }`
       : ''
+  }${
+    d.trueShare
+      ? ` \u{00d7} <b class="true">${toPercentage(d.trueShare, 2)}</b> <i class="text-[10px]">TRUE DMG</i>`
+      : ''
   }`
 
   const critString = `<b class="${propColor}">${_.floor(
@@ -202,14 +215,14 @@ export const damageStringConstruct = (
   const DmgBody = (
     <div className="space-y-1">
       <p dangerouslySetInnerHTML={{ __html: formulaString }} />
-      {!!scaling.bonus && (
+      {!!hit.bonus && (
         <p className="text-xs">
-          Exclusive Bonus: <span className="text-desc">{toPercentage(scaling.bonus)}</span>
+          Exclusive Bonus: <span className="text-desc">{toPercentage(hit.bonus)}</span>
         </p>
       )}
-      {!!scaling.breakEffect && (
+      {!!hit.breakEffect && (
         <p className="text-xs">
-          Exclusive Break Effect: <span className="text-desc">{toPercentage(scaling.breakEffect)}</span>
+          Exclusive Break Effect: <span className="text-desc">{toPercentage(hit.breakEffect)}</span>
         </p>
       )}
       {!!d.stats.getValue(`${d.element} DMG%`) && !d.isElation && (
@@ -220,12 +233,12 @@ export const damageStringConstruct = (
       )}
       {!!d.talentDmg && (
         <p className="text-xs">
-          {scaling.property} Bonus: <span className="text-desc">{toPercentage(d.talentDmg)}</span>
+          {hit.property} Bonus: <span className="text-desc">{toPercentage(d.talentDmg)}</span>
         </p>
       )}
       {!!d.typeDmg && (
         <p className="text-xs">
-          {scaling.type} Bonus: <span className="text-desc">{toPercentage(d.typeDmg)}</span>
+          {hit.type} Bonus: <span className="text-desc">{toPercentage(d.typeDmg)}</span>
         </p>
       )}
       {!!d.assistDmg && (
@@ -233,23 +246,18 @@ export const damageStringConstruct = (
           Assist Skill Bonus: <span className="text-desc">{toPercentage(d.assistDmg)}</span>
         </p>
       )}
-      {!!scaling.atkBonus && (
+      {!!hit.atkBonus && (
         <p className="text-xs">
-          ATK Bonus: <span className="text-desc">{toPercentage(scaling.atkBonus)}</span>
+          ATK Bonus: <span className="text-desc">{toPercentage(hit.atkBonus)}</span>
         </p>
       )}
-      {!!scaling.merrymake && (
+      {!!hit.merrymake && (
         <p className="text-xs">
-          Exclusive Merrymake: <span className="text-desc">{toPercentage(scaling.merrymake)}</span>
+          Exclusive Merrymake: <span className="text-desc">{toPercentage(hit.merrymake)}</span>
         </p>
       )}
       {d.isSplit && showSplit && (
-        <HitSplit
-          split={scaling.hitSplit}
-          dmgSplit={d.dmgSplit}
-          bonusSplit={scaling.bonusSplit}
-          atkSplit={scaling.atkSplit}
-        />
+        <HitSplit split={hit.hitSplit} dmgSplit={d.dmgSplit} bonusSplit={hit.bonusSplit} atkSplit={hit.atkSplit} />
       )}
     </div>
   )
@@ -257,9 +265,9 @@ export const damageStringConstruct = (
   const CritBody = (
     <div className="space-y-1">
       <p dangerouslySetInnerHTML={{ __html: critString }} />
-      {!!scaling.cd && (
+      {!!hit.cd && (
         <p className="text-xs">
-          Component CRIT DMG: <span className="text-desc">{toPercentage(scaling.cd)}</span>
+          Component CRIT DMG: <span className="text-desc">{toPercentage(hit.cd)}</span>
         </p>
       )}
       {!!d.elementCd && (
@@ -269,21 +277,16 @@ export const damageStringConstruct = (
       )}
       {!!d.talentCd && (
         <p className="text-xs">
-          {scaling.type} CRIT DMG: <span className="text-desc">{toPercentage(d.talentCd)}</span>
+          {hit.type} CRIT DMG: <span className="text-desc">{toPercentage(d.talentCd)}</span>
         </p>
       )}
       {!!d.propertyCd && (
         <p className="text-xs">
-          {scaling.property} CRIT DMG: <span className="text-desc">{toPercentage(d.propertyCd)}</span>
+          {hit.property} CRIT DMG: <span className="text-desc">{toPercentage(d.propertyCd)}</span>
         </p>
       )}
       {d.isSplit && showSplit && (
-        <HitSplit
-          split={scaling.hitSplit}
-          dmgSplit={d.splitCrit}
-          cdSplit={scaling.cdSplit}
-          bonusSplit={scaling.bonusSplit}
-        />
+        <HitSplit split={hit.hitSplit} dmgSplit={d.splitCrit} cdSplit={hit.cdSplit} bonusSplit={hit.bonusSplit} />
       )}
     </div>
   )
@@ -291,24 +294,22 @@ export const damageStringConstruct = (
   const AvgBody = (
     <div className="space-y-1">
       <p dangerouslySetInnerHTML={{ __html: avgString }} />
-      {!!scaling.cr && (
+      {!!hit.cr && (
         <p className="text-xs">
-          Component CRIT Rate: <span className="text-desc">{toPercentage(scaling.cr)}</span>
+          Component CRIT Rate: <span className="text-desc">{toPercentage(hit.cr)}</span>
         </p>
       )}
       {!!d.talentCr && (
         <p className="text-xs">
-          {scaling.type} CRIT Rate: <span className="text-desc">{toPercentage(d.talentCr)}</span>
+          {hit.type} CRIT Rate: <span className="text-desc">{toPercentage(d.talentCr)}</span>
         </p>
       )}
       {!!d.propertyCr && (
         <p className="text-xs">
-          {scaling.property} CRIT Rate: <span className="text-desc">{toPercentage(d.propertyCr)}</span>
+          {hit.property} CRIT Rate: <span className="text-desc">{toPercentage(d.propertyCr)}</span>
         </p>
       )}
-      {d.isSplit && showSplit && (
-        <HitSplit split={scaling.hitSplit} dmgSplit={d.splitAvg} bonusSplit={scaling.bonusSplit} />
-      )}
+      {d.isSplit && showSplit && <HitSplit split={hit.hitSplit} dmgSplit={d.splitAvg} bonusSplit={hit.bonusSplit} />}
     </div>
   )
 

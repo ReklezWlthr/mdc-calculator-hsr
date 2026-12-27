@@ -47,6 +47,7 @@ export const superBreakStringConstruct = (
     contraBoost,
     finalAmp,
     baseContra,
+    trueShare,
   } = computeSuperBreakDamage(calculatorStore, globalMod, scaling, stats, level)
 
   const baseBreakScaling = `(<b${isContra ? ' class="text-violet-400"' : ''}>${_.round(
@@ -107,9 +108,7 @@ export const superBreakStringConstruct = (
       ? ` \u{00d7} <b class="text-rose-500">${toPercentage(bypass, 2)}</b> <i class="text-[10px]">BYPASS</i>`
       : ''
   }${
-    scaling.trueShare
-      ? ` \u{00d7} <b class="true">${toPercentage(scaling.trueShare, 2)}</b> <i class="text-[10px]">TRUE DMG</i>`
-      : ''
+    trueShare ? ` \u{00d7} <b class="true">${toPercentage(trueShare, 2)}</b> <i class="text-[10px]">TRUE DMG</i>` : ''
   }`
 
   const critString = `<b class="${propColor}">${_.floor(

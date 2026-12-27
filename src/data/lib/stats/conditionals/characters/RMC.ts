@@ -177,12 +177,9 @@ export default defineKit(
             list.push({
               ...ss,
               name: `${ss.name} - Mem's Support`,
-              multiplier: (ss.multiplier || 1) * m,
               property: TalentProperty.TRUE,
-              trueShare: m,
-              break: ss.break,
               chance: null,
-              wasBreak: ss.property === TalentProperty.BREAK,
+              trueOf: { hit: ss, share: m },
             })
           })
 
