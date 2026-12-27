@@ -168,14 +168,19 @@ export default defineKit(
           stat: Stats.P_SPD,
           name: `Finality Skill`,
           value: 0.1,
-          when: (f, _x, { globalMod }) => globalMod.finality && +f.doomsday_harbinger - 1 >= 0,
+          when: (f, _x, { globalMod }) =>
+            globalMod.finality && globalMod.finality_leader === '8011' && +f.doomsday_harbinger - 1 >= 0,
         },
         {
           stat: Stats.P_SPD,
           name: `Finality Skill`,
           value: 0.1,
           when: (f, x, { globalMod }) =>
-            !x.SUMMON_ID && globalMod.finality && +f.doomsday_harbinger - 1 >= 0 && x.ID !== '8011',
+            !x.SUMMON_ID &&
+            globalMod.finality &&
+            globalMod.finality_leader === '8011' &&
+            +f.doomsday_harbinger - 1 >= 0 &&
+            x.ID !== '8011',
           to: 'slot',
           slot: 'doomsday_harbinger',
         },
@@ -196,13 +201,13 @@ export default defineKit(
             if (count >= 5) return percent(talents.summon_skill, 1)
             return count >= 3 ? percent(talents.summon_skill) : 0
           },
-          when: (_f, _x, { globalMod }) => globalMod.finality,
+          when: (_f, _x, { globalMod }) => globalMod.finality && globalMod.finality_leader === '8011',
           to: 'team',
           at: 'post',
         },
         {
           stat: StatsObjectKeys.BASE_CONTRA_TIME,
-          name: 'Finality Skill',
+          name: 'Talent',
           value: 0.15,
           when: () => true,
           to: 'team',

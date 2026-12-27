@@ -375,13 +375,12 @@ export const computeTeamStats = ({
 
   if (globalMod.frozen) addDebuff(debuffs, DebuffTypes.FROZEN)
 
-  const effectiveGlobalMod: GlobalModifiers = globalMod.finality_leader
-    ? globalMod
-    : {
-        ...globalMod,
-        finality_leader:
-          _.first(_.filter(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY))?.cId || null,
-      }
+  // the Finality Leader is the first Finality character in the lineup, and cannot be chosen
+  const effectiveGlobalMod: GlobalModifiers = {
+    ...globalMod,
+    finality_leader:
+      _.first(_.filter(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY))?.cId || null,
+  }
 
   // 1. Self conditionals
   const s1 = runSelfConditionals(baseStats, team, conditionals, forms, debuffs, weakness, effectiveGlobalMod)
