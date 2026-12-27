@@ -8,7 +8,8 @@
       "Fixed: <b class=\"true\">True DMG</b> from <b class=\"text-hsr-ice\">Mem's Support</b> is now its percentage of the original hit's DMG, including <b>Super Break DMG</b>",
       "Fixed: <b class=\"true\">True DMG</b> from <span class=\"text-hsr-ice\">Cyrene</span>, <span class=\"text-hsr-quantum\">Tribbie</span>, <span class=\"text-hsr-quantum\">Astra Yao</span>, <span class=\"text-hsr-physical\">Phainon</span>, <span class=\"text-hsr-fire\">Firefly • Afterflare</span>, <span class=\"text-hsr-quantum\">Seele</span>, and <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span> now follows the original hit, including <b>Super Break DMG</b> and hits added by teammates",
       "Fixed: <span class=\"text-desc\">Compare</span> now applies <b>Absolute Weakness</b> to Break DoT and Super Break DMG, and counts CRIT for <b class=\"text-violet-400\">Contra-Break</b> Super Break like the Calculator",
-      "Fixed: <span class=\"text-hsr-physical\">Yao Guang</span>'s Great Boon and <span class=\"text-hsr-ice\">Pearl</span>'s extra hit dealt by a memosprite now use the memosprite's stats"
+      "Fixed: <span class=\"text-hsr-physical\">Yao Guang</span>'s Great Boon and <span class=\"text-hsr-ice\">Pearl</span>'s extra hit dealt by a memosprite now use the memosprite's stats",
+      "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s Skill AoE now counts as <b>Skill DMG</b>"
     ]
   },
   {

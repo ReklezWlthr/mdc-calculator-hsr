@@ -169,8 +169,9 @@ export default defineKit(
                   list,
                   0.24,
                   'Astra E1',
-                  // the attack's total includes every hit dealt with it, whatever that hit's own type
+                  // the attack's total includes every hit dealt with it, but Skill DMG is not part of it
                   (row) =>
+                    row.type !== TalentType.SKILL &&
                     ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
                     (row.property !== TalentProperty.DOT || row.detonate),
                 )
