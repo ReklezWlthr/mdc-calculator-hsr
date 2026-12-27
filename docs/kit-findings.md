@@ -335,13 +335,13 @@ After the fix, over 600 random teams per kit with Break DoT switched on: every c
 
 Still open: Silver Wolf LV.999's sword is 20% of the loot box row, which is one enemy's share of an evenly split total. The text says "20% of the total DMG dealt this time", which may mean the total over all enemies.
 
-## Extra hits a memosprite deals itself (2026-12-28)
+## Extra hits a memosprite deals itself (2026-12-28), fixed 2026-12-28
 
 Owner's rule: an extra hit takes the stats of whoever the text says deals it, usually "[buffer] deals". Hits that name the buffer already carry their `overrideIndex` (Robin, Tribbie, Astra, Seele, Moze, Jade, Cipher, Cerydra). Hits the attacker deals, such as Great Boon, use the attacker's stats. The exception is the memosprite's version, such as `Great Boon DMG (Mem)`: it has no `Servant` type, so it uses the owner's stats. Read from the code. Behaviour left as it was.
 
 | Decision | |
 |---|---|
-| Calculate these with the memosprite's stats | |
+| Calculate these with the memosprite's stats | Done for Great Boon (Yao Guang) and Pearl's Elation Skill extra hit. Mem's Support now follows the memosprite's buff for them |
 
 ## Damage rows that share a name (2026-12-27, traced 2026-12-28)
 
@@ -375,14 +375,6 @@ Super Break ignores a row's `multiplier`, so the True DMG copy of a Toughness-re
 A copy used to be calculated again as a `True` row, so it lost what depends on the original's property. About 4100 of 39500 copies differed from percentage times original, in both directions. A copy now carries `trueOf` (the original hit and the share), and the calculator works out the original and takes the share, including Super Break, CRIT and average. The CRIT rule follows the original too, so a Break hit's copy no longer CRITs.
 
 Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Super Break copies equal the share of the original in all three totals, and no other row changed. Break DoT detonations take the share on their debuff figure; a second run with Break DoT switched on matched all 39899 hit copies (405 of them Break DoT) and 2163 Super Break copies. The Compare page and the tooltips were not checked in the app. True DMG rows of other characters are calculated as before and have not been checked.
-
-### Memosprites' extra hits follow their owner's Mem's Support (2026-12-28)
-
-Extra hits that other effects give a memosprite, such as `Great Boon DMG (Mem)`, have no `Servant` property. Concerto's extra hit is not part of this: it belongs to Robin and follows her buff. They are copied as the owner's hits. Below E1 this decides whether they are copied at all, since the buff is not shared. At any Eidolon it can change the size, since the owner's copy uses the owner's Max Energy bonuses and a memosprite copy uses only the memosprite's. Behaviour left as it was.
-
-| Decision | |
-|---|---|
-| Treat these as the memosprite's hits | |
 
 ### Rarer repeats
 

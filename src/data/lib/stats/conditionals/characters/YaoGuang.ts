@@ -260,6 +260,8 @@ export default defineKit(
                           s.push({
                             ...add,
                             name: add.name + ` (${item.SUMMON_STATS?.NAME})`,
+                            // the memosprite is the attacker here, so the hit takes its stats
+                            type: item.SUMMON_STATS ? TalentType.SERVANT : add.type,
                           })
                         }
                       },

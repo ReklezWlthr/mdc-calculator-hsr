@@ -171,17 +171,19 @@ export default defineKit(
       )
       afterAllRows(globalCallback, (all) => {
         const multiplier = percent(talents.summon_skill_2)
+        // dealt by a memosprite: its own attacks, and extra hits that take its stats
+        const isMemoHit = (row: any) => row.property === TalentProperty.SERVANT || row.type === TalentType.SERVANT
 
         _.forEach(allForm, (f, i) => {
           const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
           const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
 
-          if (memomaster) {
-            const m =
-              multiplier +
-              (a.a6 && all[i]?.MAX_ENERGY > 100 ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2]) : 0) +
-              (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
-            _.forEach(all, (unit, j) => {
+          // Every hit dealt by the supported unit: not healing or a shield, and a DoT only when it is detonated
+          const dealsIt = (ss: any, j: number) =>
+            !_.includes([TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE], ss.property) &&
+            (ss.property === TalentProperty.DOT ? ss.detonate && ss.overrideIndex === i : (ss.overrideIndex ?? j) === i)
+          const support = (m: number, memoHits: boolean) =>
+            _.forEach(all, (unit, j) =>
               _.forEach(
                 [
                   unit.BASIC_SCALING,
@@ -191,45 +193,19 @@ export default defineKit(
                   unit.MEMO_SKILL_SCALING,
                   unit.MEMO_TALENT_SCALING,
                 ],
-                (list) =>
-                  addTrueCopies(
-                    list,
-                    m,
-                    `Mem's Support`,
-                    (ss) =>
-                      !_.includes(
-                        [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
-                        ss.property,
-                      ) &&
-                      // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
-                      (ss.property === TalentProperty.DOT
-                        ? ss.detonate && ss.overrideIndex === i
-                        : (ss.overrideIndex ?? j) === i),
-                  ),
-              )
-            })
+                (list) => addTrueCopies(list, m, `Mem's Support`, (ss) => isMemoHit(ss) === memoHits && dealsIt(ss, j)),
+              ),
+            )
+
+          if (memomaster) {
+            const m =
+              multiplier +
+              (a.a6 && all[i]?.MAX_ENERGY > 100 ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2]) : 0) +
+              (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
+            support(m, false)
           }
           if (memosprite) {
-            const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
-
-            _.forEach(all, (unit, j) => {
-              _.forEach(
-                [
-                  unit.BASIC_SCALING,
-                  unit.SKILL_SCALING,
-                  unit.ULT_SCALING,
-                  unit.MEMO_SKILL_SCALING,
-                  unit.MEMO_TALENT_SCALING,
-                ],
-                (list) =>
-                  addTrueCopies(
-                    list,
-                    m,
-                    `Mem's Support`,
-                    (ss) => ss.property === TalentProperty.SERVANT && (ss.overrideIndex ?? j) === i,
-                  ),
-              )
-            })
+            support(multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0), true)
           }
         })
       })
