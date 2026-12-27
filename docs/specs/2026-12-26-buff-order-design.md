@@ -384,6 +384,13 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - Lynx E4 already follows its 1.1 exception, and Fu Xuan's Max HP is cast just ahead of it.
 - Netherwing's HP bonuses are cleared in the output stage, after every effect.
 
+### 9.3 Step 3 as built (storage and engine; the list is not built yet)
+
+- Decided 2026-12-27: conversions and thresholds are both listed (question 6), every entry is shown (question 3), and `calculateFinal` stays unsorted (question 4).
+- `effectOrder` is on the current team and on saved teams, and so on Compare setups. `computeTeamStats` takes it and applies it as in 4.5.
+- `effects` now lists the entries in the order they ran. Before, it followed registration order.
+- The aura recalculation points stay at the same places in the sequence, whatever is moved across them.
+
 ## 10. Testing without a test runner
 
 - `scripts/kit-compare/compare.js --gear` runs random teams with relic sets and Light Cones against a git baseline or a snapshot directory.

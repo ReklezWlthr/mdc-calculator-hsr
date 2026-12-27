@@ -29,6 +29,8 @@ export const useLocalUpdater = (game: string) => {
     const json = safeParse(data)
     if (!json) return
     json?.team && teamStore.hydrateCharacters(json?.team)
+    // data saved before buff ordering has no order, which means the default
+    json?.team && teamStore.setValue('effectOrder', json?.effectOrder || [])
     json?.artifacts && artifactStore.hydrateArtifacts(json?.artifacts)
     json?.builds && buildStore.hydrateBuilds(json?.builds)
     json?.characters && charStore.hydrateCharacters(json?.characters)
@@ -100,6 +102,7 @@ export const useLocalUpdater = (game: string) => {
         key,
         JSON.stringify({
           team,
+          effectOrder: teamStore.effectOrder,
           artifacts: artifactStore.artifacts,
           builds: buildStore.builds,
           characters,
@@ -109,6 +112,7 @@ export const useLocalUpdater = (game: string) => {
     }
   }, [
     ...teamStore.characters,
+    teamStore.effectOrder,
     artifactStore.artifacts,
     buildStore.builds,
     charStore.characters,

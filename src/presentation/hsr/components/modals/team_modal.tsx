@@ -104,7 +104,7 @@ export const TeamModal = observer(({ onSelect, filterId, hideCurrent }: TeamModa
     () => [
       ...(hideCurrent || _.every(teamStore.characters, (item) => !item.cId)
         ? []
-        : [{ id: '', char: teamStore.characters, name: 'Current Team Setup' }]),
+        : [{ id: '', char: teamStore.characters, effectOrder: teamStore.effectOrder, name: 'Current Team Setup' }]),
       ...(search
         ? _.filter(setupStore.team, (item) =>
             _.some([..._.map(item.char, (c) => findCharacter(c?.cId)?.name), item.name], (q) =>

@@ -26,6 +26,9 @@ import { AdditionalCompareBlock } from './additional_compare_block'
 import { CompareSummonConditionalBlock } from './compare_summon_conditional_block'
 import { CompareBonusSuperBreakSubRows } from '../tables/compare_bonus_super_break_sub_row '
 
+// one shared array, so a setup without a saved order does not recalculate on every render
+const DEFAULT_ORDER: string[] = []
+
 export const CompareBlock = observer(() => {
   const { setupStore, modalStore } = useStore()
 
@@ -43,6 +46,7 @@ export const CompareBlock = observer(() => {
   const focusedCharData = findCharacter(focusedChar?.cId)
   const { finalStats, mainComputed, main, ...mainContent } = useCalculator({
     teamOverride: setupStore.main?.char,
+    effectOrderOverride: setupStore.main?.effectOrder || DEFAULT_ORDER,
     doNotSaveStats: true,
     formOverride: setupStore.forms[0],
     indexOverride: selected,
@@ -60,6 +64,7 @@ export const CompareBlock = observer(() => {
   })
   const sub1 = useCalculator({
     teamOverride: setupStore.comparing[0]?.char,
+    effectOrderOverride: setupStore.comparing[0]?.effectOrder || DEFAULT_ORDER,
     doNotSaveStats: true,
     formOverride: setupStore.forms[1],
     indexOverride: selectedS1,
@@ -78,6 +83,7 @@ export const CompareBlock = observer(() => {
   })
   const sub2 = useCalculator({
     teamOverride: setupStore.comparing[1]?.char,
+    effectOrderOverride: setupStore.comparing[1]?.effectOrder || DEFAULT_ORDER,
     doNotSaveStats: true,
     formOverride: setupStore.forms[2],
     indexOverride: selectedS2,
@@ -96,6 +102,7 @@ export const CompareBlock = observer(() => {
   })
   const sub3 = useCalculator({
     teamOverride: setupStore.comparing[2]?.char,
+    effectOrderOverride: setupStore.comparing[2]?.effectOrder || DEFAULT_ORDER,
     doNotSaveStats: true,
     formOverride: setupStore.forms[3],
     indexOverride: selectedS3,

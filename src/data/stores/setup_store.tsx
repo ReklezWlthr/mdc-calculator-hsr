@@ -24,6 +24,7 @@ enableStaticRendering(typeof window === 'undefined')
 
 export interface TSetup {
   char: ITeamChar[]
+  effectOrder?: string[]
   name: string
   id: string
 }

@@ -30,17 +30,39 @@ export const buildQueue = (stats: StatsObject[], globalCallback: CallbackType[])
 }
 
 /** The listed effects in the order they first run. Several registrations of one effect share a row. */
-export const listEffects = (queue: Entry[]): EffectSummary[] =>
+const listEffects = (sequence: Entry[]): EffectSummary[] =>
   _.uniqBy(
-    _.flatMap(queue, ({ run }) => (run.id && !run.output ? [{ id: run.id, label: run.label, kind: run.kind }] : [])),
+    _.map(sequence, ({ run }) => ({ id: run.id, label: run.label, kind: run.kind })),
     'id',
   )
+
+/**
+ * Puts the effects named in a saved order into that order, among the places they already hold. An effect that changes
+ * place takes all its registrations with it. The rest, and names with no effect in this team, stay as they are.
+ */
+const applyOrder = (sequence: Entry[], saved: string[]): Entry[] => {
+  const ids = _.uniq(_.map(sequence, ({ run }) => run.id))
+  const wanted = _.filter(_.uniq(_.isArray(saved) ? saved : []), (id) => _.includes(ids, id))
+  const current = _.filter(ids, (id) => _.includes(wanted, id))
+  // which effect takes the place of which
+  const replace = _.fromPairs(_.filter(_.zip(current, wanted), ([from, to]) => from !== to))
+  if (_.isEmpty(replace)) return sequence
+  const groups = _.groupBy(sequence, ({ run }) => run.id)
+  return _.flatMap(sequence, (entry) => {
+    const { id } = entry.run
+    if (!replace[id]) return [entry]
+    return entry === groups[id][0] ? groups[replace[id]] : []
+  })
+}
 
 /**
  * Three stages. Setup: callbacks without an effect ID, mostly fixed grants. Conversions and thresholds: the early band,
  * then those that only read their owner, then those that read the team, each by weight and then by team order. Auras are
  * recalculated at the end of the early band, ahead of the latest entries, after the `final` buffs and after the rest.
  * Output: damage rows, in queue order.
+ *
+ * A saved order moves effects within the second stage. The recalculation points stay where they are in the sequence, and
+ * each one still covers the auras it covers by default, wherever they were moved to.
  */
 export const runQueue = (
   queue: Entry[],
@@ -48,7 +70,8 @@ export const runQueue = (
   debuffs: { type: DebuffTypes; count: number }[],
   weakness: Element[],
   globalMod: GlobalModifiers,
-): StatsObject[] => {
+  effectOrder?: string[],
+): { stats: StatsObject[]; effects: EffectSummary[] } => {
   let team: any[] = [...stats]
   const apply = ({ run, unit, memo }: Entry) => {
     if (unit < 0) team = run(null, debuffs, weakness, team, true, globalMod)
@@ -115,16 +138,24 @@ export const runQueue = (
   // the order stays as sorted, the recalculations only go after the early band and around the latest team-wide entries
   const at = _.findIndex(ordered, ({ run, unit }) => (unit < 0 || run.cross) && run.weight >= LATE_WEIGHT)
   const [main, late] = at >= 0 ? [ordered.slice(0, at), ordered.slice(at)] : [ordered, []]
-  const [band, rest] = _.partition(main, isEarly)
-  _.forEach([...setup, ...band], cast)
-  recalculate(band)
-  _.forEach(rest, cast)
-  recalculate(main)
   // what reads the `final` buffs needs the auras that count them, so those are recalculated in between
   const [finals, readers] = _.partition(late, ({ run }) => run.weight <= FINAL_WEIGHT)
-  _.forEach([finals, readers], (entries) => {
+  const band = new Set(_.filter(main, isEarly))
+  const auras = new Set(main)
+  const mainEnd = main.length
+  const finalsEnd = mainEnd + finals.length
+
+  const sequence = applyOrder([...main, ...finals, ...readers], effectOrder)
+  // only what has been cast can be worked out again
+  const recast = (members: Set<Entry>) =>
+    recalculate(_.filter(sequence, (entry) => members.has(entry) && rows.has(entry)))
+  _.forEach([...setup, ...sequence.slice(0, band.size)], cast)
+  recast(band)
+  _.forEach(sequence.slice(band.size, mainEnd), cast)
+  recast(auras)
+  _.forEach([sequence.slice(mainEnd, finalsEnd), sequence.slice(finalsEnd)], (entries) => {
     _.forEach(entries, cast)
-    if (entries.length) recalculate(main)
+    if (entries.length) recast(auras)
   })
 
   // damage rows that copy other rows depend on this order, so it does not follow the stat weights
@@ -136,5 +167,5 @@ export const runQueue = (
     else _.forEach(rows.get(entry), (build) => build())
   })
 
-  return team
+  return { stats: team, effects: listEffects(sequence) }
 }

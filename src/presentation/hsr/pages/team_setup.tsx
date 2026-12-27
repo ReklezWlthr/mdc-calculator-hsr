@@ -106,7 +106,13 @@ export const TeamSetup = observer(() => {
   }, [selected])
 
   const onOpenSetupModal = useCallback(() => {
-    modalStore.openModal(<TeamModal onSelect={(team) => teamStore.setValue('characters', team.char)} hideCurrent />)
+    modalStore.openModal(<TeamModal
+        onSelect={(team) => {
+          teamStore.setValue('characters', team.char)
+          teamStore.setValue('effectOrder', team.effectOrder || [])
+        }}
+        hideCurrent
+      />)
   }, [selected])
 
   const onOpenConfirmModal = useCallback(() => {

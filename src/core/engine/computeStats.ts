@@ -20,7 +20,7 @@ import {
   calculateTeamRelic,
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
-import { buildQueue, EffectSummary, listEffects, runQueue } from './effectQueue'
+import { buildQueue, EffectSummary, runQueue } from './effectQueue'
 import { getSetCount } from '../utils/data_format'
 import { addDebuff, findArtifactSet, findCharacter } from '../utils/finder'
 
@@ -51,6 +51,7 @@ export interface ComputeTeamStatsInput {
   weaponConditionals: any[][]
   weaponTeamConditionals: any[][]
   weaponAllyConditionals: any[][]
+  effectOrder?: string[] // the user's order of conversions and thresholds, by effect ID
 }
 
 export interface ComputeTeamStatsResult {
@@ -365,6 +366,7 @@ export const computeTeamStats = ({
   weaponConditionals,
   weaponTeamConditionals,
   weaponAllyConditionals,
+  effectOrder,
 }: ComputeTeamStatsInput): ComputeTeamStatsResult => {
   const baseStats = getTeamOutOfCombat(team, artifacts)
   const globalCallback: CallbackType[] = []
@@ -406,7 +408,8 @@ export const computeTeamStats = ({
   const s7 = applyRelicSetCallbacks(s6, team, artifacts)
   // 8. Final per-character & global callbacks
   const queue = buildQueue(s7, globalCallback)
-  const finalStats = _.map(runQueue(queue, s7, debuffs, weakness, effectiveGlobalMod), (item) => ({
+  const { stats: converted, effects } = runQueue(queue, s7, debuffs, weakness, effectiveGlobalMod, effectOrder)
+  const finalStats = _.map(converted, (item) => ({
     ...item,
     WEAKNESS: weakness,
   }))
@@ -423,7 +426,7 @@ export const computeTeamStats = ({
   ).reverse()
 
   return {
-    effects: listEffects(queue),
+    effects,
     finalStats,
     debuffs,
     elationSpd,

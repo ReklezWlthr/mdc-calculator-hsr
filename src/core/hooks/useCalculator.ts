@@ -40,6 +40,7 @@ interface CalculatorOptions {
   globalOverride?: GlobalModifiers
   ahaOverride?: (value: number[]) => void
   initFormFunction?: (f: Record<string, any>[], exclude: string[]) => void
+  effectOrderOverride?: string[]
 }
 
 export const useCalculator = ({
@@ -57,6 +58,7 @@ export const useCalculator = ({
   exOverride,
   globalOverride,
   ahaOverride,
+  effectOrderOverride,
 }: CalculatorOptions) => {
   const { teamStore, artifactStore, calculatorStore, settingStore } = useStore()
 
@@ -69,6 +71,7 @@ export const useCalculator = ({
   const exEidolon = exOverride || settingStore.settings.exEidolon
   const globalMod = globalOverride || calculatorStore.globalMod
   const weakness = weaknessOverride || calculatorStore.weakness
+  const effectOrder = effectOrderOverride || teamStore.effectOrder
   const ahaSetter = (value: number[]) => (ahaOverride ? ahaOverride(value) : calculatorStore.setValue('ahaSpd', value))
 
   // 1. Derive base stats & conditional definitions for the team
@@ -140,8 +143,9 @@ export const useCalculator = ({
       weaponConditionals: weaponConds.weaponConditionals,
       weaponTeamConditionals: weaponConds.weaponTeamConditionals,
       weaponAllyConditionals: weaponConds.weaponAllyConditionals,
+      effectOrder,
     })
-  }, [enabled, team, artifactStore.artifacts, conditionals, forms, custom, customDebuff, weakness, globalMod, weaponConds])
+  }, [enabled, team, artifactStore.artifacts, conditionals, forms, custom, customDebuff, weakness, globalMod, weaponConds, effectOrder])
 
   const finalStats = computedResult?.finalStats ?? null
   const finalDebuff = computedResult?.debuffs ?? []

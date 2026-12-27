@@ -26,6 +26,7 @@ export const SaveTeamModal = observer(() => {
         id,
         name,
         char: _.cloneDeep(teamStore.characters),
+        effectOrder: _.cloneDeep(teamStore.effectOrder),
       })
       if (pass) {
         modalStore.closeModal()
@@ -68,7 +69,10 @@ export const SaveTeamModal = observer(() => {
                     <PrimaryButton
                       title="Update"
                       onClick={() => {
-                        setupStore.editTeam(team.id, { char: _.cloneDeep(teamStore.characters) })
+                        setupStore.editTeam(team.id, {
+                          char: _.cloneDeep(teamStore.characters),
+                          effectOrder: _.cloneDeep(teamStore.effectOrder),
+                        })
                         toastStore.openNotification({
                           title: 'Update Team Successfully',
                           icon: 'fa-solid fa-circle-check',
