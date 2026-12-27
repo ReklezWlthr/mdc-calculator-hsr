@@ -129,6 +129,10 @@ export default defineKit(
           when: (f, _x, { globalMod }) => finalityMode(f, globalMod) === 'break',
         },
         {
+          flag: StatsObjectKeys.CONTRA_BREAK_STATE,
+          when: (f, _x, { globalMod }) => finalityMode(f, globalMod) === 'break',
+        },
+        {
           flag: StatsObjectKeys.CONTRA_TIME_OVERRIDE,
           when: (f, _x, { globalMod }) => finalityMode(f, globalMod) === 'time',
         },

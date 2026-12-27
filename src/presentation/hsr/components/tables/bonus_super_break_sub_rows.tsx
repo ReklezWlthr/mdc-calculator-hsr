@@ -53,7 +53,7 @@ export const BonusSuperBreakSubRows = observer(({ scaling, statsOverride, type }
     type,
   )
 
-  const isContra = stats.CONTRA_BREAK_OVERRIDE
+  const isContra = stats.CONTRA_BREAK_STATE
 
   useEffect(() => {
     const arr = isContra ? [dmg, totalCrit, totalAvg] : Array(3).fill(dmg)

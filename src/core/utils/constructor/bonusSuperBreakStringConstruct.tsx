@@ -34,18 +34,16 @@ export const bonusSuperBreakStringConstruct = (
     defMult,
     resMult,
     vulMult,
-    breakLevel,
-    contraShare,
+    isContra,
+    levelMult,
     toughnessMult,
     breakDmg,
     superBreakDmg,
     breakMult,
   } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
 
-  const baseBreakScaling = `(${
-    contraShare !== 1 ? `<b class="text-violet-400">${toPercentage(contraShare)}</b> <i class="text-[10px]">CONTRA</i> \u{00d7} ` : ''
-  }<b>${_.round(
-    breakLevel,
+  const baseBreakScaling = `(<b${isContra ? ' class="text-violet-400"' : ''}>${_.round(
+    levelMult,
   ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(
     toughnessMult,
     1,
@@ -67,10 +65,10 @@ export const bonusSuperBreakStringConstruct = (
     breakMult > 0
       ? ` \u{00d7} <b class="text-indigo-300">${toPercentage(
           breakMult,
-        )}</b> <i class="text-[10px]">SUPER BREAK MULT</i>`
+        )}</b> <i class="text-[10px]">${isContra ? 'CONTRA-BREAK INSTANCES' : 'SUPER BREAK MULT'}</i>`
       : ''
   }${
-    stats.getValue(StatsObjectKeys.BREAK_MULT) > 0
+    !isContra && stats.getValue(StatsObjectKeys.BREAK_MULT) > 0
       ? ` \u{00d7} <b class="text-amber-400">${toPercentage(1 + stats.getValue(StatsObjectKeys.BREAK_MULT), 2)}</b>`
       : ''
   } \u{00d7} <b class="text-orange-300">${toPercentage(

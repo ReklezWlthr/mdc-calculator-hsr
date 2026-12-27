@@ -185,6 +185,7 @@ export default defineKit(
       { flag: StatsObjectKeys.BA_ALT, when: (f) => f.sealform },
       { flag: StatsObjectKeys.CONTRA_MODE, set: 'break', when: (_f, _x, { globalMod }) => globalMod.finality },
       { flag: StatsObjectKeys.CONTRA_BREAK_OVERRIDE, when: (_f, _x, { globalMod }) => globalMod.finality },
+      { flag: StatsObjectKeys.CONTRA_BREAK_STATE, when: (_f, _x, { globalMod }) => globalMod.finality },
       { flag: StatsObjectKeys.SUPER_BREAK, when: (f) => a.a4 && f.sealform },
       {
         stat: StatsObjectKeys.BASIC_SUPER_BREAK,

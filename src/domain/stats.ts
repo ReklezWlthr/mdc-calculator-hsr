@@ -218,6 +218,7 @@ export interface RawBaseStatType {
 
   CONTRA_MODE: 'none' | 'time' | 'break'
   CONTRA_BREAK_OVERRIDE: boolean
+  CONTRA_BREAK_STATE: boolean
   CONTRA_TIME_OVERRIDE: boolean
 
   BASE_CONTRA_TIME: StatsArray[]

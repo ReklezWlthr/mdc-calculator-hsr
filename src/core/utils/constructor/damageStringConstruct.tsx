@@ -6,6 +6,7 @@ import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
 import { computeStandardDamage } from '@src/core/engine/damageFormula'
 import { toPercentage } from '../data_format'
+import { contraBreakLevel } from '@src/domain/scaling'
 import { breakDamageStringConstruct } from './breakDamageStringConstruct'
 
 export const HitSplit = ({
@@ -95,14 +96,13 @@ export const damageStringConstruct = (
       })`,
   )
   const baseScaling = _.join(scalingArray, ' + ')
-  const baseBreakScaling = `(<b class="${d.contraBreakBase ? 'text-violet-400' : ElementColor[scaling.element]}">${
-    d.contraBreakBase ? '50%' : d.breakElementMult
-  }</b> <i class="text-[10px]">${d.contraBreakBase ? 'CONTRA' : 'ELEMENT'}</i> \u{00d7} <b>${_.round(
-    d.breakLevel,
-  ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(
-    d.toughnessMult,
-    3,
-  )}</b> <i class="text-[10px]">TOUGHNESS</i>)`
+  const baseBreakScaling = `(${
+    d.contraBreak
+      ? `<b class="text-violet-400">${_.round(contraBreakLevel(level)).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
+      : `<b class="${ElementColor[scaling.element]}">${d.breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
+          d.breakLevel,
+        ).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
+  } \u{00d7} <b>${_.round(d.toughnessMult, 3)}</b> <i class="text-[10px]">TOUGHNESS</i>)`
   const shouldWrap = (!!d.totalFlat || scaling.value.length > 1) && !!_.size(scaling.value)
   const baseWithFlat = d.totalFlat
     ? baseScaling

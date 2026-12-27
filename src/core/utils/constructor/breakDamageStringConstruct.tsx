@@ -23,6 +23,12 @@ export const breakDamageStringConstruct = (
   const {
     final,
     finalDebuff,
+    isContra,
+    levelMult,
+    totalCd,
+    totalCr,
+    totalCrit,
+    totalAvg,
     prob,
     delay,
     defMult,
@@ -43,11 +49,13 @@ export const breakDamageStringConstruct = (
     enemyType,
   } = computeBreakDamage(calculatorStore, globalMod, stats, level, multiplier)
 
-  const baseBreakScaling = `(<b class="${
-    ElementColor[stats?.ELEMENT]
-  }">${breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
-    breakLevel,
-  ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${toughnessMult}</b> <i class="text-[10px]">TOUGHNESS</i>)`
+  const baseBreakScaling = `(${
+    isContra
+      ? `<b class="text-violet-400">${_.round(levelMult).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
+      : `<b class="${ElementColor[stats?.ELEMENT]}">${breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
+          breakLevel,
+        ).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
+  } \u{00d7} <b>${toughnessMult}</b> <i class="text-[10px]">TOUGHNESS</i>)`
 
   const baseDebuffScaling = `<b>${_.round(breakLevel).toLocaleString()}</b> <i class="text-[10px]">BASE</i>`
   const baseShockScaling = `(2 \u{00d7} <b>${_.round(breakLevel).toLocaleString()}</b> <i class="text-[10px]">BASE</i>)`
@@ -110,7 +118,14 @@ export const breakDamageStringConstruct = (
       broken ? 1 : 0.9,
     )}</b> <i class="text-[10px]">BROKEN</i>`
 
-  const breakString = formatFormula(final, baseBreakScaling, globalMod.broken, defMult, vulMult)
+  const critString = isContra
+    ? `<br /><b class="text-red">${_.round(totalCrit).toLocaleString()}</b> CRIT (1 + <b>${toPercentage(
+        totalCd,
+      )}</b> <i class="text-[10px]">CDMG</i>)<br /><b class="text-red">${_.round(
+        totalAvg,
+      ).toLocaleString()}</b> Average (<b>${toPercentage(totalCr)}</b> <i class="text-[10px]">CR</i>)`
+    : ''
+  const breakString = formatFormula(final, baseBreakScaling, globalMod.broken, defMult, vulMult) + critString
   const debuffString = formatFormula(finalDebuff, debuff, globalMod.broken, debuffDefMult, debuffVulMult)
 
   return {

@@ -65,6 +65,7 @@ export const fireflySPText = (level: ITalentLevel): ITalent => {
       ],
       level: talent,
       tag: AbilityTag.ENHANCE,
+      image: 'SkillIcon_1601_Passive.png',
     },
     talent_3: {
       trace: 'Talent - Finality',

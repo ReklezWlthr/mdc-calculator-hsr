@@ -84,7 +84,7 @@ export const CompareBonusSuperBreakSubRows = observer(
       setSum(true)
     }, [scaling[0]])
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE)
+    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
 
     const SubDmgBlock = ({ title, obj }: { title: string; obj: SuperBreakStringConstructor }) => {
       const compare = getDmg(obj) - getDmg(main)

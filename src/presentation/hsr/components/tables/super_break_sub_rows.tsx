@@ -56,7 +56,7 @@ export const SuperBreakSubRows = observer(({ scaling, statsOverride, type }: Sca
     stats,
     teamStore.characters[index]?.level,
   )
-  const isContra = stats?.CONTRA_BREAK_OVERRIDE
+  const isContra = stats?.CONTRA_BREAK_STATE
 
   useEffect(() => {
     const arr = isContra ? [dmg, totalCrit, totalAvg] : Array(3).fill(dmg)

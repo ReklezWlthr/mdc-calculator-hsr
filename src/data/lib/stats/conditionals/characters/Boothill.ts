@@ -195,6 +195,7 @@ export default defineKit(
       },
       { flag: StatsObjectKeys.CONTRA_MODE, set: 'break', when: (_f, _x, { globalMod }) => globalMod.finality },
       { flag: StatsObjectKeys.CONTRA_BREAK_OVERRIDE, when: (_f, _x, { globalMod }) => globalMod.finality },
+      { flag: StatsObjectKeys.CONTRA_BREAK_STATE, when: (_f, _x, { globalMod }) => globalMod.finality },
       {
         implant: Element.PHYSICAL,
         when: (f, _x, { weakness }) => f.boothill_implant && !_.includes(weakness, Element.PHYSICAL),

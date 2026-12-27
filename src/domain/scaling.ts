@@ -104,3 +104,7 @@ export const EnemyHpScaling = {
 }
 
 export const EnemyHpMultiplier = { '1': 1, '3': 1 }
+
+// Contra-Break level multiplier, 1600 at level 80 (beta leak, via the ALL-FOR-FIREFLY simulator). No other level is known,
+// so the rest follow the Break level curve
+export const contraBreakLevel = (level: number) => (1600 * BreakBaseLevel[level - 1]) / BreakBaseLevel[79]

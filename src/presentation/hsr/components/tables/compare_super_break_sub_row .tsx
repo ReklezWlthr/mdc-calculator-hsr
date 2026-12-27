@@ -145,7 +145,7 @@ export const CompareSuperBreakSubRows = observer(
       )
     }
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE)
+    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
 
     return (
       !!_.sum(_.map([main, sub1, sub2, sub3], (item) => getDmg(item))) && (

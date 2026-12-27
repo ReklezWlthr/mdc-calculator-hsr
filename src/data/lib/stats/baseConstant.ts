@@ -186,6 +186,8 @@ export const baseStatsObject: BaseStatsType = {
   CONTRA_TIME_VUL: [],
 
   CONTRA_BREAK_OVERRIDE: false,
+  // the unit's own kit put it in Finality: Contra-Break, which also converts its Super Break DMG
+  CONTRA_BREAK_STATE: false,
   CONTRA_TIME_OVERRIDE: false,
 
   SUPER_BREAK_SCALING: [],
