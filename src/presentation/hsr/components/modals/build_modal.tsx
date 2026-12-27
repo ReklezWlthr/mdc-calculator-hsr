@@ -45,7 +45,7 @@ export const BuildModalBlock = ({ build, button }: { build: IBuild; button: Reac
               (value, key) =>
                 value >= 2 &&
                 _.map(Array(_.floor(value / 2)), (_item) => (
-                  <img src={`${NANOKA}/relicfigures/${findArtifactSet(key)?.icon}.webp`} className="w-8 h-8" />
+                  <img src={`${NANOKA}/itemfigures/${findArtifactSet(key)?.icon}.webp`} className="w-8 h-8" />
                 )),
             )}
           </div>
