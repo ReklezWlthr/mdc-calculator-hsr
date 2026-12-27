@@ -126,6 +126,14 @@ export const computeStandardDamage = (
     (rawStats.getValue(`${TalentTypeMap[scaling.type]}_MULT`) || 0) +
     (scaling.assist ? rawStats.getValue(StatsObjectKeys.ASSIST_MULT) || 0 : 0)
 
+  // an ability's own Contra-Break hit is no Basic ATK, Skill, Ultimate or Follow-Up ATK DMG
+  const isAbilityContraBreak = !!(scaling.contra && breakScale)
+  const bonusType =
+    isAbilityContraBreak && _.includes([TalentType.BA, TalentType.SKILL, TalentType.ULT], scaling.type)
+      ? TalentType.NONE
+      : scaling.type
+  const isFuaDmg = scaling.isFua && !isAbilityContraBreak
+
   const isServant = scaling.type === TalentType.SERVANT
   const isSplit = !!_.size(scaling.hitSplit)
   const ownerHP = rawStats.getHP()
@@ -142,9 +150,9 @@ export const computeStandardDamage = (
   // DEF / RES / VUL / Broken
   const defPen =
     (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
-    (scaling.isFua ? stats.getValue(StatsObjectKeys.FUA_DEF_PEN) || 0 : 0) +
+    (isFuaDmg ? stats.getValue(StatsObjectKeys.FUA_DEF_PEN) || 0 : 0) +
     (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
-    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (stats.getValue(`${TalentTypeMap[bonusType]}_DEF_PEN`) || 0) +
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_DEF_PEN`) || 0) +
     (scaling.def_pen || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0 : 0) +
@@ -157,9 +165,9 @@ export const computeStandardDamage = (
   const vulMult =
     1 +
     stats.getValue(StatsObjectKeys.VULNERABILITY) +
-    (scaling.isFua ? stats.getValue(StatsObjectKeys.FUA_VUL) || 0 : 0) +
+    (isFuaDmg ? stats.getValue(StatsObjectKeys.FUA_VUL) || 0 : 0) +
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_VUL`) || 0) +
-    (scaling.type !== TalentType.SERVANT ? stats.getValue(`${TalentTypeMap[scaling.type]}_VUL`) || 0 : 0) +
+    (bonusType !== TalentType.SERVANT ? stats.getValue(`${TalentTypeMap[bonusType]}_VUL`) || 0 : 0) +
     (stats.getValue(`${scaling.element.toUpperCase()}_VUL`) || 0) +
     (scaling.vul || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
@@ -168,7 +176,7 @@ export const computeStandardDamage = (
     computeBaseResPen(stats, element as Element) +
     (isPure
       ? 0
-      : (stats.getValue(`${TalentTypeMap[scaling.type]}_RES_PEN`) || 0) +
+      : (stats.getValue(`${TalentTypeMap[bonusType]}_RES_PEN`) || 0) +
         computeElementalResPen(stats, element as Element) +
         (scaling.res_pen || 0))
   const resMult = clampResMult(
@@ -275,12 +283,12 @@ export const computeStandardDamage = (
   )
   const dmg = _.max([_.sum(dmgSplit), 1])
 
-  const crit = computeCritProfile(stats, element as Element, scaling.type, scaling.property, isContra, {
+  const crit = computeCritProfile(stats, element as Element, bonusType, scaling.property, isContra, {
     cr: scaling.cr,
     cd: scaling.cd,
     overrideCr: scaling.overrideCr,
     overrideCd: scaling.overrideCd,
-    isFua: scaling.isFua,
+    isFua: isFuaDmg,
   })
   const globalCd = _.size(scaling.cdSplit)
     ? _.sum(_.map(scaling.cdSplit, (item, i) => item * scaling.hitSplit?.[i])) + crit.getTotalCd()
@@ -500,7 +508,7 @@ export const computeSuperBreakDamage = (
     (isContra ? 0 : stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
     (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
-    (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (isContra ? 0 : stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
     (isContra
       ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
         (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
@@ -556,12 +564,15 @@ export const computeSuperBreakDamage = (
     (1 + baseContra) *
     enemyMod
 
-  const crit = computeCritProfile(stats, element, scaling.type, scaling.property, isContra, {
+  // converted to Contra-Break it is Break DMG, not the DMG of the attack that triggered it
+  const critType = isContra ? TalentType.NONE : scaling.type
+  const critProperty = isContra ? TalentProperty.BREAK : scaling.property
+  const crit = computeCritProfile(stats, element, critType, critProperty, isContra, {
     cr: scaling.cr,
     cd: scaling.cd,
     overrideCr: scaling.overrideCr,
     overrideCd: scaling.overrideCd,
-    isFua: scaling.isFua,
+    isFua: !isContra && scaling.isFua,
   })
   const totalCd = crit.getTotalCd()
   const totalCrit = (1 + totalCd) * dmg
@@ -613,7 +624,7 @@ export const computeBonusSuperBreakDamage = (
         (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
       : stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
-    (stats.getValue(`${TalentTypeMap[type]}_DEF_PEN`) || 0)
+    (isContra ? 0 : stats.getValue(`${TalentTypeMap[type]}_DEF_PEN`) || 0)
 
   const defMult = enemyCtx.getDefMult(level, defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
   const vulMult =

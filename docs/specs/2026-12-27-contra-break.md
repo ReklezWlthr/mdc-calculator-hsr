@@ -11,6 +11,8 @@ The source is beta 4.8.51 data. Its level multiplier of 1600 comes from a leak w
 | Contra-Break attack | 1600 x multiplier x Toughness Reduction / 10, with Weakness Break Efficiency |
 | Break DMG upgraded to Contra-Break (Weakness Break, talent Break DMG) | 1600 x multiplier x (0.5 + Max Toughness / 40). A kit's toughness cap still applies |
 | Both | No element multiplier. Can CRIT. Takes Contra-Time bonuses, DEF PEN and Vulnerability |
+| A Contra-Break attack's Basic ATK, Skill, Ultimate and Follow-Up ATK bonuses | Not applied: CRIT Rate, CRIT DMG, DEF PEN, RES PEN, Vulnerability (DMG Boost never applies). Talent bonuses still apply, so Trailblazer E6 counts. Upgraded Break DMG was left as it was; no upgraded row on the site has one of these types |
+| Converted Super Break | Also takes no Basic ATK, Skill, Ultimate or Follow-Up ATK CRIT or DEF PEN: the sim's `superBreak` requests carry no such tag. Unconverted Super Break is unchanged |
 | Super Break of a unit that its own kit put in Finality: Contra-Break | 1600 x Toughness Reduction / 10 per Super Break source. No Super Break multiplier, DMG bonus, DEF PEN or Vulnerability |
 | Super Break of an ally who only has upgraded Break DMG | Unchanged Super Break |
 
@@ -28,6 +30,9 @@ The own-state units are Boothill, Rappa, Lingsha, Firefly • Afterflare and the
 - Real teams through the engine at level 80: Boothill with Fugue counts 1 source and Rappa with Fugue counts 2. Converted over normal Super Break is 0.425 for Boothill, which is 1600 / 3767.55.
 - The Trailblazer (Harmony) Super Break gave 0 and is fixed (`docs/kit-findings.md`). It now counts as 1 source, and 2 with Fugue.
 - Not checked: the screens in a browser, and any number against the game.
+
+- Ability hits against type bonuses (2026-12-27): 9 failed before the change, 12 of 12 pass after. Contra-Time and upgraded Break DMG keep their bonuses.
+- Converted Super Break against type bonuses: 18 failed before the change, 24 of 24 pass after. Unconverted Super Break keeps its type DEF PEN.
 
 ## Finality Leader (same source, 2026-12-27)
 
