@@ -28,6 +28,7 @@ export interface IScaling {
   overrideCd?: number
   res_pen?: number
   def_pen?: number
+  on_turn_def_pen?: number // DEF ignore that a detonated DoT does not get
   break?: number
   pBreak?: {
     percantage: number

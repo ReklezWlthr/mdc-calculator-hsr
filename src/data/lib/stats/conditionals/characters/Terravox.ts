@@ -106,9 +106,6 @@ export default defineKit(
               _.forEach(all, (x, i) => {
                 if (+form.bondmate - 1 === i && x?.ID) {
                   x.X_ATK.push({ ...xATK, source: index === i ? 'Self' : 'Dan Heng • Permansor Terrae' })
-                  if (x.SUMMON_STATS) {
-                    x.SUMMON_STATS.X_ATK.push({ ...xATK, source: index === i ? 'Self' : 'Dan Heng • Permansor Terrae' })
-                  }
                   deferRows(() => {
                     base.ULT_SCALING.push(
                       hit(TalentType.NONE, `Souldragon Additional DMG (${x.NAME})`, percent(talents.ult, 3), 0, {
@@ -133,6 +130,13 @@ export default defineKit(
                       )
                     }
                   })
+                  if (c >= 4) {
+                    x.DMG_REDUCTION.push({
+                      name: 'Eidolon 4',
+                      value: 0.2,
+                      source: index === i ? 'Self' : 'Dan Heng • Permansor Terrae',
+                    })
+                  }
                   if (c >= 1) {
                     x.ALL_TYPE_RES_PEN.push({
                       name: 'Eidolon 1',
@@ -161,11 +165,13 @@ export default defineKit(
                   })
                 }
                 if (_.some(allForm, (af) => af?.bondmate) && c >= 6) {
-                  x.VULNERABILITY.push({
+                  const vulnerability = {
                     name: 'Eidolon 6',
                     value: 0.2,
                     source: index === i ? 'Self' : 'Dan Heng • Permansor Terrae',
-                  })
+                  }
+                  x.VULNERABILITY.push(vulnerability)
+                  x.SUMMON_STATS?.VULNERABILITY.push(vulnerability)
                 }
               })
               return all

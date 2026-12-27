@@ -121,6 +121,7 @@ export default defineKit(
         name: `Ascension 4 Passive`,
         value: 0.2,
         when: (f) => f.abyss_field && a.a4,
+        to: 'team',
         debuff: DebuffTypes.ATK_RED,
       },
       {

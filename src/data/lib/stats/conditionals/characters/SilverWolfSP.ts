@@ -245,17 +245,17 @@ export default defineKit(
           when: (f) => f.swsp_e6,
           to: 'others',
         },
+        {
+          stat: StatsObjectKeys.VULNERABILITY,
+          name: `Eidolon 1`,
+          value: 0.2,
+          when: (f) => f.invincible_player && c >= 1,
+          to: 'team',
+        },
       ],
       self: (base, form, { debuffs, weakness, globalMod }) => {
         if (form.invincible_player) {
           base.BA_ALT = true
-          if (c >= 1) {
-            base.VULNERABILITY.push({
-              name: `Eidolon 1`,
-              source: 'Self',
-              value: 0.2,
-            })
-          }
           addDebuff(debuffs, DebuffTypes.OTHER)
         }
         if (form.swsp_e6) {

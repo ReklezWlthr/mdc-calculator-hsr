@@ -145,7 +145,7 @@ export default defineKit(
           stat: StatsObjectKeys.ELATION_SKILL_MULT,
           name: `Eidolon 4`,
           value: 0.5,
-          when: (f) => f.yao_e4,
+          when: (f, x) => f.yao_e4 && !x.SUMMON_ID,
           to: 'team',
         },
         {
@@ -159,18 +159,20 @@ export default defineKit(
       post: (base, form, _2, _3, _4, globalCallback) => {
         // fixed grants run with the set-up callbacks, so that stat checks see them
         globalCallback.push(function (_x, _d, _w, a) {
-          _.forEach(a, (item, i: number) => {
+          _.forEach(a, (unit, i: number) => {
             if (form.yao_skill) {
               if (c >= 2) {
-                item[Stats.P_SPD].push({
-                  name: `Eidolon 2`,
-                  source: i === index ? 'Self' : 'Yao Guang',
-                  value: 0.12,
-                })
-                item[Stats.ELATION].push({
-                  name: `Eidolon 2`,
-                  source: i === index ? 'Self' : 'Yao Guang',
-                  value: 0.16,
+                _.forEach(_.compact([unit, unit.SUMMON_STATS as any]), (item) => {
+                  item[Stats.P_SPD].push({
+                    name: `Eidolon 2`,
+                    source: i === index ? 'Self' : 'Yao Guang',
+                    value: 0.12,
+                  })
+                  item[Stats.ELATION].push({
+                    name: `Eidolon 2`,
+                    source: i === index ? 'Self' : 'Yao Guang',
+                    value: 0.16,
+                  })
                 })
               }
             }
@@ -198,13 +200,15 @@ export default defineKit(
                 if (form.yao_skill) {
                   const elation = a[index].getValue(Stats.ELATION)
 
-                  item.X_ELATION.push({
+                  const buff = {
                     name: `Skill`,
                     source: i === index ? 'Self' : 'Yao Guang',
                     value: elation * percent(talents.skill),
                     base: toPercentage(elation),
                     multiplier: percent(talents.skill),
-                  })
+                  }
+                  item.X_ELATION.push(buff)
+                  item.SUMMON_STATS?.X_ELATION.push(buff)
                 }
               })
               deferRows(() => {
@@ -217,6 +221,7 @@ export default defineKit(
                         item.ULT_SCALING,
                         item.TALENT_SCALING,
                         item.MEMO_SKILL_SCALING,
+                        item.MEMO_TALENT_SCALING,
                       ],
                       (s, ix) => {
                         const add = hit(

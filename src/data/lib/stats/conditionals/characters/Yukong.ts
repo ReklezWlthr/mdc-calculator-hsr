@@ -100,12 +100,6 @@ export default defineKit(
         to: 'team',
       },
       {
-        stat: StatsObjectKeys.DMG_REDUCTION,
-        name: 'Eidolon 2',
-        value: 0.2,
-        when: (f) => f.sushang_c2,
-      },
-      {
         stat: Stats.P_SPD,
         name: 'Eidolon 1',
         value: 0.1,

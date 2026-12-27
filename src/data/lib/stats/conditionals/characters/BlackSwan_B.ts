@@ -61,7 +61,12 @@ export default defineKit(
         'Arcana DMG',
         percent(talents.talent, 1) + form.arcana * percent(talents.talent, 2),
         0,
-        { property: TalentProperty.DOT, chance: { base: percent(talents.talent), fixed: false }, sum: true },
+        {
+          property: TalentProperty.DOT,
+          chance: { base: percent(talents.talent), fixed: false },
+          sum: true,
+          on_turn_def_pen: form.arcana >= 7 ? 0.2 : 0,
+        },
       )
       return {
         BASIC_SCALING: [
@@ -90,6 +95,7 @@ export default defineKit(
                 hit(TalentType.NONE, 'Adjacent Arcana DMG', percent(talents.talent, 3), 0, {
                   property: TalentProperty.DOT,
                   chance: { base: percent(talents.talent), fixed: false },
+                  on_turn_def_pen: form.arcana >= 7 ? 0.2 : 0,
                 }),
               ]
             : []),
@@ -97,12 +103,6 @@ export default defineKit(
       }
     },
     buffs: [
-      {
-        stat: StatsObjectKeys.ON_TURN_DOT_DEF_PEN,
-        name: `Talent (7+ Arcana)`,
-        value: 0.2,
-        when: (f) => f.arcana >= 7,
-      },
       {
         stat: StatsObjectKeys.DEF_REDUCTION,
         name: `Skill`,
@@ -140,7 +140,12 @@ export default defineKit(
         'Arcana DMG',
         percent(talents.talent, 1) + form.arcana * percent(talents.talent, 2),
         0,
-        { property: TalentProperty.DOT, chance: { base: percent(talents.talent), fixed: false }, sum: true },
+        {
+          property: TalentProperty.DOT,
+          chance: { base: percent(talents.talent), fixed: false },
+          sum: true,
+          on_turn_def_pen: form.arcana >= 7 ? 0.2 : 0,
+        },
       )
       if (form.arcana) {
         base.DOT_SCALING.push({
@@ -151,14 +156,6 @@ export default defineKit(
         addDebuff(debuffs, form.epiphany ? DebuffTypes.DOT : DebuffTypes.WIND_SHEAR)
         base.WIND_SHEAR_STACK += form.arcana
       }
-    },
-    shared: (base, form) => {
-      if (form.arcana >= 7)
-        base.ON_TURN_DOT_DEF_PEN.push({
-          name: `Talent (7+ Arcana)`,
-          source: 'Self',
-          value: 0.2,
-        })
     },
     post: (base, _1, { debuffs }, team) => {
       if (a.a6)
@@ -202,30 +199,32 @@ export default defineKit(
 
         _.forEach(team, (x, i) => {
           const source = index === i ? 'Self' : 'Black Swan'
-          if (wind)
-            x.WIND_RES_PEN.push({
-              name: `Eidolon 1`,
-              source,
-              value: 0.25,
-            })
-          if (physical)
-            x.PHYSICAL_RES_PEN.push({
-              name: `Eidolon 1`,
-              source,
-              value: 0.25,
-            })
-          if (fire)
-            x.FIRE_RES_PEN.push({
-              name: `Eidolon 1`,
-              source,
-              value: 0.25,
-            })
-          if (lightning)
-            x.LIGHTNING_RES_PEN.push({
-              name: `Eidolon 1`,
-              source,
-              value: 0.25,
-            })
+          _.forEach(_.compact([x, x.SUMMON_STATS as any]), (unit) => {
+            if (wind)
+              unit.WIND_RES_PEN.push({
+                name: `Eidolon 1`,
+                source,
+                value: 0.25,
+              })
+            if (physical)
+              unit.PHYSICAL_RES_PEN.push({
+                name: `Eidolon 1`,
+                source,
+                value: 0.25,
+              })
+            if (fire)
+              unit.FIRE_RES_PEN.push({
+                name: `Eidolon 1`,
+                source,
+                value: 0.25,
+              })
+            if (lightning)
+              unit.LIGHTNING_RES_PEN.push({
+                name: `Eidolon 1`,
+                source,
+                value: 0.25,
+              })
+          })
         })
       }
     },

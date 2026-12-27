@@ -50,19 +50,23 @@ export default defineKit(
       },
     ],
     teammate: ['astra_skill', 'astra_ult', 'syncopation'],
-    hits: {
-      BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
+    hits: (form) => ({
+      BASIC_SCALING: form.astra_skill
+        ? [
+            hit(TalentType.BA, 'Cadenza Cascade - AoE', percent(talents.normal_alt), 20, {
+              sum: true,
+              multiplier: c >= 4 ? 1.6 : 1,
+            }),
+          ]
+        : [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
       ULT_SCALING: [hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { sum: true })],
       TALENT_SCALING: [
-        hit(TalentType.BA, 'Cadenza Cascade - AoE', percent(talents.normal_alt1), 20, {
-          sum: true,
-          multiplier: c >= 4 ? 1.6 : 1,
-        }),
-        hit(TalentType.BA, 'Minuet Pianissimo - Main', percent(talents.normal_alt2), 20),
+        hit(TalentType.BA, 'Minuet Pianissimo - Main', percent(talents.normal_alt2), 20, { sum: true }),
         hit(TalentType.BA, 'Minuet Pianissimo - Adjacent', percent(talents.normal_alt2, 1), 10),
       ],
-    },
+    }),
     buffs: [
+      { flag: StatsObjectKeys.BA_ALT, when: (f) => f.astra_skill },
       {
         stat: Stats.CRIT_RATE,
         name: 'Ascension 2 Passive',
@@ -148,63 +152,56 @@ export default defineKit(
       }
       if (form.astra_ult) {
         _.forEach(team, (t, i) => {
-          _.forEach(
-            [
-              t.BASIC_SCALING,
-              t.SKILL_SCALING,
-              t.ULT_SCALING,
-              t.TALENT_SCALING,
-              t.MEMO_SKILL_SCALING,
-              t.MEMO_TALENT_SCALING,
-            ],
-            (s) => {
-              const add = {
-                name: "Astra's Additional DMG",
-                value: [{ scaling: percent(talents.ult, 2), multiplier: Stats.ATK }],
-                element: Element.QUANTUM,
-                property: TalentProperty.ADD,
-                type: TalentType.NONE,
-                overrideIndex: index,
-                sum: true,
-              }
-              if (
-                _.some(
-                  s,
-                  (item) =>
-                    _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], item.property) &&
-                    item.type === TalentType.BA,
-                )
-              ) {
-                s.push(add)
-              }
-              if (_.some(s, (item) => item.property === TalentProperty.SERVANT && item.type === TalentType.BA)) {
-                s.push({
-                  ...add,
-                  name: add.name + ` (${t.SUMMON_STATS?.NAME})`,
-                })
-              }
+          const lists = [
+            t.BASIC_SCALING,
+            t.SKILL_SCALING,
+            t.ULT_SCALING,
+            t.TALENT_SCALING,
+            // these two also hold some characters' own attacks
+            t.MEMO_SKILL_SCALING,
+            t.MEMO_TALENT_SCALING,
+          ]
+          _.forEach(lists, (s) => {
+            const add = {
+              name: "Astra's Additional DMG",
+              value: [{ scaling: percent(talents.ult, 2), multiplier: Stats.ATK }],
+              element: Element.QUANTUM,
+              property: TalentProperty.ADD,
+              type: TalentType.NONE,
+              overrideIndex: index,
+              sum: true,
+            }
+            if (
+              _.some(
+                s,
+                (item) =>
+                  _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], item.property) &&
+                  item.type === TalentType.BA,
+              )
+            ) {
+              s.push(add)
+            }
 
-              if (c >= 1) {
-                _.forEach(s, (ss) => {
-                  if (
-                    !_.includes([TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE], ss.property) &&
-                    (ss.property !== TalentProperty.DOT || ss.detonate) &&
-                    ss.type === TalentType.BA
-                  ) {
-                    s.push({
-                      ...ss,
-                      name: `${ss.name} - Astra E1`,
-                      multiplier: (ss.multiplier || 1) * 0.24,
-                      property: TalentProperty.TRUE,
-                      break: ss.break,
-                      chance: null,
-                      wasBreak: ss.property === TalentProperty.BREAK,
-                    })
-                  }
-                })
-              }
-            },
-          )
+            if (c >= 1) {
+              _.forEach(s, (ss) => {
+                if (
+                  !_.includes([TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE], ss.property) &&
+                  (ss.property !== TalentProperty.DOT || ss.detonate) &&
+                  ss.type === TalentType.BA
+                ) {
+                  s.push({
+                    ...ss,
+                    name: `${ss.name} - Astra E1`,
+                    multiplier: (ss.multiplier || 1) * 0.24,
+                    property: TalentProperty.TRUE,
+                    break: ss.break,
+                    chance: null,
+                    wasBreak: ss.property === TalentProperty.BREAK,
+                  })
+                }
+              })
+            }
+          })
         })
       }
       if (a.a2) {

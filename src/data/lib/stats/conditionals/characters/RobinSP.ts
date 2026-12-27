@@ -154,6 +154,7 @@ export default defineKit(
           value: 0.3,
           when: (f) => f.robin_sp_tech,
           to: 'team',
+          memo: true,
         },
         {
           stat: StatsObjectKeys.ALL_TYPE_RES_PEN,

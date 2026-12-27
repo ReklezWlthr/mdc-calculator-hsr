@@ -50,6 +50,14 @@ export default defineKit(
       },
       {
         type: 'toggle',
+        id: 'nova_assist',
+        text: `E4 Assist Skill RES PEN`,
+        ...talents.c4,
+        show: c >= 4,
+        default: true,
+      },
+      {
+        type: 'toggle',
         id: 'nova_e6',
         text: `E6 Extra AoE Hit`,
         ...talents.c6,
@@ -57,7 +65,7 @@ export default defineKit(
         default: true,
       },
     ],
-    teammate: ['nova_skill', 'companion_protocol'],
+    teammate: ['nova_skill', 'companion_protocol', 'nova_assist'],
     hits: (form) => ({
       BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
       TALENT_SCALING: [
@@ -172,7 +180,7 @@ export default defineKit(
       {
         stat: StatsObjectKeys.ALL_TYPE_RES_PEN,
         name: 'Talent',
-        value: percent(talents.talent) + (c >= 4 ? 0.1 : 0),
+        value: (f) => percent(talents.talent) + (c >= 4 && f.nova_assist ? 0.1 : 0),
         when: () => true,
       },
       {

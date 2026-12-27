@@ -99,12 +99,6 @@ export default defineKit(
     },
     buffs: [
       {
-        stat: Stats.P_ATK,
-        name: 'Ultimate',
-        value: percent(talents.ult, 1),
-        when: (f) => f.huohuo_ult,
-      },
-      {
         stat: StatsObjectKeys.ATK_REDUCTION,
         name: 'Horror-Struck',
         value: 0.25,

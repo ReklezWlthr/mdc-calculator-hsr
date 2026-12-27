@@ -23,13 +23,15 @@ export default defineKit(
   (c) => ({ basic: c >= 3 ? 1 : 0, skill: c >= 5 ? 2 : 0, ult: c >= 3 ? 2 : 0, talent: c >= 5 ? 2 : 0 }),
   dahliaText,
   ({ c, a, talents, team, index }) => {
+    // Dance Partners are characters, never memosprites
     const isPartner = (f: Record<string, any>, x: StatsObject) =>
-      +f.dance_partner - 1 === _.findIndex(team, (member) => member?.cId === x.ID)
+      !x.SUMMON_ID && +f.dance_partner - 1 === _.findIndex(team, (member) => member?.cId === x.ID)
     // the owner counts as dancing whenever a partner is picked
     const isDancer = (f: Record<string, any>, x: StatsObject) =>
-      +f.dance_partner && (x.ID === '1321' || isPartner(f, x))
+      +f.dance_partner && !x.SUMMON_ID && (x.ID === '1321' || isPartner(f, x))
     // E1 extends Super Break to the whole team
-    const hasSuperBreak = (f: Record<string, any>, x: StatsObject) => isDancer(f, x) || (c >= 1 && +f.dance_partner)
+    const hasSuperBreak = (f: Record<string, any>, x: StatsObject) =>
+      isDancer(f, x) || (c >= 1 && +f.dance_partner && !x.SUMMON_ID)
 
     const content: IContent[] = [
       {
@@ -169,7 +171,7 @@ export default defineKit(
           stat: Stats.BE,
           name: 'Eidolon 6',
           value: 1.5,
-          when: (_f, x) => c >= 6 && x.ID !== '1321',
+          when: (_f, x) => c >= 6 && x.ID !== '1321' && !x.SUMMON_ID,
           to: 'slot',
           slot: 'dance_partner',
         },

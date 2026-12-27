@@ -84,6 +84,10 @@ Anything that can be declared goes in `buffs` or `hits`. Use a hatch only for wh
 | `slot` | The team slot chosen in `form[slot]` (1 to 4), memosprite included | Owner's form |
 | `memo` | The owner's memosprite only | Owner's form |
 
+**Memosprites follow the description's wording.** "Ally target" and "all allies" include memosprites. "Ally character" does not: add `!x.SUMMON_ID` to `when`, as in `when: (f, x) => f.toggle && !x.SUMMON_ID`. This applies to `to: 'slot'` too, which otherwise includes the picked character's memosprite.
+
+`MEMO_SKILL_SCALING` and `MEMO_TALENT_SCALING` also hold Elation Skill rows and some characters' own attacks. To leave out memosprite damage, filter rows by the `SERVANT` type or property, not by list.
+
 Without `at`, a buff never reaches the owner's own memosprite on its own. Add `memo: true` to include it, or use `to: 'memo'`. Set `from: 'Name'` when the memosprite grants the buff: everyone else sees that name, and the memosprite sees `Self`. `memo` and `from` cannot be combined with `at`, which already reaches the memosprite.
 
 A `slot` buff with no slot picked can land on an empty team slot. Also check the pick in `when`.

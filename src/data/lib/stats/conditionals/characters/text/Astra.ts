@@ -16,7 +16,7 @@ export const astraText = (level: ITalentLevel): ITalent => {
       sp: 1,
       image: 'SkillIcon_1515_Normal.png',
     },
-    normal_alt1: {
+    normal_alt: {
       energy: 30,
       trace: 'Enhanced Basic ATK [1]',
       title: `Cadenza Cascade`,

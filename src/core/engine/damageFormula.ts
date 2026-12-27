@@ -143,7 +143,7 @@ export const computeStandardDamage = (
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0 : 0) +
     (isContra && breakScale ? stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0 : 0) +
     (scaling.property === TalentProperty.DOT && !scaling.detonate
-      ? stats.getValue(StatsObjectKeys.ON_TURN_DOT_DEF_PEN)
+      ? stats.getValue(StatsObjectKeys.ON_TURN_DOT_DEF_PEN) + (scaling.on_turn_def_pen || 0)
       : 0)
 
   const defMult = enemyCtx.getDefMult(level, isPure ? 0 : defPen, stats.getValue(StatsObjectKeys.DEF_REDUCTION)) || 1
@@ -467,6 +467,7 @@ export const computeSuperBreakDamage = (
     (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
+    (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
     (stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
     (isContra
       ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +

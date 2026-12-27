@@ -194,13 +194,6 @@ export default defineKit(
               value: 0.2,
             })
           }
-          if (c >= 6) {
-            base.BREAK_EFF.push({
-              name: 'Eidolon 6',
-              source: 'Self',
-              value: 0.5,
-            })
-          }
         }
       },
     }

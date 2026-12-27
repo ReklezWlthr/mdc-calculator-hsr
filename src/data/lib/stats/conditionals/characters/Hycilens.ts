@@ -331,22 +331,27 @@ export default defineKit(
       post: (base) => {
         if (a.a6) {
           base.CALLBACK.push(
-            output(effect({ id: '1410:kit:a2', label: 'Hysilens: DMG from EHR', kind: 'threshold' }, (x, d, w, all) => {
-              const ehr = _.max([0, x.getValue(Stats.EHR) - 0.6])
-              const buff = {
-                name: 'Ascension 6 Passive',
-                source: 'Self',
-                value: _.min([ehr * 1.5, 0.9]),
-                base: toPercentage(_.min([ehr, 0.6])),
-                multiplier: 1.5,
-              }
-              if (c >= 2) {
-                _.forEach(all, (char) => char[Stats.ALL_DMG].push(buff))
-              } else {
-                x[Stats.ALL_DMG].push(buff)
-              }
-              return x
-            })),
+            output(
+              effect({ id: '1410:kit:a2', label: 'Hysilens: DMG from EHR', kind: 'threshold' }, (x, d, w, all) => {
+                const ehr = _.max([0, x.getValue(Stats.EHR) - 0.6])
+                const buff = {
+                  name: 'Ascension 6 Passive',
+                  source: 'Self',
+                  value: _.min([ehr * 1.5, 0.9]),
+                  base: toPercentage(_.min([ehr, 0.6])),
+                  multiplier: 1.5,
+                }
+                if (c >= 2) {
+                  _.forEach(all, (char) => {
+                    char[Stats.ALL_DMG].push(buff)
+                    char.SUMMON_STATS?.[Stats.ALL_DMG].push(buff)
+                  })
+                } else {
+                  x[Stats.ALL_DMG].push(buff)
+                }
+                return x
+              }),
+            ),
           )
         }
         base.CALLBACK.push(

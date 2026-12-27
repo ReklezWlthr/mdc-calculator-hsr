@@ -107,7 +107,14 @@ export default defineKit(
         _.forEach(team, (t, i) => {
           if (i !== index) {
             _.forEach(
-              [t.BASIC_SCALING, t.SKILL_SCALING, t.ULT_SCALING, t.TALENT_SCALING, t.MEMO_SKILL_SCALING],
+              [
+                t.BASIC_SCALING,
+                t.SKILL_SCALING,
+                t.ULT_SCALING,
+                t.TALENT_SCALING,
+                t.MEMO_SKILL_SCALING,
+                t.MEMO_TALENT_SCALING,
+              ],
               (s) => {
                 const add = {
                   name: `Prey Additional DMG`,

@@ -200,11 +200,13 @@ export default defineKit(
 
                 if (scaling) {
                   _.forEach(all, (item, i) => {
-                    item[Stats.ELATION].push({
+                    const buff = {
                       name: `Eidolon 1`,
                       source: i === index ? 'Self' : 'Pearl',
                       value: scaling,
-                    })
+                    }
+                    item[Stats.ELATION].push(buff)
+                    item.SUMMON_STATS?.[Stats.ELATION].push(buff)
                   })
                 }
               }
@@ -277,7 +279,14 @@ export default defineKit(
                 _.forEach(all, (c, i) => {
                   if (allForm[i].pearl_elation_add) {
                     _.forEach(
-                      [c.BASIC_SCALING, c.SKILL_SCALING, c.ULT_SCALING, c.TALENT_SCALING, c.MEMO_SKILL_SCALING],
+                      [
+                        c.BASIC_SCALING,
+                        c.SKILL_SCALING,
+                        c.ULT_SCALING,
+                        c.TALENT_SCALING,
+                        c.MEMO_SKILL_SCALING,
+                        c.MEMO_TALENT_SCALING,
+                      ],
                       (s) => {
                         const add = hit(
                           TalentType.NONE,

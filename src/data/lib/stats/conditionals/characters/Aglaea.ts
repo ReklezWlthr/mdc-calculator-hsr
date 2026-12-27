@@ -139,6 +139,7 @@ export default defineKit(
           name: `Eidolon 2`,
           value: (f) => 0.15 * f.aglea_c1,
           when: (f) => f.aglea_c2,
+          memo: true,
         },
         {
           stat: StatsObjectKeys.VULNERABILITY,
@@ -146,6 +147,7 @@ export default defineKit(
           value: 0.15,
           when: (f) => f.aglea_c1,
           to: 'team',
+          memo: true,
           debuff: DebuffTypes.OTHER,
         },
         {
@@ -153,6 +155,7 @@ export default defineKit(
           name: `Eidolon 6`,
           value: 0.2,
           when: (f) => f.supreme_stance && c >= 6,
+          memo: true,
         },
         { flag: StatsObjectKeys.BA_ALT, when: (f) => f.supreme_stance },
         { flag: StatsObjectKeys.COUNTDOWN, set: 100, when: () => true },

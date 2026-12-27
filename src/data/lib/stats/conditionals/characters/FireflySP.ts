@@ -143,7 +143,7 @@ export default defineKit(
         stat: StatsObjectKeys.CONTRA_BREAK_MULT,
         name: 'Ascension 4 Passive',
         value: 1.5,
-        when: (f) => f.ffsp_protect,
+        when: (f, x) => f.ffsp_protect && !x.SUMMON_ID,
         to: 'team',
       },
       {

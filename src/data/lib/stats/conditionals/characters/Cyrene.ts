@@ -543,11 +543,12 @@ export default defineKit(
         { flag: StatsObjectKeys.BA_ALT, when: (f) => f.cyrene_ult },
       ],
       shared: (base, _1, aForm) => {
-        if (aForm.cyrene_non_ch) {
-          // this hook also runs for the memosprite, which the ally's switch may have reached already
-          const buff = { name: `Memosprite Skill`, source: 'Cyrene', value: percent(talents.unique_summon_skill) }
-          _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
-            if (!_.some(unit[Stats.ALL_DMG], { name: buff.name, source: buff.source })) unit[Stats.ALL_DMG].push(buff)
+        // "ally character": the memosprite does not get it
+        if (aForm.cyrene_non_ch && !base.SUMMON_ID) {
+          base[Stats.ALL_DMG].push({
+            name: `Memosprite Skill`,
+            source: 'Cyrene',
+            value: percent(talents.unique_summon_skill),
           })
         }
       },
@@ -803,14 +804,16 @@ export default defineKit(
                       })
                     }
                     if (_.includes(teamId, '1406') && form.cyrene_cipher !== 'none') {
-                      t.DEF_REDUCTION.push({
+                      const reduction = {
                         name: `Ode to Trickery`,
                         source: 'Cyrene',
                         value:
                           form.cyrene_cipher === 'patron'
                             ? calcScaling(0.1, 0.02, memo_skill, 'linear')
                             : calcScaling(0.06, 0.012, memo_skill, 'linear'),
-                      })
+                      }
+                      t.DEF_REDUCTION.push(reduction)
+                      t.SUMMON_STATS?.DEF_REDUCTION.push(reduction)
                     }
                     // Phainon
                     if (t.ID === '1408' && form.cyrene_phainon && allForm[i].phainon_transform) {

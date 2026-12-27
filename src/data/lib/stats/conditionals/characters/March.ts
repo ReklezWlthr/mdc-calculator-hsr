@@ -1,6 +1,8 @@
+import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
-import { StatsObjectKeys } from '../../baseConstant'
-import { defineKit, flat, hitsFor, percent, shield } from '../kit'
+import { StatsObject, StatsObjectKeys } from '../../baseConstant'
+import { defineKit, flat, heal, hitsFor, percent, shield } from '../kit'
+import { output } from '@src/domain/stats'
 import { marchText } from './text/March'
 
 const hit = hitsFor(Element.ICE)
@@ -20,13 +22,13 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'march_aggro',
-        text: `Skill Shield Aggro Increase`,
+        text: `E6 Healing`,
         ...talents.skill,
         show: true,
         default: false,
       },
     ],
-    teammate: ['march_aggro'],
+    ally: ['march_aggro'],
     hits: () => {
       const c4Scaling = c >= 4 ? [{ scaling: 0.3, multiplier: Stats.DEF }] : []
       return {
@@ -75,5 +77,29 @@ export default defineKit(
         to: 'ally',
       },
     ],
+    post: (base, _form, _battle, team, allForm, callbacks) => {
+      if (c < 6) return
+      // one row per shielded ally, on their final Max HP and March's Outgoing Healing
+      callbacks.push(
+        output((_base, _debuffs, _weakness, all) => {
+          _.forEach(all, (x, i) => {
+            const shielded = _.compact([
+              allForm[i]?.march_aggro && x,
+              allForm[i]?.memo?.march_aggro && x?.SUMMON_STATS,
+            ]) as StatsObject[]
+            _.forEach(shielded, (unit) => {
+              base.SKILL_SCALING.push(
+                heal(
+                  `E6 Turn-Start Healing (${unit.NAME})`,
+                  [{ scaling: 0.04, multiplier: Stats.HP, override: unit.getHP() }],
+                  { flat: 106 },
+                ),
+              )
+            })
+          })
+          return all
+        }),
+      )
+    },
   }),
 )

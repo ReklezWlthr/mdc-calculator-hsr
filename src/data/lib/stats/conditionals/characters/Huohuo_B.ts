@@ -95,7 +95,7 @@ export default defineKit(
         name: 'Ultimate',
         value: percent(talents.ult, 1),
         when: (f) => f.huohuo_ult,
-        to: 'team',
+        to: 'others',
       },
       {
         stat: StatsObjectKeys.ATK_REDUCTION,

@@ -204,6 +204,7 @@ export default defineKit(
         value: 0.2,
         when: (f) => f.hyacine_c6,
         to: 'team',
+        memo: true,
       },
       {
         stat: Stats.P_HP,

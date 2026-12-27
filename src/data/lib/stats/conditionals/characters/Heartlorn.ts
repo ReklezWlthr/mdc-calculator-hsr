@@ -183,7 +183,7 @@ export default defineKit(
         { flag: StatsObjectKeys.SKILL_ALT, when: () => true },
       ],
       self: (base, form, { globalMod }) => {
-        if (c >= 6 ? +form.first_mate - 1 === index : +form.first_mate - 1 >= 0) {
+        if (c >= 6 && +form.first_mate - 1 >= 0) {
           if (filmset === 'trailblaze') {
             base.SKILL_DMG.push({
               name: 'Talent',
@@ -242,7 +242,7 @@ export default defineKit(
       },
       shared: (base, form, _2, { debuffs, globalMod }, own) => {
         _.forEach(team, (x, i) => {
-          if (+form.first_mate - 1 === i && x?.cId === base.ID && x?.cId !== own.ID) {
+          if (+form.first_mate - 1 === i && x?.cId === base.ID && x?.cId !== own.ID && !base.SUMMON_ID) {
             base[Stats.CRIT_DMG].push({
               name: 'Skill',
               source: 'Heartlorn',
@@ -319,24 +319,26 @@ export default defineKit(
       },
       post: (base, _1, _2, _3, _4, globalCallback) => {
         globalCallback.push(
-          output(effect(
-            { id: '1602:kit:a6', label: 'Heartlorn: DMG from SPD', kind: 'threshold', weight: 999 },
-            function (_x, _d, _w, all) {
-              const spd = all[index].getSpd()
-              if (spd >= 120 && a.a6) {
-                all[index][Stats.ALL_DMG].push({
-                  name: `Ascension 6 Passive`,
-                  source: 'Self',
-                  value: (0.3 + _.min([spd - 120, 200]) * 0.01) * (c >= 4 ? 2 : 1),
-                  base: _.floor(_.min([spd - 120, 200]), 1).toLocaleString(),
-                  multiplier: c >= 4 ? 0.02 : 0.01,
-                  flat: c >= 4 ? `60%` : `30%`,
-                })
-              }
+          output(
+            effect(
+              { id: '1602:kit:a6', label: 'Heartlorn: DMG from SPD', kind: 'threshold', weight: 999 },
+              function (_x, _d, _w, all) {
+                const spd = all[index].getSpd()
+                if (spd >= 120 && a.a6) {
+                  all[index][Stats.ALL_DMG].push({
+                    name: `Ascension 6 Passive`,
+                    source: 'Self',
+                    value: (0.3 + _.min([spd - 120, 200]) * 0.01) * (c >= 4 ? 2 : 1),
+                    base: _.floor(_.min([spd - 120, 200]), 1).toLocaleString(),
+                    multiplier: c >= 4 ? 0.02 : 0.01,
+                    flat: c >= 4 ? `60%` : `30%`,
+                  })
+                }
 
-              return all
-            },
-          )),
+                return all
+              },
+            ),
+          ),
         )
       },
     }

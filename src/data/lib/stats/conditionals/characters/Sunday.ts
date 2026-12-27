@@ -54,7 +54,7 @@ export default defineKit(
         text: `The Glorious Mysteries`,
         ...talents.technique,
         show: true,
-        default: true,
+        default: false,
         duration: 2,
       },
       {
@@ -69,8 +69,8 @@ export default defineKit(
         duration: 2,
       },
     ],
-    teammate: ['sunday_tech', 'sunday_ult'],
-    ally: ['sunday_skill', 'sunday_e6'],
+    teammate: ['sunday_ult'],
+    ally: ['sunday_skill', 'sunday_e6', 'sunday_tech'],
     hits: { BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })] },
     buffs: [
       {
@@ -93,7 +93,8 @@ export default defineKit(
         stat: StatsObjectKeys.DEF_PEN,
         name: 'Eidolon 1',
         value: 0.16,
-        when: (f) => f.sunday_skill && c >= 1,
+        // a memosprite's E1 DEF ignore is the larger summon value, added in `shared`
+        when: (f, x) => f.sunday_skill && c >= 1 && !x.SUMMON_ID,
         to: 'ally',
       },
       {
@@ -103,7 +104,7 @@ export default defineKit(
         when: (f) => f.sunday_e6,
         to: 'ally',
       },
-      { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, to: 'team' },
+      { stat: Stats.ALL_DMG, name: 'Technique', value: 0.5, when: (f) => f.sunday_tech, to: 'ally' },
       {
         stat: StatsObjectKeys.X_CRIT_DMG,
         name: 'The Beatified',
@@ -138,8 +139,9 @@ export default defineKit(
     // what only an ally gets: the summon DEF PEN entries and the E6 overflow
     shared: (base, _form, aForm) => {
       if (aForm.sunday_skill && c >= 1) {
-        base.SUMMON_DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.24 })
-        base.SUMMON_STATS?.DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.4 })
+        // this runs for the memosprite too, with its own toggle
+        if (base.SUMMON_ID) base.DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.4 })
+        else base.SUMMON_DEF_PEN.push({ name: 'Eidolon 1', source: 'Sunday', value: 0.24 })
       }
       if (aForm.sunday_e6) {
         base.CALLBACK.push(

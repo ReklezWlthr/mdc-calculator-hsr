@@ -32,8 +32,8 @@ export default defineKit(
           text: `Emanator of Elation`,
           ...talents.skill,
           show: true,
-          default: '1',
-          options: teamOptionGenerator(team),
+          default: index === 0 ? '2' : '1',
+          options: _.filter(teamOptionGenerator(team), (item) => item.value !== (index + 1).toString()),
         },
         {
           type: 'number',
@@ -74,8 +74,9 @@ export default defineKit(
           stat: Stats.ELATION,
           name: `Emanator of Elation`,
           value: percent(talents.skill, 1),
-          when: (f) => f.emanator_elation,
-          to: 'team',
+          when: (f, x) => +f.emanator_elation > 0 && !x.SUMMON_ID,
+          to: 'slot',
+          slot: 'emanator_elation',
         },
         {
           stat: StatsObjectKeys.DEF_PEN,

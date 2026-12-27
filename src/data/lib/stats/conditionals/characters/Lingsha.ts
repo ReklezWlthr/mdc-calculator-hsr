@@ -221,6 +221,7 @@ export default defineKit(
           name: 'Ultimate',
           value: percent(talents.ult, 4),
           when: (f) => f.lingsha_ult,
+          to: 'team',
         },
         {
           stat: StatsObjectKeys.BREAK_VUL,

@@ -1,3 +1,4 @@
+import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { output } from '@src/domain/stats'
 import _, { add } from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -165,8 +166,9 @@ export default defineKit(
           )
         }
 
+        const collector = dc === i ? team[i] : dc === i + 10 ? (team[i].SUMMON_STATS as StatsObject) : null
         if (i !== index) {
-          team[i][Stats.SPD].push({
+          collector?.[Stats.SPD].push({
             name: 'Skill',
             source: 'Jade',
             value: 30,

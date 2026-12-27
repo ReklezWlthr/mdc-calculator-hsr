@@ -116,7 +116,7 @@ export default defineKit(
           stat: StatsObjectKeys.DMG_REDUCTION,
           name: 'Ascension 6 Passive',
           value: 0.1,
-          when: (f) => f.bailu_a6,
+          when: (f, x) => f.bailu_a6 && !x.SUMMON_ID,
           to: 'ally',
         },
         {

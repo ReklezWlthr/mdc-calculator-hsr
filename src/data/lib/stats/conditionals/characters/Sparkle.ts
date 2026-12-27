@@ -116,7 +116,7 @@ export default defineKit(
         },
       ],
       shared: (base, form, aForm) => {
-        if (aForm.sparkle_skill && (c < 6 || !form.cipher)) {
+        if (aForm.sparkle_skill && (c < 6 || !form.cipher) && !base.SUMMON_ID) {
           base.CALLBACK.push((x, d, w, all) => {
             if (a.a6) {
               base.ALL_TYPE_RES_PEN.push({
@@ -140,7 +140,6 @@ export default defineKit(
           const resPen = { name: `Ascension 6 Passive`, source: 'Sparkle', value: 0.1 }
           for (const y of team) {
             y.ALL_TYPE_RES_PEN.push(resPen)
-            y.SUMMON_STATS?.ALL_TYPE_RES_PEN.push(resPen)
           }
         }
         // Skill CRIT DMG comes after every other bonus, so it counts all of Sparkle's own

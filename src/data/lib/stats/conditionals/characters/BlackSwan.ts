@@ -133,13 +133,15 @@ export default defineKit(
             output(
               effect({ id: '1307:kit:a6', label: 'Black Swan: DMG from EHR', kind: 'threshold' }, (x, _d, _w, a) => {
                 _.forEach(a, (item, i) => {
-                  item[Stats.ALL_DMG].push({
+                  const buff = {
                     name: 'Ascension 6 Passive',
                     source: index === i ? 'Self' : 'Black Swan',
                     value: _.min([x.getValue(Stats.EHR) * 0.6, 0.72]),
                     base: toPercentage(_.min([x.getValue(Stats.EHR), 1.2])),
                     multiplier: 0.6,
-                  })
+                  }
+                  item[Stats.ALL_DMG].push(buff)
+                  item.SUMMON_STATS?.[Stats.ALL_DMG].push(buff)
                 })
                 return x
               }),
@@ -171,30 +173,32 @@ export default defineKit(
 
           _.forEach(team, (x, i) => {
             const source = index === i ? 'Self' : 'Black Swan'
-            if (wind)
-              x.WIND_RES_PEN.push({
-                name: `Eidolon 1`,
-                source,
-                value: 0.25,
-              })
-            if (physical)
-              x.PHYSICAL_RES_PEN.push({
-                name: `Eidolon 1`,
-                source,
-                value: 0.25,
-              })
-            if (fire)
-              x.FIRE_RES_PEN.push({
-                name: `Eidolon 1`,
-                source,
-                value: 0.25,
-              })
-            if (lightning)
-              x.LIGHTNING_RES_PEN.push({
-                name: `Eidolon 1`,
-                source,
-                value: 0.25,
-              })
+            _.forEach(_.compact([x, x.SUMMON_STATS as any]), (unit) => {
+              if (wind)
+                unit.WIND_RES_PEN.push({
+                  name: `Eidolon 1`,
+                  source,
+                  value: 0.25,
+                })
+              if (physical)
+                unit.PHYSICAL_RES_PEN.push({
+                  name: `Eidolon 1`,
+                  source,
+                  value: 0.25,
+                })
+              if (fire)
+                unit.FIRE_RES_PEN.push({
+                  name: `Eidolon 1`,
+                  source,
+                  value: 0.25,
+                })
+              if (lightning)
+                unit.LIGHTNING_RES_PEN.push({
+                  name: `Eidolon 1`,
+                  source,
+                  value: 0.25,
+                })
+            })
           })
         }
       },

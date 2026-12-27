@@ -116,6 +116,7 @@ export default defineKit(
         hit(TalentType.TALENT, 'Sharkboo FUA DMG', percent(talents.talent), 0, {
           property: TalentProperty.FUA,
           sum: true,
+          summon: true,
         }),
       ],
       TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 0.5, 0, { sum: true })],

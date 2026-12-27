@@ -110,6 +110,7 @@ export default defineKit(
         value: (f) => 0.03 * f.ashen_roast,
         when: (f) => f.ashen_roast && c >= 6,
       },
+      { stat: Stats.ALL_DMG, name: `Eidolon 1`, value: 0.4, when: (f) => f.ashen_roast && c >= 1, to: 'team' },
     ],
     shared: (base, form) => {
       if (form.ashen_roast) {
@@ -118,12 +119,6 @@ export default defineKit(
           source: 'Jiaoqiu',
           value: percent(talents.talent) + percent(talents.talent, 1) * (form.ashen_roast - 1),
         })
-        if (c >= 1)
-          base[Stats.ALL_DMG].push({
-            name: `Eidolon 1`,
-            source: 'Jiaoqiu',
-            value: 0.48,
-          })
         if (c >= 6) {
           base.ALL_TYPE_RES_RED.push({
             name: `Eidolon 6`,

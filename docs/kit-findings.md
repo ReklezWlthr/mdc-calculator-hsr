@@ -126,6 +126,80 @@ Order dependence that follows existing rules:
 
 Those Many Springs (Cornered, Unarmored) is not order dependent. The test renumbered its picker as if it were a team slot.
 
+## Targeting check (2026-12-27)
+
+Who receives each effect, measured through the engine for all 113 kits with E6, all traces and all toggles on, then compared with the description text. Light Cones and relic sets are not covered. Items 1 to 33 are fixed. The "Code" column describes the behaviour before the fix.
+
+### Wrong recipients
+
+| # | Kit, effect | Code | Description | Decision |
+|---|---|---|---|---|
+| 1 | Jade, Skill SPD +30 | Every ally character except Jade, whoever is picked. A picked memosprite gets none | The Debt Collector | Fixed |
+| 2 | Aha, Emanator of Elation | The whole team, whatever is picked, even None | One ally other than Aha | Fixed |
+| 3 | Heartlorn, First Mate buffs on the owner | The E6 condition is reversed | Heartlorn gets them only at E6 | Fixed |
+| 4 | HimekoNova, E4 RES PEN | Reads `nova_assist`, which no toggle defines, so allies never get it | All allies | Fixed |
+| 5 | Fugue, E6 Break Efficiency | Also given to Foxian Prayer recipients | Fugue only | Fixed |
+| 6 | Lingsha, Ultimate Break Effect | Lingsha only | All allies | Fixed |
+| 7 | March, Skill aggro | The toggle is in `teammate`, so an ally target never gets it | The shielded ally | Fixed |
+| 8 | Sunday, E1 DEF ignore on a memosprite | 16% plus 40% (from code) | 40% for the summon | Fixed |
+| 9 | Sunday, Technique DMG% | The whole team | The one ally Sunday targets | Fixed |
+| 10 | Huohuo and Huohuo_B, Ultimate ATK | Huohuo gets it too | Excluding Huohuo | Fixed |
+| 11 | Jiaoqiu, E1 DMG% | Allies only, not Jiaoqiu. The value is also 48% | Allies, 40% | Fixed |
+| 12 | SilverWolfSP, E1 Vulnerability | Owner only | Enemy debuff, so the whole team | Fixed |
+| 13 | Welt_B, Ultimate and Technique SPD Reduction | Owner does not count them | Enemy debuff. Already fixed for Welt | Ultimate fixed. The Technique entry read a toggle that nothing defined and is now removed |
+| 14 | Luocha, A4 ATK Reduction | Owner only, affects the debuff list | Enemy debuff | Fixed |
+
+### Memosprites missing
+
+| # | Kit, effect | Code | Description | Decision |
+|---|---|---|---|---|
+| 15 | RuanMei, Skill Break Efficiency | Ally memosprites missing | All allies | Fixed |
+| 16 | YaoGuang, Skill Elation | Memosprites missing | All allies | Fixed |
+| 17 | YaoGuang, E2 SPD and Elation | Memosprites missing | All ally targets | Fixed |
+| 18 | RobinSP, Technique DMG% | Own memosprite missing | All allies | Fixed |
+| 19 | Aglaea, E2 DEF ignore and E6 RES PEN | Garmentmaker missing | Aglaea and Garmentmaker | Fixed |
+| 20 | Aglaea, E1 Vulnerability | Garmentmaker missing | Enemy debuff | Fixed |
+| 21 | BlackSwan, A6 DMG% | Memosprites missing | All allies | Fixed |
+| 22 | BlackSwan and BlackSwan_B, E1 RES reduction | Memosprites missing | Enemy debuff | Fixed |
+| 23 | Cyrene, Ode to Trickery DEF reduction | Memosprites missing (from code) | Enemy debuff | Fixed |
+| 24 | Terravox, E6 Vulnerability | Memosprites missing | Enemy debuff | Fixed |
+| 25 | Rappa_B, A6 Break Vulnerability | Memosprites missing | Enemy debuff | Fixed |
+| 26 | Pearl, E1 Elation | Memosprites missing (from code) | All allies | Fixed |
+| 27 | Hycilens, E2 DMG% | Memosprites missing | All allies | Fixed |
+| 28 | Hyacine, E6 RES PEN | Little Ica missing | All ally targets | Fixed |
+| 29 | Moze, Pearl and YaoGuang, additional DMG on allies' attacks | No row on memosprite talent attacks | After any ally attacks | Fixed |
+
+### Not implemented
+
+| # | Kit, effect | Code | Description | Decision |
+|---|---|---|---|---|
+| 30 | Terravox, E4 DMG taken -20% | Not implemented | Bondmate | Fixed, character only |
+| 31 | March, E6 healing | No heal row | Shielded allies | Fixed: one row in March's Skill damage list per ally with the shield toggle, using their final Max HP and March's Outgoing Healing |
+
+### Toggles that nothing defines
+
+| Kit | Condition | Decision |
+|---|---|---|
+| Welt_B | `welt_tech` | Removed: Imprisonment already slows the target |
+| Yukong | `sushang_c2` | Removed: left over from Sushang's kit |
+
+### Follow-up fixes
+
+| Kit, effect | Before | Decision |
+|---|---|---|
+| Cyrene, non-Heir DMG bonus | Reached memosprites | "Ally character": character only. Fixed |
+| Cerydra, Military Merit additional DMG | Filter already excludes memosprite hits | No change needed |
+| Astra, Ultimate additional DMG | A branch added a row for memosprite hits typed as Basic ATK; no kit has one | Character only. Removed the branch |
+| Ellen, Sharkboo follow-up | Not tagged as a summon attack | Tagged |
+| Super Break from a summon's hit | Ignored summon DEF ignore (Sunday E1 gave 16%) | 40%, the same as the hit itself. Fixed |
+
+### Wording to decide
+
+| # | Question | Where | Decision |
+|---|---|---|---|
+| 32 | Does "ally character" include that character's memosprite? The code is inconsistent: Gilgamesh E6 excludes memosprites, the others include them in part or in full | FMC Skill, Heartlorn First Mate, FireflySP A4, Terravox Bondmate, Dahlia E1 and E6, Sparkle A6, Bailu A6 | "Ally character" excludes memosprites, "ally target" includes them. Fixed |
+| 33 | BlackSwan_B's Talent DEF ignore at 7+ Arcana applies to all allies' DoTs. The description reads as Arcana's DoT only | BlackSwan_B | Arcana only. Fixed |
+
 ## Unused code
 
 Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character's ID. The result is never read, so nothing breaks. Converted kits drop the line.

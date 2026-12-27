@@ -144,11 +144,13 @@ export default defineKit(
               }),
             ),
           )
-          t.BREAK_EFF.push({
+          const efficiency = {
             name: 'Skill',
             source: i === index ? 'Self' : 'Ruan Mei',
             value: 0.5,
-          })
+          }
+          t.BREAK_EFF.push(efficiency)
+          t.SUMMON_STATS?.BREAK_EFF.push(efficiency)
         })
       }
     },

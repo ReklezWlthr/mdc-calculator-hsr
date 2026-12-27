@@ -187,14 +187,16 @@ export default defineKit(
                 if (form.rappa_a6) {
                   const base = _.min([_.max([0, x.getAtk() - 2400]) / 100, 8])
                   const multiplier = 0.01
-                  item.BREAK_VUL.push({
+                  const buff = {
                     name: 'Ascension 6 Passive',
                     source: 'Self',
                     value: 0.02 + base * multiplier,
                     base: `(${_.floor(base * 100).toLocaleString()} ÷ 100)`,
                     multiplier,
                     flat: '2%',
-                  })
+                  }
+                  item.BREAK_VUL.push(buff)
+                  item.SUMMON_STATS?.BREAK_VUL.push(buff)
                 }
               })
 
