@@ -324,25 +324,33 @@ Several allies can hold Mem's Support at once (owner, 2026-12-28: rare and not v
 
 Checked over 1500 random RMC teams with gear, memosprite toggles only on units that have a memosprite, 1307 of them with two or more holders. Before: 5147 repeated names with identical values, 111 with differing values, 252 copies for a unit without the buff. After: none of the three, and nothing changed outside the Mem's Support rows.
 
-### Mem's Support misses rows added by other effects (2026-12-28)
+### Mem's Support missed hits added or replaced later, fixed 2026-12-28
 
-In the same teams, 1076 eligible rows of a supported unit got no True DMG copy, the same before and after the fix. Not fixed.
+Mem's Support copied the hit lists before later steps had finished them. Extra hits from other effects got no True DMG, and Blade's Ultimate, Firefly's Enhanced Skill and Sparxie's Ultimate replace their whole list, which discarded the copies. The copy now runs after every other row is built. Which unit deals a hit is read from `overrideIndex`, as before (my reading of the game text "DMG dealt by the target"; not confirmed in game).
 
-**Ordinary ability hits.** These get no True DMG at all, so totals are too low:
+The owner's copy now also covers `MEMO_TALENT_SCALING`. The copied rows show at the end of each list.
 
-| Character | Hits without a copy (times seen) |
-|---|---|
-| Blade (1205) | Ultimate: Main Target, Adjacent (13 each) |
-| Firefly (1310) | Skill: Main Target, Adjacent (18 each) |
-| Sparxie (1501) | Ultimate: AoE (22) |
+Checked over 3000 random RMC teams with gear: eligible hits without a copy went from 2209 to none (the count leaves out DoT and `Servant` rows, and `MEMO_TALENT_SCALING` in the old build; a separate run found no `Servant` row without its copy), with no repeated names, no copies for a unit without the buff, and nothing changed outside the Mem's Support rows.
 
-Each kit replaces that whole list in a late step (`output` or `deferRows`), which fits the copies being lost. Not traced further. This search matched only hits named Main Target, Adjacent, AoE, Single Target or Bounce, so other kits may be affected too.
+### Super Break of a Mem's Support copy, fixed 2026-12-28
 
-**Extra hits added by other effects**, for example Great Boon DMG, Concerto's Additional DMG, Benediction's Additional DMG and Souldragon Additional DMG. The likely cause is that they are added after Mem's Support has copied the list; not traced. Whether each of them counts as DMG dealt by the target has not been checked.
+Super Break ignores a row's `multiplier`, so the True DMG copy of a Toughness-reducing hit showed the full Super Break DMG, not its percentage. The copy now carries `trueShare`, which Super Break applies. Checked on 2163 Super Break copies: all equal the percentage of the original. Bonus Super Break rows (`SUPER_BREAK_SCALING`) still get no True DMG copy.
+
+### Mem's Support copies that are not the set percentage of the original (2026-12-28)
+
+A copy is calculated again as a `True` row, so it loses what depends on the original's property. About 4100 of 39500 copies differed from percentage times original, in both directions. Sample ratios of copy to expected, one per kind: Follow-Up 0.57, Elation 0.88 (includes Great Boon), Servant 0.83, Break 0.91, DoT detonation 0.90, Basic (`NORMAL`) 1.73, Pure 1.6. These are examples, not ranges, and the causes are not traced. Older than these fixes, apart from the newly copied rows sharing it. Not reproduced in the app. Behaviour left as it was.
 
 | Decision | |
 |---|---|
-| Copy these rows too | |
+| Calculate a copy from the original's result | |
+
+### Memosprites' extra hits follow their owner's Mem's Support (2026-12-28)
+
+Extra hits that other effects give a memosprite, such as `Concerto's Additional DMG (Mem)`, have no `Servant` property. They are copied as the owner's hits. Below E1 this decides whether they are copied at all, since the buff is not shared. At any Eidolon it can change the size, since the owner's copy uses the owner's Max Energy bonuses and a memosprite copy uses only the memosprite's. Behaviour left as it was.
+
+| Decision | |
+|---|---|
+| Treat these as the memosprite's hits | |
 
 ### Rarer repeats
 

@@ -1,4 +1,4 @@
-import { effect, deferRows } from '@src/domain/stats'
+import { effect, output } from '@src/domain/stats'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -98,7 +98,7 @@ export default defineKit(
       },
       { flag: StatsObjectKeys.BA_ALT, when: (f) => f.mem_eba },
     ],
-    post: (x, _1, _2, _3, allForm) => {
+    post: (x, _1, _2, _3, allForm, globalCallback) => {
       // the memosprite's pass would copy every row a second time, reading its forms as the units'
       if (x.SUMMON_ID) return
       // E1 is a fixed grant, not part of the conversion below, so it runs with the set-up callbacks
@@ -164,83 +164,86 @@ export default defineKit(
               })
             }
 
-            _.forEach(allForm, (f, i) => {
-              const multiplier = percent(talents.summon_skill_2)
-
-              const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
-              const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
-
-              deferRows(() => {
-                if (memomaster) {
-                  const m =
-                    multiplier +
-                    (a.a6 && all[i]?.MAX_ENERGY > 100
-                      ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2])
-                      : 0) +
-                    (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
-                  _.forEach(all, (a, j) => {
-                    _.forEach(
-                      [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.TALENT_SCALING, a.MEMO_SKILL_SCALING],
-                      (s) => {
-                        _.forEach(s, (ss) => {
-                          if (
-                            !_.includes(
-                              [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
-                              ss.property,
-                            ) &&
-                            // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
-                            (ss.property === TalentProperty.DOT
-                              ? ss.detonate && ss.overrideIndex === i
-                              : (ss.overrideIndex ?? j) === i)
-                          ) {
-                            s.push({
-                              ...ss,
-                              name: `${ss.name} - Mem's Support`,
-                              multiplier: (ss.multiplier || 1) * m,
-                              property: TalentProperty.TRUE,
-                              break: ss.break,
-                              chance: null,
-                              wasBreak: ss.property === TalentProperty.BREAK,
-                            })
-                          }
-                        })
-                      },
-                    )
-                  })
-                }
-              })
-              deferRows(() => {
-                if (memosprite) {
-                  const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
-
-                  _.forEach(all, (a, j) => {
-                    _.forEach(
-                      [a.BASIC_SCALING, a.SKILL_SCALING, a.ULT_SCALING, a.MEMO_SKILL_SCALING, a.MEMO_TALENT_SCALING],
-                      (s) => {
-                        _.forEach(s, (ss) => {
-                          if (_.includes([TalentProperty.SERVANT], ss.property) && (ss.overrideIndex ?? j) === i) {
-                            s.push({
-                              ...ss,
-                              name: `${ss.name} - Mem's Support`,
-                              multiplier: (ss.multiplier || 1) * m,
-                              property: TalentProperty.TRUE,
-                              break: ss.break,
-                              chance: null,
-                              wasBreak: ss.property === TalentProperty.BREAK,
-                            })
-                          }
-                        })
-                      },
-                    )
-                  })
-                }
-              })
-            })
-
             return base
           },
         ),
       )
+      // Last of all: other effects add hits and replace whole lists, and True DMG has to follow every one of them
+      const copyRows = output((_base, _d, _w, all) => {
+        const multiplier = percent(talents.summon_skill_2)
+        const copy = (list: any[], m: number, applies: (row: any) => boolean) =>
+          _.forEach(list, (ss) => {
+            if (!applies(ss)) return
+            list.push({
+              ...ss,
+              name: `${ss.name} - Mem's Support`,
+              multiplier: (ss.multiplier || 1) * m,
+              property: TalentProperty.TRUE,
+              trueShare: m,
+              break: ss.break,
+              chance: null,
+              wasBreak: ss.property === TalentProperty.BREAK,
+            })
+          })
+
+        _.forEach(allForm, (f, i) => {
+          const memomaster = f.mem_support || (c >= 1 && all[i]?.SUMMON_STATS && f.memo?.mem_support)
+          const memosprite = (all[i]?.SUMMON_STATS && f.memo?.mem_support) || (f.mem_support && c >= 1)
+
+          if (memomaster) {
+            const m =
+              multiplier +
+              (a.a6 && all[i]?.MAX_ENERGY > 100 ? _.min([_.max([all[i]?.MAX_ENERGY - 100, 0]) * 0.002, 0.2]) : 0) +
+              (c >= 4 && all[i]?.MAX_ENERGY === 0 ? 0.06 : 0)
+            _.forEach(all, (unit, j) => {
+              _.forEach(
+                [
+                  unit.BASIC_SCALING,
+                  unit.SKILL_SCALING,
+                  unit.ULT_SCALING,
+                  unit.TALENT_SCALING,
+                  unit.MEMO_SKILL_SCALING,
+                  unit.MEMO_TALENT_SCALING,
+                ],
+                (list) =>
+                  copy(
+                    list,
+                    m,
+                    (ss) =>
+                      !_.includes(
+                        [TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE, TalentProperty.SERVANT],
+                        ss.property,
+                      ) &&
+                      // If DMG is DOT, only trigger True DMG if it's a detonation from supported target
+                      (ss.property === TalentProperty.DOT
+                        ? ss.detonate && ss.overrideIndex === i
+                        : (ss.overrideIndex ?? j) === i),
+                  ),
+              )
+            })
+          }
+          if (memosprite) {
+            const m = multiplier + (c >= 4 && all[i]?.SUMMON_STATS?.MAX_ENERGY === 0 ? 0.06 : 0)
+
+            _.forEach(all, (unit, j) => {
+              _.forEach(
+                [
+                  unit.BASIC_SCALING,
+                  unit.SKILL_SCALING,
+                  unit.ULT_SCALING,
+                  unit.MEMO_SKILL_SCALING,
+                  unit.MEMO_TALENT_SCALING,
+                ],
+                (list) =>
+                  copy(list, m, (ss) => ss.property === TalentProperty.SERVANT && (ss.overrideIndex ?? j) === i),
+              )
+            })
+          }
+        })
+
+        return all
+      })
+      globalCallback.push(Object.assign(copyRows, { rows: Number.MAX_SAFE_INTEGER }))
     },
   }),
 )

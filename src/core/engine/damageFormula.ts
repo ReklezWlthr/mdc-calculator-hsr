@@ -562,7 +562,8 @@ export const computeSuperBreakDamage = (
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
-    enemyMod
+    enemyMod *
+    (scaling.trueShare ?? 1)
 
   // converted to Contra-Break it is Break DMG, not the DMG of the attack that triggered it
   const critType = isContra ? TalentType.NONE : scaling.type

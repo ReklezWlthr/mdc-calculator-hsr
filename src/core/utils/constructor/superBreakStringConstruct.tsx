@@ -106,6 +106,10 @@ export const superBreakStringConstruct = (
     !weakness
       ? ` \u{00d7} <b class="text-rose-500">${toPercentage(bypass, 2)}</b> <i class="text-[10px]">BYPASS</i>`
       : ''
+  }${
+    scaling.trueShare
+      ? ` \u{00d7} <b class="true">${toPercentage(scaling.trueShare, 2)}</b> <i class="text-[10px]">TRUE DMG</i>`
+      : ''
   }`
 
   const critString = `<b class="${propColor}">${_.floor(
