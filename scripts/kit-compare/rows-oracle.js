@@ -60,12 +60,14 @@ function asShown(world, sc, result) {
         const index = s.overrideIndex ?? selected
         const stats = result.finalStats[index]
         const n = shown(world, sc, result, selected, s)
+        // a True DMG copy CRITs when the hit it copies does
+        const hit = s.trueOf?.hit || s
         const isContra =
-          s.contra ||
-          (stats.CONTRA_TIME_OVERRIDE && ['NORMAL', 'FUA'].some((p) => world.constant.TalentProperty[p] === s.property)) ||
-          (stats.CONTRA_BREAK_OVERRIDE && s.property === world.constant.TalentProperty.BREAK)
+          hit.contra ||
+          (stats.CONTRA_TIME_OVERRIDE && ['NORMAL', 'FUA'].some((p) => world.constant.TalentProperty[p] === hit.property)) ||
+          (stats.CONTRA_BREAK_OVERRIDE && hit.property === world.constant.TalentProperty.BREAK)
         const noCrit =
-          (NO_CRIT.some((p) => world.constant.TalentProperty[p] === s.property) && !isContra) || !!s.trueRaw
+          (NO_CRIT.some((p) => world.constant.TalentProperty[p] === hit.property) && !isContra) || !!hit.trueRaw
         const withDebuffs = shown(world, sc, result, selected, s, result.debuffs)
         return { key: s.name, sum: !!s.sum, totals: triple(n, noCrit), figures: n, withDebuffs }
       })
