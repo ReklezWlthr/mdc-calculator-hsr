@@ -1,0 +1,173 @@
+# Rotation damage
+
+Status: approved by the owner, 2026-12-27.
+
+Decision (owner, 2026-12-27): step 1 starts without a recorded workshop or test case files. Its check is the comparison in section 7.
+
+## 1. Problem
+
+The calculator shows damage per hit. A damage row can only be counted once or left out, and totals stop at each ability group (`sub_total_row.tsx`, `compare_total_row.tsx`). The Compare tooltip says per-hit numbers "may be inaccurate to live rotation".
+
+## 2. Goal
+
+The user writes an ordered list of actions, each with its own buffs, and gets one damage total for one character. Compare shows that total for each setup.
+
+Success means:
+
+- Buffs can differ from line to line, including stack counts.
+- A snapshot buff keeps its value until it is cast again.
+- A line with no changes, under the same buffs as the Calculator, gives the same damage as the Calculator.
+- The current Calculator and Compare numbers do not change.
+
+Not included: turn order, action value, energy, automatic buff durations, whole-team totals, and multiple enemies. A turn timeline is a later phase with its own spec. Multiple enemies are left for later; the first step would be identical enemies, with a target count applied to AoE and Blast rows.
+
+## 3. Rotation data
+
+Each setup has one rotation. The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
+
+| Part | Holds |
+|---|---|
+| Rotation | The character being totalled, Normal, named states, ordered lines |
+| Normal | A starting point (`defaults` or `off`) and the settings changed from it |
+| Named state | A name and the settings that differ from Normal |
+| Line | Type, count, optional state, its own changes, recast marks, row choices |
+
+Line types are `ability`, `cast` (a teammate's buff), `dot` and `break`.
+
+A setting is addressed by the character whose form holds it (or `global`), the form key, and whether it belongs to the memosprite. Characters are addressed by ID, so reordering the team keeps the rotation. Relic and Light Cone toggles whose key ends in a slot number are stored against the wearer's character ID and mapped back to the slot when used.
+
+A target selector (such as Tingyun's Benediction) holds a slot number today (`1` to `4`, `11` to `14` for a memosprite, `0` for none). The rotation stores the target as a character ID and a memosprite flag, and maps it back to a slot when used. Default targets are resolved to a character when the rotation is created, so reordering the team never retargets a buff.
+
+Settings resolve in this order: starting point, Normal, the line's state, the line's own changes. A later step wins. Editing a state updates every line that uses it, except for settings a line has changed itself. A line can clear a change to follow its state again.
+
+### 3.1 Normal
+
+A new rotation starts from `defaults`: each toggle's built-in value, whatever the app's form mode setting is. Some defaults are on or at high stacks (Acheron's Crimson Knot starts at 9).
+
+Normal has two reset buttons:
+
+- **All off:** switches off, stacks at their minimum. Target selectors keep their default, and so do Current HP inputs, whose minimum is not an "off" value.
+- **Copy of Calculator:** the values set in the source setup at that moment. For a Compare setup, the source is that setup.
+
+Normal never changes the Calculator, and later Calculator toggle changes do not carry into it.
+
+Custom modifiers and custom debuffs are settings like any other. Normal, a state or a line can add an entry, change the value of an inherited one, or switch it off. The rotation gives each entry its own ID so that a change can point to it. Modifiers are stored by character ID and memosprite flag. `defaults` and `off` start with none, and Copy of Calculator brings the setup's entries across.
+
+### 3.2 The totalled character
+
+- On the Calculator and on saved teams, the user picks it in the rotation.
+- Changing it asks for confirmation, then removes `ability`, `dot` and `break` lines. States and `cast` lines stay.
+- Compare always totals the character being compared (`mainChar`). A rotation for another character shows "no rotation for this character".
+
+### 3.3 What still comes from the setup
+
+Characters, traces, Eidolons, Light Cones, relics, enemy settings, weakness and Buff Order. Changing them updates the rotation.
+
+The settings in `globalMod` (Weakness Broken, Frozen, Finality Chorus, Punchline, enemy count) belong to Normal, states and lines. `off` turns Broken, Frozen and Finality Chorus off and leaves Punchline and enemy count at their defaults. The Finality Leader follows the lineup and is not a setting.
+
+Values worked out once when the battle starts, such as Mydei's Ascension 6, are computed from the setup and Normal, and stay fixed for the whole rotation. Technique toggles can only be changed in Normal.
+
+## 4. Calculation
+
+Lines are processed from top to bottom. For each line:
+
+1. Resolve the settings.
+2. Run `computeTeamStats` with them and the held snapshot values.
+3. Capture any snapshot due on this line.
+4. Add up the line's damage and multiply by its count.
+
+Identical inputs, including held values, reuse an earlier result.
+
+### 4.1 What a line counts
+
+| Type | Counts |
+|---|---|
+| `ability` | The chosen ability group's damage rows that are ticked for totals by default, with their Super Break rows. The line can tick or untick rows. Heals, shields and DoT ticks are left out |
+| `cast` | Nothing. It names one snapshot by effect ID and always captures it again |
+| `dot` | The chosen DoT rows, including the Break DoT from `computeBreakDamage` with its stacks |
+| `break` | The character's Weakness Break hit |
+
+The ability groups are Basic ATK, Skill, Ultimate, Talent, Technique, memosprite Skill and memosprite Talent. An enhanced attack is chosen through its toggle on the line.
+
+A row is identified by ability group and `scaling.name`, with `_SB` added for Super Break. Rows that share a key overwrite each other in today's totals. The shared function keeps that rule, so numbers do not change. Any real clash found in step 1 is logged in `docs/kit-findings.md` for the owner to decide.
+
+Not counted: Freeze and Entanglement damage. Break debuff toggles exist only for DoT elements.
+
+A detonation belongs to the ability that triggers it. A DoT that is also listed as an ability row (Black Swan's Arcana) is counted only through `dot` lines.
+
+A `dot` line uses its own settings, not those of the line that applied the debuff. Community guides say DoT does not snapshot ([Prima Games](https://primagames.com/tips/honkai-star-rail-damage-over-time-dot-explained), read from a search summary, not confirmed officially). Held snapshot buffs still apply to it while they are on.
+
+The chance to apply a debuff is not factored in, matching current totals.
+
+Results are non-CRIT, CRIT and average, per line and in total.
+
+### 4.2 Snapshots
+
+A snapshot is an effect with `kind: 'snapshot'`. Today these come from character kits only.
+
+- It is captured on the first line where it is on, or by a `cast` line.
+- Its value is held until a line marks a recast, its target changes, or it is turned off and on again.
+- Any line type can mark a recast. Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
+- Line order decides what was cast first. Buff Order only decides between snapshots captured on the same line.
+
+`runQueue` records added stat entries for auras and skips snapshots, so recording has to be extended to them. To hold a value, the callback still runs so that its damage rows are built, what it added is taken back, and the held entries are inserted. Held entries go in before new captures, so a new capture counts them. They are stored by effect ID, recipient (character ID and memosprite flag) and stat name, because unit objects are rebuilt on every run. Each recipient is captured separately, so a buff that reaches allies on different lines holds a value for each.
+
+### 4.3 One damage calculation
+
+Totals are currently collected by the rendered rows. The row selection and totalling move into one function without React, built on the existing `computeStandardDamage`, `computeSuperBreakDamage`, `computeBonusSuperBreakDamage` and `computeBreakDamage`. The Calculator, Compare and the rotation all use it.
+
+### 4.4 When something is missing
+
+| Case | Behaviour |
+|---|---|
+| A line's ability or row no longer exists | The line stays, counts 0 for it and shows a warning |
+| A state is deleted | Its lines fall back to Normal and are flagged |
+| A character leaves the team | Lines and changes that need them are kept and ignored |
+| A change refers to a toggle that is gone | Kept and ignored |
+
+## 5. Screen
+
+A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage.CYCLE`).
+
+- A setup picker: Calculator, Main or a Sub setup.
+- State buttons, with Normal first.
+- A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above, without its recast marks. Selected lines can be given a state together.
+- A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.
+- Recast boxes on lines where a snapshot is on.
+- Enemy settings and Buff Order buttons.
+
+The editor is one self-contained component that takes a setup as input, so it can move into a pop-up later without changes to the data or calculation.
+
+## 6. Compare
+
+- Each setup has its own rotation, copied from Main when the Sub setup is added, including when the Sub setup comes from a saved team. The saved team's own rotation is not changed. "Duplicate Main Setup" copies it again. Later edits to Main do not carry over otherwise.
+- "Set As Main" swaps the rotations along with the setups.
+- Loading a saved team as Main brings its saved rotation, or starts an empty one.
+- Each setup shows its rotation total and the difference from Main.
+- "Edit rotation" opens the Rotation page with that setup picked. "Back to Compare" returns to the same session.
+
+## 7. Build order and checks
+
+The project has no test runner. Checks extend `scripts/kit-compare`.
+
+| Step | Build | Check |
+|---|---|---|
+| 1 | Shared damage calculation | A script compares row values from the baseline string constructors with the new function for many random teams with gear. Totals are set inside React, so they are compared in the running app for a named list of characters |
+| 2 | Rotation page, `ability` lines, Normal, states | Hand-worked examples. An unchanged line matches the Calculator under the same buffs. Time a long rotation with four characters |
+| 3 | `cast` lines and held snapshots | Capture, hold and recast for every snapshot kit |
+| 4 | `dot` and `break` lines | Values match the DoT rows and the Break DMG block |
+| 5 | Compare | Copy from Main works, and editing one setup leaves the others unchanged |
+
+## 8. Risks to resolve while building
+
+- **Damage rows added by snapshots.** Tingyun, Terravox, Cyrene and Dahlia also add rows. Decided by the owner on 2026-12-27: the row follows the line's stats, like Astra's and Robin's additional damage. Only the buff value is held.
+- **Other writes.** Capture covers entries added to stat lists. The snapshot kits were read in excerpts, so any other kind of write has to be ruled out in step 3.
+- **Speed.** Live effects are recalculated before every snapshot, for up to 10 passes. Cost is unmeasured until step 2.
+- **Rows with no default tick.** Whether each ability's default ticked rows describe one real use of it has not been checked kit by kit.
+
+## 9. References
+
+The design is my own analysis, informed by:
+
+- [Fribbels hsr-optimizer, advanced rotations](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/advanced-rotations.md): per-action buff activation and stack values.
+- [HoYoLAB, course of action guide (Version 1.0)](https://www.hoyolab.com/article/18362112): buff durations tick on normal turns, not extra actions. Old, and no rule here depends on it.
