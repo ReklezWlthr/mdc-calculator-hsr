@@ -1,6 +1,16 @@
 [
   {
     "version": "1.2-4",
+    "date": "Dec 28th, 2026",
+    "desc": [
+      "Added: a badge in the team row showing who the Finality Leader is",
+      "Updated: <span class=\"text-desc\">Technique DMG</span> now only counts buffs active when the battle starts, including <span class=\"text-hsr-physical\">Yunli</span>'s later counter timing",
+      "Fixed: <span class=\"text-hsr-lightning\">Serval</span>'s Shock now counts as a debuff, so her E6 and other Shock checks apply",
+      "Fixed: <b class=\"text-violet-400\">Contra-Break DMG</b> from abilities and converted Super Break no longer gets attack type bonuses"
+    ]
+  },
+  {
+    "version": "1.2-4",
     "date": "Dec 27th, 2026",
     "desc": [
       "Added: <span class=\"text-desc\">Buff Order</span>, to rearrange the order in which snapshot and aura buffs apply",
