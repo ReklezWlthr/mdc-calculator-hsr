@@ -22,9 +22,7 @@ export default defineKit(
     memo_talent: c >= 3 ? 1 : 0,
   }),
   robinSPText,
-  ({ c, a, level, talents, index }) => {
-    const { memo_talent } = level
-
+  ({ c, a, talents, index }) => {
     return {
       content: [
         {
@@ -127,19 +125,7 @@ export default defineKit(
                 : percent(talents.summon_talent, 2),
           when: () => true,
           to: 'team',
-          from: 'Summer Songbirds',
-        },
-        {
-          stat: StatsObjectKeys.VULNERABILITY,
-          name: `Memosprite Passive`,
-          value: (f) =>
-            f.vibes >= 12
-              ? percent(talents.summon_talent, 4)
-              : f.vibes >= 6
-                ? percent(talents.summon_talent, 3)
-                : calcScaling(0.05, 0.01, memo_talent, 'linear'),
-          when: () => true,
-          to: 'memo',
+          memo: true,
           from: 'Summer Songbirds',
         },
         {
@@ -171,7 +157,7 @@ export default defineKit(
         },
         {
           stat: StatsObjectKeys.ALL_TYPE_RES_PEN,
-          name: `Eidolon 6`,
+          name: `Eidolon 2`,
           value: 0.18,
           when: () => c >= 2,
           to: 'team',

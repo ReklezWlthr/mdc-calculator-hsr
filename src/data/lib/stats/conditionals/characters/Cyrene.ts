@@ -544,18 +544,11 @@ export default defineKit(
       ],
       shared: (base, _1, aForm) => {
         if (aForm.cyrene_non_ch) {
-          base[Stats.ALL_DMG].push({
-            name: `Memosprite Skill`,
-            source: 'Cyrene',
-            value: percent(talents.unique_summon_skill),
+          // this hook also runs for the memosprite, which the ally's switch may have reached already
+          const buff = { name: `Memosprite Skill`, source: 'Cyrene', value: percent(talents.unique_summon_skill) }
+          _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+            if (!_.some(unit[Stats.ALL_DMG], { name: buff.name, source: buff.source })) unit[Stats.ALL_DMG].push(buff)
           })
-          if (base.SUMMON_STATS) {
-            base.SUMMON_STATS[Stats.ALL_DMG].push({
-              name: `Memosprite Skill`,
-              source: 'Cyrene',
-              value: percent(talents.unique_summon_skill),
-            })
-          }
         }
       },
       post: (x, form, { debuffs, globalMod }, _3, allForm, globalCallback) => {
@@ -700,7 +693,7 @@ export default defineKit(
                         source: 'Cyrene',
                         value: calcScaling(0.36, 0.072, memo_skill, 'linear') * cyrene.getValue(Stats.CRIT_RATE),
                         base: toPercentage(cyrene.getValue(Stats.CRIT_RATE)),
-                        multiplier: calcScaling(0.3, 0.06, memo_skill, 'linear'),
+                        multiplier: calcScaling(0.36, 0.072, memo_skill, 'linear'),
                       })
                       t.SUMMON_STATS[Stats.ATK].push({
                         name: `Ode to Trailblaze`,
@@ -714,7 +707,7 @@ export default defineKit(
                         source: 'Cyrene',
                         value: calcScaling(0.36, 0.072, memo_skill, 'linear') * cyrene.getValue(Stats.CRIT_RATE),
                         base: toPercentage(cyrene.getValue(Stats.CRIT_RATE)),
-                        multiplier: calcScaling(0.3, 0.06, memo_skill, 'linear'),
+                        multiplier: calcScaling(0.36, 0.072, memo_skill, 'linear'),
                       })
                     }
                     // Aglaea

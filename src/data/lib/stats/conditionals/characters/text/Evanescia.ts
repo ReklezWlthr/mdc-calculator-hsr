@@ -47,7 +47,7 @@ export const evanesciaText = (level: ITalentLevel): ITalent => {
       content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Evanescia's ATK to all enemy targets, then deals <span class="text-desc">5</span> instances of DMG, with each instance dealing <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Evanescia's ATK to one random enemy.`,
       value: [
         { base: 80, growth: 8, style: 'curved' },
-        { base: 72, growth: 6.8, style: 'curved' },
+        { base: 72, growth: 4.8, style: 'curved' },
       ],
       level: ult,
       tag: AbilityTag.AOE,

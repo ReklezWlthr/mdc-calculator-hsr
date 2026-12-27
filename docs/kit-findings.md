@@ -1,6 +1,6 @@
 # Kit findings
 
-Suspected bugs found while converting kits. Conversion keeps behaviour identical, so **nothing here is fixed**. Mark each one `fix`, `keep` or `unsure`.
+Suspected bugs found while converting kits. Conversion keeps behaviour identical, so a row is fixed only once its decision says so. Mark each one `fix`, `keep` or `unsure`.
 
 Basis: my own reading of the code against the kit's own description text at `a0bcaf9`. Nothing was checked against game data or in the app.
 
@@ -10,19 +10,19 @@ Regenerate the leads with `node scripts/kit-compare/audit.js a0bcaf9`.
 
 | Kit | Where | Code | Description | Likely wrong side | Decision |
 |---|---|---|---|---|---|
-| EMC | Skill AoE | 30% + 30% per level | 30 + 3 | Code | |
-| FMC | Ultimate, both modes | 120% + 80% per level | 120 + 8 | Code | |
-| Bailu | Talent flat heal | 36 + 19.6 | 36 + 21.6 | Code | |
-| Argenti | Ultimate AoE | 96% + 8.4% per level | 96 + 6.4 | Code | |
-| Yunli | Ultimate | 66% + 4.7% per level | 66 + 4.4 | Code | |
-| Aha | Talent CRIT DMG, self | 12% + 1.2% | All allies 20 + 2 (ally code matches) | Code | |
-| BlackSwan | Arcana chance | 50% + 3%, Basic ATK level | Talent: 50 + 1.5, Talent level | Code | |
-| Rin | Skill | 90% + 9% per level | 90 + 0.9 | Description | |
-| Aglaea | Enhanced Basic main target | 100% + 20% per level | 100 + 2 | Description | |
-| Evanescia | Ultimate bounce | 72% + 4.8% per level | 72 + 6.8 | Unsure | |
-| Robin | Concerto Additional DMG | 72% + 4.8% per level | `{{2}}` is 9 + 0.6, but the sentence reads as this damage | Description | |
-| Jingliu_B | Talent ATK from HP | Sums every member's Max HP, Jingliu included | HP is consumed from all **other** allies | Code | |
-| Aha | `postCompute` | Throws `Cannot read properties of undefined (reading 'element')` for some teams with an empty slot, seen in random-team tests before and after the reorder work | Read a slot that may be empty | Code | |
+| EMC | Skill AoE | 30% + 30% per level | 30 + 3 | Code | Fixed the code |
+| FMC | Ultimate, both modes | 120% + 80% per level | 120 + 8 | Code | Fixed the code |
+| Bailu | Talent flat heal | 36 + 19.6 | 36 + 21.6 | Code | Fixed the code |
+| Argenti | Ultimate AoE | 96% + 8.4% per level | 96 + 6.4 | Code | Fixed the code |
+| Yunli | Ultimate | 66% + 4.7% per level | 66 + 4.4 | Code | Fixed the code |
+| Aha | Talent CRIT DMG, self | 12% + 1.2% | All allies 20 + 2 (ally code matches) | Code | Fixed the code |
+| BlackSwan | Arcana chance | 50% + 3%, Basic ATK level | Talent: 50 + 1.5, Talent level | Code | Fixed the code |
+| Rin | Skill | 90% + 9% per level | 90 + 0.9 | Description | Fixed the description |
+| Aglaea | Enhanced Basic main target | 100% + 20% per level | 100 + 2 | Description | Fixed the description |
+| Evanescia | Ultimate bounce | 72% + 4.8% per level | 72 + 6.8 | Unsure | Fixed the description: 4.8% |
+| Robin | Concerto Additional DMG | 72% + 4.8% per level | `{{2}}` is 9 + 0.6, but the sentence reads as this damage | Description | Fixed the description |
+| Jingliu_B | Talent ATK from HP | Sums every member's Max HP, Jingliu included | HP is consumed from all **other** allies | Code | Fixed the code |
+| Aha | `postCompute` | Throws `Cannot read properties of undefined (reading 'element')` for some teams with an empty slot, seen in random-team tests before and after the reorder work | Read a slot that may be empty | Code | Fixed: an empty slot adds no A2 row |
 
 ## Found while converting the last ten kits
 
@@ -34,18 +34,19 @@ Read from the code, not checked in game.
 | EMC | E2 toggle `emc_e2` | Read from the ally's form, but not offered to allies. With Nihilux, every ally got E2 | Fixed: with Nihilux, E2 is picked on one ally |
 | Cyrene | Toggle `true_knowledge` | No code read it | Fixed: needed with Ode to Reason |
 | Cyrene | Toggle `cyrene_hyacine` | Hidden on purpose, Ode to Sky is not implemented | Keep |
-| Cyrene | Non-Heir buff, ally memosprites | Pushed once for the ally's toggle and again for the memosprite's, so it can apply twice | |
-| FMC | Finality debuff count | Counted again for every ally and memosprite in `shared` | |
-| RobinSP | Memosprite's Vulnerability below 6 Vibes | Uses a different scaling from the value everyone else gets | |
-| RobinSP | `Eidolon 6` RES PEN entry | Applies from E2 | |
+| Cyrene | Non-Heir buff, ally memosprites | Pushed once for the ally's toggle and again for the memosprite's, so it can apply twice | Fixed |
+| FMC | Finality debuff count | Counted again for every ally and memosprite in `shared` | Fixed |
+| RobinSP | Memosprite's Vulnerability below 6 Vibes | Uses a different scaling from the value everyone else gets | Fixed |
+| RobinSP | `Eidolon 6` RES PEN entry | Applies from E2 | Fixed: E2 grants it, so the entry is now labelled Eidolon 2 |
 | Welt | Ultimate's SPD Reduction | Allies get the entry; Welt's own stats only count the Imprisonment | Fixed |
 | Welt | CRIT Rate and CRIT DMG added at `c >= 6` | Tooltip entries are named `Eidolon 4` | Fixed |
+| Evanescia, Sparxie, YaoGuang, AventurineSP, SilverWolfSP, Pearl | E2 checks, `nihilux?.cons \|\| -1 >= 2` | Same as the EMC row: Nihilux at E1 counts as E2 | Fixed |
 
 ## Wrong talent level
 
 | Kit | Where | Code uses | Description uses | Decision |
 |---|---|---|---|---|
-| SilverWolfSP | Top Loot Box from the Ultimate | Skill level | Ultimate level | |
+| SilverWolfSP | Top Loot Box from the Ultimate | Skill level | Ultimate level | Fixed: Ultimate level |
 
 ## Scaling style
 
@@ -53,9 +54,9 @@ Read from the code, not checked in game.
 
 | Kit | Value | Decision |
 |---|---|---|
-| Firefly, Firefly_B | Talent | |
-| Rappa, Rappa_B | Ultimate | |
-| Heartlorn | Skill | |
+| Firefly, Firefly_B | Talent | Keep: `curved` |
+| Rappa, Rappa_B | Ultimate | Keep: `curved` |
+| Heartlorn | Skill | Keep: `curved` |
 
 ## CRIT DMG conversions that miss late sources
 
@@ -96,7 +97,7 @@ A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only 
 
 | Kit | Question |
 |---|---|
-| Cyrene | Ode to Trailblaze computes CRIT Rate with 36% to 7.2% per level, but the tooltip multiplier shows 30% to 6%. Which is right? |
+| Cyrene | Ode to Trailblaze: the value and the description use 36% to 7.2%, the stat breakdown showed 30% to 6%. Fixed the breakdown |
 
 ## Unused code
 

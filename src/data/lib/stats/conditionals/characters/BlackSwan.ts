@@ -22,8 +22,6 @@ export default defineKit(
   }),
   blackSwanText,
   ({ c, a, level, talents, team, index }) => {
-    const { basic } = level
-
     return {
       content: [
         {
@@ -35,7 +33,7 @@ export default defineKit(
           default: 1,
           min: 0,
           max: c >= 6 ? 80 : 50,
-          chance: { base: calcScaling(0.5, 0.03, basic, 'linear'), fixed: false },
+          chance: { base: percent(talents.talent), fixed: false },
           debuff: true,
         },
         {

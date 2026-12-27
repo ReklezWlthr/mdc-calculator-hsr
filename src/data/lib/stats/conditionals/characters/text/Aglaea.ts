@@ -21,7 +21,7 @@ export const aglaeaText = (level: ITalentLevel): ITalent => {
       title: 'Slash by a Thousandfold Kiss',
       content: `Aglaea and <b>Garmentmaker</b> launch a <u>Joint ATK</u> on the target, respectively dealing <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Aglaea's ATK and {{0}}% of <b>Garmentmaker</b>'s ATK to the target. Also, deal <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Aglaea's ATK and {{1}}% of <b>Garmentmaker</b>'s ATK to the adjacent targets. <b>Slash by a Thousandfold Kiss</b> cannot recover Skill Points.`,
       value: [
-        { base: 100, growth: 2, style: 'linear' },
+        { base: 100, growth: 20, style: 'linear' },
         { base: 45, growth: 9, style: 'linear' },
       ],
       level: basic,

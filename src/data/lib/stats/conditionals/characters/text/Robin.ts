@@ -36,7 +36,7 @@ export const robinText = (level: ITalentLevel): ITalent => {
       value: [
         { base: 15.2, growth: 0.76, style: 'curved' },
         { base: 50, growth: 15, style: 'curved' },
-        { base: 9, growth: 0.6, style: 'curved' },
+        { base: 72, growth: 4.8, style: 'curved' },
       ],
       level: ult,
       tag: AbilityTag.SUPPORT,

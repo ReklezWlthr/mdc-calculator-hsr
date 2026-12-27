@@ -78,7 +78,7 @@ export default defineKit(
                 { sum: true },
               ),
             ]
-          : [hit(TalentType.ULT, 'AoE', calcScaling(0.96, 0.084, ult, 'curved'), 20, { sum: true })],
+          : [hit(TalentType.ULT, 'AoE', calcScaling(0.96, 0.064, ult, 'curved'), 20, { sum: true })],
       }),
       buffs: [
         {

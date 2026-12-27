@@ -78,12 +78,6 @@ export default defineKit(
           to: 'team',
         },
         {
-          stat: Stats.CRIT_DMG,
-          name: `Talent`,
-          value: calcScaling(0.12, 0.012, talent, 'curved'),
-          when: (f) => f.aha_talent,
-        },
-        {
           stat: StatsObjectKeys.DEF_PEN,
           name: `Faces of Elation ★ Ex Nihilo`,
           value: c >= 2 ? 0.6 : 0.3,
@@ -100,7 +94,7 @@ export default defineKit(
           name: `Talent`,
           value: percent(talents.talent),
           when: (f) => f.aha_talent,
-          to: 'others',
+          to: 'team',
         },
       ],
       shared: (base) => {
@@ -162,7 +156,7 @@ export default defineKit(
           },
         ]
         const emaIndex = Number(form.emanator_elation) - 1
-        if (a.a2 && emaIndex >= 0) {
+        if (a.a2 && team[emaIndex]?.cId) {
           base.SKILL_SCALING.push({
             name: 'A2 Extra Emanator DMG',
             value: [{ scaling: 0.2, multiplier: Stats.ELATION }],

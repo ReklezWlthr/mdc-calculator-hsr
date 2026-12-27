@@ -65,7 +65,7 @@ export default defineKit(
             sum: true,
             hitSplit: [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.16],
           }),
-          hit(TalentType.ULT, 'Intuit Adjacent', calcScaling(0.66, 0.047, ult, 'curved'), 10, {
+          hit(TalentType.ULT, 'Intuit Adjacent', calcScaling(0.66, 0.044, ult, 'curved'), 10, {
             property: TalentProperty.FUA,
             cr: c >= 6 ? 0.15 : 0,
             res_pen: c >= 6 ? 0.2 : 0,

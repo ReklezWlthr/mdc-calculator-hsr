@@ -35,7 +35,7 @@ export default defineKit(
           { base: 1, growth: 1, style: 'linear' },
         ],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1513_Aha.png',
       }
     }
@@ -202,7 +202,7 @@ export default defineKit(
         {
           stat: Stats.P_SPD,
           name: `Faces of Elation ★ Three-Card Monte`,
-          value: nihilux?.cons || -1 >= 2 ? 0.25 : 0.15,
+          value: (nihilux?.cons ?? -1) >= 2 ? 0.25 : 0.15,
           when: () => nihilux && elationCount === 2,
           to: 'team',
         },

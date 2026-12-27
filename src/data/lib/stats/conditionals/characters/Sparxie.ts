@@ -34,7 +34,7 @@ export default defineKit(
           { base: 8, growth: 4, style: 'linear' },
         ],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1501_Aha.png',
       }
     }
@@ -163,7 +163,7 @@ export default defineKit(
         {
           stat: StatsObjectKeys.ELATION_SKILL_MULT,
           name: `Faces of Elation ★ Hat Trick`,
-          value: nihilux?.cons || -1 >= 2 ? 1.2 : 0.5,
+          value: (nihilux?.cons ?? -1) >= 2 ? 1.2 : 0.5,
           when: (f) => f.sparxie_aha,
         },
         {
@@ -187,7 +187,7 @@ export default defineKit(
         {
           stat: StatsObjectKeys.DEF_PEN,
           name: `Faces of Elation ★ Hat Trick`,
-          value: nihilux?.cons || -1 >= 2 ? 0.2 : 0.15,
+          value: (nihilux?.cons ?? -1) >= 2 ? 0.2 : 0.15,
           when: (f) => f.sparxie_aha,
           to: 'team',
         },

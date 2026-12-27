@@ -1,4 +1,3 @@
-import { addDebuff } from '@src/core/utils/finder'
 import _ from 'lodash'
 import { StatsObject } from '../../baseConstant'
 import { Element, Stats, TalentProperty, TalentType, GlobalModifiers } from '@src/domain/constant'
@@ -80,14 +79,14 @@ export default defineKit(
           finality_mode === 'break'
             ? [
                 hit(TalentType.ULT, 'Single Target', [], 20, {
-                  multiplier: calcScaling(1.2, 0.8, ult, 'curved'),
+                  multiplier: calcScaling(1.2, 0.08, ult, 'curved'),
                   property: TalentProperty.BREAK,
                   sum: true,
                   contra: true,
                 }),
               ]
             : [
-                hit(TalentType.ULT, 'Single Target', calcScaling(1.2, 0.8, ult, 'curved'), 20, {
+                hit(TalentType.ULT, 'Single Target', calcScaling(1.2, 0.08, ult, 'curved'), 20, {
                   sum: true,
                   contra: true,
                 }),
@@ -235,10 +234,6 @@ export default defineKit(
           when: (_f, _x, { globalMod }) => globalMod.finality && c >= 2,
         },
       ],
-      // counted again for every ally and memosprite, on top of the owner's entry in buffs
-      shared: (_base, _form, _aForm, { debuffs, globalMod }) => {
-        if (globalMod.finality) addDebuff(debuffs, DebuffTypes.OTHER)
-      },
     }
   },
 )

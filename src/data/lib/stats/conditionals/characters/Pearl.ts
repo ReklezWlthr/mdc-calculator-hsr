@@ -33,7 +33,7 @@ export default defineKit(
         content: `When <i class="text-red">the Path of Elation ascends</i>, the upper limit for Pearl's <b class="text-indigo-300">Party Trick</b> increases to <span class="text-desc">75</span>. When the extra turn granted by the Ultimate ends, {{0}}% of the <b class="text-blue">Certified Banger</b> and {{0}}% of the <b class="text-orange-400">Punchline</b> gained at the start of the extra turn are retained.`,
         value: [{ base: 10, growth: 10, style: 'linear' }],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1503_Aha.png',
       }
     }

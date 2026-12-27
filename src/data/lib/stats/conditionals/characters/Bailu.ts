@@ -79,7 +79,7 @@ export default defineKit(
           ],
           TALENT_SCALING: [
             heal('Invigoration Healing', [{ scaling: percent(talents.talent), multiplier: Stats.HP }], {
-              flat: calcScaling(36, 19.6, talent, 'flat'),
+              flat: calcScaling(36, 21.6, talent, 'flat'),
               sum: true,
             }),
             heal('Revive Healing', [{ scaling: percent(talents.talent, 2), multiplier: Stats.HP }], {

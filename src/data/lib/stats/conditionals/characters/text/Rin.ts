@@ -20,7 +20,7 @@ export const rinText = (level: ITalentLevel): ITalent => {
       trace: 'Skill',
       title: `Jeweled Sword Zelretch`,
       content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to one designated enemy.`,
-      value: [{ base: 90, growth: 0.9, style: 'curved' }],
+      value: [{ base: 90, growth: 9, style: 'curved' }],
       level: skill,
       tag: AbilityTag.ST,
       sp: -1,

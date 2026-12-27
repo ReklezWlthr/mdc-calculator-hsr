@@ -34,7 +34,7 @@ export default defineKit(
           { base: 12, growth: 18, style: 'linear' },
         ],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1502_Aha.png',
       }
     }
@@ -225,7 +225,7 @@ export default defineKit(
                           [{ scaling: percent(talents.talent), multiplier: Stats.ELATION }],
                           0,
                           {
-                            multiplier: nihilux ? (nihilux?.cons || -1 >= 2 ? 1.4 : 1.2) : 1,
+                            multiplier: nihilux ? ((nihilux?.cons ?? -1) >= 2 ? 1.4 : 1.2) : 1,
                             element: item.ELEMENT,
                             property: TalentProperty.ELATION,
                             sum: true,

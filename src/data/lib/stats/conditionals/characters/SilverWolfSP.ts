@@ -23,7 +23,7 @@ export default defineKit(
   }),
   silverWolfSPText,
   ({ c, a, level, talents, team, index }) => {
-    const { basic, skill } = level
+    const { basic, ult } = level
     const nihilux = _.find(team, (x) => x?.cId === '1511')
     if (nihilux) {
       talents.innate = {
@@ -35,7 +35,7 @@ export default defineKit(
           { base: 20, growth: 20, style: 'linear' },
         ],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1506_Aha.png',
       }
     }
@@ -59,7 +59,7 @@ export default defineKit(
           show: true,
           default: 60,
           min: 0,
-          max: nihilux ? (nihilux?.cons || -1 >= 2 ? 999 : 360) : 300,
+          max: nihilux ? ((nihilux?.cons ?? -1) >= 2 ? 999 : 360) : 300,
         },
         {
           type: 'toggle',
@@ -174,7 +174,7 @@ export default defineKit(
           ULT_SCALING: [
             {
               name: 'Top Loot Box AoE',
-              value: [{ scaling: calcScaling(0.45, 0.045, skill, 'curved'), multiplier: Stats.ELATION }],
+              value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
               multiplier: 1 / globalMod.enemy_count,
               element: Element.IMAGINARY,
               property: TalentProperty.ELATION,
@@ -185,7 +185,7 @@ export default defineKit(
             },
             {
               name: 'Big Flipping Sword True DMG',
-              value: [{ scaling: calcScaling(0.45, 0.045, skill, 'curved'), multiplier: Stats.ELATION }],
+              value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
               multiplier: 0.2 / globalMod.enemy_count,
               element: Element.IMAGINARY,
               property: TalentProperty.TRUE,
@@ -220,7 +220,7 @@ export default defineKit(
           TECHNIQUE_SCALING: [
             {
               name: 'Funky Munch Bean',
-              value: [{ scaling: calcScaling(0.45, 0.045, skill, 'curved'), multiplier: Stats.ELATION }],
+              value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
               multiplier: 1 / globalMod.enemy_count,
               element: Element.IMAGINARY,
               property: TalentProperty.ELATION,

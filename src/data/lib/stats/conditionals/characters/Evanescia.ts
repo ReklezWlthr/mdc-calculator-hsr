@@ -37,7 +37,7 @@ export default defineKit(
           { base: 75, growth: 75, style: 'linear' },
         ],
         tag: AbilityTag.ENHANCE,
-        level: nihilux?.cons || -1 >= 2 ? 2 : 1,
+        level: (nihilux?.cons ?? -1) >= 2 ? 2 : 1,
         image: 'SkillIcon_1505_Aha.png',
       }
     }
@@ -208,13 +208,13 @@ export default defineKit(
         {
           stat: StatsObjectKeys.ULT_MULT,
           name: `Faces of Elation ★ Pages to Petals`,
-          value: (f) => _.floor(f.aha_ult_mult / 480) * (nihilux?.cons || -1 >= 2 ? 1.5 : 0.75),
+          value: (f) => _.floor(f.aha_ult_mult / 480) * ((nihilux?.cons ?? -1) >= 2 ? 1.5 : 0.75),
           when: (f) => +f.aha_ult_mult >= 480,
         },
         {
           stat: StatsObjectKeys.DEF_PEN,
           name: `Faces of Elation ★ Pages to Petals`,
-          value: nihilux?.cons || -1 >= 2 ? 0.24 : 0.1,
+          value: (nihilux?.cons ?? -1) >= 2 ? 0.24 : 0.1,
           when: (f) => f.aha_def_pen,
         },
         {

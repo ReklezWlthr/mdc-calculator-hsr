@@ -111,7 +111,7 @@ export default defineKit(
         BASIC_SCALING: [
           hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true, hitSplit: [0.5, 0.5] }),
         ],
-        SKILL_SCALING: [hit(TalentType.SKILL, 'AoE', calcScaling(0.3, 0.3, skill, 'curved'), 20, { sum: true })],
+        SKILL_SCALING: [hit(TalentType.SKILL, 'AoE', calcScaling(0.3, 0.03, skill, 'curved'), 20, { sum: true })],
         MEMO_SKILL_SCALING: [
           hit(
             TalentType.ELATION,
