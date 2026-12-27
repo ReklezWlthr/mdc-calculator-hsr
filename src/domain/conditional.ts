@@ -103,6 +103,7 @@ export interface IContent {
   showServant?: boolean
   excludeSummon?: boolean
   self?: boolean // an ally toggle its wearer may also use
+  memoOnly?: boolean // listed on the Memosprite tab only
 }
 
 export interface IWeaponContent {

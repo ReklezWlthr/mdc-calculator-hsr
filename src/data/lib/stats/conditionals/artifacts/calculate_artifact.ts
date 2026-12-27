@@ -374,6 +374,7 @@ export const calculateAllyRelic = (
   form: Record<string, any>,
   owner: StatsObject,
   ownerIndex: number,
+  isWearer?: boolean, // the unit is the wearer's own character, not their memosprite
 ) => {
   if (form[`121_${ownerIndex}`]) {
     base[Stats.CRIT_DMG].push({
@@ -389,7 +390,7 @@ export const calculateAllyRelic = (
       value: 0.15,
     })
   }
-  if (form[`133_${ownerIndex}`]) {
+  if (form[`133_${ownerIndex}`] && !isWearer) {
     base[Stats.ELATION].push({
       name: `Dreamlit Actor`,
       source: owner.NAME,

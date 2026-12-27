@@ -199,7 +199,7 @@ const applyRelicConditionals = (stats: StatsObject[], forms: Record<string, any>
     _.forEach(forms, (form, i) => {
       if (i === index) x = calculateRelic(x, form)
       x = calculateTeamRelic(x, form, stats[i])
-      x = calculateAllyRelic(x, forms[index], stats[i], i)
+      x = calculateAllyRelic(x, forms[index], stats[i], i, i === index)
       if (x.SUMMON_STATS) {
         if (i === index) x.SUMMON_STATS = calculateRelic(x.SUMMON_STATS, form.memo)
         x.SUMMON_STATS = calculateTeamRelic(x.SUMMON_STATS, form.memo, stats[i])

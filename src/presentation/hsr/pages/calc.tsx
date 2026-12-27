@@ -475,7 +475,11 @@ export const Calculator = observer(({}: {}) => {
               <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
               <WeaponConditionalBlock contents={contents.weapon(selected)} selected={selected} />
-              <ConditionalBlock title="Relic Modifiers" contents={contents.artifact(selected)} selected={selected} />
+              <ConditionalBlock
+                title="Relic Modifiers"
+                contents={_.reject(contents.artifact(selected), 'memoOnly')}
+                selected={selected}
+              />
               <CustomConditionalBlock index={selected} />
             </>
           )}

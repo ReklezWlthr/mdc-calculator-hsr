@@ -19,9 +19,10 @@ export const buildArtifactConditionals = (team: ITeamChar[], artifacts: IArtifac
     content: _.concat(
       item.content,
       _.flatMap(perChar, (i, owner) =>
-        // Dreamlit Actor's Elation is for one other ally, so its wearer is not offered it
-        _.map(_.reject(i.allyContent, (ac) => ac.id === '133' && owner === self), (ac) => ({
+        _.map(i.allyContent, (ac) => ({
           ...ac,
+          // Dreamlit Actor's Elation is for one other ally: on the wearer's own tabs it is for their memosprite only
+          memoOnly: ac.id === '133' && owner === self,
           owner,
           id: `${ac.id}_${owner}`,
           text: `${ac.text} (${findCharacter(team[owner]?.cId)?.name})`,
