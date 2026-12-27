@@ -405,7 +405,7 @@ The owner confirmed the in-game behaviour: a threshold is an aura that is always
 - Checks that need an active state are auras: Aglaea, Tribbie A4, Mydei (Vendetta), Silver Wolf LV.999's Talent.
 - Jingliu_B's ATK from team HP is a snapshot: it follows the HP she consumes when attacking.
 - Mydei A6 is worked out once when the battle starts, from the HP he starts with: out-of-battle HP plus Techniques (buffs named `Technique`). It is a plain callback: not listed and not movable.
-- Fugue A6 is a snapshot: a Weakness Break triggers it and it lasts 2 turns. To be confirmed by the owner.
+- Fugue A6 is a snapshot: a Weakness Break triggers it and it lasts 2 turns. Confirmed by the owner.
 - Space Sealing Station, Belobog and Talia add their bonus as a separate `2-Piece` entry, so that it can be taken back.
 
 ## 10. Testing without a test runner
