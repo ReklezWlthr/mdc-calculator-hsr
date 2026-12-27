@@ -1,6 +1,24 @@
 [
   {
     "version": "1.2-4",
+    "date": "Dec 27th, 2026",
+    "desc": [
+      "Added: <span class=\"text-desc\">Buff Order</span>, to rearrange the order in which snapshot and aura buffs apply",
+      "Updated: passives with a stat requirement now stay active and react to buffs applied after them",
+      "Updated: <b class=\"text-violet-400\">Contra-Break DMG</b> now follows datamined values. The formula is still not final",
+      "Updated: the Finality Leader is now set by team order, and only the Leader's Finality Skill applies",
+      "Updated: <span class=\"text-hsr-ice\">Ellen</span> and <span class=\"text-hsr-quantum\">Astra Yao</span> are out of beta, and <span class=\"text-hsr-quantum\">Astra Yao</span>'s Basic ATK now changes with the Skill toggle",
+      "Fixed: many Light Cone and Relic effects now reach the right units, including memosprites",
+      "Fixed: <span class=\"text-desc\">Into the Next Storm</span>'s Skill DMG condition, <span class=\"text-desc\">Though Worlds Apart</span>'s missing healing, and effects that stacked when they should not",
+      "Fixed: <span class=\"text-desc\">Devil Hunter Who Kisses Sin</span> now requires a Finality trait",
+      "Fixed: character buffs, values and talent level scaling that did not match their descriptions",
+      "Fixed: buffs and debuffs that changed with team order when they should not",
+      "Fixed: Super Break calculation, including <span class=\"text-hsr-imaginary\">Trailblazer (Harmony)</span>'s Backup Dancer",
+      "Fixed: the enemy level resetting, several calculator crashes, and empty Compare setups showing 0"
+    ]
+  },
+  {
+    "version": "1.2-4",
     "date": "Dec 25th, 2026",
     "desc": [
       "Content Version: <span class=\"text-desc\">v5.0 Beta 1</span>",

@@ -111,9 +111,9 @@ export const Calculator = observer(({}: {}) => {
             <>
               {!settingStore.settings?.liveOnly && (
                 <div className="text-center px-2 py-1 rounded-md bg-rose-600 text-sm mb-2 border-2 border-rose-800">
-                  <span className="font-bold">NOTE</span>: Currently, the DMG formula for Contra-Time and Contra-Break
-                  DMG is not confirmed. The formula this calculator is using is purely from speculation, and is subject
-                  to change. If you have any info on the actual formula, please feel free to reach out.
+                  <span className="font-bold">NOTE</span>: The Contra-Break DMG formula is not final and may change. It
+                  currently follows datamined values, with a level multiplier of 1,600 at Lv. 80 that is estimated for
+                  other levels.
                 </div>
               )}
               <div className="flex flex-col mb-5 text-sm rounded-lg bg-primary-darker h-fit">
