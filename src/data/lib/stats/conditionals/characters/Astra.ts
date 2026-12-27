@@ -169,11 +169,10 @@ export default defineKit(
                   list,
                   0.24,
                   'Astra E1',
-                  // the attack's total includes the extra hits other effects add to it, which have no type
+                  // the attack's total includes every hit dealt with it, whatever that hit's own type
                   (row) =>
                     ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
-                    (row.property !== TalentProperty.DOT || row.detonate) &&
-                    (row.type === TalentType.BA || row.type === TalentType.NONE),
+                    (row.property !== TalentProperty.DOT || row.detonate),
                 )
               },
             ),

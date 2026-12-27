@@ -337,7 +337,7 @@ Owner, 2026-12-28: "the total DMG of this attack" includes extra hits from any u
 
 | Finding | Status |
 |---|---|
-| Astra E1 has the same wording but copied only rows of type Basic ATK, which left out those extra hits. | Fixed (owner, 2026-12-28): it now copies the extra hits too, in any attack that deals Basic ATK DMG |
+| Astra E1 has the same wording but copied only rows of type Basic ATK, which left out those extra hits. | Fixed (owner, 2026-12-28): it now copies every damage hit in an attack that deals Basic ATK DMG, including extra hits from other effects, Garmentmaker's hits in Aglaea's Joint ATK and Rappa's Break DMG hit |
 | Silver Wolf LV.999's Skill deals Basic ATK DMG only through its Talent Elation hit (while Banger is on). Astra E1 now also copies the Skill's own AoE hit, as part of the same attack's total. | Open: owner to confirm |
 
 Silver Wolf LV.999's sword is 20% of the whole loot box over all enemies (owner, 2026-12-28), fixed. The calculator otherwise models one enemy.
