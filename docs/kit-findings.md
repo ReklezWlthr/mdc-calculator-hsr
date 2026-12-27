@@ -213,6 +213,77 @@ Who receives each effect, measured through the engine for all 113 kits with E6, 
 |---|---|---|---|
 | HMC, Backup Dancer | Super Break DMG is 0 unless another source adds a multiplier. The kit writes its 100% base plus the A2 bonus into `SUPER_BREAK_DMG` and nothing into `SUPER_BREAK_MULT`, which the formula multiplies by. The description says 1 instance. In Finality its instance is also missing from the converted Super Break count | Run through the engine: HMC alone and Boothill with HMC, with and without Finality | Fixed: 100% is a multiplier entry and `SUPER_BREAK_DMG` holds only the A2 bonus |
 
+## Light Cone and relic targeting (2026-12-27)
+
+Who receives each effect, measured through the engine for all 179 Light Cones and 68 relic sets with every toggle on, then compared with the description. Rule used: "ally character" excludes memosprites, "allies" and "ally target" include them. G1 to G29 are fixed or answered (2026-12-27). The "Code" column describes the behaviour before the fix.
+
+### Wrong recipients
+
+| # | Gear | Code | Description | Decision |
+|---|---|---|---|---|
+| G1 | Into the Next Storm (23069), Skill DMG | Added when the team has a Finality character | Added when the team has none |Fixed |
+| G2 | Flowing Nightglow (23026), Cadenza DMG | Wearer only | All allies |Fixed |
+| G3 | Day One of My New Life (21002), All-Type RES | Wearer only | All allies |Fixed |
+| G4 | We Are Wildfire (21023), DMG reduction | Wearer only | All allies |Fixed |
+| G21 | Whereabouts Should Dreams Rest (23025), Break DMG taken | Every ally | Break DMG from the wearer only. The SPD reduction is team-wide |Fixed |
+| G22 | Thus Does Life Shine (23068), Dawnlight DEF ignore | Every ally | The wearer only |Fixed |
+| G23 | Voyage Begins Where Roads End (23070), Contra-Break Boost and Crosslume | Any wearer of the path | Only when equipped by Trailblazer: Finality |Fixed |
+| G24 | Dreamlit Actor (133), 16% Elation | The wearer can switch it on for themself | One **other** ally target |Fixed. The toggle is gone from the wearer's tabs, memosprite tab included |
+| G25 | Chorus (20005) ATK and Mediation (20019) SPD, memosprites | Given with the toggle off, and 20005 skips its no-stack check | Follows the toggle and the no-stack rule |Fixed |
+
+### Memosprites missing
+
+For G5 to G16 the wearer's own memosprite misses the effect too, where the wearer has one (measured for the relic sets and read in the code for the planar sets).
+
+| # | Gear | Description | Decision |
+|---|---|---|---|
+| G5 | Fleet of the Ageless (302), ATK | All Party targets |Fixed |
+| G6 | Broken Keel (310), CRIT DMG | All Party targets |Fixed |
+| G7 | Penacony (312), DMG | All other Party targets of the same Type |Fixed |
+| G8 | Subspace ASC Center (330), Break Effect | All allies |Fixed |
+| G9 | Diviner of Distant Reach (130), Elation | All allies |Fixed |
+| G10 | Divine-Querying Master Smith (132), Comburent DMG | Ally targets |Fixed |
+| G11 | Amphoreus (323), SPD | All allies |Fixed |
+| G12 | City of Converging Stars (326), CRIT DMG | All allies |Fixed |
+| G13 | Devil Hunter set (136), CRIT DMG | All allies |Fixed |
+| G14 | Dreamville Adventure (21036), DMG | All allies |Fixed |
+| G15 | Pursuit of the Wind (21056), Break DMG | All allies |Fixed |
+| G16 | A Borrowed Rest for the Weary (21063), Contra-Time CRIT DMG | All allies |Fixed |
+
+### Memosprites that should not get it
+
+| # | Gear | Description | Decision |
+|---|---|---|---|
+| G17 | Messenger (114) SPD and Watchmaker (118) Break Effect | All Party characters |Fixed |
+| G18 | A Grounded Ascent (23034), Era Engraved By Golden Blood (23048), Elation Brimming With Blessings (24006) | One ally character |Fixed |
+
+### Confirmed by the owner
+
+| # | Question | Where | Decision |
+|---|---|---|---|
+| G19 | Can the wearer receive the buff when they heal, target or attack themselves? The toggle is offered to other allies only | Night of Fright ATK (23017), Time Waits for No One (23013), 23034, 23048, 24006 |Yes. The wearer is offered the toggle |
+| G20 | "Attacked by an ally target" raises the attacker's SPD: does this include the wearer? | Why Does the Ocean Sing (23047) |Yes. The wearer is offered the toggle |
+| G26 | Does "the wearer's allies" include the wearer? The code includes them | Earthly Escapade Mask (23021) |No, teammates only. Fixed |
+
+Take Flight Toward A Pink Tomorrow (22006) depends on a specific wearer. It was read in the code, not measured, and nothing wrong was found.
+
+### Not about recipients, seen in the same code
+
+| # | Gear | Suspected bug | Decision |
+|---|---|---|---|
+| G27 | Though Worlds Apart (23051) | The healing rows check the toggle of 23049, so they do not appear |Fixed |
+| G28 | Scent Alone Stays True (23032) | The 150% Break Effect check reads the recipient's Break Effect, not the wearer's |Fixed |
+| G29 | Long Road Leads Home (23035) | Charring raises all DMG taken instead of Break DMG taken and has no second stack. The wearer's Break Effect passive is missing |Fixed. Charring is now a stack count |
+
+### Found while fixing
+
+| # | Gear | Suspected bug | Decision |
+|---|---|---|---|
+| G30 | Why Does the Ocean Sing (23047) | The no-stack check looks in VULNERABILITY while the effect goes to DOT_VUL, so two wearers stack. The debuff count is also read with the recipient's slot rather than the wearer's |Fixed: the first wearer in team order holds it |
+| G31 | Until the Flowers Bloom Again (23058) | The description says it cannot stack, and nothing checks that |Fixed: the first wearer in team order holds it |
+| G32 | Devil Hunter set (136) | The description requires a Finality-type Innate Trace, and any wearer gets the effect |Fixed: a kit with a trace named Finality qualifies |
+| G33 | Relic toggles shown for another unit | The list names 135, a wearer-only effect, and leaves out 133, which is team-wide |Fixed |
+
 ## Known limits
 
 Decided behaviour, not bugs.
@@ -227,6 +298,4 @@ Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character
 
 ## Not checked
 
-- Effects that should be team-wide but are only applied to the owner, or the reverse. This needs a reading of each description.
-- Buffs that reach memosprites when they should not, or the reverse.
 - Numbers written directly into description text. The script cannot compare those with the code.

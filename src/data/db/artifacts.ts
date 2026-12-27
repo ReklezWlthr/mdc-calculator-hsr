@@ -841,16 +841,19 @@ export const RelicSets: IArtifact[] = [
     bonusAdd: [],
     add: (base) => {
       base.CALLBACK.push(function (x, _d, _w, all, _b, globalMod) {
+        if (!x.FINALITY_TRACE) return x
         x[Stats.P_SPD].push({
           name: '4-Piece',
           source: 'Devil Hunter Who Kisses Sin',
           value: 0.08,
         })
         _.forEach(all, (tt) => {
-          tt[Stats.CRIT_DMG].push({
-            name: '4-Piece',
-            source: 'Devil Hunter Who Kisses Sin',
-            value: globalMod.finality ? 0.18 : 0.1,
+          _.forEach(_.compact([tt, tt.SUMMON_STATS]), (unit) => {
+            unit[Stats.CRIT_DMG].push({
+              name: '4-Piece',
+              source: 'Devil Hunter Who Kisses Sin',
+              value: globalMod.finality ? 0.18 : 0.1,
+            })
           })
         })
         return x
@@ -906,10 +909,12 @@ export const PlanarSets: IArtifact[] = [
         effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject, _d, _w, team) => {
           if (x.getSpd() >= 120)
             _.forEach(team, (item) => {
-              item[Stats.P_ATK].push({
-                name: 'Fleet of the Ageless',
-                source: x.NAME === item.NAME ? 'Self' : x.NAME,
-                value: 0.08,
+              _.forEach(_.compact([item, item.SUMMON_STATS]), (unit) => {
+                unit[Stats.P_ATK].push({
+                  name: 'Fleet of the Ageless',
+                  source: x.NAME === item.NAME ? 'Self' : x.NAME,
+                  value: 0.08,
+                })
               })
             })
           return x
@@ -1078,10 +1083,12 @@ export const PlanarSets: IArtifact[] = [
       base.CALLBACK.push(effect({ id: `${base.ID}:relic:310`, label: "Broken Keel", kind: 'threshold', weight: -1 }, (x: StatsObject, _d, _w, all) => {
         if (x.getValue(Stats.E_RES) >= 0.3)
           _.forEach(all, (item) => {
-            item[Stats.CRIT_DMG].push({
-              name: 'Broken Keel',
-              source: x.NAME === item.NAME ? 'Self' : x.NAME,
-              value: 0.1,
+            _.forEach(_.compact([item, item.SUMMON_STATS]), (unit) => {
+              unit[Stats.CRIT_DMG].push({
+                name: 'Broken Keel',
+                source: x.NAME === item.NAME ? 'Self' : x.NAME,
+                value: 0.1,
+              })
             })
           })
         return x
@@ -1125,12 +1132,15 @@ export const PlanarSets: IArtifact[] = [
     half: (base) => {
       base.CALLBACK.push((x: StatsObject, _d, _w, all) => {
         _.forEach(all, (item) => {
-          if (item.ELEMENT === x.ELEMENT && x.NAME !== item.NAME)
-            item[Stats.ALL_DMG].push({
+          if (item.ELEMENT !== x.ELEMENT) return
+          // every other ally target of the same Type, the wearer's memosprite included
+          _.forEach(_.compact([x.NAME !== item.NAME && item, item.SUMMON_STATS]), (unit: any) => {
+            unit[Stats.ALL_DMG].push({
               name: `Penacony, Land of the Dreams [${x.ELEMENT}]`,
               source: x.NAME,
               value: 0.1,
             })
+          })
         })
         return x
       })
@@ -1455,10 +1465,12 @@ export const PlanarSets: IArtifact[] = [
       base.CALLBACK.push(effect({ id: `${base.ID}:relic:330`, label: "Subspace ASC Center", kind: 'threshold', weight: -1 }, (x: StatsObject, _d, _w, all) => {
         if (x.getSpd() >= 145) {
           _.forEach(all, (item) => {
-            item[Stats.BE].push({
-              name: `Subspace ASC Center`,
-              source: item.ID === x.ID ? 'Self' : x.NAME,
-              value: 0.18,
+            _.forEach(_.compact([item, item.SUMMON_STATS]), (unit) => {
+              unit[Stats.BE].push({
+                name: `Subspace ASC Center`,
+                source: item.ID === x.ID ? 'Self' : x.NAME,
+                value: 0.18,
+              })
             })
           })
         }

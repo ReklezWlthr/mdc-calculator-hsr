@@ -15,11 +15,12 @@ export const buildArtifactConditionals = (team: ITeamChar[], artifacts: IArtifac
   const perChar = _.map(team, (t) =>
     getRelicConditionals(_.map(t?.equipments?.artifacts, (aId) => artifactById.get(aId))),
   )
-  return _.map(perChar, (item) => ({
+  return _.map(perChar, (item, self) => ({
     content: _.concat(
       item.content,
       _.flatMap(perChar, (i, owner) =>
-        _.map(i.allyContent, (ac) => ({
+        // Dreamlit Actor's Elation is for one other ally, so its wearer is not offered it
+        _.map(_.reject(i.allyContent, (ac) => ac.id === '133' && owner === self), (ac) => ({
           ...ac,
           owner,
           id: `${ac.id}_${owner}`,
@@ -62,7 +63,8 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
   )
 
   const flatTeam = _.flatten(weaponTeamConditionals)
-  const weaponAllySelectable = (i: number) => _.flatten(_.filter(weaponAllyConditionals, (_, i2) => i !== i2))
+  const weaponAllySelectable = (i: number) =>
+    _.filter(_.flatten(weaponAllyConditionals), (cond: any) => cond.self || cond.owner !== i)
   const weaponEligible = (i: number) => [...weaponConditionals[i], ...flatTeam]
   const weaponSelectable = (i: number) => [...weaponEligible(i), ...weaponAllySelectable(i)]
 

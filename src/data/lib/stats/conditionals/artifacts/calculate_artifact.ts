@@ -319,30 +319,46 @@ export const calculateTeamRelic = (base: StatsObject, form: Record<string, any>,
       })
     }
   }
-  if (form['323'] && !checkBuffExist(base[Stats.P_SPD], { name: 'Amphoreus, The Eternal Land' }))
-    base[Stats.P_SPD].push({
-      name: `Amphoreus, The Eternal Land`,
-      source: owner.NAME,
-      value: 0.08,
+  if (form['323']) {
+    _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+      if (!checkBuffExist(unit[Stats.P_SPD], { name: 'Amphoreus, The Eternal Land' }))
+        unit[Stats.P_SPD].push({
+          name: `Amphoreus, The Eternal Land`,
+          source: owner.NAME,
+          value: 0.08,
+        })
     })
-  if (form['130'] && !checkBuffExist(base[Stats.ELATION], { name: 'Diviner of Distant Reach' }))
-    base[Stats.ELATION].push({
-      name: `Diviner of Distant Reach`,
-      source: owner.NAME,
-      value: 0.1,
+  }
+  if (form['130']) {
+    _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+      if (!checkBuffExist(unit[Stats.ELATION], { name: 'Diviner of Distant Reach' }))
+        unit[Stats.ELATION].push({
+          name: `Diviner of Distant Reach`,
+          source: owner.NAME,
+          value: 0.1,
+        })
     })
-  if (form['326_2'] && !checkBuffExist(base[Stats.CRIT_DMG], { name: 'City of Converging Stars' }))
-    base[Stats.CRIT_DMG].push({
-      name: `City of Converging Stars`,
-      source: owner.NAME,
-      value: 0.12,
+  }
+  if (form['326_2']) {
+    _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+      if (!checkBuffExist(unit[Stats.CRIT_DMG], { name: 'City of Converging Stars' }))
+        unit[Stats.CRIT_DMG].push({
+          name: `City of Converging Stars`,
+          source: owner.NAME,
+          value: 0.12,
+        })
     })
-  if (form['132'] && !checkBuffExist(base[Stats.ALL_DMG], { name: 'Comburent' }))
-    base[Stats.ALL_DMG].push({
-      name: `Comburent`,
-      source: owner.NAME,
-      value: 0.15,
+  }
+  if (form['132']) {
+    _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+      if (!checkBuffExist(unit[Stats.ALL_DMG], { name: 'Comburent' }))
+        unit[Stats.ALL_DMG].push({
+          name: `Comburent`,
+          source: owner.NAME,
+          value: 0.15,
+        })
     })
+  }
   if (form['133'])
     base[Stats.CRIT_DMG].push({
       name: `Dreamlit Actor`,

@@ -210,29 +210,6 @@ export const LCConditionals: IWeaponContent[] = [
     },
   },
   {
-    type: 'toggle',
-    text: `Cadenza`,
-    show: true,
-    default: false,
-    duration: 1,
-    id: '23026_1',
-    scaling: (base, form, r) => {
-      if (form['23026_1']) {
-        base[Stats.P_ATK].push({
-          name: `Cadenza`,
-          source: 'Flowing Nightglow',
-          value: calcRefinement(0.48, 0.12, r),
-        })
-        base[Stats.ALL_DMG].push({
-          name: `Cadenza`,
-          source: 'Flowing Nightglow',
-          value: calcRefinement(0.24, 0.04, r),
-        })
-      }
-      return base
-    },
-  },
-  {
     type: 'number',
     text: `Eclipse Stacks`,
     show: true,
@@ -846,24 +823,6 @@ export const LCConditionals: IWeaponContent[] = [
           name: 'Passive',
           source: `Under the Blue Sky`,
           value: calcRefinement(0.12, 0.03, r),
-        })
-      }
-      return base
-    },
-  },
-  {
-    type: 'toggle',
-    text: `Battle-Start DMG Reduction`,
-    show: true,
-    default: true,
-    duration: 5,
-    id: '21023',
-    scaling: (base, form, r) => {
-      if (form['21023']) {
-        base.DMG_REDUCTION.push({
-          name: 'Passive',
-          source: `We Are Wildfire`,
-          value: calcRefinement(0.08, 0.02, r),
         })
       }
       return base
@@ -1669,6 +1628,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     max: 5,
     duration: 2,
     id: '23017',
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23017_${owner}`]) {
         base[Stats.P_ATK].push({
@@ -1687,6 +1647,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: 0,
     min: 0,
     id: '23013',
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23013_${owner}`]) {
         base.BASIC_SCALING.push({
@@ -1727,6 +1688,8 @@ export const LCAllyConditionals: IWeaponContent[] = [
     max: 3,
     duration: 2,
     id: '23034',
+    excludeSummon: true,
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23034_${owner}`]) {
         base[Stats.ALL_DMG].push({
@@ -1762,6 +1725,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 3,
     id: '23047_1',
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23047_1_${owner}`]) {
         base[Stats.P_SPD].push({
@@ -1780,6 +1744,8 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 3,
     id: '23048',
+    excludeSummon: true,
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23048_${owner}`]) {
         base.SKILL_DMG.push({
@@ -1831,6 +1797,8 @@ export const LCAllyConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '24006',
+    excludeSummon: true,
+    self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`24006_${owner}`]) {
         base[Stats.ELATION].push({
@@ -1847,14 +1815,63 @@ export const LCAllyConditionals: IWeaponContent[] = [
 export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
+    text: `Cadenza`,
+    show: true,
+    default: false,
+    duration: 1,
+    id: '23026_1',
+    excludeSummon: true,
+    scaling: (base, form, r, { index, owner }) => {
+      if (form['23026_1']) {
+        if (index === owner) {
+          base[Stats.P_ATK].push({
+            name: `Cadenza`,
+            source: 'Flowing Nightglow',
+            value: calcRefinement(0.48, 0.12, r),
+          })
+        }
+        _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+          unit[Stats.ALL_DMG].push({
+            name: `Cadenza`,
+            source: 'Flowing Nightglow',
+            value: calcRefinement(0.24, 0.04, r),
+          })
+        })
+      }
+      return base
+    },
+  },
+  {
+    type: 'toggle',
+    text: `Battle-Start DMG Reduction`,
+    show: true,
+    default: true,
+    duration: 5,
+    id: '21023',
+    excludeSummon: true,
+    scaling: (base, form, r) => {
+      if (form['21023']) {
+        _.forEach(_.compact([base, base.SUMMON_STATS]), (unit) => {
+          unit.DMG_REDUCTION.push({
+            name: 'Passive',
+            source: `We Are Wildfire`,
+            value: calcRefinement(0.08, 0.02, r),
+          })
+        })
+      }
+      return base
+    },
+  },
+  {
+    type: 'toggle',
     text: `Mask`,
     show: true,
     default: true,
     duration: 3,
     id: '23021',
     excludeSummon: true,
-    scaling: (base, form, r) => {
-      if (form['23021']) {
+    scaling: (base, form, r, { index, owner }) => {
+      if (form['23021'] && index !== owner) {
         base[Stats.CRIT_RATE].push({
           name: `Mask`,
           source: 'Earthly Escapade',
@@ -2071,24 +2088,28 @@ export const LCTeamConditionals: IWeaponContent[] = [
     duration: 2,
     id: '23025',
     excludeSummon: true,
-    scaling: (base, form, r, { debuffs, own }) => {
+    scaling: (base, form, r, { debuffs, own, index, owner }) => {
       if (form['23025']) {
-        base.BREAK_VUL.push({
-          name: `Routed`,
-          source: 'Whereabouts Should Dreams Rest',
-          value: calcRefinement(0.24, 0.04, r),
-        })
+        if (index === owner) {
+          base.BREAK_VUL.push({
+            name: `Routed`,
+            source: 'Whereabouts Should Dreams Rest',
+            value: calcRefinement(0.24, 0.04, r),
+          })
+        }
         base.SPD_REDUCTION.push({
           name: `Routed`,
           source: 'Whereabouts Should Dreams Rest',
           value: 0.2,
         })
         if (base.SUMMON_STATS) {
-          base.SUMMON_STATS.BREAK_VUL.push({
-            name: `Routed`,
-            source: 'Whereabouts Should Dreams Rest',
-            value: calcRefinement(0.24, 0.04, r),
-          })
+          if (index === owner) {
+            base.SUMMON_STATS.BREAK_VUL.push({
+              name: `Routed`,
+              source: 'Whereabouts Should Dreams Rest',
+              value: calcRefinement(0.24, 0.04, r),
+            })
+          }
           base.SUMMON_STATS.SPD_REDUCTION.push({
             name: `Routed`,
             source: 'Whereabouts Should Dreams Rest',
@@ -2210,6 +2231,12 @@ export const LCTeamConditionals: IWeaponContent[] = [
             value,
           })
         if (exist && exist.value < value) exist.value = value
+        if (base.SUMMON_STATS) {
+          const list = base.SUMMON_STATS[`${TalentTypeMap[form['21036']]}_DMG`]
+          const owned = _.find(list, (item) => item.source === 'Dreamville Adventure')
+          if (!owned) list.push({ name: `Passive`, source: 'Dreamville Adventure', value })
+          if (owned && owned.value < value) owned.value = value
+        }
       }
       return base
     },
@@ -2296,7 +2323,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
           value: calcRefinement(0.08, 0.02, r),
         })
       }
-      if (base.SUMMON_STATS) {
+      if (form['20005'] && base.SUMMON_STATS && !checkBuffExist(base.SUMMON_STATS[Stats.P_ATK], { source: 'Chorus' })) {
         base.SUMMON_STATS[Stats.P_ATK].push({
           name: `Passive`,
           source: 'Chorus',
@@ -2322,7 +2349,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
           value: calcRefinement(12, 2, r),
         })
       }
-      if (base.SUMMON_STATS) {
+      if (form['20019'] && base.SUMMON_STATS) {
         base.SUMMON_STATS[Stats.SPD].push({
           name: 'Passive',
           source: 'Mediation',
@@ -2380,17 +2407,18 @@ export const LCTeamConditionals: IWeaponContent[] = [
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own, team, owner }) => {
       if (form['23032']) {
-        base.CALLBACK.push(output(effect({ id: `${team[owner]?.cId}:lc:23032`, label: "Scene Alone Stays True", kind: 'threshold' }, (x, d, _w) => {
+        base.CALLBACK.push(output(effect({ id: `${team[owner]?.cId}:lc:23032`, label: "Scene Alone Stays True", kind: 'threshold' }, (x, d, _w, all) => {
+          const be = all[owner].getValue(Stats.BE)
           x.VULNERABILITY.push({
             name: 'Woefree',
             source: 'Scene Alone Stays True',
-            value: calcRefinement(0.1, 0.02, r) + (x.getValue(Stats.BE) >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
+            value: calcRefinement(0.1, 0.02, r) + (be >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
           })
           if (base.SUMMON_STATS) {
             base.SUMMON_STATS.VULNERABILITY.push({
               name: 'Woefree',
               source: 'Scene Alone Stays True',
-              value: calcRefinement(0.1, 0.02, r) + (x.getValue(Stats.BE) >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
+              value: calcRefinement(0.1, 0.02, r) + (be >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
             })
           }
           return x
@@ -2401,10 +2429,12 @@ export const LCTeamConditionals: IWeaponContent[] = [
     },
   },
   {
-    type: 'toggle',
+    type: 'number',
     text: `Charring`,
     show: true,
-    default: false,
+    default: 0,
+    min: 0,
+    max: 2,
     debuff: true,
     duration: 2,
     id: '23035',
@@ -2412,16 +2442,16 @@ export const LCTeamConditionals: IWeaponContent[] = [
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['23035']) {
-        base.VULNERABILITY.push({
+        base.BREAK_VUL.push({
           name: 'Charring',
           source: 'Long Road Leads Home',
-          value: calcRefinement(0.18, 0.03, r),
+          value: calcRefinement(0.18, 0.03, r) * Number(form['23035']),
         })
         if (base.SUMMON_STATS) {
-          base.SUMMON_STATS.VULNERABILITY.push({
+          base.SUMMON_STATS.BREAK_VUL.push({
             name: 'Charring',
             source: 'Long Road Leads Home',
-            value: calcRefinement(0.18, 0.03, r),
+            value: calcRefinement(0.18, 0.03, r) * Number(form['23035']),
           })
         }
         if (base.NAME === own?.NAME) addDebuff(debuffs, DebuffTypes.OTHER)
@@ -2662,17 +2692,17 @@ export const LCTeamConditionals: IWeaponContent[] = [
     chance: { base: 0.8, fixed: false },
     id: '23047',
     excludeSummon: true,
-    scaling: (base, form, r, { debuffs, own, index }) => {
-      const count = _.min([countOwnDebuffs(own, index) + 1, 6])
-      if (form['23047'] && !checkBuffExist(base.VULNERABILITY, { name: 'Enthrallment' })) {
+    scaling: (base, form, r, { debuffs, own, owner }) => {
+      const count = _.min([countOwnDebuffs(own, owner) + 1, 6])
+      if (form['23047'] && !checkBuffExist(base.DOT_VUL, { name: 'Enthrallment' })) {
         base.DOT_VUL.push({
           name: `Enthrallment`,
           source: 'Why Does the Ocean Sing',
           value: calcRefinement(0.05, 0.0125, r) * count,
         })
-        if (base.SUMMON_STATS && !checkBuffExist(base.SUMMON_STATS.VULNERABILITY, { name: 'Enthrallment' })) {
+        if (base.SUMMON_STATS && !checkBuffExist(base.SUMMON_STATS.DOT_VUL, { name: 'Enthrallment' })) {
           base.SUMMON_STATS.DOT_VUL.push({
-            name: `Passive`,
+            name: `Enthrallment`,
             source: 'Why Does the Ocean Sing',
             value: calcRefinement(0.05, 0.0125, r) * count,
           })
@@ -2736,7 +2766,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
           })
         }
       }
-      if (form['23049'] && base.NAME === own?.NAME) {
+      if (form['23051'] && base.NAME === own?.NAME) {
         base.ULT_SCALING.push(
           {
             name: `Though Worlds Apart Healing`,
@@ -2921,7 +2951,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
           base: `${_.floor(_.min([own.MAX_ENERGY - 120, 360])).toLocaleString()} ÷ 10`,
         })
       }
-      if (form['23058']) {
+      // the same type cannot stack: the first wearer in team order holds it
+      if (form['23058'] && !checkBuffExist(base.VULNERABILITY, { source: 'Until the Flowers Bloom Again' })) {
         if (index === owner) {
           addDebuff(debuffs, DebuffTypes.OTHER)
         }
@@ -3121,7 +3152,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
           value: calcRefinement(0.5, 0.125, r),
         })
       }
-      if (form['23068']) {
+      if (form['23068'] && index === owner) {
         base.DEF_PEN.push({
           name: `Dawnlight`,
           source: 'Shine Bright Like Her',
@@ -3138,7 +3169,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     id: '23069',
     scaling: (base, form, r, { index, owner, debuffs, team }) => {
-      if (_.some(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY)) {
+      if (!_.some(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY)) {
         base.SKILL_DMG.push({
           name: `Passive`,
           source: 'Into the Next Storm',

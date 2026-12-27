@@ -222,6 +222,7 @@ export const baseStatsObject: BaseStatsType = {
   ULT_MULT: [],
 
   CONTRA_MODE: 'none',
+  FINALITY_TRACE: false, // the kit has a Finality-type Innate Trace
   BASE_CONTRA_BREAK: [],
   BASE_CONTRA_TIME: [],
 

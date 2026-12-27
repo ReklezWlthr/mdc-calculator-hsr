@@ -68,6 +68,7 @@ export const ArtifactForm = () => {
       default: true,
       duration: 1,
       id: '114',
+      excludeSummon: true,
     },
     {
       type: 'number',
@@ -102,6 +103,7 @@ export const ArtifactForm = () => {
       default: true,
       duration: 2,
       id: '118',
+      excludeSummon: true,
     },
     {
       type: 'toggle',
@@ -372,7 +374,7 @@ export const ArtifactForm = () => {
     findContentById(content, '130'),
     findContentById(content, '326_2'),
     findContentById(content, '132'),
-    findContentById(content, '135'),
+    findContentById(content, '133'),
   ]
 
   // Single-Target

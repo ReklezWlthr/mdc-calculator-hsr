@@ -102,6 +102,7 @@ export interface IContent {
   debuffElement?: Element // Only used for chance
   showServant?: boolean
   excludeSummon?: boolean
+  self?: boolean // an ally toggle its wearer may also use
 }
 
 export interface IWeaponContent {
@@ -119,6 +120,7 @@ export interface IWeaponContent {
   options?: { name: string; value: string }[]
   debuffElement?: Element // Only used for chance
   excludeSummon?: boolean
+  self?: boolean // an ally toggle its wearer may also use
   scaling: (
     base: BaseStatsType, // Stats of the character
     form: Record<string, any>,

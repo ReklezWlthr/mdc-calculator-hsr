@@ -259,7 +259,7 @@ const applyWeaponConditionals = (
     })
 
     // Targeted ally Light Cone buffs (stored in the target's form)
-    const allyCandidates = _.flatten(_.filter(weaponAllyConditionals, (_, i2) => index !== i2))
+    const allyCandidates = _.filter(_.flatten(weaponAllyConditionals), (c) => c.self || c.owner !== index)
     _.forEach(
       _.filter(allyCandidates, (c) => _.includes(_.keys(forms[index]), c.id)),
       (c) => {
@@ -369,6 +369,9 @@ export const computeTeamStats = ({
   effectOrder,
 }: ComputeTeamStatsInput): ComputeTeamStatsResult => {
   const baseStats = getTeamOutOfCombat(team, artifacts)
+  _.forEach(baseStats, (x, i) => {
+    x.FINALITY_TRACE = _.some(conditionals[i]?.talents, (t: any) => _.includes(t?.trace, 'Finality'))
+  })
   const globalCallback: CallbackType[] = []
   const weakness = _.cloneDeep(rawWeakness)
   const debuffs: DebuffEntry[] = _.map(DebuffTypes, (v) => ({ type: v, count: 0 }))

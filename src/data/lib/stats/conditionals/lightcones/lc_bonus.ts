@@ -160,12 +160,19 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: 'Day One of My New Life',
         value: calcRefinement(0.16, 0.02, r),
       })
-      if (!checkBuffExist(base.ALL_TYPE_RES, { source: 'Day One of My New Life' }))
-        base.ALL_TYPE_RES.push({
-          name: 'Passive',
-          source: 'Day One of My New Life',
-          value: calcRefinement(0.08, 0.01, r),
+      base.CALLBACK.push((x, _d, _w, all) => {
+        _.forEach(all, (item) => {
+          _.forEach(_.compact([item, item.SUMMON_STATS]), (unit) => {
+            if (!checkBuffExist(unit.ALL_TYPE_RES, { source: 'Day One of My New Life' }))
+              unit.ALL_TYPE_RES.push({
+                name: 'Passive',
+                source: 'Day One of My New Life',
+                value: calcRefinement(0.08, 0.01, r),
+              })
+          })
         })
+        return x
+      })
       return base
     },
   },
@@ -1207,6 +1214,17 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
     },
   },
   {
+    id: '23035',
+    scaling: (base, r) => {
+      base[Stats.BE].push({
+        name: 'Passive',
+        source: 'Long Road Leads Home',
+        value: calcRefinement(0.6, 0.1, r),
+      })
+      return base
+    },
+  },
+  {
     id: '21047',
     scaling: (base, r) => {
       base[Stats.BE].push({
@@ -1463,13 +1481,15 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
     scaling: (base, r) => {
       base.CALLBACK.push((x, _d, _w, all) => {
         _.forEach(all, (item) => {
-          if (!checkBuffExist(item.BREAK_DMG, { source: 'Pursuit of the Wind' })) {
-            item.BREAK_DMG.push({
-              name: 'Passive',
-              source: 'Pursuit of the Wind',
-              value: calcRefinement(0.16, 0.02, r),
-            })
-          }
+          _.forEach(_.compact([item, item.SUMMON_STATS]), (unit) => {
+            if (!checkBuffExist(unit.BREAK_DMG, { source: 'Pursuit of the Wind' })) {
+              unit.BREAK_DMG.push({
+                name: 'Passive',
+                source: 'Pursuit of the Wind',
+                value: calcRefinement(0.16, 0.02, r),
+              })
+            }
+          })
         })
         return x
       })
@@ -2008,29 +2028,32 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
         source: `Voyage Begins Where Roads End`,
         value: calcRefinement(0.4, 0.1, r),
       })
-      base.CALLBACK.push(output((x, _d, _w, all, _b, globalMod) => {
-        _.forEach(all, (tt) => {
-          if (tt.ID === x.ID || tt.ID === globalMod.finality_leader) {
-            tt.CONTRA_BREAK_BOOST.push({
-              name: `Passive`,
-              source: 'Voyage Begins Where Roads End',
-              value: calcRefinement(0.15, 0.075, r),
-            })
-          }
-          if (globalMod.finality && x.CONTRA_MODE === 'break' && _.includes(['8011', '1601'], tt.ID)) {
-            tt.BREAK_DMG.push({
-              name: `Crosslume`,
-              source: 'Voyage Begins Where Roads End',
-              value: calcRefinement(0.2, 0.1, r),
-            })
-            tt.TALENT_SCALING = _.map(tt.TALENT_SCALING, (t) =>
-              _.includes(t.name, 'Joint') ? { ...t, bonus: calcRefinement(0.3, 0.1, r) } : t,
-            )
-          }
-        })
+      // the rest is only for Trailblazer: Finality
+      if (base.ID === '8011') {
+        base.CALLBACK.push(output((x, _d, _w, all, _b, globalMod) => {
+          _.forEach(all, (tt) => {
+            if (tt.ID === x.ID || tt.ID === globalMod.finality_leader) {
+              tt.CONTRA_BREAK_BOOST.push({
+                name: `Passive`,
+                source: 'Voyage Begins Where Roads End',
+                value: calcRefinement(0.15, 0.075, r),
+              })
+            }
+            if (globalMod.finality && x.CONTRA_MODE === 'break' && _.includes(['8011', '1601'], tt.ID)) {
+              tt.BREAK_DMG.push({
+                name: `Crosslume`,
+                source: 'Voyage Begins Where Roads End',
+                value: calcRefinement(0.2, 0.1, r),
+              })
+              tt.TALENT_SCALING = _.map(tt.TALENT_SCALING, (t) =>
+                _.includes(t.name, 'Joint') ? { ...t, bonus: calcRefinement(0.3, 0.1, r) } : t,
+              )
+            }
+          })
 
-        return x
-      }))
+          return x
+        }))
+      }
       return base
     },
   },
@@ -2064,10 +2087,12 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
       base.CALLBACK.push((x, _d, _w, all, _b, globalMod) => {
         if (globalMod.finality) {
           _.forEach(all, (cc) => {
-            cc.CONTRA_TIME_CD.push({
-              name: 'Passive',
-              source: `A Borrowed Rest for the Weary`,
-              value: calcRefinement(0.16, 0.04, r),
+            _.forEach(_.compact([cc, cc.SUMMON_STATS]), (unit) => {
+              unit.CONTRA_TIME_CD.push({
+                name: 'Passive',
+                source: `A Borrowed Rest for the Weary`,
+                value: calcRefinement(0.16, 0.04, r),
+              })
             })
           })
         }
