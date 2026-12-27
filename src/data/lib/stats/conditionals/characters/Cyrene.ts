@@ -553,6 +553,10 @@ export default defineKit(
       },
       post: (x, form, { debuffs, globalMod }, _3, allForm, globalCallback) => {
         if (x.SUMMON_STATS) {
+          // counted during set-up, so that whatever counts debuffs sees it
+          if (form.cyrene_skill && form.cyrene_cipher !== 'none' && _.some(team, { cId: '1406' }))
+            addDebuff(debuffs, DebuffTypes.DEF_RED)
+
           // fixed grants run with the set-up callbacks, so that stat checks see them
           globalCallback.push(function (_b, _d, _w, all) {
             if (!form.cyrene_skill) return all
@@ -797,7 +801,6 @@ export default defineKit(
                         source: 'Cyrene',
                         value: calcScaling(0.18, 0.036, memo_skill, 'linear'),
                       })
-                      addDebuff(debuffs, DebuffTypes.DEF_RED)
                     }
                     if (_.includes(teamId, '1406') && form.cyrene_cipher !== 'none') {
                       t.DEF_REDUCTION.push({

@@ -68,6 +68,10 @@ Rule: a conversion counts every non-`X_CRIT_DMG` source, including late ones. Th
 | Evernight | Global callback, weight 99 | Memosprite CRIT DMG | Keep: a snapshot counts what is applied when it is cast |
 | RMC | Character callback, weight 99 | CRIT DMG to allies | Fixed: an aura, so it is recalculated and counts later flat parts |
 
+## Decided and applied (2026-12-27)
+
+- Silver Wolf counts every debuff. The DEF reduction from Cyrene's Ode to Trickery (Cipher) and the debuff of Light Cone 23024 are now counted during set-up, not inside the queue. Other debuff readers see them too: Divine-Querying Master Smith, Baptism of Pure Thought and Pioneer Diver of Dead Waters.
+
 ## Decided and applied (2026-12-26)
 
 | Kit | Was | Now |

@@ -24,8 +24,9 @@ export const LCConditionals: IWeaponContent[] = [
     duration: 1,
     id: '23024',
     debuff: true,
-    scaling: (base, form, r) => {
+    scaling: (base, form, r, { debuffs }) => {
       if (form['23024']) {
+        addDebuff(debuffs, DebuffTypes.OTHER)
         base[Stats.ALL_DMG].push({
           name: 'Mirage Fizzle',
           source: 'Along the Passing Shore',
@@ -36,14 +37,13 @@ export const LCConditionals: IWeaponContent[] = [
           source: 'Along the Passing Shore',
           value: calcRefinement(0.24, 0.04, r),
         })
-        base.CALLBACK.push((x, d, _w, a) => {
+        base.CALLBACK.push((x, _d, _w, a) => {
           _.forEach(a, (t) => {
             t.ADD_DEBUFF.push({
               name: 'Mirage Fizzle',
               source: t.NAME === x.NAME ? 'Self' : x.NAME,
             })
           })
-          addDebuff(d, DebuffTypes.OTHER)
           return x
         })
       }
