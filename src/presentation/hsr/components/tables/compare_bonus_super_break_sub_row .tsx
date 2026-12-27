@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
 import { Element, TalentProperty, TalentType } from '@src/domain/constant'
 import classNames from 'classnames'
@@ -56,7 +57,7 @@ export const CompareBonusSuperBreakSubRows = observer(
       bonusSuperBreakStringConstruct(
         setupStore,
         scaling[index],
-        stats[index],
+        atBattleStart(type, stats[index]).stats,
         level[index].level[level[index].selected],
         type,
       ),
@@ -84,7 +85,7 @@ export const CompareBonusSuperBreakSubRows = observer(
       setSum(true)
     }, [scaling[0]])
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
+    const isContra = _.some(stats, (item) => atBattleStart(type, item).stats?.CONTRA_BREAK_STATE)
 
     const SubDmgBlock = ({ title, obj }: { title: string; obj: SuperBreakStringConstructor }) => {
       const compare = getDmg(obj) - getDmg(main)

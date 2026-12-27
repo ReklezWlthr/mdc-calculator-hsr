@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { IScaling } from '@src/domain/conditional'
 import { Element, StatIcons, Stats, TalentProperty, PathType, TalentType, DebuffTypes } from '@src/domain/constant'
 import classNames from 'classnames'
@@ -57,6 +58,16 @@ export const CompareSubRows = observer(
     const [sum, setSum] = useState(_.some(scaling, (item) => item?.sum))
 
     const mode = setupStore.mode
+    const at = (index: number, owner: number) =>
+      atBattleStart(
+        type,
+        owner >= 0 ? allStats[index]?.[owner] : stats[index],
+        scaling[index]?.property,
+        debuffs[index],
+      )
+    // the flags read below come from the stats each row is worked out with
+    const rowStats = _.map(stats, (item, i) => atBattleStart(type, item, property).stats)
+
     const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
       // a setup without this row has nothing to build, so it shows a dash
       scaling[index] &&
@@ -64,18 +75,18 @@ export const CompareSubRows = observer(
         setupStore,
         setupStore.globalMod[index],
         scaling[index],
-        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+        at(index, scaling[index]?.overrideIndex).stats,
         level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
         false,
-        debuffs[index],
+        at(index, scaling[index]?.overrideIndex).debuffs,
       ),
     )
 
     const isContra =
       _.some(scaling, (item) => item?.contra) ||
-      (_.some(stats, (item) => item?.CONTRA_TIME_OVERRIDE) &&
+      (_.some(rowStats, (item) => item?.CONTRA_TIME_OVERRIDE) &&
         _.includes([TalentProperty.NORMAL, TalentProperty.FUA], property)) ||
-      (_.some(stats, (item) => item?.CONTRA_BREAK_OVERRIDE) && property === TalentProperty.BREAK)
+      (_.some(rowStats, (item) => item?.CONTRA_BREAK_OVERRIDE) && property === TalentProperty.BREAK)
     const noCrit =
       (_.includes(
         [
@@ -93,7 +104,7 @@ export const CompareSubRows = observer(
     const toughness = _.map(
       scaling,
       (item, i) =>
-        item?.break * (1 + stats[i]?.getValue(StatsObjectKeys.BREAK_EFF)) +
+        item?.break * (1 + rowStats[i]?.getValue(StatsObjectKeys.BREAK_EFF)) +
         _.min([
           _.max([setupStore.toughness * item?.pBreak?.percantage || 0, item?.pBreak?.min || 0]),
           item?.pBreak?.max || 0,

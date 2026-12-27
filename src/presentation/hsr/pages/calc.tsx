@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { findCharacter, findFinalityLeader } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { BaseAggro, BaseSummonAggro, PathType, Stats, TalentType } from '@src/domain/constant'
@@ -366,7 +367,7 @@ export const Calculator = observer(({}: {}) => {
                       {_.map(mainComputed?.TECHNIQUE_SCALING, (item) => (
                         <ScalingSubRows key={item.name} scaling={item} type={TalentType.TECH} />
                       ))}
-                      {mainComputed?.SUPER_BREAK && (
+                      {atBattleStart(TalentType.TECH, mainComputed).stats?.SUPER_BREAK && (
                         <div className="pt-2 space-y-0.5">
                           {_.map(
                             _.filter(mainComputed?.TECHNIQUE_SCALING, (item) => !!item.break),
@@ -375,13 +376,19 @@ export const Calculator = observer(({}: {}) => {
                             ),
                           )}
                           {!!_.size(_.filter(mainComputed?.TECHNIQUE_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
+                            _.map(atBattleStart(TalentType.TECH, mainComputed).stats?.SUPER_BREAK_SCALING, (item) => (
                               <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.TECH} />
                             ))}
                         </div>
                       )}
                     </div>
                     <SubTotalRow type={TalentType.TECH} />
+                    {!!_.size(mainComputed?.TECHNIQUE_SCALING) && (
+                      <p className="text-xs text-gray">
+                        Technique DMG only counts buffs active when the battle starts, so it may differ from the stats
+                        panel.
+                      </p>
+                    )}
                   </div>
                 </ScalingWrapper>
               </div>

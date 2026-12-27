@@ -292,6 +292,15 @@ Decided behaviour, not bugs.
 |---|---|---|
 | Mydei's Ascension 6 does not count Max HP from Fu Xuan's Technique (2026-12-27) | With Fu Xuan in the team, up to 6% of her Max HP (at Skill level 10) is missing from the HP this passive reads, so CRIT Rate and Incoming Healing from it can be lower. Nothing is lost if Mydei already starts at 8,000 HP or more. Her Skill's Max HP still counts everywhere else | The app has no Technique toggle for Fu Xuan, and one would matter to Mydei alone. The pair is rare. Add the difference under custom modifiers if needed |
 
+## Applied without the state the description asks for (2026-12-28)
+
+Found while checking what Technique damage still receives. Both apply to all damage, not only Technique damage. Not fixed.
+
+| Kit | Description | Code |
+|---|---|---|
+| Rappa E1 | DEF ignore only in the Sealform state from her Ultimate | 20% DEF ignore always, so her Technique gets it too |
+| Black Swan E1 | RES reduction only on enemies with Wind Shear, Bleed, Burn or Shock | 25% reduction always, with or without Arcana |
+
 ## Unused code
 
 Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character's ID. The result is never read, so nothing breaks. Converted kits drop the line.

@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { ISuperBreakScaling } from '@src/domain/conditional'
 import { Element, TalentProperty, TalentType } from '@src/domain/constant'
 import classNames from 'classnames'
@@ -40,7 +41,7 @@ export const ElementColor = {
 export const BonusSuperBreakSubRows = observer(({ scaling, statsOverride, type }: ScalingSubRowsProps) => {
   const { calculatorStore, teamStore } = useStore()
   const index = calculatorStore.selected
-  const stats = statsOverride || calculatorStore.computedStats[index]
+  const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling.property)
   const [sum, setSum] = useState(true)
 
   const element = scaling.property === TalentProperty.TRUE ? Element.NONE : scaling.element

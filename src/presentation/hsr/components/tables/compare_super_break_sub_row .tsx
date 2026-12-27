@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { IScaling } from '@src/domain/conditional'
 import { Element, TalentProperty, TalentType } from '@src/domain/constant'
 import classNames from 'classnames'
@@ -60,7 +61,11 @@ export const CompareSuperBreakSubRows = observer(
         setupStore,
         setupStore.globalMod[index],
         scaling[index],
-        scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+        atBattleStart(
+          type,
+          scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
+          scaling[index]?.property,
+        ).stats,
         level[index].level[scaling[index]?.overrideIndex ?? level[index].selected],
       ),
     )
@@ -145,7 +150,7 @@ export const CompareSuperBreakSubRows = observer(
       )
     }
 
-    const isContra = _.some(stats, (item) => item?.CONTRA_BREAK_STATE)
+    const isContra = _.some(stats, (item) => atBattleStart(type, item).stats?.CONTRA_BREAK_STATE)
 
     return (
       !!_.sum(_.map([main, sub1, sub2, sub3], (item) => getDmg(item))) && (

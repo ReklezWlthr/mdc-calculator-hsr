@@ -1,3 +1,4 @@
+import { atBattleStart } from '@src/core/engine/battleStart'
 import { IScaling } from '@src/domain/conditional'
 import { Element, TalentProperty, TalentType } from '@src/domain/constant'
 import classNames from 'classnames'
@@ -43,7 +44,7 @@ export const ElementColor = {
 export const ScalingSubRows = observer(({ scaling, statsOverride, type }: ScalingSubRowsProps) => {
   const { calculatorStore, teamStore } = useStore()
   const index = scaling.overrideIndex ?? calculatorStore.selected
-  const stats = statsOverride || calculatorStore.computedStats[index]
+  const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling.property)
   const element = scaling.property === TalentProperty.TRUE ? Element.NONE : scaling.element
   const [sum, setSum] = useState(scaling.sum)
 
