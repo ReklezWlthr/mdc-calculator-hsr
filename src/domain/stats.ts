@@ -289,6 +289,8 @@ export interface EffectMeta {
 export const EARLY_WEIGHT = -10
 // the band's default for thresholds. Conversions they count go below it, ones that count them above it.
 export const THRESHOLD_WEIGHT = -25
+// where `final` buffs are cast. Auras are recalculated after them, ahead of anything heavier.
+export const FINAL_WEIGHT = 10000
 
 export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)
 

@@ -148,7 +148,7 @@ An entry that is new (new character, new relic set, app update) therefore stays 
 
 ### 4.7 CRIT DMG snapshots
 
-Bronya, Sunday (Beatified) and Sparkle are snapshots, so they can be moved. Their default position is the end of stage 2, which keeps the earlier rule that they count every CRIT DMG source, including late ones. Moved earlier, they count only what is applied by then. They do not count each other's percent-of-caster parts. They should count each other's flat parts (for example Bronya's 20%) when cast after them, which they do not today.
+Bronya, Sunday (Beatified) and Sparkle are snapshots, so they can be moved. Their default position is the end of stage 2, which keeps the earlier rule that they count every CRIT DMG source, including late ones. Moved earlier, they count only what is applied by then. They do not count each other's percent-of-caster parts. A later one counts the flat part of an earlier one (for example Bronya's 20%).
 
 ### 4.8 Evaluating snapshots and auras
 
@@ -185,7 +185,7 @@ Cyrene's text says "Effective for the entire battle", which the wording does not
 
 Only same-type percent-of-caster parts go to the `X_` stat, and only same-type readers skip it. Stats with no `X_` version carry the converted amount on the entry (`converted`, read through `unconverted` in `kit.ts`). Cross-type output is written to the plain stat. `X_CRIT_DMG` also holds enemy-side bonuses, so a cross-type reader of CRIT DMG uses `getConvertibleCritDmg`.
 
-Still open: Bronya, Sunday and Sparkle write the flat and percent parts together into `X_CRIT_DMG`, so the flat part feeds no CRIT DMG conversion. Check RMC for the same.
+Bronya, Sunday, Sparkle and RMC write the percent part to `X_CRIT_DMG` and the flat part to `CRIT_DMG`, so the flat part feeds later CRIT DMG conversions.
 
 ## 5. C4 model
 
@@ -338,7 +338,7 @@ Special cases:
 
 ### 6.4 Debuff and weakness reads
 
-These are not stat conversions and stay out of the list. One slot dependence remains: Anaxa's Qualitative Disclosure can register its debuff during `postCompute`, and Silver Wolf's E6, also applied there, misses it when Silver Wolf is in an earlier slot. **Fix in step 1b:** move Silver Wolf's E6 to `at: 'late'` (both variants) and its damage row to stage 3.
+These are not stat conversions and stay out of the list. One slot dependence remains: Anaxa's Qualitative Disclosure can register its debuff during `postCompute`, and Silver Wolf's E6, also applied there, misses it when Silver Wolf is in an earlier slot. **Fixed:** Silver Wolf's E6 is `at: 'late'` (both variants), and the E4 damage row is pushed from a set-up callback. The row is not in stage 3 because rows that copy it, such as Mem's Support, can be built first.
 
 ## 7. Out-of-combat path (`calculateFinal`, `battle = false`)
 
@@ -381,7 +381,7 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - Givers and early thresholds form a band (`EARLY_WEIGHT`) that runs ahead of the other entries.
 - Differs from 4.8: an aura is recalculated at three points (end of the band, after the casts below weight 999, and after the latest ones), not after every later entry. A threshold between those points, such as Fugue A6, reads the earlier value.
 - Fugue A6 and Dahlia A2 share one weight, so team order decides whether each sees the other.
-- Lynx E4 already follows its 1.1 exception, and Fu Xuan's Max HP is cast just ahead of it. Of 4.9, the flat parts of the CRIT DMG buffs are still open.
+- Lynx E4 already follows its 1.1 exception, and Fu Xuan's Max HP is cast just ahead of it.
 - Netherwing's HP bonuses are cleared in the output stage, after every effect.
 
 ## 10. Testing without a test runner

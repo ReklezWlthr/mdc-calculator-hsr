@@ -140,18 +140,19 @@ export default defineKit(
               const memCrit = base.SUMMON_STATS?.getValue(Stats.CRIT_DMG) || 0
               _.forEach(all, (y, i) => {
                 const multiplier = percent(talents.summon_talent)
-                const buff = {
+                const source = i === index && all[i].SUMMON_ID ? 'Self' : 'Mem'
+                const percentPart = {
                   name: `Memosprite Talent`,
-                  source: i === index && all[i].SUMMON_ID ? 'Self' : 'Mem',
-                  value: percent(talents.summon_talent, 1) + multiplier * memCrit,
+                  source,
+                  value: multiplier * memCrit,
                   multiplier,
                   base: toPercentage(memCrit),
-                  flat: toPercentage(percent(talents.summon_talent, 1)),
                 }
-                y?.X_CRIT_DMG.push(buff)
-                if (y?.SUMMON_STATS?.SUMMON_ID) {
-                  y?.SUMMON_STATS?.X_CRIT_DMG.push(buff)
-                }
+                const flatPart = { name: `Memosprite Talent`, source, value: percent(talents.summon_talent, 1) }
+                _.forEach([y, y?.SUMMON_STATS?.SUMMON_ID ? y.SUMMON_STATS : null], (unit) => {
+                  unit?.X_CRIT_DMG.push(percentPart)
+                  unit?.[Stats.CRIT_DMG].push(flatPart)
+                })
               })
             }
 

@@ -12,7 +12,7 @@ import {
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
-import { effect, EffectMeta, THRESHOLD_WEIGHT } from '@src/domain/stats'
+import { effect, EffectMeta, THRESHOLD_WEIGHT, FINAL_WEIGHT } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '../baseConstant'
 
 type Form = Record<string, any>
@@ -248,8 +248,8 @@ const deliver = (buffs: Buff[], delivery: Delivery) =>
     _.forEach(units, (u, i) => u.target[buff.stat as string].push(entries[i]))
   })
 
-// Above every other stat callback. Only Pearl's heal (99999) runs later.
-export const FINAL_WEIGHT = 10000
+// Above every other stat callback, except those that read what `final` buffs grant
+export { FINAL_WEIGHT }
 
 interface KitSpec {
   content: IContent[]

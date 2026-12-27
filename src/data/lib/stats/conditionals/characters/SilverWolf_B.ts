@@ -167,7 +167,7 @@ export default defineKit(
           name: `Eidolon 6`,
           value: (_f, _x, { debuffs }) => _.min([_.sumBy(debuffs, (item) => item.count), 5]) * 0.2,
           when: () => c >= 6,
-          at: 'post',
+          at: 'late',
         },
       ],
       self: (base, form, { debuffs, weakness }) => {
@@ -195,17 +195,21 @@ export default defineKit(
             value: 0.2,
           })
       },
-      post: (base, _1, { debuffs }) => {
+      post: (base) => {
+        // counts debuffs, so it waits until every kit has registered its own
         if (c >= 4)
-          base.ULT_SCALING.push(
-            hit(
-              TalentType.NONE,
-              'Additional DMG Per Debuff',
-              0.2 * _.min([_.sumBy(debuffs, (item) => item.count), 5]),
-              0,
-              { property: TalentProperty.ADD, sum: true },
-            ),
-          )
+          base.CALLBACK.push((x, debuffs) => {
+            x.ULT_SCALING.push(
+              hit(
+                TalentType.NONE,
+                'Additional DMG Per Debuff',
+                0.2 * _.min([_.sumBy(debuffs, (item) => item.count), 5]),
+                0,
+                { property: TalentProperty.ADD, sum: true },
+              ),
+            )
+            return x
+          })
       },
     }
   },

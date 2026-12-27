@@ -15,10 +15,9 @@ export default defineKit(
   ({ c, a, talents }) => {
     // Ultimate: CRIT DMG shared from Bronya's own
     const marchCritDmg = (bronya: StatsObject) => {
-      const flat = percent(talents.ult, 2)
       const multiplier = percent(talents.ult, 1)
       const critDmg = bronya.getValue(Stats.CRIT_DMG)
-      return { value: flat + multiplier * critDmg, flat: toPercentage(flat), base: toPercentage(critDmg), multiplier }
+      return { value: multiplier * critDmg, base: toPercentage(critDmg), multiplier }
     }
 
     return {
@@ -83,6 +82,14 @@ export default defineKit(
           stat: StatsObjectKeys.X_CRIT_DMG,
           name: 'Ultimate',
           value: (_f, _x, _b, bronya) => marchCritDmg(bronya),
+          when: (f) => f.bronya_ult,
+          to: 'team',
+          at: 'final',
+        },
+        {
+          stat: Stats.CRIT_DMG,
+          name: 'Ultimate',
+          value: percent(talents.ult, 2),
           when: (f) => f.bronya_ult,
           to: 'team',
           at: 'final',

@@ -63,9 +63,9 @@ Rule: a conversion counts every non-`X_CRIT_DMG` source, including late ones. Th
 
 | Kit | Runs at | Writes | Decision |
 |---|---|---|---|
-| Evanescia | Global callback, weight 999 | Elation | |
-| Evernight | Global callback, weight 99 | Memosprite CRIT DMG | |
-| RMC | Character callback, weight 99 | CRIT DMG to allies | |
+| Evanescia | Global callback, weight 999 | Elation | Fixed: runs after the `final` stage |
+| Evernight | Global callback, weight 99 | Memosprite CRIT DMG | Keep: a snapshot counts what is applied when it is cast |
+| RMC | Character callback, weight 99 | CRIT DMG to allies | Fixed: an aura, so it is recalculated and counts later flat parts |
 
 ## Decided and applied (2026-12-26)
 
@@ -90,7 +90,7 @@ Rin's E4 stacking applies to Rin only, per its description. No change.
 | FMC | Fix | The E6 check and the Finality vulnerability tiers count weaknesses implanted by every slot |
 | Dahlia, HMC | Fix | The Trailblazer's E4 counts the flat 50% of Dahlia's A2 and not the 24% part, and Dahlia's A2 does not count E4, in any slot order. E4 also counts Fugue's A6 Break Effect from any slot |
 
-A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only from `post` on. Silver Wolf's E6, also read at `post`, includes it only when Anaxa is in an earlier slot.
+A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only from `post` on. Silver Wolf's E6 and E4 row now run after `post`, so they count it from any slot.
 
 ## Deferred to the buff order work
 

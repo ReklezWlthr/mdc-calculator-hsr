@@ -106,7 +106,7 @@ Buffs at `convert` that share an `id` are one entry. They apply in the order wri
 
 A conversion is either a snapshot or an aura. Only a same-type chain (ATK into ATK, Break Effect into Break Effect) is a loop: the percent-of-caster part of a same-type conversion never feeds another conversion of that type. Flat parts and percent-of-base buffs do. A cross-type conversion (HP into ATK) gives an ordinary buff, and reads everything. Thresholds count everything.
 
-For a same-type conversion, where the stat has an `X_` version, write the percent-of-caster part there. Write cross-type output to the plain stat. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
+For a same-type conversion, where the stat has an `X_` version, write the percent-of-caster part there, and write any flat part to the plain stat as a second entry. At `final`, list the percent buff first, so the caster is read before the flat part reaches them. Write cross-type output to the plain stat. Where it has none, such as Break Effect, return it as `converted` with the value, and read the stat with `unconverted(x, stat)`.
 
 A snapshot is calculated once, at its place in the queue. An aura (`kind: 'aura'`) is cast at its place, then recalculated, so it also counts buffs its owner gets later. A snapshot cast in between keeps what it read and is not rerun. Harmony Trailblazer's E4 and Fu Xuan's Max HP are auras.
 

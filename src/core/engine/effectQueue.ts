@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { DebuffTypes, Element, GlobalModifiers } from '@src/domain/constant'
-import { CallbackType, collectRows, compareWeight, EARLY_WEIGHT, EffectMeta } from '@src/domain/stats'
+import { CallbackType, collectRows, compareWeight, EARLY_WEIGHT, EffectMeta, FINAL_WEIGHT } from '@src/domain/stats'
 
 interface Entry {
   run: CallbackType
@@ -39,7 +39,7 @@ export const listEffects = (queue: Entry[]): EffectSummary[] =>
 /**
  * Three stages. Setup: callbacks without an effect ID, mostly fixed grants. Conversions and thresholds: the early band,
  * then those that only read their owner, then those that read the team, each by weight and then by team order. Auras are
- * recalculated at the end of the early band, ahead of the latest entries and once more after them.
+ * recalculated at the end of the early band, ahead of the latest entries, after the `final` buffs and after the rest.
  * Output: damage rows, in queue order.
  */
 export const runQueue = (
@@ -120,8 +120,12 @@ export const runQueue = (
   recalculate(band)
   _.forEach(rest, cast)
   recalculate(main)
-  _.forEach(late, cast)
-  if (late.length) recalculate(main)
+  // what reads the `final` buffs needs the auras that count them, so those are recalculated in between
+  const [finals, readers] = _.partition(late, ({ run }) => run.weight <= FINAL_WEIGHT)
+  _.forEach([finals, readers], (entries) => {
+    _.forEach(entries, cast)
+    if (entries.length) recalculate(main)
+  })
 
   // damage rows that copy other rows depend on this order, so it does not follow the stat weights
   const [shared, own] = _.partition(queue, ({ unit }) => unit < 0)

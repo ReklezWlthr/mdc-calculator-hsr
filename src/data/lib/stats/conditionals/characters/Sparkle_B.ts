@@ -1,4 +1,5 @@
 import { findCharacter } from '@src/core/utils/finder'
+import { StatsObject } from '../../baseConstant'
 import _ from 'lodash'
 import { Element, Stats, TalentType } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -148,30 +149,34 @@ export default defineKit(
             (_x, _d, _w, all) => {
               const flat = percent(talents.skill, 1)
               const critDmg = all[index].getValue(Stats.CRIT_DMG)
-              const entry = (source: string) => ({
-                name: `Skill`,
-                source,
-                value: flat + multiplier * critDmg,
-                multiplier,
-                base: toPercentage(critDmg),
-                flat: toPercentage(flat),
-              })
+              // the percent part is same-type and stays apart; the flat part is an ordinary CRIT DMG buff
+              const give = (unit: StatsObject, source: string) => {
+                unit.X_CRIT_DMG.push({
+                  name: `Skill`,
+                  source,
+                  value: multiplier * critDmg,
+                  multiplier,
+                  base: toPercentage(critDmg),
+                })
+                unit[Stats.CRIT_DMG].push({ name: `Skill`, source, value: flat })
+              }
               // E6 with Cipher gives it to the whole team, memosprites included, once anyone has the Skill
               const teamWide = c >= 6 && form.cipher
               _.forEach(all, (unit, i) => {
                 if (teamWide) {
                   if (_.some(allForm, (item) => item.sparkle_skill || item.memo?.sparkle_skill)) {
-                    unit.X_CRIT_DMG.push(entry('Sparkle'))
-                    unit.SUMMON_STATS?.X_CRIT_DMG.push(entry('Sparkle'))
+                    give(unit, 'Sparkle')
+                    if (unit.SUMMON_STATS) give(unit.SUMMON_STATS as StatsObject, 'Sparkle')
                   }
                   return
                 }
                 if (i === index) {
-                  if (form.sparkle_skill) unit.X_CRIT_DMG.push(entry('Self'))
+                  if (form.sparkle_skill) give(unit, 'Self')
                   return
                 }
-                if (allForm[i]?.sparkle_skill) unit.X_CRIT_DMG.push(entry('Sparkle'))
-                if (allForm[i]?.memo?.sparkle_skill) unit.SUMMON_STATS?.X_CRIT_DMG.push(entry('Sparkle'))
+                if (allForm[i]?.sparkle_skill) give(unit, 'Sparkle')
+                if (allForm[i]?.memo?.sparkle_skill && unit.SUMMON_STATS)
+                  give(unit.SUMMON_STATS as StatsObject, 'Sparkle')
               })
               return all
             },
