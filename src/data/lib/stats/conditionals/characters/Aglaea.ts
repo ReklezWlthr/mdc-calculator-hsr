@@ -184,7 +184,7 @@ export default defineKit(
                 id: '1402:kit:supreme_stance',
                 label: 'ATK from SPD',
                 source: 'Ascension 2 Passive',
-                kind: 'threshold',
+                kind: 'aura',
               },
               function (x) {
                 if (x.SUMMON_STATS) {

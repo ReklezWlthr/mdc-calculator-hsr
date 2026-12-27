@@ -235,7 +235,7 @@ export interface RawBaseStatType {
   getSpd: () => number
   getTotalElation: () => number
   getOFCSpd: () => number
-  getOFCHP: () => number
+  getStartHP: () => number
   getValue: (key: string, exclude?: StatsArray[]) => number
   getDmgRed: () => number
   getEnemyDmgRed: () => number
@@ -273,24 +273,24 @@ export type CallbackType = ((
 ) => any) & { weight?: number; output?: boolean; rows?: number } & Partial<EffectMeta>
 
 /**
- * Describes a conversion or threshold, the entries a user will be able to reorder.
+ * Describes a conversion or threshold, the entries that read a calculated stat. Snapshots and auras can be reordered.
  * See docs/specs/2026-12-26-buff-order-design.md.
  */
 export interface EffectMeta {
   id: string // <owner character ID>:<kit, relic or lc>:<key>, stable across recalculation
   label: string // what it does, without the character's name
   source?: string // the abilities it comes from; relics and Light Cones are named by their label instead
-  kind: 'snapshot' | 'aura' | 'threshold'
+  kind: 'snapshot' | 'aura' | 'threshold' // calculated once; live from its place in the order; always live
   rows?: number // order of the damage rows, where it differs from the stat order
   cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's
 }
 
-// Effects at this weight or below form an early band, ahead of every other conversion and check, which may
-// count what they grant. Inside the band: character effects, then memosprite ones, each by weight and then team order.
+// Effects at this weight or below form an early band, ahead of every other conversion, which may count what
+// they grant. Inside the band: character effects, then memosprite ones, each by weight and then team order.
 export const EARLY_WEIGHT = -10
-// the band's default for thresholds. Conversions they count go below it, ones that count them above it.
+// the band's default for thresholds
 export const THRESHOLD_WEIGHT = -25
-// where `final` buffs are cast. Auras are recalculated after them, ahead of anything heavier.
+// where `final` buffs are cast
 export const FINAL_WEIGHT = 10000
 
 export const effect = (meta: EffectMeta & { weight?: number }, callback: CallbackType) => Object.assign(callback, meta)

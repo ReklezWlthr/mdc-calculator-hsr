@@ -98,7 +98,7 @@ A `slot` buff with no slot picked can land on an empty team slot. Also check the
 |---|---|---|
 | omitted | While the team is set up | Flat buffs and debuffs |
 | `post` | Owner's `postCompute`, before any callback | Effects that depend on the owner's set-up stats |
-| `convert` | The owner's callbacks, as a listed entry. Needs a `stat`, an `id`, a `kind`, a `label` and, unless it is a threshold, a `weight` | Conversions and thresholds that read a calculated stat (Lynx's Skill, Gepard A6) |
+| `convert` | The owner's callbacks, as an effect. Needs a `stat`, an `id`, a `kind`, a `label` and, unless it is a threshold, a `weight` | Conversions and thresholds that read a calculated stat (Lynx's Skill, Gepard A6) |
 | `late` | The target's callbacks | Conditions such as "enemy is debuffed" |
 | `final` | After all other stat callbacks | Conversions of a stat that others raise late |
 
@@ -108,7 +108,13 @@ Buffs at `convert` that share an `id` are one entry. They apply in the order wri
 
 `at: 'final'` buffs are listed too and need a `label`. See `label` and `source` in the entry fields below.
 
-### Snapshot or aura
+### Threshold, aura or snapshot
+
+| Kind | Meaning | In the Buff Order list |
+|---|---|---|
+| `threshold` | A passive or set bonus that is on once unlocked, with nothing to activate. Always live | No |
+| `aura` | Live while a skill or state is active. Starts at its place, then keeps updating | Yes |
+| `snapshot` | Calculated once, at its place. Also use it for a bonus triggered by an event that then lasts some turns | Yes |
 
 A conversion is either a snapshot or an aura. Only a same-type chain (ATK into ATK, Break Effect into Break Effect) is a loop: the percent-of-caster part of a same-type conversion never feeds another conversion of that type. Flat parts and percent-of-base buffs do. A cross-type conversion (HP into ATK) gives an ordinary buff, and reads everything. Thresholds count everything.
 
@@ -125,7 +131,9 @@ Rule of thumb for the type, read from the ability text:
 
 "When" and "while" are the clearest signs. A turn limit says nothing, because some states have one too. For text with neither word, ask.
 
-A bonus that stays on its owner is a threshold, not a conversion.
+A bonus worked out once when the battle starts, is none of the three: register it with `ordered(999, ...)` and no `effect()`, and read `getStartHP()` for "when battle starts" (Mydei A6) or `getOFCSpd()` for "before entering battle" (Poet of Mourning Collapse). Name a Technique's Max HP buff `Technique`, so `getStartHP()` counts it.
+
+A bonus that stays on its owner is a `threshold` when nothing has to be active, and an `aura` when it needs a state (Aglaea's Supreme Stance).
 
 ### Rules
 
@@ -141,7 +149,7 @@ A bonus that stays on its owner is a threshold, not a conversion.
 
 ## Conversions and thresholds in hand-written code
 
-A callback that reads a calculated stat and grants something is registered with `effect()` from `src/domain/stats.ts`, so it can be listed and later reordered:
+A callback that reads a calculated stat and grants something is registered with `effect()` from `src/domain/stats.ts`, so it can be kept live or reordered:
 
 ```ts
 base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'ATK from DEF', source: 'Ascension 6 Passive', kind: 'threshold' }, (x) => x))
@@ -164,15 +172,16 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'ATK from DEF', source: 'A
 | Stage | Holds | Order |
 |---|---|---|
 | Set-up | Callbacks without an effect ID: fixed grants and `late` buffs | Slot order. They read no calculated stat |
-| Conversions and thresholds | Everything registered with `effect()` | The early band (`weight` at or below `EARLY_WEIGHT`, -10), then the rest. In each, effects that only read their owner, then team-wide ones; character effects before memosprite ones; then `weight`, then team order: slot 1 casts first |
+| Conversions and thresholds | Everything registered with `effect()` | Snapshots and auras in order: the early band (`weight` at or below `EARLY_WEIGHT`, -10), then the rest. In each, effects that only read their owner, then team-wide ones; character effects before memosprite ones; then `weight`, then team order: slot 1 casts first |
 | Output | Damage rows, and checks that only grant a buff: `output(callback)`, `output(effect(...))` and `deferRows(...)` | Each slot, then team-wide ones, each by `rows`, falling back to `weight`. Give `rows` to an entry whose stat weight changes, so its rows stay where they were |
 
 - **A check that only grants a buff** (DMG%, DEF ignore, Outgoing Healing) goes to the output stage, `output(effect(...))`, so it reads final stats. Only an entry that grants a stat has a place in the middle stage.
 - **A fixed grant never sits inside a weighted effect.** Stat checks run before it and miss it. Push it from a callback without an ID.
 - **A callback that changes stats and builds rows** wraps the row part in `deferRows(() => ...)`. Rows that copy other rows need every row to exist.
 - **Team order decides what a snapshot sees.** It counts the flat buffs cast before it.
-- **Auras are recalculated at three points:** after the early band (auras in that band), after every cast below weight 999 (all of those auras again), and after the casts from 999 up. A threshold that runs between an aura's cast and its recalculation reads the earlier value. An aura callback may only push to stat arrays, because recalculation takes those entries back.
-- **`weight` is for real dependencies only.** Current negative weights in the early band: Hanya's Ultimate (-30), thresholds that only feed their owner or grant a fixed amount (`THRESHOLD_WEIGHT`, -25), Fu Xuan's Max HP (-21), Lynx's Skill (-20), Harmony Trailblazer's E4 (-19), Dahlia and Fugue (-18). After the band: Mydei's Max HP (-2), then Jingliu's ATK from team HP and the ornaments that hand stats to allies (-1). Team-wide casts share 99. Weights of 999 and up run after the second recalculation. A check of a CRIT DMG or ATK that team-wide buffs grant needs `cross: true` and a weight that puts it after them.
+- **Thresholds and auras are worked out again** before every snapshot and at the end, until nothing changes (at most 10 passes). Their weight and team order do not change the numbers.
+- **A live callback (threshold or aura) must be safe to run again.** It adds entries with `push` and never edits an existing one, because only pushed entries are taken back.
+- **`weight` is for real dependencies only.** It places snapshots and auras. Current negative weights: Hanya's Ultimate (-30), Fu Xuan's Max HP (-21), Lynx's Skill (-20), Harmony Trailblazer's E4 (-19), Dahlia and Fugue (-18), then Jingliu's ATK from team HP (-1). Team-wide casts share 99. A snapshot of a CRIT DMG or ATK that team-wide buffs grant needs `cross: true` and a weight that puts it after them.
 - **`cross: true`** marks a slot callback that reads teammates, so it runs with the team-wide ones.
 
 ## Damage rows

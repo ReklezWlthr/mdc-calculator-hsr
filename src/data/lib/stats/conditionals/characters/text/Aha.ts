@@ -76,6 +76,13 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
       tag: AbilityTag.ENHANCE,
       image: 'SkillIcon_1511_Aeon.png',
     },
+    technique: {
+      trace: 'Technique',
+      title: 'ABRACADABRA!',
+      content: `After using Technique, creates a Special Dimension around this unit, lasting for <span class="text-desc">20</span> second(s). Enemies within this Special Dimension get inflicted with <b class="text-desc">Optical Illusion</b>. Once inflicted with <b class="text-desc">Optical Illusion</b>, they cannot detect ally targets. After entering combat, <b class="text-aha">Aha</b> immediately gains <span class="text-desc">1</span> extra turn where a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b> is taken into account. This turn does not consume <b class="text-orange-400">Punchline</b>. Only <span class="text-desc">1</span> dimension effect created by allies can exist at the same time.`,
+      tag: AbilityTag.ENHANCE,
+      image: 'SkillIcon_1511_Maze.png',
+    },
     innate: {
       trace: `Innate Trace`,
       title: `Faces of Elation ★ Ex Nihilo`,
@@ -87,13 +94,6 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
       tag: AbilityTag.ENHANCE,
       level: c >= 2 ? 2 : 1,
       image: 'SkillIcon_1511_Aha.png',
-    },
-    technique: {
-      trace: 'Technique',
-      title: 'ABRACADABRA!',
-      content: `After using Technique, creates a Special Dimension around this unit, lasting for <span class="text-desc">20</span> second(s). Enemies within this Special Dimension get inflicted with <b class="text-desc">Optical Illusion</b>. Once inflicted with <b class="text-desc">Optical Illusion</b>, they cannot detect ally targets. After entering combat, <b class="text-aha">Aha</b> immediately gains <span class="text-desc">1</span> extra turn where a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b> is taken into account. This turn does not consume <b class="text-orange-400">Punchline</b>. Only <span class="text-desc">1</span> dimension effect created by allies can exist at the same time.`,
-      tag: AbilityTag.ENHANCE,
-      image: 'SkillIcon_1511_Maze.png',
     },
     a2: {
       trace: 'Ascension 2 Passive',

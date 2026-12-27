@@ -207,6 +207,14 @@ Who receives each effect, measured through the engine for all 113 kits with E6, 
 | 32 | Does "ally character" include that character's memosprite? The code is inconsistent: Gilgamesh E6 excludes memosprites, the others include them in part or in full | FMC Skill, Heartlorn First Mate, FireflySP A4, Terravox Bondmate, Dahlia E1 and E6, Sparkle A6, Bailu A6 | "Ally character" excludes memosprites, "ally target" includes them. Fixed |
 | 33 | BlackSwan_B's Talent DEF ignore at 7+ Arcana applies to all allies' DoTs. The description reads as Arcana's DoT only | BlackSwan_B | Arcana only. Fixed |
 
+## Known limits
+
+Decided behaviour, not bugs.
+
+| Limit | Effect | Why it stays |
+|---|---|---|
+| Mydei's Ascension 6 does not count Max HP from Fu Xuan's Technique (2026-12-27) | With Fu Xuan in the team, up to 6% of her Max HP (at Skill level 10) is missing from the HP this passive reads, so CRIT Rate and Incoming Healing from it can be lower. Nothing is lost if Mydei already starts at 8,000 HP or more. Her Skill's Max HP still counts everywhere else | The app has no Technique toggle for Fu Xuan, and one would matter to Mydei alone. The pair is rare. Add the difference under custom modifiers if needed |
+
 ## Unused code
 
 Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character's ID. The result is never read, so nothing breaks. Converted kits drop the line.

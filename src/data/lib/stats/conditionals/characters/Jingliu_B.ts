@@ -121,7 +121,7 @@ export default defineKit(
       if (form.spectral_transmigration) {
         base.CALLBACK.push(
           effect(
-            { id: '1212:kit:talent', label: 'ATK from team Max HP', source: 'Talent', kind: 'threshold', weight: -1 },
+            { id: '1212:kit:talent', label: 'ATK from team Max HP', source: 'Talent', kind: 'snapshot', weight: -1 },
             (x, d, w, all) => {
               const totalHp = _.sumBy(_.reject(all, { ID: x.ID }), (item) => item.getHP()) * 0.04
               const atk = _.min([

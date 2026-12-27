@@ -305,7 +305,7 @@ export default defineKit(
               id: '1506:kit:talent',
               label: 'CRIT Rate and CRIT DMG from CRIT Rate',
               source: 'Talent',
-              kind: 'threshold',
+              kind: 'aura',
               weight: 99,
             },
             function (x) {

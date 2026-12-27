@@ -26,7 +26,11 @@ import { GhostButton } from '@src/presentation/components/ghost.button'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { mergeOrder } from '@src/core/utils/effectOrder'
 
-const KIND_COLOR = { snapshot: 'text-desc', aura: 'text-blue', threshold: 'text-heal' }
+const KIND_COLOR = { snapshot: 'text-desc', aura: 'text-blue' }
+const KIND_HELP = {
+  snapshot: "Calculated once, at its place in the list. Later changes don't update it.",
+  aura: 'Starts at its place in the list, then keeps updating while its skill or state is active.',
+}
 
 // a dragged row stays in its column and inside the visible part of the list
 const keepInList: Modifier = ({ transform, draggingNodeRect: row, containerNodeRect: list }) => ({
@@ -100,7 +104,7 @@ const Row = ({ effect, from, position, was, onUp, onDown }: RowProps) => {
   )
 }
 
-/** The order of conversions and thresholds, for the current team or for one Compare setup (0 is the main one). */
+/** The order of snapshots and auras, for the current team or for one Compare setup (0 is the main one). */
 export const BuffOrderModal = observer(({ setup }: { setup?: number }) => {
   const { modalStore, teamStore, calculatorStore, setupStore } = useStore()
 
@@ -142,9 +146,17 @@ export const BuffOrderModal = observer(({ setup }: { setup?: number }) => {
       <div>
         <p className="text-lg font-bold">Buff Order{target ? `: ${target.name}` : ''}</p>
         <p className="text-xs text-gray">
-          Conversions and thresholds run from top to bottom. Moving one only changes a number when another entry reads
-          what it gives, or it reads theirs.
+          Effects run from top to bottom. Passives that are always on are not listed: they keep updating, so every entry
+          counts them.
         </p>
+        <dl className="mt-2 space-y-0.5 text-xs">
+          {_.map(KIND_HELP, (help, kind: keyof typeof KIND_HELP) => (
+            <div key={kind} className="flex gap-2">
+              <dt className={classNames('w-16 shrink-0 capitalize', KIND_COLOR[kind])}>{kind}</dt>
+              <dd className="text-gray">{help}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       {effects.length ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[keepInList]} onDragEnd={onDragEnd}>
@@ -165,7 +177,7 @@ export const BuffOrderModal = observer(({ setup }: { setup?: number }) => {
           </SortableContext>
         </DndContext>
       ) : (
-        <p className="py-4 text-sm text-center text-gray">This team has no conversions or thresholds.</p>
+        <p className="py-4 text-sm text-center text-gray">This team has no Snapshot or Aura effects.</p>
       )}
       <div className="flex justify-end gap-2">
         <GhostButton title="Reset to Default" onClick={() => save([])} disabled={!saved.length} />

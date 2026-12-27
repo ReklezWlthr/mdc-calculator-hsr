@@ -101,6 +101,11 @@ export const Calculator = observer(({}: {}) => {
             </div>
             <PrimaryButton onClick={onOpenEnemyModal} title="Enemy Setting" style="whitespace-nowrap" />
             <PrimaryButton onClick={onOpenDebuffModal} title="Debuffs" style="whitespace-nowrap" />
+            <PrimaryButton
+              onClick={() => modalStore.openModal(<BuffOrderModal />)}
+              title="Buff Order"
+              style="whitespace-nowrap"
+            />
           </div>
           {teamStore?.characters[selected]?.cId ? (
             <>
@@ -466,12 +471,6 @@ export const Calculator = observer(({}: {}) => {
                   />
                 </div>
               )}
-              <div className="flex justify-end w-full">
-                <PrimaryButton
-                  title="Buff Order"
-                  onClick={() => modalStore.openModal(<BuffOrderModal />)}
-                />
-              </div>
               <GlobalConditionalBlock />
               <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />

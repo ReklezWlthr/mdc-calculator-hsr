@@ -104,7 +104,7 @@ export default defineKit(
             cross: true,
             label: 'Max HP from team Max HP',
             source: 'Ascension 4 Passive',
-            kind: 'threshold',
+            kind: 'aura',
             weight: 99,
           },
           function (x, _d, _w, all) {

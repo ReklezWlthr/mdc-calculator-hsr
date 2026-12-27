@@ -135,7 +135,7 @@ export default defineKit(
           at: 'convert',
           id: 'a6',
           label: "Allies' Break Effect, based on own Break Effect",
-          kind: 'threshold',
+          kind: 'snapshot',
           weight: -18,
         },
         { flag: StatsObjectKeys.BA_ALT, when: (f) => +f.foxian_prayer },

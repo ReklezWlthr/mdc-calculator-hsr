@@ -389,12 +389,24 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - Decided 2026-12-27: conversions and thresholds are both listed (question 6), every entry is shown (question 3), and `calculateFinal` stays unsorted (question 4).
 - `effectOrder` is on the current team and on saved teams, and so on Compare setups. `computeTeamStats` takes it and applies it as in 4.5.
 - `effects` now lists the entries in the order they ran. Before, it followed registration order.
-- The aura recalculation points stay at the same places in the sequence, and each covers the same auras wherever they were moved.
-- The list is a pop-up (`buff_order_modal.tsx`), opened from the calculator's modifiers and from each Compare setup. Rows move by dragging (`@dnd-kit`, added with the owner's approval) or with up and down buttons.
+- See 9.4 for how live effects are calculated.
+- The list is a pop-up (`buff_order_modal.tsx`), opened from the calculator's top bar and from each Compare setup. Rows move by dragging (`@dnd-kit`, added with the owner's approval) or with up and down buttons.
 - Saving keeps the places of names that have no effect in the current team (`mergeOrder`). A row away from its default position shows that position ("was #3").
-- Each row shows the character and `source` above the `label` (2026-12-27). Relic and Light Cone rows show the wearer and the kind of gear above its name.
-- Exception to the rule in 1.1, decided 2026-12-27: Lingsha's and Hyacine's Outgoing Healing is worked out with their entry, so it moves with the row. Each is one passive with its ATK or HP half.
+- Each row shows the character and `source` above the `label` (2026-12-27). Relic and Light Cone rows would show the wearer and the kind of gear above its name; all of them are thresholds today, so none is listed (9.4).
+- Exception to the rule in 1.1, decided 2026-12-27: Lingsha's and Hyacine's Outgoing Healing is worked out with their entry, so both halves of each passive read the same stats. Both are thresholds, so they are not listed (9.4).
 - `yarn.lock` was edited by hand for the new packages: `yarn add` dropped the Next compiler entries of other platforms.
+
+### 9.4 Thresholds are live (2026-12-27)
+
+The owner confirmed the in-game behaviour: a threshold is an aura that is always on once the ability is learnt. This replaces the threshold rules in 1.1, 4.8 and question 6, and the decision to list thresholds in 9.3.
+
+- Thresholds are not listed and have no saved position. Saved IDs of thresholds are ignored.
+- Thresholds, and auras already cast, are worked out again before every snapshot and at the end, until nothing changes (at most 10 passes). This replaces the three recalculation points.
+- Checks that need an active state are auras: Aglaea, Tribbie A4, Mydei (Vendetta), Silver Wolf LV.999's Talent.
+- Jingliu_B's ATK from team HP is a snapshot: it follows the HP she consumes when attacking.
+- Mydei A6 is worked out once when the battle starts, from the HP he starts with: out-of-battle HP plus Techniques (buffs named `Technique`). It is a plain callback: not listed and not movable.
+- Fugue A6 is a snapshot: a Weakness Break triggers it and it lasts 2 turns. To be confirmed by the owner.
+- Space Sealing Station, Belobog and Talia add their bonus as a separate `2-Piece` entry, so that it can be taken back.
 
 ## 10. Testing without a test runner
 

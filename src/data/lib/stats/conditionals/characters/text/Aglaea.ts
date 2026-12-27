@@ -134,7 +134,7 @@ export const aglaeaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Fluctuate in the Tapestry of Fates',
-      content: `While Aglaea is in <b class="text-desc">Supreme Stance</b>, increases her and <b>Garmentmaker</b>'s <b class="text-hsr-lightning">Lightning DMG PEN</b> by <span class="text-desc">20%</span>. When Aglaea or Garmentmaker's SPD is greater than <span class="text-desc">160</span>/<span class="text-desc">240</span>/<span class="text-desc">320</span>, the DMG dealt by Joint ATK increases by <span class="text-desc">10%</span>/<span class="text-desc">30%</span>/<span class="text-desc">60%</span>.`,
+      content: `While Aglaea is in <b class="text-desc">Supreme Stance</b>, increases her and <b>Garmentmaker</b>'s <b class="text-hsr-lightning">Lightning DMG PEN</b> by <span class="text-desc">20%</span>. When Aglaea or Garmentmaker's SPD is greater than <span class="text-desc">160</span>/<span class="text-desc">240</span>/<span class="text-desc">320</span>, the DMG dealt by <u>Joint ATK</u> increases by <span class="text-desc">10%</span>/<span class="text-desc">30%</span>/<span class="text-desc">60%</span>.`,
     },
   }
 }

@@ -1,5 +1,5 @@
 import { StatsObjectKeys } from '../../baseConstant'
-import { effect } from '@src/domain/stats'
+import { effect, ordered } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { defineKit, percent } from '../kit'
@@ -183,17 +183,39 @@ export default defineKit(
       { stat: Stats.CRIT_DMG, name: 'Eidolon 4', value: 0.3, when: (f) => f.vendetta && c >= 4 },
     ],
     post: (base, form) => {
-      base.CALLBACK.push(
-        effect(
-          {
-            id: '1404:kit:vendetta',
-            label: a.a6 ? 'Max HP from HP, CRIT Rate and Incoming Healing from Max HP' : 'Max HP from HP',
-            source: a.a6 ? 'Talent, Ascension 6 Passive' : 'Talent',
-            kind: 'threshold',
-            weight: -2,
-          },
-          function (x, _d, _w, _all) {
-            if (form.vendetta) {
+      // worked out when the battle starts, from the HP he starts with, so it is not an effect with a place in the order
+      if (a.a6) {
+        base.CALLBACK.push(
+          ordered(999, (x) => {
+            x[Stats.CRIT_RATE].push({
+              name: 'Ascension 6 Passive',
+              source: 'Self',
+              value: _.min([(_.max([x.getStartHP() - 4000, 0]) / 100) * 0.012, 0.48]),
+              base: `${_.min([_.max([x.getStartHP() - 4000, 0]), 4000]).toFixed(2)} ÷ 100`,
+              multiplier: 0.012,
+            })
+            x.I_HEAL.push({
+              name: 'Talent',
+              source: 'Self',
+              value: _.min([(_.max([x.getStartHP() - 4000, 0]) / 100) * 0.0075, 0.3]),
+              base: `${_.min([_.max([x.getStartHP() - 4000, 0]), 4000]).toFixed(2)} ÷ 100`,
+              multiplier: 0.0075,
+            })
+            return x
+          }),
+        )
+      }
+      if (form.vendetta) {
+        base.CALLBACK.push(
+          effect(
+            {
+              id: '1404:kit:vendetta',
+              label: 'Max HP from HP',
+              source: 'Talent',
+              kind: 'aura',
+              weight: -2,
+            },
+            function (x, _d, _w, _all) {
               x.X_HP.push({
                 name: 'Vendetta',
                 source: 'Self',
@@ -206,28 +228,11 @@ export default defineKit(
               x.BASE_DEF_C = 0
               x[Stats.DEF] = []
               x[Stats.P_DEF] = []
-            }
-            if (a.a6) {
-              x[Stats.CRIT_RATE].push({
-                name: 'Ascension 6 Passive',
-                source: 'Self',
-                value: _.min([(_.max([x.getOFCHP() - 4000, 0]) / 100) * 0.012, 0.48]),
-                base: `${_.min([_.max([x.getOFCHP() - 4000, 0]), 4000]).toFixed(2)} ÷ 100`,
-                multiplier: 0.012,
-              })
-              x.I_HEAL.push({
-                name: 'Talent',
-                source: 'Self',
-                value: _.min([(_.max([x.getOFCHP() - 4000, 0]) / 100) * 0.0075, 0.3]),
-                base: `${_.min([_.max([x.getOFCHP() - 4000, 0]), 4000]).toFixed(2)} ÷ 100`,
-                multiplier: 0.0075,
-              })
-            }
-
-            return x
-          },
-        ),
-      )
+              return x
+            },
+          ),
+        )
+      }
     },
   }),
 )

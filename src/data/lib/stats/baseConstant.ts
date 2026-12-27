@@ -268,13 +268,11 @@ export const baseStatsObject: BaseStatsType = {
     )
     return this.BASE_SPD * (1 + _.sumBy(percentage, 'value')) + _.sumBy(flat, 'value')
   },
-  getOFCHP: function () {
-    const flat = _.filter(this[Stats.HP], (item) =>
-      _.includes(['2-Piece', '4-Piece', 'Minor Traces', 'Main Stat', 'Sub Stat', 'Passive'], item.name),
-    )
-    const percentage = _.filter(this[Stats.P_HP], (item) =>
-      _.includes(['2-Piece', '4-Piece', 'Minor Traces', 'Main Stat', 'Sub Stat', 'Passive'], item.name),
-    )
+  // Max HP as the battle starts: what the unit brings in, plus Techniques. A Technique's HP buff must be named 'Technique'
+  getStartHP: function () {
+    const sources = ['2-Piece', '4-Piece', 'Minor Traces', 'Main Stat', 'Sub Stat', 'Passive', 'Technique']
+    const flat = _.filter(this[Stats.HP], (item) => _.includes(sources, item.name))
+    const percentage = _.filter(this[Stats.P_HP], (item) => _.includes(sources, item.name))
     return this.BASE_HP * (1 + _.sumBy(percentage, 'value')) + _.sumBy(flat, 'value')
   },
   getValue: function (key: string, exclude?: StatsArray[]) {

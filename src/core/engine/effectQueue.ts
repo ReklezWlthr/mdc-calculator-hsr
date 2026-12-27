@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { DebuffTypes, Element, GlobalModifiers } from '@src/domain/constant'
-import { CallbackType, collectRows, compareWeight, EARLY_WEIGHT, EffectMeta, FINAL_WEIGHT } from '@src/domain/stats'
+import { CallbackType, collectRows, compareWeight, EARLY_WEIGHT, EffectMeta } from '@src/domain/stats'
 
 interface Entry {
   run: CallbackType
@@ -9,8 +9,8 @@ interface Entry {
   memo: boolean // registered on the slot's memosprite
 }
 
-// from here on a callback expects every aura to be final
-const LATE_WEIGHT = 999
+// live effects are worked out again until nothing changes; more passes than this would mean a loop between them
+const MAX_PASSES = 10
 
 export type EffectSummary = Pick<EffectMeta, 'id' | 'label' | 'kind' | 'source'>
 
@@ -61,13 +61,13 @@ const applyOrder = (sequence: Entry[], saved: string[]): Entry[] => {
 }
 
 /**
- * Three stages. Setup: callbacks without an effect ID, mostly fixed grants. Conversions and thresholds: the early band,
- * then those that only read their owner, then those that read the team, each by weight and then by team order. Auras are
- * recalculated at the end of the early band, ahead of the latest entries, after the `final` buffs and after the rest.
- * Output: damage rows, in queue order.
+ * Three stages. Setup: callbacks without an effect ID, mostly fixed grants. Effects: snapshots and auras in order, the
+ * early band first, then those that only read their owner, then those that read the team, each by weight and then by
+ * team order. Output: damage rows, in queue order.
  *
- * A saved order moves effects within the second stage. The recalculation points stay where they are in the sequence, and
- * each one still covers the auras it covers by default, wherever they were moved to.
+ * Thresholds are always on and auras stay live once cast. Both are worked out again before every snapshot and at the
+ * end, so a snapshot counts what they give at that point. A saved order moves snapshots and auras; thresholds have no
+ * place in it.
  */
 export const runQueue = (
   queue: Entry[],
@@ -113,7 +113,7 @@ export const runQueue = (
   const added = new Map<Entry, [any, string, any[]][]>()
   const cast = (entry: Entry) => {
     const sizes =
-      entry.run.kind === 'aura' ? _.map(lists(), ([unit, key]) => [unit, key, unit[key].length] as const) : []
+      entry.run.kind === 'snapshot' ? [] : _.map(lists(), ([unit, key]) => [unit, key, unit[key].length] as const)
     rows.set(
       entry,
       collectRows(() => apply(entry)),
@@ -125,44 +125,39 @@ export const runQueue = (
       ),
     )
   }
-  // an aura counts whatever its owner gains later, so its entries are taken back and worked out again
-  const recalculate = (entries: Entry[]) =>
-    _.forEach(
-      _.filter(entries, ({ run }) => run.kind === 'aura'),
-      (entry) => {
-        _.forEach(added.get(entry), ([unit, key, items]) =>
-          _.forEach(items, (item) => {
-            const at = unit[key].lastIndexOf(item)
-            if (at >= 0) unit[key].splice(at, 1)
-          }),
-        )
-        cast(entry)
-      },
+  const takeBack = (entry: Entry) =>
+    _.forEach(added.get(entry), ([unit, key, items]) =>
+      _.forEach(items, (item) => {
+        const at = unit[key].lastIndexOf(item)
+        if (at >= 0) unit[key].splice(at, 1)
+      }),
     )
+  const given = (entry: Entry) => JSON.stringify(_.map(added.get(entry), ([, key, items]) => [key, items]) || [])
 
-  // the order stays as sorted, the recalculations only go after the early band and around the latest team-wide entries
-  const at = _.findIndex(ordered, ({ run, unit }) => (unit < 0 || run.cross) && run.weight >= LATE_WEIGHT)
-  const [main, late] = at >= 0 ? [ordered.slice(0, at), ordered.slice(at)] : [ordered, []]
-  // what reads the `final` buffs needs the auras that count them, so those are recalculated in between
-  const [finals, readers] = _.partition(late, ({ run }) => run.weight <= FINAL_WEIGHT)
-  const band = new Set(_.filter(main, isEarly))
-  const auras = new Set(main)
-  const mainEnd = main.length
-  const finalsEnd = mainEnd + finals.length
+  const [thresholds, movable] = _.partition(ordered, ({ run }) => run.kind === 'threshold')
+  // a live effect counts whatever its owner gains later, so its entries are taken back and worked out again
+  const refresh = () => {
+    // in the default order whatever the saved one is, and only the auras that have been cast
+    const live = [...thresholds, ..._.filter(movable, (entry) => entry.run.kind === 'aura' && rows.has(entry))]
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      let changed = false
+      _.forEach(live, (entry) => {
+        const before = given(entry)
+        takeBack(entry)
+        cast(entry)
+        if (given(entry) !== before) changed = true
+      })
+      if (!changed) return
+    }
+  }
 
-  const standard = [...main, ...finals, ...readers]
-  const sequence = applyOrder(standard, effectOrder)
-  // only what has been cast can be worked out again
-  const recast = (members: Set<Entry>) =>
-    recalculate(_.filter(sequence, (entry) => members.has(entry) && rows.has(entry)))
-  _.forEach([...setup, ...sequence.slice(0, band.size)], cast)
-  recast(band)
-  _.forEach(sequence.slice(band.size, mainEnd), cast)
-  recast(auras)
-  _.forEach([sequence.slice(mainEnd, finalsEnd), sequence.slice(finalsEnd)], (entries) => {
-    _.forEach(entries, cast)
-    if (entries.length) recast(auras)
+  const sequence = applyOrder(movable, effectOrder)
+  _.forEach(setup, cast)
+  _.forEach(sequence, (entry) => {
+    if (entry.run.kind === 'snapshot') refresh()
+    cast(entry)
   })
+  refresh()
 
   // damage rows that copy other rows depend on this order, so it does not follow the stat weights
   const [shared, own] = _.partition(queue, ({ unit }) => unit < 0)
@@ -173,5 +168,5 @@ export const runQueue = (
     else _.forEach(rows.get(entry), (build) => build())
   })
 
-  return { stats: team, effects: { list: listEffects(sequence), defaults: _.map(listEffects(standard), 'id') } }
+  return { stats: team, effects: { list: listEffects(sequence), defaults: _.map(listEffects(movable), 'id') } }
 }

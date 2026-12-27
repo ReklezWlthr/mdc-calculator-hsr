@@ -883,14 +883,7 @@ export const PlanarSets: IArtifact[] = [
       base.CALLBACK.push(
         effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject) => {
           if (x.getSpd() >= 120)
-            x[Stats.P_ATK] = _.map(x[Stats.P_ATK], (item) =>
-              item.source === 'Space Sealing Station'
-                ? {
-                    ...item,
-                    value: item.value + 0.12,
-                  }
-                : item,
-            )
+            x[Stats.P_ATK].push({ name: '2-Piece', source: 'Space Sealing Station', value: 0.12 })
           return x
         }),
       )
@@ -963,14 +956,7 @@ export const PlanarSets: IArtifact[] = [
     half: (base) => {
       base.CALLBACK.push(effect({ id: `${base.ID}:relic:304`, label: "Belobog of the Architects", kind: 'threshold' }, (x: StatsObject) => {
         if (x.getValue(Stats.EHR) >= 0.5)
-          x[Stats.P_DEF] = _.map(x[Stats.P_DEF], (item) =>
-            item.source === 'Belobog of the Architects'
-              ? {
-                  ...item,
-                  value: item.value + 0.15,
-                }
-              : item,
-          )
+          x[Stats.P_DEF].push({ name: '2-Piece', source: 'Belobog of the Architects', value: 0.15 })
         return x
       }))
       return base
@@ -1031,14 +1017,7 @@ export const PlanarSets: IArtifact[] = [
       base.CALLBACK.push(
         effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x: StatsObject) => {
           if (x.getSpd() >= 145)
-            x[Stats.BE] = _.map(x[Stats.BE], (item) =>
-              item.source === 'Talia: Kingdom of Banditry'
-                ? {
-                    ...item,
-                    value: item.value + 0.2,
-                  }
-                : item,
-            )
+            x[Stats.BE].push({ name: '2-Piece', source: 'Talia: Kingdom of Banditry', value: 0.2 })
           return x
         }),
       )
