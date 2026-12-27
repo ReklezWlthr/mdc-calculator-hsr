@@ -331,7 +331,9 @@ Rows added later get no copy, as with Mem's Support before: Cyrene 107 of 9560 e
 |---|---|
 | Use `trueOf` for these, and copy after all rows are built | Done |
 
-After the fix, over 600 random teams per kit with Break DoT switched on: every copy equals its share of the original (including Super Break), no eligible row is missed, and no other row changed.
+After the fix, over 600 random teams per kit with Break DoT switched on: every copy equals its share of the original (including Super Break) and no other row changed. Missed rows were counted for Cyrene, Tribbie E1 and Astra E1 only, with none found.
+
+Phainon E6 copies only his own hits. Tribbie E1 copies every hit in the list, including extra hits another unit deals, such as Concerto. Whether "the total DMG of this attack" includes those is not confirmed.
 
 Still open: Silver Wolf LV.999's sword is 20% of the loot box row, which is one enemy's share of an evenly split total. The text says "20% of the total DMG dealt this time", which may mean the total over all enemies.
 

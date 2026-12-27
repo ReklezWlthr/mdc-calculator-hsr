@@ -237,7 +237,10 @@ export default defineKit(
             all[index].MEMO_SKILL_SCALING,
             0.36,
             'Phainon E6',
-            (row) => ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property),
+            // his own attack only: a teammate's extra hit listed here is not part of it
+            (row) =>
+              (row.overrideIndex ?? index) === index &&
+              ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property),
           ),
         )
       }

@@ -159,7 +159,9 @@ export default defineKit(
                 const add = {
                   ...trueCopy(ult, 0.3, ''),
                   name: 'Blutterfly Flurry Additional DMG',
+                  type: TalentType.NONE,
                   break: undefined,
+                  energy: undefined,
                   overrideIndex: index,
                   sum: true,
                 }
