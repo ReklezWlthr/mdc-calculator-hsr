@@ -266,13 +266,15 @@ export const Calculator = observer(({}: {}) => {
                     <div className="space-y-0.5">
                       <AbilityRows stats={mainComputed} type={TalentType.TECH} />
                     </div>
-                    <SubTotalRow type={TalentType.TECH} />
-                    {!!_.size(mainComputed?.TECHNIQUE_SCALING) && (
-                      <p className="text-xs text-gray">
-                        Technique DMG only counts buffs active when the battle starts, so it may differ from the stats
-                        panel.
-                      </p>
-                    )}
+                    <div className="space-y-2">
+                      <SubTotalRow type={TalentType.TECH} />
+                      {!!_.size(mainComputed?.TECHNIQUE_SCALING) && (
+                        <p className="text-xs text-center text-gray">
+                          Technique DMG only counts buffs active when the battle starts, so it may differ from the stats
+                          panel.
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </ScalingWrapper>
               </div>
