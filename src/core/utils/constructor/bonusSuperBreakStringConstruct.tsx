@@ -1,7 +1,7 @@
+import { DebuffTypes, Stats, TalentType } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { ISuperBreakScaling } from '@src/domain/conditional'
-import { Stats, TalentType } from '@src/domain/constant'
 import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
 import { computeBonusSuperBreakDamage } from '@src/core/engine/damageFormula'
@@ -13,6 +13,7 @@ export const bonusSuperBreakStringConstruct = (
   stats: StatsObject,
   level: number,
   type: TalentType,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   if (!scaling || !stats || !level) {
     return {
@@ -40,7 +41,7 @@ export const bonusSuperBreakStringConstruct = (
     breakDmg,
     superBreakDmg,
     breakMult,
-  } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
+  } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type, debuffs)
 
   const baseBreakScaling = `(<b${isContra ? ' class="text-violet-400"' : ''}>${_.round(
     levelMult,
@@ -53,11 +54,7 @@ export const bonusSuperBreakStringConstruct = (
     stats.getValue(Stats.BE) > 0
       ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE))}</b> <i class="text-[10px]">BREAK</i>)`
       : ''
-  }${
-    breakDmg
-      ? ` \u{00d7} (1 + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)`
-      : ''
-  }${
+  }${breakDmg ? ` \u{00d7} (1 + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)` : ''}${
     superBreakDmg
       ? ` \u{00d7} (1 + <b>${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>)`
       : ''

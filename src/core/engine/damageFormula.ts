@@ -96,6 +96,9 @@ const computeCritProfile = (
   return { talentCr, propertyCr, totalCr, talentCd, propertyCd, elementCd, getTotalCd }
 }
 
+const isAbsolute = (debuffs?: { type: DebuffTypes; count: number }[]) =>
+  _.find(debuffs, (d) => d.type === DebuffTypes.ABSOLUTE)?.count > 0
+
 // ==========================================
 // 1. Standard / Skill / DoT / Elation Damage
 // ==========================================
@@ -195,9 +198,7 @@ export const computeStandardDamage = (
       : (stats.getValue(`${TalentTypeMap[bonusType]}_RES_PEN`) || 0) +
         computeElementalResPen(stats, element as Element) +
         (scaling.res_pen || 0))
-  const resMult = clampResMult(
-    enemyCtx.getResMult(element as Element, resPen, _.find(debuffs, (d) => d.type === DebuffTypes.ABSOLUTE)?.count > 0),
-  )
+  const resMult = clampResMult(enemyCtx.getResMult(element as Element, resPen, isAbsolute(debuffs)))
 
   const brokenMult = globalMod.broken ? 1 : 0.9
   const isDamage = !_.includes([TalentProperty.SHIELD, TalentProperty.HEAL], scaling.property) && !scaling.trueRaw
@@ -372,6 +373,7 @@ export const computeBreakDamage = (
   stats: StatsObject,
   level: number,
   multiplier?: number,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   const isDoT = checkIsDoT(stats?.ELEMENT)
   const isContra = stats?.CONTRA_BREAK_OVERRIDE
@@ -405,6 +407,7 @@ export const computeBreakDamage = (
     enemyCtx.getResMult(
       stats.ELEMENT,
       computeBaseResPen(stats, stats.ELEMENT) + computeElementalResPen(stats, stats.ELEMENT),
+      isAbsolute(debuffs),
     ),
   )
 
@@ -515,10 +518,11 @@ export const computeSuperBreakDamage = (
   scaling: IScaling,
   rawStats: StatsObject,
   level: number,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   if (scaling.trueOf) {
     const { hit, share } = scaling.trueOf
-    const original = computeSuperBreakDamage(enemyCtx, globalMod, hit, rawStats, level)
+    const original = computeSuperBreakDamage(enemyCtx, globalMod, hit, rawStats, level, debuffs)
     return {
       ...original,
       trueShare: share,
@@ -556,6 +560,7 @@ export const computeSuperBreakDamage = (
     enemyCtx.getResMult(
       element,
       computeBaseResPen(stats, element) + computeElementalResPen(stats, element) + (scaling.res_pen || 0),
+      isAbsolute(debuffs),
     ),
   )
 
@@ -643,6 +648,7 @@ export const computeBonusSuperBreakDamage = (
   stats: StatsObject,
   level: number,
   type: TalentType,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   const element = scaling.element
   const isContra = stats.CONTRA_BREAK_STATE
@@ -663,7 +669,11 @@ export const computeBonusSuperBreakDamage = (
     (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) || 0 : 0)
   const resMult = clampResMult(
-    enemyCtx.getResMult(element, computeBaseResPen(stats, element) + computeElementalResPen(stats, element)),
+    enemyCtx.getResMult(
+      element,
+      computeBaseResPen(stats, element) + computeElementalResPen(stats, element),
+      isAbsolute(debuffs),
+    ),
   )
   const enemyMod = defMult * resMult * vulMult
 

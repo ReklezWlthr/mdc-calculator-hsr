@@ -91,6 +91,7 @@ export const damageStringConstruct = (
     level,
     // a Break DoT row shows the debuff's damage, so a True DMG copy takes its share here
     d.globalMultiplier * (d.trueShare ?? 1),
+    debuffs,
   )
 
   // String Construct

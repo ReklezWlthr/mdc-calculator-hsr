@@ -1,7 +1,7 @@
+import { DebuffTypes, ElementColor, GlobalModifiers, propertyColor } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { IScaling } from '@src/domain/conditional'
-import { ElementColor, GlobalModifiers, propertyColor } from '@src/domain/constant'
 import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
 import { computeSuperBreakDamage } from '@src/core/engine/damageFormula'
@@ -13,6 +13,7 @@ export const superBreakStringConstruct = (
   scaling: IScaling,
   stats: StatsObject,
   level: number,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   if (!scaling || !stats || !level) {
     return {
@@ -48,7 +49,7 @@ export const superBreakStringConstruct = (
     finalAmp,
     baseContra,
     trueShare,
-  } = computeSuperBreakDamage(calculatorStore, globalMod, scaling, stats, level)
+  } = computeSuperBreakDamage(calculatorStore, globalMod, scaling, stats, level, debuffs)
 
   const baseBreakScaling = `(<b${isContra ? ' class="text-violet-400"' : ''}>${_.round(
     levelMult,

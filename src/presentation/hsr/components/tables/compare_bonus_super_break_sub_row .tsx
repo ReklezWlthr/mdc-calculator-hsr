@@ -1,5 +1,5 @@
+import { DebuffTypes, Element, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
-import { Element, TalentProperty, TalentType } from '@src/domain/constant'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
@@ -17,6 +17,7 @@ interface ScalingSubRowsProps {
   stats: StatsObject[]
   level: { level: number[]; selected: number }[]
   setupNames: string[]
+  debuffs: { type: DebuffTypes; count: number }[][]
   name: string
   type: TalentType
   element: string
@@ -44,28 +45,38 @@ export const ElementColor = {
 }
 
 export const CompareBonusSuperBreakSubRows = observer(
-  ({ scaling, stats, level, name, element, type, setupNames }: ScalingSubRowsProps) => {
+  ({ scaling, stats, level, name, element, type, setupNames, debuffs }: ScalingSubRowsProps) => {
     const { setupStore } = useStore()
     const [sum, setSum] = useState(true)
 
     const mode = setupStore.mode
 
-    const [main, sub1, sub2, sub3] = _.map(Array(4), (_v, index) =>
-      // a setup without this row has nothing to build, so it shows a dash
-      scaling[index] &&
-      bonusSuperBreakStringConstruct(
-        setupStore,
-        scaling[index],
-        stats[index],
-        level[index].level[level[index].selected],
-        type,
-      ),
+    const rows = _.map(
+      Array(4),
+      (_v, index) =>
+        // a setup without this row has nothing to build, so it shows a dash
+        scaling[index] &&
+        bonusSuperBreakStringConstruct(
+          setupStore,
+          scaling[index],
+          stats[index],
+          level[index].level[level[index].selected],
+          type,
+          debuffs[index],
+        ),
     )
+
+    // Super Break only CRITs once converted to Contra-Break, as in the Calculator
+    const [main, sub1, sub2, sub3] = _.map(rows, (row, index) => {
+      if (!row) return undefined
+      const crits = !!stats[index]?.CONTRA_BREAK_STATE && mode !== 'base'
+      return { ...row, value: !crits ? row.dmg : mode === 'crit' ? row.totalCrit : row.totalAvg }
+    })
 
     console.log('test', scaling[0])
 
-    const getDmg = (obj: SuperBreakStringConstructor) => {
-      return obj?.dmg || 0
+    const getDmg = (obj: SuperBreakStringConstructor & { value?: number }) => {
+      return obj?.value || 0
     }
 
     useEffect(() => {

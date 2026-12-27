@@ -1,6 +1,6 @@
+import { DebuffTypes, Element, ElementColor, GlobalModifiers, Stats } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { Element, ElementColor, GlobalModifiers, Stats } from '@src/domain/constant'
 import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
 import { computeBreakDamage } from '@src/core/engine/damageFormula'
@@ -12,6 +12,7 @@ export const breakDamageStringConstruct = (
   stats: StatsObject,
   level: number,
   multiplier?: number,
+  debuffs?: { type: DebuffTypes; count: number }[],
 ) => {
   if (!stats || !level) {
     return {
@@ -47,7 +48,7 @@ export const breakDamageStringConstruct = (
     bleedHp,
     bleedCap,
     enemyType,
-  } = computeBreakDamage(calculatorStore, globalMod, stats, level, multiplier)
+  } = computeBreakDamage(calculatorStore, globalMod, stats, level, multiplier, debuffs)
 
   const baseBreakScaling = `(${
     isContra

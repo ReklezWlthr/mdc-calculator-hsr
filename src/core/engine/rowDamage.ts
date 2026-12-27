@@ -124,14 +124,15 @@ export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType
   if (row.kind === 'hit') {
     const d = computeStandardDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
     const breakDebuff = d.breakDoT
-      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier * (d.trueShare ?? 1)).finalDebuff
+      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier * (d.trueShare ?? 1), debuffs)
+          .finalDebuff
       : 0
     return toTotals(standardFigures(d, breakDebuff), hasNoCrit(row.scaling, stats))
   }
   const figures =
     row.kind === 'bonusSuperBreak'
-      ? computeBonusSuperBreakDamage(enemy, row.scaling, stats, level, type)
-      : computeSuperBreakDamage(enemy, globalMod, row.scaling, stats, level)
+      ? computeBonusSuperBreakDamage(enemy, row.scaling, stats, level, type, debuffs)
+      : computeSuperBreakDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
   // Super Break only CRITs once converted to Contra-Break
   return toTotals(figures, !stats.CONTRA_BREAK_STATE)
 }

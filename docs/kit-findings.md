@@ -306,8 +306,8 @@ Read from the code while moving row damage into `core/engine/rowDamage.ts`. Not 
 
 | Where | Suspected bug | Decision |
 |---|---|---|
-| RES, corrected 2026-12-28 | First logged the wrong way round. The Calculator does apply Absolute Weakness (Silver Wolf LV.999 E6): its store reads its own debuff list. Compare applies it to normal hits only, because Break, Super Break and bonus Super Break do not pass `absolute` to `getResMult` and the Compare store has no list of its own to read | |
-| Super Break totals, `compare_super_break_sub_row .tsx` and `compare_bonus_super_break_sub_row .tsx` | Compare always totals the non-CRIT value. The Calculator totals CRIT and average once the unit's Super Break is converted to Contra-Break | |
+| RES, corrected and fixed 2026-12-28 | Compare did not apply Absolute Weakness (Silver Wolf LV.999 E6) to Break DoT, Super Break or bonus Super Break rows; normal hits, including Break hits, were already right. The Calculator was right throughout | Done: the three calculations take the debuff list |
+| Super Break totals, fixed 2026-12-28 | Compare always totalled the non-CRIT value | Done: follows CRIT and average once converted to Contra-Break, as the Calculator does. Not viewed in the app |
 
 ## Other characters' True DMG (2026-12-28), fixed 2026-12-28
 

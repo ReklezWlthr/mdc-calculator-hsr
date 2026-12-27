@@ -225,6 +225,7 @@ export const CompareBlock = observer(() => {
                 element={item.property === TalentProperty.TRUE ? Element.NONE : item.element}
                 type={talent}
                 setupNames={_.map([setupStore.main, ...setupStore.comparing], 'name')}
+                debuffs={allDebuffs}
               />
             ),
           )}
@@ -242,6 +243,7 @@ export const CompareBlock = observer(() => {
                 element={item.property === TalentProperty.TRUE ? Element.NONE : item.element}
                 type={talent}
                 setupNames={_.map([setupStore.main, ...setupStore.comparing], 'name')}
+                debuffs={allDebuffs}
               />
             ))}
         </div>
