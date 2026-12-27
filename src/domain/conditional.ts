@@ -103,6 +103,7 @@ export interface IContent {
 }
 
 export interface IWeaponContent {
+  showWearer?: boolean // adds the wearer's name to the toggle of a team-wide Light Cone
   type?: 'toggle' | 'number' | 'element'
   id: string
   default?: any

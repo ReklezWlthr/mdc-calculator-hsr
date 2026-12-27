@@ -42,7 +42,13 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
     _.map(filterByWeapon(LCConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
   )
   const weaponTeamConditionals = _.map(team, (item, index) =>
-    _.map(filterByWeapon(LCTeamConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
+    _.map(filterByWeapon(LCTeamConditionals, item), (cond) => ({
+      ...cond,
+      text: cond.showWearer ? `${cond.text} (${findCharacter(item.cId)?.name})` : cond.text,
+      title: '',
+      content: '',
+      index,
+    })),
   )
   const weaponAllyConditionals = _.map(team, (item, index) =>
     _.map(filterByWeapon(LCAllyConditionals, item), (cond) => ({

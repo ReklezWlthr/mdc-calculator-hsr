@@ -2223,8 +2223,11 @@ export const LCTeamConditionals: IWeaponContent[] = [
     chance: { base: 0.6, fixed: false, growth: 0.1 },
     id: '21015',
     excludeSummon: true,
+    // only one wearer's Ensnare applies, so each toggle says whose it is
+    showWearer: true,
     scaling: (base, form, r, { debuffs, own }) => {
-      if (form['21015']) {
+      // one Ensnare per enemy: the first wearer in team order holds it
+      if (form['21015'] && !checkBuffExist(base.DEF_REDUCTION, { name: `Ensnare` })) {
         base.DEF_REDUCTION.push({
           name: `Ensnare`,
           source: 'Resolution Shines As Pearls of Sweat',

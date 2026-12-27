@@ -131,6 +131,7 @@ Those Many Springs (Cornered, Unarmored) is not order dependent. The test renumb
 | Light Cone | Suspected bug | How it was found | Decision |
 |---|---|---|---|
 | The Finale of a Lie (23056) | With two wearers, only one gets the Umbra Devourer ATK bonus, and which one depends on team order. The non-stacking check covers the wearer's own ATK as well as the enemy debuff | Random teams where units of the same path share a Light Cone | Fixed |
+| Resolution Shines As Pearls of Sweat (21015) | Two wearers stack two Ensnares | Raised by the owner | Fixed: the first wearer in team order holds it |
 
 ## Targeting check (2026-12-27)
 
