@@ -208,7 +208,7 @@ export default defineKit(
                     }
                   }
                   if (allForm[i].memo?.robin_sp_a2 && t.SUMMON_STATS) {
-                    if (t.getAtk() > atk) {
+                    if (t.SUMMON_STATS.getAtk() > atk) {
                       t.SUMMON_STATS[Stats.ATK].push({
                         name: `Ascension 2 Passive`,
                         source: 'Robin • Summeretto',
@@ -220,7 +220,7 @@ export default defineKit(
                       t.SUMMON_STATS[Stats.CRIT_DMG].push({
                         name: `Ascension 2 Passive`,
                         source: 'Robin • Summeretto',
-                        value: 0.4 + 0.0015 * (form.vibes || 0),
+                        value: 0.4 + 0.015 * (form.vibes || 0),
                         base: form.vibes || 0,
                         multiplier: 0.015,
                         flat: '40%',

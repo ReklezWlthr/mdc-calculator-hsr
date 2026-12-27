@@ -103,6 +103,29 @@ A later slot's implant now counts as Anaxa's Qualitative Disclosure debuff only 
 |---|---|
 | Cyrene | Ode to Trailblaze: the value and the description use 36% to 7.2%, the stat breakdown showed 30% to 6%. Fixed the breakdown |
 
+## Found while tracing team order (2026-12-27)
+
+Found by moving the same team into different slots and replaying the differences. All four are fixed.
+
+| Where | Suspected bug | How it was found | Decision |
+|---|---|---|---|
+| Phainon, SPD lock in `post` | SPD is cleared at Phainon's turn in team order, and March 7th and Jade do not check `SPD_LOCKED`. Their SPD stays on the transformed Phainon only when they sit after Phainon. Only Hanya checks the flag | March 7th replayed, Jade from the test output | Fixed: the SPD getters ignore bonuses while locked, and the entries are cleared at the end |
+| Light Cone 23068, `finality_leader === own.ID` | With finality on, the calculation throws `Cannot read properties of null (reading 'ID')` when the wearer has no memosprite and an ally has one | Reproduced: wearer plus Trailblazer (Remembrance) | Fixed: the wearer is read from the team |
+| RobinSP, A2 CRIT DMG for memosprites | `0.0015 * vibes`, the owner's own entry uses `0.015 * vibes` | Read from the code | Fixed: `0.015` |
+| RobinSP, A2 memosprite check | Compares the owner's ATK (`t.getAtk()`), not the memosprite's | Read from the code | Fixed: the description says the target's ATK, so it checks the memosprite's |
+
+Order dependence that follows existing rules:
+
+- Lushaka and Luocha's Finality Overture go to the first slot. Set bonuses with a SPD or stat threshold then follow that unit.
+- With no chosen finality leader, the first finality character in the team is the leader (Light Cones 23070, 21067, 23068).
+- Snapshots read the buffs applied before them (Bronya, Sunday, Sparkle, Tingyun, Astra, Robin Summeretto, Dahlia's A2, Bondmate).
+- Robin Summeretto picks ATK or CRIT DMG by comparing ATK when she casts. Cerydra's Military Merit, an aura, then changes with that choice.
+- Robin's Ultimate, an aura, changes with the Tingyun snapshot she reads.
+- Silver Wolf's Quantum implant depends on which implant was applied first.
+- Two units with the same Light Cone or set can give different values by order. This disappeared once the random teams had no duplicates, and was not replayed case by case.
+
+Those Many Springs (Cornered, Unarmored) is not order dependent. The test renumbered its picker as if it were a team slot.
+
 ## Unused code
 
 Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character's ID. The result is never read, so nothing breaks. Converted kits drop the line.

@@ -8,6 +8,7 @@ import {
   ITeamChar,
   isFlatStat,
   PathType,
+  Stats,
   TalentProperty,
   TalentType,
 } from '@src/domain/constant'
@@ -60,6 +61,13 @@ export interface ComputeTeamStatsResult {
 }
 
 type DebuffEntry = { type: DebuffTypes; count: number }
+
+/** Drops SPD bonuses added after the lock, whatever added them and whenever. */
+const clearLockedSpd = (x: StatsObject) => {
+  if (!x?.SPD_LOCKED) return
+  x[Stats.SPD] = []
+  x[Stats.P_SPD] = []
+}
 
 const applyManualEntries = (
   target: StatsObject,
@@ -402,6 +410,10 @@ export const computeTeamStats = ({
     ...item,
     WEAKNESS: weakness,
   }))
+  _.forEach(finalStats, (x) => {
+    clearLockedSpd(x)
+    clearLockedSpd(x.SUMMON_STATS as any)
+  })
 
   const elationSpd = _.sortBy(
     _.map(

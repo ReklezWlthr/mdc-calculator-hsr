@@ -3108,8 +3108,9 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23068',
-    scaling: (base, form, r, { index, owner, own, globalMod }) => {
-      if ((globalMod.finality || index === owner) && globalMod.finality_leader === own.ID) {
+    scaling: (base, form, r, { index, owner, team, globalMod }) => {
+      // read the wearer from the team: a memosprite's call has no `own` if the wearer has none
+      if ((globalMod.finality || index === owner) && globalMod.finality_leader === team[owner]?.cId) {
         base.BREAK_EFF.push({
           name: `Passive`,
           source: 'Shine Bright Like Her',
