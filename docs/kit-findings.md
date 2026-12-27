@@ -207,6 +207,12 @@ Who receives each effect, measured through the engine for all 113 kits with E6, 
 | 32 | Does "ally character" include that character's memosprite? The code is inconsistent: Gilgamesh E6 excludes memosprites, the others include them in part or in full | FMC Skill, Heartlorn First Mate, FireflySP A4, Terravox Bondmate, Dahlia E1 and E6, Sparkle A6, Bailu A6 | "Ally character" excludes memosprites, "ally target" includes them. Fixed |
 | 33 | BlackSwan_B's Talent DEF ignore at 7+ Arcana applies to all allies' DoTs. The description reads as Arcana's DoT only | BlackSwan_B | Arcana only. Fixed |
 
+## Found while changing Contra-Break (2026-12-27)
+
+| Kit | Suspected bug | How it was found | Decision |
+|---|---|---|---|
+| HMC, Backup Dancer | Super Break DMG is 0 unless another source adds a multiplier. The kit writes its 100% base plus the A2 bonus into `SUPER_BREAK_DMG` and nothing into `SUPER_BREAK_MULT`, which the formula multiplies by. The description says 1 instance. In Finality its instance is also missing from the converted Super Break count | Run through the engine: HMC alone and Boothill with HMC, with and without Finality | Fixed: 100% is a multiplier entry and `SUPER_BREAK_DMG` holds only the A2 bonus |
+
 ## Known limits
 
 Decided behaviour, not bugs.
