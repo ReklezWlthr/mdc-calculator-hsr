@@ -38,6 +38,7 @@ export const superBreakStringConstruct = (
     weakness,
     bypass,
     breakLevel,
+    contraShare,
     toughnessMult,
     breakEffect,
     breakDmg,
@@ -48,7 +49,9 @@ export const superBreakStringConstruct = (
     baseContra,
   } = computeSuperBreakDamage(calculatorStore, globalMod, scaling, stats, level)
 
-  const baseBreakScaling = `(<b>${_.round(
+  const baseBreakScaling = `(${
+    contraShare !== 1 ? `<b class="text-violet-400">${toPercentage(contraShare)}</b> <i class="text-[10px]">CONTRA</i> \u{00d7} ` : ''
+  }<b>${_.round(
     breakLevel,
   ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(
     toughnessMult,

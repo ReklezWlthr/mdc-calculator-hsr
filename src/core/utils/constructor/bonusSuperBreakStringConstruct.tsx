@@ -35,13 +35,16 @@ export const bonusSuperBreakStringConstruct = (
     resMult,
     vulMult,
     breakLevel,
+    contraShare,
     toughnessMult,
     breakDmg,
     superBreakDmg,
     breakMult,
   } = computeBonusSuperBreakDamage(calculatorStore, scaling, stats, level, type)
 
-  const baseBreakScaling = `(<b>${_.round(
+  const baseBreakScaling = `(${
+    contraShare !== 1 ? `<b class="text-violet-400">${toPercentage(contraShare)}</b> <i class="text-[10px]">CONTRA</i> \u{00d7} ` : ''
+  }<b>${_.round(
     breakLevel,
   ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(
     toughnessMult,

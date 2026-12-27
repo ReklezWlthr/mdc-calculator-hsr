@@ -216,8 +216,17 @@ export const computeStandardDamage = (
   // Break / Elation / Contra Multipliers
   const breakElementMult = BreakElementMult[scaling.element]
   const breakLevel = BreakBaseLevel[level - 1]
-  const toughnessMult = 0.5 + _.min([enemyCtx.toughness, scaling.toughCap || enemyCtx.toughness]) / 40
-  const breakRaw = (split: number) => breakElementMult * breakLevel * toughnessMult * split
+  // a Contra-Break attack uses Super Break's base, the attack's toughness, at half the level multiplier. Other Break
+  // DMG in Finality still scales on the enemy's toughness
+  const contraBreakBase = !!(scaling.contra && breakScale && scaling.break)
+  const toughnessMult = contraBreakBase
+    ? (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
+    : 0.5 + _.min([enemyCtx.toughness, scaling.toughCap || enemyCtx.toughness]) / 40
+  // a total row takes the whole attack's toughness, so its multiplier comes down to that of one hit (960% of six is 160%)
+  const hitShare = contraBreakBase && scaling.contraToughness ? scaling.contraToughness / scaling.break : 1
+  const multiplier = globalMultiplier * hitShare
+  const levelMult = contraBreakBase ? 0.5 * breakLevel : breakElementMult * breakLevel
+  const breakRaw = (split: number) => levelMult * toughnessMult * split
 
   const cap = scaling.cap ? scaling.cap.scaling * statForScale[scaling.cap.multiplier] : 0
   const capped = scaling.cap ? cap < raw(1, 0) : false
@@ -252,7 +261,7 @@ export const computeStandardDamage = (
       (1 + breakMult) *
       (1 + breakDmg) *
       (1 + baseContra) *
-      (globalMultiplier || 1) *
+      (multiplier || 1) *
       enemyMod *
       (1 - dmgReduction),
   )
@@ -284,7 +293,7 @@ export const computeStandardDamage = (
     isContra,
     isSplit,
     isDamage,
-    globalMultiplier,
+    globalMultiplier: multiplier,
     assistDmg,
     talentDmg,
     typeDmg,
@@ -301,6 +310,7 @@ export const computeStandardDamage = (
     breakElementMult,
     breakLevel,
     toughnessMult,
+    contraBreakBase,
     contraBoost,
     finalAmp,
     baseContra,
@@ -508,7 +518,11 @@ export const computeSuperBreakDamage = (
 
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
 
+  // Contra-SB DMG, like Contra-Break, has half the level multiplier
+  const contraShare = isContra ? 0.5 : 1
+
   const dmg =
+    contraShare *
     breakLevel *
     toughnessMult *
     (1 + breakEffect) *
@@ -544,6 +558,7 @@ export const computeSuperBreakDamage = (
     weakness,
     bypass,
     breakLevel,
+    contraShare,
     toughnessMult,
     breakEffect,
     breakDmg,
@@ -594,7 +609,11 @@ export const computeBonusSuperBreakDamage = (
 
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
 
+  // Contra-SB DMG, like Contra-Break, has half the level multiplier
+  const contraShare = isContra ? 0.5 : 1
+
   const dmg =
+    contraShare *
     breakLevel *
     toughnessMult *
     (1 + breakEffect) *
@@ -627,6 +646,7 @@ export const computeBonusSuperBreakDamage = (
     resMult,
     vulMult,
     breakLevel,
+    contraShare,
     toughnessMult,
     breakDmg,
     superBreakDmg,

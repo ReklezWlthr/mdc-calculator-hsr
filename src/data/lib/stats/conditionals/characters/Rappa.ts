@@ -74,6 +74,7 @@ export default defineKit(
             ? [
                 hit(TalentType.BA, 'Max Single Target DMG', [], 25 + (c >= 2 ? 10 : 0), {
                   multiplier: percent(talents.normal_alt, 4) * 3,
+                  contraToughness: (25 + (c >= 2 ? 10 : 0)) / 3,
                   property: TalentProperty.BREAK,
                   sum: true,
                   weaknessBypass: 0.5,

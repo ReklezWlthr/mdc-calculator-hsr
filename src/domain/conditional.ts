@@ -30,6 +30,8 @@ export interface IScaling {
   def_pen?: number
   on_turn_def_pen?: number // DEF ignore that a detonated DoT does not get
   break?: number
+  // for a row that adds hits together: the toughness its total multiplier applies to, weighted by each hit's multiplier
+  contraToughness?: number
   pBreak?: {
     percantage: number
     min: number

@@ -125,6 +125,7 @@ export default defineKit(
                   name: 'Max Single Target DMG',
                   value: [],
                   multiplier: percent(talents.talent, 3) * 2,
+                  contraToughness: 10,
                   element: Element.FIRE,
                   property: TalentProperty.BREAK,
                   type: TalentType.TALENT,

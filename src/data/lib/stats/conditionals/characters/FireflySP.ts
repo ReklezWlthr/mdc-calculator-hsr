@@ -69,6 +69,7 @@ export default defineKit(
         ? [
             hit(TalentType.SKILL, 'Total Single Target DMG', [], 45, {
               multiplier: percent(talents.skill_alt) * 6,
+              contraToughness: 45 / 6,
               property: TalentProperty.BREAK,
               contra: true,
               sum: true,
@@ -87,6 +88,7 @@ export default defineKit(
         : [
             hit(TalentType.SKILL, 'Total Single Target DMG', [], 45, {
               multiplier: percent(talents.skill) * 6,
+              contraToughness: 45 / 6,
               property: TalentProperty.BREAK,
               contra: true,
               sum: true,
@@ -104,8 +106,12 @@ export default defineKit(
           ],
       ULT_SCALING: globalMod.finality
         ? [
-            hit(TalentType.ULT, 'Total Single Target DMG', [], 55, {
+            hit(TalentType.ULT, 'Total Single Target DMG', [], 60, {
               multiplier: percent(talents.ult, 1) + percent(talents.ult) * 6,
+              // one hit of 30 on all enemies, then six of 5
+              contraToughness:
+                (percent(talents.ult, 1) * 30 + percent(talents.ult) * 6 * 5) /
+                (percent(talents.ult, 1) + percent(talents.ult) * 6),
               property: TalentProperty.BREAK,
               contra: true,
               sum: true,

@@ -95,11 +95,14 @@ export const damageStringConstruct = (
       })`,
   )
   const baseScaling = _.join(scalingArray, ' + ')
-  const baseBreakScaling = `(<b class="${
-    ElementColor[scaling.element]
-  }">${d.breakElementMult}</b> <i class="text-[10px]">ELEMENT</i> \u{00d7} <b>${_.round(
+  const baseBreakScaling = `(<b class="${d.contraBreakBase ? 'text-violet-400' : ElementColor[scaling.element]}">${
+    d.contraBreakBase ? '50%' : d.breakElementMult
+  }</b> <i class="text-[10px]">${d.contraBreakBase ? 'CONTRA' : 'ELEMENT'}</i> \u{00d7} <b>${_.round(
     d.breakLevel,
-  ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${d.toughnessMult}</b> <i class="text-[10px]">TOUGHNESS</i>)`
+  ).toLocaleString()}</b> <i class="text-[10px]">BASE</i> \u{00d7} <b>${_.round(
+    d.toughnessMult,
+    3,
+  )}</b> <i class="text-[10px]">TOUGHNESS</i>)`
   const shouldWrap = (!!d.totalFlat || scaling.value.length > 1) && !!_.size(scaling.value)
   const baseWithFlat = d.totalFlat
     ? baseScaling
