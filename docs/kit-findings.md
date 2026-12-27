@@ -299,3 +299,46 @@ Huohuo, Huohuo_B, Ashveil and Mydei look up the team slot with another character
 ## Not checked
 
 - Numbers written directly into description text. The script cannot compare those with the code.
+
+## Calculator and Compare differ (2026-12-27)
+
+Read from the code while moving row damage into `core/engine/rowDamage.ts`. Not reproduced in the app. Behaviour left as it was.
+
+| Where | Suspected bug | Decision |
+|---|---|---|
+| RES, `scaling_sub_rows.tsx` | The Calculator calls `damageStringConstruct` without the debuff list, Compare passes it. The only thing read from it is the `ABSOLUTE` debuff, so RES can differ between the two pages | |
+| Super Break totals, `compare_super_break_sub_row .tsx` and `compare_bonus_super_break_sub_row .tsx` | Compare always totals the non-CRIT value. The Calculator totals CRIT and average once the unit's Super Break is converted to Contra-Break | |
+
+## Damage rows that share a name (2026-12-27, traced 2026-12-28)
+
+Totals are keyed by row name, so of two rows with the same name in one ability only the later one is counted. Found over 100 random teams with gear for each of the 113 kits, then traced with controlled toggle settings through the engine. Not reproduced in the app. Behaviour left as it was.
+
+### Mem's Support (Trailblazer: Remembrance)
+
+Cause: `runPostConditionals` calls a kit's `postCompute` for the unit, and again for its memosprite with the memosprite forms in place of the unit forms. RMC's `post` registers its row callbacks both times, so a Mem's Support toggle on a memosprite tab is acted on twice.
+
+| Case | Effect | Decision |
+|---|---|---|
+| Toggle on a memosprite tab, Trailblazer E1 or higher | Each True DMG row is listed twice with identical values. It is counted once, so the total is right | |
+| Toggle on Mem's tab only, Trailblazer E0 | The Trailblazer's own hits also get True DMG and it is counted. The description gives that only from E1, so the total is too high. From the code, this applies to any memosprite and its owner (tested with Mem only) | |
+| Toggle on a unit's own tab | No repeat | |
+
+The second registration does not double RMC's other effects: the CRIT DMG share needs `base.SUMMON_STATS`, which Mem does not have, and the E1 CRIT Rate is added once (`checkBuffExist`). The other memosprite kits with a `post` step (Aglaea, Castorice, Cyrene, Evernight, Hyacine, Robin SP) guard theirs, by checking for `SUMMON_STATS` or `SUMMON_ID`. Read from the code, not tested.
+
+Separately, the app lets Mem's Support be switched on for several units. The Skill grants it to one ally per cast, for 3 turns; whether two can hold it at once is for the owner to decide. When it is on for several, repeated rows differ in value and one is dropped from the total.
+
+### Mem's Support copies another unit's rows
+
+A separate fault from the repeats. Rows that sit in the supported unit's list but belong to a teammate (`overrideIndex`) are copied too, because the condition is `i === j || ss.overrideIndex === i`. The description gives True DMG for DMG dealt by the target, and the DoT branch already asks for `overrideIndex === i`. With one holder, toggle on its own tab, over 300 random RMC teams: 13 of 85 copies of rows with an `overrideIndex` belonged to someone else, so the total is too high. A likely fix is `(ss.overrideIndex ?? j) === i`, not implemented.
+
+| Decision | |
+|---|---|
+| Copy only the holder's own rows | |
+
+### Rarer repeats
+
+| Rows | Likely source, not reproduced | Decision |
+|---|---|---|
+| `Recorded Healing DMG` | Two wearers of Time Waits for No One, both toggled on the same unit. Their values can differ, and one is dropped | |
+| `... Trend Burn Detonation` | Unknown. The name carries the wearer's name, so two wearers would not clash | |
+| `Warmth - Trailblazer` | Two Trailblazer forms in one random team, which the game does not allow. Nothing to fix | |

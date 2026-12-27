@@ -5,6 +5,7 @@ import { DebuffTypes, ElementColor, GlobalModifiers, propertyColor, StatAbbr, St
 import { CalculatorStore } from '@src/data/stores/calculator_store'
 import { SetupStore } from '@src/data/stores/setup_store'
 import { computeStandardDamage } from '@src/core/engine/damageFormula'
+import { standardFigures } from '@src/core/engine/rowDamage'
 import { toPercentage } from '../data_format'
 import { contraBreakLevel } from '@src/domain/scaling'
 import { breakDamageStringConstruct } from './breakDamageStringConstruct'
@@ -213,7 +214,8 @@ export const damageStringConstruct = (
       )}
       {!!d.stats.getValue(`${d.element} DMG%`) && !d.isElation && (
         <p className="text-xs">
-          {d.element} DMG Bonus: <span className="text-desc">{toPercentage(d.stats.getValue(`${d.element} DMG%`))}</span>
+          {d.element} DMG Bonus:{' '}
+          <span className="text-desc">{toPercentage(d.stats.getValue(`${d.element} DMG%`))}</span>
         </p>
       )}
       {!!d.talentDmg && (
@@ -317,7 +319,7 @@ export const damageStringConstruct = (
       CritBody,
       AvgBody,
     },
-    number: { dmg: d.breakDoT ? finalDebuff : d.dmg, totalCrit: d.totalCrit, totalAvg: d.totalAvg },
+    number: standardFigures(d, finalDebuff),
   }
 }
 

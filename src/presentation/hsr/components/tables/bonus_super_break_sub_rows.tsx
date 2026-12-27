@@ -6,6 +6,7 @@ import { observer } from 'mobx-react-lite'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
+import { toTotals } from '@src/core/engine/rowDamage'
 import { useEffect, useState } from 'react'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { bonusSuperBreakStringConstruct } from '@src/core/utils/constructor/bonusSuperBreakStringConstruct'
@@ -56,7 +57,7 @@ export const BonusSuperBreakSubRows = observer(({ scaling, statsOverride, type }
   const isContra = stats.CONTRA_BREAK_STATE
 
   useEffect(() => {
-    const arr = isContra ? [dmg, totalCrit, totalAvg] : Array(3).fill(dmg)
+    const arr = toTotals({ dmg, totalCrit, totalAvg }, !isContra)
     _.forEach(arr, (item, i) => {
       item && calculatorStore.setTotal(type, i, scaling.name + '_SB', sum ? item : 0)
     })

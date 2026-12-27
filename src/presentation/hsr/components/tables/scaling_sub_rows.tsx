@@ -7,6 +7,7 @@ import { Tooltip } from '@src/presentation/components/tooltip'
 import { toPercentage } from '@src/core/utils/data_format'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
+import { hasNoCrit, toTotals } from '@src/core/engine/rowDamage'
 import { damageStringConstruct } from '@src/core/utils/constructor/damageStringConstruct'
 import { chanceStringConstruct } from '@src/core/utils/constructor/chanceStringConstruct'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
@@ -72,20 +73,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
     scaling.debuffElement || scaling.element,
     scaling.ehrBonus,
   )
-  const noCrit =
-    (_.includes(
-      [
-        TalentProperty.HEAL,
-        TalentProperty.SHIELD,
-        TalentProperty.DOT,
-        TalentProperty.BREAK,
-        TalentProperty.BREAK_DOT,
-        TalentProperty.SUPER_BREAK,
-      ],
-      scaling.property,
-    ) &&
-      !isContra) ||
-    scaling.trueRaw
+  const noCrit = hasNoCrit(scaling, stats)
   const toughness =
     scaling.break * (1 + stats?.getValue(StatsObjectKeys.BREAK_EFF)) +
     _.min([
@@ -143,7 +131,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
   )
 
   useEffect(() => {
-    const arr = noCrit ? Array(3).fill(dmg) : [dmg, totalCrit, totalAvg]
+    const arr = toTotals({ dmg, totalCrit, totalAvg }, noCrit)
     _.forEach(arr, (item, i) => {
       item && calculatorStore.setTotal(type, i, scaling.name, sum ? item : 0)
     })

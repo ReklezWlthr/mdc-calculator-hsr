@@ -4,7 +4,7 @@ import { BaseAggro, BaseSummonAggro, PathType, Stats, TalentType } from '@src/do
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ScalingSubRows } from '../components/tables/scaling_sub_rows'
+import { AbilityRows } from '../components/tables/ability_rows'
 import { ScalingWrapper } from '../components/tables/scaling_wrapper'
 import { StatBlock } from '../components/stat_block'
 import { CharacterSelect } from '../components/character_select'
@@ -20,7 +20,6 @@ import { useCalculator } from '@src/core/hooks/useCalculator'
 import { CustomConditionalBlock } from '@src/presentation/hsr/components/conditionals/custom_conditional_block'
 import { formatIdIcon, formatMinorTrace } from '@src/core/utils/data_format'
 import { StatsModal } from '@src/presentation/hsr/components/modals/stats_modal'
-import { SuperBreakSubRows } from '../components/tables/super_break_sub_rows'
 import { DebuffModal } from '@src/presentation/hsr/components/modals/debuff_modal'
 import { BreakBlock } from '../components/break_block'
 import { LCBlock } from '../components/lc_block'
@@ -31,7 +30,6 @@ import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { SummonStatBlock } from '../components/summon_stat_block'
 import { buffedList, exList } from '@src/data/lib/stats/conditionals/conditionals_base'
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
-import { BonusSuperBreakSubRows } from '../components/tables/bonus_super_break_sub_rows'
 import { GlobalConditionalBlock } from '../components/conditionals/global_block'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 
@@ -152,23 +150,7 @@ export const Calculator = observer(({}: {}) => {
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
                     <div className="space-y-0.5">
-                      {_.map(mainComputed?.BASIC_SCALING, (item) => (
-                        <ScalingSubRows key={item.name} scaling={item} type={TalentType.BA} />
-                      ))}
-                      {mainComputed?.SUPER_BREAK && (
-                        <div className="pt-2 space-y-0.5">
-                          {_.map(
-                            _.filter(mainComputed?.BASIC_SCALING, (item) => !!item.break),
-                            (item) => (
-                              <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.BA} />
-                            ),
-                          )}
-                          {!!_.size(_.filter(mainComputed?.BASIC_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.BA} />
-                            ))}
-                        </div>
-                      )}
+                      <AbilityRows stats={mainComputed} type={TalentType.BA} />
                     </div>
                     <SubTotalRow type={TalentType.BA} />
                   </div>
@@ -183,23 +165,7 @@ export const Calculator = observer(({}: {}) => {
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
                     <div className="space-y-0.5">
-                      {_.map(mainComputed?.SKILL_SCALING, (item) => (
-                        <ScalingSubRows key={item.name} scaling={item} type={TalentType.SKILL} />
-                      ))}
-                      {mainComputed?.SUPER_BREAK && (
-                        <div className="pt-2 space-y-0.5">
-                          {_.map(
-                            _.filter(mainComputed?.SKILL_SCALING, (item) => !!item.break),
-                            (item) => (
-                              <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.SKILL} />
-                            ),
-                          )}
-                          {!!_.size(_.filter(mainComputed?.SKILL_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.SKILL} />
-                            ))}
-                        </div>
-                      )}
+                      <AbilityRows stats={mainComputed} type={TalentType.SKILL} />
                     </div>
                     <SubTotalRow type={TalentType.SKILL} />
                   </div>
@@ -228,23 +194,7 @@ export const Calculator = observer(({}: {}) => {
                     >
                       <div className="flex flex-col justify-between h-full gap-4">
                         <div className="space-y-0.5">
-                          {_.map(mainComputed?.MEMO_SKILL_SCALING, (item) => (
-                            <ScalingSubRows key={item.name} scaling={item} type={TalentType.SERVANT} />
-                          ))}
-                          {mainComputed?.SUPER_BREAK && (
-                            <div className="pt-2 space-y-0.5">
-                              {_.map(
-                                _.filter(mainComputed?.MEMO_SKILL_SCALING, (item) => !!item.break),
-                                (item) => (
-                                  <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT} />
-                                ),
-                              )}
-                              {!!_.size(_.filter(mainComputed?.MEMO_SKILL_SCALING, (item) => !!item.break)) &&
-                                _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                                  <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT} />
-                                ))}
-                            </div>
-                          )}
+                          <AbilityRows stats={mainComputed} type={TalentType.SERVANT} />
                         </div>
                         <SubTotalRow type={TalentType.SERVANT} />
                       </div>
@@ -261,24 +211,7 @@ export const Calculator = observer(({}: {}) => {
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
                     <div className="space-y-0.5">
-                      {_.map(mainComputed?.ULT_SCALING, (item) => (
-                        <ScalingSubRows key={item.name} scaling={item} type={TalentType.ULT} />
-                      ))}
-                      {mainComputed?.SUPER_BREAK && (
-                        <div className="pt-2 space-y-0.5">
-                          {_.map(
-                            _.filter(mainComputed?.ULT_SCALING, (item) => !!item.break),
-                            (item) => (
-                              <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.ULT} />
-                            ),
-                          )}
-                          {!!_.size(_.filter(mainComputed?.ULT_SCALING, (item) => !!item.break)) &&
-                            _.map(
-                              _.concat(mainComputed?.SUPER_BREAK_SCALING, mainComputed?.ULT_SUPER_BREAK_SCALING),
-                              (item) => <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.ULT} />,
-                            )}
-                        </div>
-                      )}
+                      <AbilityRows stats={mainComputed} type={TalentType.ULT} />
                     </div>
                     <SubTotalRow type={TalentType.ULT} />
                   </div>
@@ -293,23 +226,7 @@ export const Calculator = observer(({}: {}) => {
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
                     <div className="space-y-0.5">
-                      {_.map(mainComputed?.TALENT_SCALING, (item) => (
-                        <ScalingSubRows key={item.name} scaling={item} type={TalentType.TALENT} />
-                      ))}
-                      {mainComputed?.SUPER_BREAK && (
-                        <div className="pt-2 space-y-0.5">
-                          {_.map(
-                            _.filter(mainComputed?.TALENT_SCALING, (item) => !!item.break),
-                            (item) => (
-                              <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.TALENT} />
-                            ),
-                          )}
-                          {!!_.size(_.filter(mainComputed?.TALENT_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.TALENT} />
-                            ))}
-                        </div>
-                      )}
+                      <AbilityRows stats={mainComputed} type={TalentType.TALENT} />
                     </div>
                     <SubTotalRow type={TalentType.TALENT} />
                   </div>
@@ -330,23 +247,7 @@ export const Calculator = observer(({}: {}) => {
                     >
                       <div className="flex flex-col justify-between h-full gap-4">
                         <div className="space-y-0.5">
-                          {_.map(mainComputed?.MEMO_TALENT_SCALING, (item) => (
-                            <ScalingSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
-                          ))}
-                          {mainComputed?.SUPER_BREAK && (
-                            <div className="pt-2 space-y-0.5">
-                              {_.map(
-                                _.filter(mainComputed?.MEMO_TALENT_SCALING, (item) => !!item.break),
-                                (item) => (
-                                  <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
-                                ),
-                              )}
-                              {!!_.size(_.filter(mainComputed?.MEMO_TALENT_SCALING, (item) => !!item.break)) &&
-                                _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                                  <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.SERVANT_T} />
-                                ))}
-                            </div>
-                          )}
+                          <AbilityRows stats={mainComputed} type={TalentType.SERVANT_T} />
                         </div>
                         <SubTotalRow type={TalentType.SERVANT_T} />
                       </div>
@@ -363,23 +264,7 @@ export const Calculator = observer(({}: {}) => {
                 >
                   <div className="flex flex-col justify-between h-full gap-4 pb-2">
                     <div className="space-y-0.5">
-                      {_.map(mainComputed?.TECHNIQUE_SCALING, (item) => (
-                        <ScalingSubRows key={item.name} scaling={item} type={TalentType.TECH} />
-                      ))}
-                      {mainComputed?.SUPER_BREAK && (
-                        <div className="pt-2 space-y-0.5">
-                          {_.map(
-                            _.filter(mainComputed?.TECHNIQUE_SCALING, (item) => !!item.break),
-                            (item) => (
-                              <SuperBreakSubRows key={item.name} scaling={item} type={TalentType.TECH} />
-                            ),
-                          )}
-                          {!!_.size(_.filter(mainComputed?.TECHNIQUE_SCALING, (item) => !!item.break)) &&
-                            _.map(mainComputed?.SUPER_BREAK_SCALING, (item) => (
-                              <BonusSuperBreakSubRows key={item.name} scaling={item} type={TalentType.TECH} />
-                            ))}
-                        </div>
-                      )}
+                      <AbilityRows stats={mainComputed} type={TalentType.TECH} />
                     </div>
                     <SubTotalRow type={TalentType.TECH} />
                   </div>

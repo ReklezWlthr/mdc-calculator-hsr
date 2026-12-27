@@ -6,6 +6,8 @@
  *
  * <Kit> is a file name in conditionals/characters, e.g. Pela or Huohuo_B.
  * --gear adds random relic sets and light cones. Custom stats are not included.
+ * --rows also compares every damage row and ability total: the baseline's as its row components showed them,
+ * the working tree's from core/engine/rowDamage. See rows-oracle.js.
  */
 const fs = require('fs')
 const os = require('os')
@@ -19,6 +21,9 @@ const runsAt = args.indexOf('--runs')
 const RUNS = runsAt >= 0 ? +args.splice(runsAt, 2)[1] : 400
 const gearAt = args.indexOf('--gear')
 const GEAR = gearAt >= 0 && !!args.splice(gearAt, 1)
+const rowsAt = args.indexOf('--rows')
+const ROWS = rowsAt >= 0 && !!args.splice(rowsAt, 1)
+const oracle = require('./rows-oracle')
 const [ref, ...kits] = args
 if (!ref || !kits.length) {
   console.error('usage: node scripts/kit-compare/compare.js <baseline-ref> <Kit> [...] [--runs n]')
@@ -46,7 +51,13 @@ function build(name, prepare) {
     isolatedModules: false,
   })
   config.include = undefined
+  if (ROWS) config.compilerOptions.jsx = 'react-jsx'
+  const constructors = ['damage', 'superBreak', 'bonusSuperBreak'].map(
+    (kind) => `src/core/utils/constructor/${kind}StringConstruct.tsx`,
+  )
+  const rowDamage = 'src/core/engine/rowDamage.ts'
   config.files = [
+    ...(ROWS ? [...constructors, ...(fs.existsSync(path.join(dir, rowDamage)) ? [rowDamage] : [])] : []),
     'src/core/engine/computeStats.ts',
     `${conditionals}/conditionals.ts`,
     `${conditionals}/conditionals_base.ts`,
@@ -90,6 +101,12 @@ function load(out) {
     cones: at('data/db/lightcone.js').LightCones,
     characters: at('data/db/characters.js').Characters,
     kit: (name) => at(`data/lib/stats/conditionals/characters/${name}.js`).default,
+    strings: ROWS && {
+      standard: at('core/utils/constructor/damageStringConstruct.js').damageStringConstruct,
+      superBreak: at('core/utils/constructor/superBreakStringConstruct.js').superBreakStringConstruct,
+      bonusSuperBreak: at('core/utils/constructor/bonusSuperBreakStringConstruct.js').bonusSuperBreakStringConstruct,
+    },
+    rowDamage: ROWS && fs.existsSync(path.join(out, 'core/engine/rowDamage.js')) && at('core/engine/rowDamage.js'),
   }
 }
 
@@ -254,7 +271,10 @@ function run(world, sc, inputs) {
   })
   ;(result.effects?.list || result.effects)?.forEach((e) => seen.add(e.id))
   delete result.effects
-  return { meta, stats: normalize(result) }
+  if (!ROWS) return { meta, stats: normalize(result) }
+  const values = world === before ? oracle.asShown : oracle.asShared
+  const rows = values(world, { ...sc, globalMod: inputs.globalMod }, result)
+  return { meta, stats: normalize(result), rows: normalize(rows) }
 }
 
 let failed = 0

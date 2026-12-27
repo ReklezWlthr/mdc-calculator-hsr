@@ -114,7 +114,13 @@ A snapshot is an effect with `kind: 'snapshot'`. Today these come from character
 
 ### 4.3 One damage calculation
 
-Totals are currently collected by the rendered rows. The row selection and totalling move into one function without React, built on the existing `computeStandardDamage`, `computeSuperBreakDamage`, `computeBonusSuperBreakDamage` and `computeBreakDamage`. The Calculator, Compare and the rotation all use it.
+`core/engine/rowDamage.ts` holds which rows an ability lists, what each is worth and the rule for adding them up, without React, on top of the existing damage formulas. As built in step 1:
+
+- The Calculator takes its row list, row figures and CRIT rule from it. Its totals are still added up in the store by the row components, which hold the checkbox state.
+- Compare shows the shared row figures. It keeps its own row list, totals and CRIT rule, because it decides CRIT across all setups together.
+- The rotation uses the module for all of it.
+
+`compare.js --rows` checks that the module and the screens' rules agree.
 
 ### 4.4 When something is missing
 

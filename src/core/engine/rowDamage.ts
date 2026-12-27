@@ -1,0 +1,154 @@
+/*
+ * What a damage row is worth and what an ability adds up to, without React.
+ * The calculator takes its row list and CRIT rules from here but still adds its totals up in the store, row by row.
+ * `totalRows` follows the same rule; `scripts/kit-compare/compare.js --rows` checks that the two agree.
+ * See docs/specs/2026-12-27-rotation-design.md.
+ */
+import { StatsObject } from '@src/data/lib/stats/baseConstant'
+import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
+import { DebuffTypes, GlobalModifiers, TalentProperty, TalentType } from '@src/domain/constant'
+import _ from 'lodash'
+import {
+  computeBonusSuperBreakDamage,
+  computeBreakDamage,
+  computeStandardDamage,
+  computeSuperBreakDamage,
+  EnemyFormulaInput,
+} from './damageFormula'
+
+export interface DamageFigures {
+  dmg: number
+  totalCrit: number
+  totalAvg: number
+}
+
+/** Non-CRIT, CRIT and average, in the order the totals are kept. */
+export type Totals = [number, number, number]
+
+export type AbilityRow = { key: string; sum: boolean } & (
+  { kind: 'hit' | 'superBreak'; scaling: IScaling } | { kind: 'bonusSuperBreak'; scaling: ISuperBreakScaling }
+)
+
+export interface RowContext {
+  enemy: EnemyFormulaInput
+  globalMod: GlobalModifiers
+  team: StatsObject[]
+  levels: number[] // by team slot
+  selected: number // the slot whose abilities these are
+  debuffs?: { type: DebuffTypes; count: number }[]
+}
+
+const ABILITY_LISTS: Partial<Record<TalentType, string>> = {
+  [TalentType.BA]: 'BASIC_SCALING',
+  [TalentType.SKILL]: 'SKILL_SCALING',
+  [TalentType.ULT]: 'ULT_SCALING',
+  [TalentType.TALENT]: 'TALENT_SCALING',
+  [TalentType.TECH]: 'TECHNIQUE_SCALING',
+  [TalentType.SERVANT]: 'MEMO_SKILL_SCALING',
+  [TalentType.SERVANT_T]: 'MEMO_TALENT_SCALING',
+}
+
+const NO_CRIT = [
+  TalentProperty.HEAL,
+  TalentProperty.SHIELD,
+  TalentProperty.DOT,
+  TalentProperty.BREAK,
+  TalentProperty.BREAK_DOT,
+  TalentProperty.SUPER_BREAK,
+]
+
+/** The figures of a computed row. Break DoT shows the debuff's damage in place of the hit. */
+export const standardFigures = (d: ReturnType<typeof computeStandardDamage>, breakDebuff: number): DamageFigures => ({
+  dmg: d.breakDoT ? breakDebuff : d.dmg,
+  totalCrit: d.totalCrit,
+  totalAvg: d.totalAvg,
+})
+
+export const hasNoCrit = (scaling: IScaling, stats: StatsObject) => {
+  const isContra =
+    scaling.contra ||
+    (stats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
+    (stats.CONTRA_BREAK_OVERRIDE && scaling.property === TalentProperty.BREAK)
+  return (_.includes(NO_CRIT, scaling.property) && !isContra) || !!scaling.trueRaw
+}
+
+/** A row without CRIT counts its damage in all three totals. */
+export const toTotals = ({ dmg, totalCrit, totalAvg }: DamageFigures, noCrit: boolean): Totals =>
+  noCrit ? [dmg, dmg, dmg] : [dmg, totalCrit, totalAvg]
+
+/** The rows an ability lists, its Super Break rows after its hits. */
+export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] => {
+  const list: IScaling[] = stats?.[ABILITY_LISTS[type]] || []
+  const hits: AbilityRow[] = _.map(list, (scaling) => ({
+    kind: 'hit',
+    key: scaling.name,
+    sum: !!scaling.sum,
+    scaling,
+  }))
+  const breaking = _.filter(list, (scaling) => !!scaling.break)
+  if (!stats?.SUPER_BREAK || !breaking.length) return hits
+  const bonus = [
+    ...(stats.SUPER_BREAK_SCALING || []),
+    ...((type === TalentType.ULT && stats.ULT_SUPER_BREAK_SCALING) || []),
+  ]
+  return [
+    ...hits,
+    ..._.map(breaking, (scaling): AbilityRow => ({
+      kind: 'superBreak',
+      key: `${scaling.name}_SB`,
+      sum: !!scaling.sum,
+      scaling,
+    })),
+    ..._.map(bonus, (scaling): AbilityRow => ({
+      kind: 'bonusSuperBreak',
+      key: `${scaling.name}_SB`,
+      sum: true,
+      scaling,
+    })),
+  ]
+}
+
+const NOTHING: Totals = [0, 0, 0]
+
+/** What one row is worth to each total. */
+export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType): Totals => {
+  const { enemy, globalMod, team, levels, selected, debuffs } = context
+  // a bonus Super Break row always belongs to the unit whose abilities are listed
+  const index = row.kind === 'bonusSuperBreak' ? selected : (row.scaling.overrideIndex ?? selected)
+  const stats = team[index]
+  const level = levels[index]
+  if (!stats || !level) return NOTHING
+
+  if (row.kind === 'hit') {
+    const d = computeStandardDamage(enemy, globalMod, row.scaling, stats, level, debuffs)
+    const breakDebuff = d.breakDoT
+      ? computeBreakDamage(enemy, globalMod, d.stats, level, d.globalMultiplier).finalDebuff
+      : 0
+    return toTotals(standardFigures(d, breakDebuff), hasNoCrit(row.scaling, stats))
+  }
+  const figures =
+    row.kind === 'bonusSuperBreak'
+      ? computeBonusSuperBreakDamage(enemy, row.scaling, stats, level, type)
+      : computeSuperBreakDamage(enemy, globalMod, row.scaling, stats, level)
+  // Super Break only CRITs once converted to Contra-Break
+  return toTotals(figures, !stats.CONTRA_BREAK_STATE)
+}
+
+/**
+ * An ability's totals. Rows sharing a key count once, the later one, and a row worth nothing leaves an earlier one
+ * with its key standing. `ticked` overrides which rows are counted, by key.
+ */
+export const totalRows = (
+  rows: AbilityRow[],
+  context: RowContext,
+  type: TalentType,
+  ticked: Record<string, boolean> = {},
+): Totals => {
+  const byKey: Record<string, number>[] = [{}, {}, {}]
+  _.forEach(rows, (row) =>
+    _.forEach(rowTotals(row, context, type), (value, i) => {
+      if (value) byKey[i][row.key] = (ticked[row.key] ?? row.sum) ? value : 0
+    }),
+  )
+  return _.map(byKey, (values) => _.sum(_.values(values))) as Totals
+}
