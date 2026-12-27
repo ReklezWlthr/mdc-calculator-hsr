@@ -1,4 +1,4 @@
-import { findCharacter } from '@src/core/utils/finder'
+import { findCharacter, findFinalityLeader } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { BaseAggro, BaseSummonAggro, PathType, Stats, TalentType } from '@src/domain/constant'
 import _ from 'lodash'
@@ -95,6 +95,7 @@ export const Calculator = observer(({}: {}) => {
                     onClick={() => calculatorStore.setValue('selected', index)}
                     isSelected={index === selected}
                     id={item.cId}
+                    isLeader={!!item.cId && item.cId === findFinalityLeader(team)}
                   />
                 )
               })}

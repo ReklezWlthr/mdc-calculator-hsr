@@ -22,7 +22,7 @@ import {
 import { getTeamOutOfCombat } from '../utils/calculator'
 import { buildQueue, EffectList, runQueue } from './effectQueue'
 import { getSetCount } from '../utils/data_format'
-import { addDebuff, findArtifactSet, findCharacter } from '../utils/finder'
+import { addDebuff, findArtifactSet, findCharacter, findFinalityLeader } from '../utils/finder'
 
 export interface CustomStatEntry {
   name: StatsObjectKeysT
@@ -378,12 +378,7 @@ export const computeTeamStats = ({
 
   if (globalMod.frozen) addDebuff(debuffs, DebuffTypes.FROZEN)
 
-  // the Finality Leader is the first Finality character in the lineup, and cannot be chosen
-  const effectiveGlobalMod: GlobalModifiers = {
-    ...globalMod,
-    finality_leader:
-      _.first(_.filter(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY))?.cId || null,
-  }
+  const effectiveGlobalMod: GlobalModifiers = { ...globalMod, finality_leader: findFinalityLeader(team) }
 
   // 1. Self conditionals
   const s1 = runSelfConditionals(baseStats, team, conditionals, forms, debuffs, weakness, effectiveGlobalMod)

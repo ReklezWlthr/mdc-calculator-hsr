@@ -8,7 +8,7 @@ import { RelicBlock } from '../components/relic_block'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuildModal } from '@src/presentation/hsr/components/modals/build_modal'
-import { findCharacter } from '@src/core/utils/finder'
+import { findCharacter, findFinalityLeader } from '@src/core/utils/finder'
 import { findMaxTalentLevel, formatMinorTrace, getSetCount } from '@src/core/utils/data_format'
 import { PlanarSets, RelicSets } from '@src/data/db/artifacts'
 import { Tooltip } from '@src/presentation/components/tooltip'
@@ -152,6 +152,7 @@ export const TeamSetup = observer(() => {
                     onClick={() => teamStore.setValue('selected', index)}
                     isSelected={index === selected}
                     id={item.cId}
+                    isLeader={!!item.cId && item.cId === findFinalityLeader(teamStore?.characters)}
                   />
                 )
               })}
