@@ -143,6 +143,7 @@ export default defineKit(
         },
         {
           stat: StatsObjectKeys.ELATION_SKILL_MULT,
+          original: true,
           name: `Eidolon 4`,
           value: 0.5,
           when: (f, x) => f.yao_e4 && !x.SUMMON_ID,

@@ -6,6 +6,7 @@ import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { toPercentage } from '@src/core/utils/data_format'
+import { breakEfficiencyMult } from '@src/core/engine/damageFormula'
 import { StatsObject, StatsObjectKeys, TalentPropertyMap } from '@src/data/lib/stats/baseConstant'
 import { TalentTypeMap } from '../../../../data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -108,7 +109,7 @@ export const CompareSubRows = observer(
     const toughness = _.map(
       scaling,
       (item, i) =>
-        item?.break * (1 + rowStats[i]?.getValue(StatsObjectKeys.BREAK_EFF)) +
+        item?.break * breakEfficiencyMult(rowStats[i]) +
         _.min([
           _.max([setupStore.toughness * item?.pBreak?.percantage || 0, item?.pBreak?.min || 0]),
           item?.pBreak?.max || 0,

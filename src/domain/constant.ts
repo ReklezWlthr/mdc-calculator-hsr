@@ -581,6 +581,7 @@ export const CustomConditionalMap = {
   ENEMY_DMG_REDUCTION: 'DMG Reduction (Enemy)',
 
   CONTRA_AMP: 'Final Amplification',
+  FINAL_DMG: 'DMG of the Original',
   CONTRA_TIME_BOOST: 'Contra-Time DMG Boost',
   CONTRA_BREAK_BOOST: 'Contra-Break DMG Boost',
 }

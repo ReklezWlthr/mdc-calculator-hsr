@@ -218,6 +218,7 @@ export default defineKit(
         },
         {
           stat: StatsObjectKeys.DOT_MULT,
+          original: true,
           name: `Eidolon 1`,
           value: 0.16,
           when: () => c >= 1,

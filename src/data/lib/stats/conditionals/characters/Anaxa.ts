@@ -72,28 +72,27 @@ export default defineKit(
       ],
       teammate: ['anaxa_implant', 'sublimation', 'anaxa_c1'],
       hits: (_f, { globalMod }) => {
-        const multiplier = c >= 6 ? 1.3 : 1
         return {
           TECHNIQUE_SCALING: [],
-          BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true, multiplier })],
+          BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
           SKILL_SCALING: [
             hit(
               TalentType.SKILL,
               'Total Single Target DMG',
               [{ scaling: percent(talents.skill), multiplier: Stats.ATK, hits: 5 }],
               50,
-              { multiplier, sum: true, bonus: globalMod.enemy_count * 0.2 },
+              { sum: true, bonus: globalMod.enemy_count * 0.2 },
             ),
             hit(TalentType.SKILL, 'Bounce DMG', percent(talents.skill), 10, {
               sum: false,
-              multiplier,
               bonus: globalMod.enemy_count * 0.2,
             }),
           ],
-          ULT_SCALING: [hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { sum: true, multiplier })],
+          ULT_SCALING: [hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { sum: true })],
         }
       },
       buffs: [
+        { stat: StatsObjectKeys.FINAL_DMG, name: `Eidolon 6`, value: 0.3, when: () => c >= 6 },
         {
           stat: Stats.CRIT_DMG,
           name: `Ascension 4 Passive`,

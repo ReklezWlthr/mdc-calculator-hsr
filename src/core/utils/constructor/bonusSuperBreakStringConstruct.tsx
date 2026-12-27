@@ -35,6 +35,8 @@ export const bonusSuperBreakStringConstruct = (
     defMult,
     resMult,
     vulMult,
+    finalDmg,
+    dmgReduction,
     isContra,
     levelMult,
     toughnessMult,
@@ -54,9 +56,11 @@ export const bonusSuperBreakStringConstruct = (
     stats.getValue(Stats.BE) > 0
       ? ` \u{00d7} (1 + <b>${toPercentage(stats.getValue(Stats.BE))}</b> <i class="text-[10px]">BREAK</i>)`
       : ''
-  }${breakDmg ? ` \u{00d7} (1 + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>)` : ''}${
-    superBreakDmg
-      ? ` \u{00d7} (1 + <b>${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>)`
+  }${
+    breakDmg || superBreakDmg
+      ? ` \u{00d7} (1${breakDmg ? ` + <b>${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>` : ''}${
+          superBreakDmg ? ` + <b>${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>` : ''
+        })`
       : ''
   }${
     breakMult > 0
@@ -77,7 +81,15 @@ export const bonusSuperBreakStringConstruct = (
   )}</b> <i class="text-[10px]">RES</i> \u{00d7} <b class="text-rose-300">${toPercentage(
     vulMult,
     2,
-  )}</b> <i class="text-[10px]">VUL</i>`
+  )}</b> <i class="text-[10px]">VUL</i>${
+    finalDmg !== 1
+      ? ` \u{00d7} <b class="text-desc">${toPercentage(finalDmg, 2)}</b> <i class="text-[10px]">OF ORIGINAL</i>`
+      : ''
+  }${
+    dmgReduction
+      ? ` \u{00d7} <b class="text-rose-500">${toPercentage(1 - dmgReduction, 2)}</b> <i class="text-[10px]">DMG REDUCTION</i>`
+      : ''
+  }`
 
   const critString = `<b class="text-red">${_.floor(
     totalCrit,

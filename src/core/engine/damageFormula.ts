@@ -26,6 +26,18 @@ export interface EnemyFormulaInput {
 // Shared Multiplier Building Blocks
 // ==========================================
 
+// Weakness Break Efficiency tops out at a total multiplier of 3
+export const breakEfficiencyMult = (stats: StatsObject) =>
+  _.min([1 + (stats?.getValue(StatsObjectKeys.BREAK_EFF) || 0), 3])
+
+// "X% of the original DMG" effects multiply per source
+const originalMult = (stats: StatsObject, key: string) =>
+  _.reduce(_.filter(stats[key], 'original'), (acc, item) => acc * (1 + item.value), 1)
+
+// "DMG +X% of the original" for every kind of DMG a unit deals, Break and Super Break included
+const finalDmgMult = (stats: StatsObject) =>
+  _.reduce(stats[StatsObjectKeys.FINAL_DMG], (acc, item) => acc * (1 + item.value), 1)
+
 const clampResMult = (rawResMult: number) => _.max([_.min([rawResMult, 2]), 0.1])
 
 const computeContraModifiers = (stats: StatsObject, isContra: boolean, includeBreak: boolean) => {
@@ -139,11 +151,22 @@ export const computeStandardDamage = (
     (rawStats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
     (rawStats.CONTRA_BREAK_OVERRIDE && breakScale)
 
+  const multKeys = _.compact([
+    `${TalentPropertyMap[scaling.property]}_MULT`,
+    `${TalentTypeMap[scaling.type]}_MULT`,
+    scaling.assist && StatsObjectKeys.ASSIST_MULT,
+  ])
+  // multiplier increases add to the ability's own multiplier, "original DMG" effects multiply the result
+  const addedMult = _.sumBy(
+    multKeys,
+    (key) => (rawStats.getValue(key) || 0) - _.sumBy(_.filter(rawStats[key], 'original'), 'value'),
+  )
+  const isDamageRow = !_.includes([TalentProperty.SHIELD, TalentProperty.HEAL], scaling.property) && !scaling.trueRaw
   const globalMultiplier =
-    (scaling.multiplier || 1) +
-    (rawStats.getValue(`${TalentPropertyMap[scaling.property]}_MULT`) || 0) +
-    (rawStats.getValue(`${TalentTypeMap[scaling.type]}_MULT`) || 0) +
-    (scaling.assist ? rawStats.getValue(StatsObjectKeys.ASSIST_MULT) || 0 : 0)
+    ((scaling.multiplier || 1) + addedMult) *
+    _.reduce(multKeys, (acc, key) => acc * originalMult(rawStats, key), 1) *
+    // a Break DoT row takes it in computeBreakDamage
+    (isDamageRow && !breakDoT ? finalDmgMult(rawStats) : 1)
 
   // an ability's own Contra-Break hit is no Basic ATK, Skill, Ultimate or Follow-Up ATK DMG
   const isAbilityContraBreak = !!(scaling.contra && breakScale)
@@ -253,7 +276,7 @@ export const computeStandardDamage = (
   const contraBreak = !!(isContra && breakScale)
   const contraAbility = !!(contraBreak && scaling.contra && scaling.break)
   const toughnessMult = contraAbility
-    ? (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
+    ? (scaling.break * breakEfficiencyMult(stats)) / 10
     : 0.5 + _.min([enemyCtx.toughness, scaling.toughCap || enemyCtx.toughness]) / 40
   // a total row takes the whole attack's toughness, so its multiplier comes down to that of one hit (960% of six is 160%)
   const hitShare = contraAbility && scaling.contraToughness ? scaling.contraToughness / scaling.break : 1
@@ -422,6 +445,8 @@ export const computeBreakDamage = (
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)
   const contraNatMult = isContra ? stats?.getValue(StatsObjectKeys.NATURAL_C_BREAK_MULT) || 0 : 0
   const finalMult = (multiplier || 1) + contraNatMult
+  const dmgReduction = stats.getEnemyDmgRed() || 0
+  const finalDmg = finalDmgMult(stats)
 
   const final =
     base *
@@ -434,7 +459,9 @@ export const computeBreakDamage = (
     vulMult *
     resMult *
     (globalMod.broken ? 1 : 0.9) *
-    finalMult
+    finalMult *
+    finalDmg *
+    (1 - dmgReduction)
 
   // only Contra-Break can CRIT
   const crit = computeCritProfile(stats, stats.ELEMENT, TalentType.NONE, TalentProperty.BREAK, !!isContra)
@@ -466,7 +493,9 @@ export const computeBreakDamage = (
     debuffVulMult *
     resMult *
     (globalMod.broken ? 1 : 0.9) *
-    (multiplier || 1)
+    (multiplier || 1) *
+    finalDmg *
+    (1 - dmgReduction)
 
   const delay =
     (stats?.ELEMENT === Element.QUANTUM ? 0.2 : stats?.ELEMENT === Element.IMAGINARY ? 0.3 : 0) * (1 + breakEffect)
@@ -502,6 +531,8 @@ export const computeBreakDamage = (
     finalAmp,
     baseContra,
     finalMult,
+    finalDmg,
+    dmgReduction,
     bleedHp,
     bleedCap,
     enemyType,
@@ -552,6 +583,7 @@ export const computeSuperBreakDamage = (
     1 +
     stats.getValue(StatsObjectKeys.VULNERABILITY) +
     (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0) +
+    (stats.getValue(`${element.toUpperCase()}_VUL`) || 0) +
     (isContra ? 0 : stats.getValue(StatsObjectKeys.SUPER_BREAK_VUL) || 0) +
     (scaling.vul || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
@@ -570,7 +602,9 @@ export const computeSuperBreakDamage = (
   const enemyMod = defMult * resMult * vulMult * brokenMult * (weakness ? 1 : bypass)
 
   const breakLevel = BreakBaseLevel[level - 1]
-  const toughnessMult = (scaling.break * (1 + stats.getValue(StatsObjectKeys.BREAK_EFF))) / 10
+  const toughnessMult = (scaling.break * breakEfficiencyMult(stats)) / 10
+  const dmgReduction = stats.getEnemyDmgRed() || 0
+  const finalDmg = finalDmgMult(stats)
   const breakEffect = stats.getValue(Stats.BE) + (scaling.breakEffect || 0)
   const breakDmg = (stats.getValue(StatsObjectKeys.BREAK_DMG) || 0) + (scaling.bonus || 0)
   const superBreakDmg = isContra ? 0 : stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0
@@ -591,12 +625,13 @@ export const computeSuperBreakDamage = (
     toughnessMult *
     (1 + breakEffect) *
     breakMult *
-    (1 + breakDmg) *
-    (1 + superBreakDmg) *
+    (1 + breakDmg + superBreakDmg) *
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
-    enemyMod
+    enemyMod *
+    finalDmg *
+    (1 - dmgReduction)
 
   // converted to Contra-Break it is Break DMG, not the DMG of the attack that triggered it
   const critType = isContra ? TalentType.NONE : scaling.type
@@ -622,6 +657,8 @@ export const computeSuperBreakDamage = (
     defMult,
     resMult,
     vulMult,
+    finalDmg,
+    dmgReduction,
     brokenMult,
     weakness,
     bypass,
@@ -667,6 +704,7 @@ export const computeBonusSuperBreakDamage = (
     1 +
     stats.getValue(StatsObjectKeys.VULNERABILITY) +
     (stats.getValue(StatsObjectKeys.BREAK_VUL) || 0) +
+    (stats.getValue(`${element.toUpperCase()}_VUL`) || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) || 0 : 0)
   const resMult = clampResMult(
     enemyCtx.getResMult(
@@ -676,6 +714,8 @@ export const computeBonusSuperBreakDamage = (
     ),
   )
   const enemyMod = defMult * resMult * vulMult
+  const dmgReduction = stats.getEnemyDmgRed() || 0
+  const finalDmg = finalDmgMult(stats)
 
   const breakLevel = BreakBaseLevel[level - 1]
   const toughnessMult = _.max([_.min([scaling.break * enemyCtx.toughness, scaling.max]), scaling.min]) / 10
@@ -696,13 +736,14 @@ export const computeBonusSuperBreakDamage = (
     toughnessMult *
     (1 + breakEffect) *
     breakMult *
-    (1 + breakDmg) *
-    (1 + superBreakDmg) *
+    (1 + breakDmg + superBreakDmg) *
     (1 + finalAmp) *
     (1 + contraBoost) *
     (1 + baseContra) *
     enemyMod *
-    (scaling.multiplier ?? 1)
+    (scaling.multiplier ?? 1) *
+    finalDmg *
+    (1 - dmgReduction)
 
   const elementCd = stats.getValue(`${element.toUpperCase()}_CD`) || 0
   const totalCd =
@@ -723,6 +764,8 @@ export const computeBonusSuperBreakDamage = (
     defMult,
     resMult,
     vulMult,
+    finalDmg,
+    dmgReduction,
     isContra,
     levelMult,
     toughnessMult,

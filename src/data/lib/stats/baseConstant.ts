@@ -180,6 +180,7 @@ export const baseStatsObject: BaseStatsType = {
   NATURAL_C_BREAK_MULT: [],
 
   CONTRA_AMP: [],
+  FINAL_DMG: [],
   CONTRA_TIME_BOOST: [],
   CONTRA_BREAK_BOOST: [],
 

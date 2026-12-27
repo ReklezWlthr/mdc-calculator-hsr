@@ -290,6 +290,7 @@ export const StatsModal = observer(
             </div>
             <div className="space-y-2">
               <AttributeBlock stats={stats} stat="Final Amplification" array={stats.CONTRA_AMP} />
+              <AttributeBlock stats={stats} stat="DMG of the Original" array={stats.FINAL_DMG} />
               <AttributeBlock stats={stats} stat="Base Contra-Time Multiplier" array={stats.BASE_CONTRA_TIME} />
               <AttributeBlock stats={stats} stat="Base Contra-Break Multiplier" array={stats.BASE_CONTRA_BREAK} />
             </div>

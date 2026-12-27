@@ -153,6 +153,7 @@ export default defineKit(
       buffs: [
         {
           stat: StatsObjectKeys.SUMMON_MULT,
+          original: true,
           name: `Eidolon 1`,
           value: (_f, _x, { globalMod }) => e1Bonus(globalMod),
           when: (_f, _x, { globalMod }) => c >= 1 && e1Bonus(globalMod),

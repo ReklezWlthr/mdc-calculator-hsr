@@ -6,6 +6,7 @@ import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { toPercentage } from '@src/core/utils/data_format'
+import { breakEfficiencyMult } from '@src/core/engine/damageFormula'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { hasNoCrit, toTotals } from '@src/core/engine/rowDamage'
@@ -76,7 +77,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
   )
   const noCrit = hasNoCrit(scaling, stats)
   const toughness =
-    scaling.break * (1 + stats?.getValue(StatsObjectKeys.BREAK_EFF)) +
+    scaling.break * breakEfficiencyMult(stats) +
     _.min([
       _.max([calculatorStore.toughness * scaling.pBreak?.percantage || 0, scaling.pBreak?.min || 0]),
       scaling.pBreak?.max || 0,

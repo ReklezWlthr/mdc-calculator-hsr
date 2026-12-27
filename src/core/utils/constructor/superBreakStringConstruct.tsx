@@ -35,6 +35,8 @@ export const superBreakStringConstruct = (
     defMult,
     resMult,
     vulMult,
+    finalDmg,
+    dmgReduction,
     brokenMult,
     weakness,
     bypass,
@@ -68,15 +70,16 @@ export const superBreakStringConstruct = (
         )}</b> <i class="text-[10px]">${isContra ? 'CONTRA-BREAK INSTANCES' : 'SUPER BREAK MULT'}</i>`
       : ''
   }${
-    breakDmg
-      ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(
-          breakDmg,
-          2,
-        )}</b> <i class="text-[10px]">BONUS</i>)`
-      : ''
-  }${
-    superBreakDmg
-      ? ` \u{00d7} (1 + <b class="${ElementColor[scaling.element]}">${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>)`
+    breakDmg || superBreakDmg
+      ? ` \u{00d7} (1${
+          breakDmg
+            ? ` + <b class="${ElementColor[scaling.element]}">${toPercentage(breakDmg, 2)}</b> <i class="text-[10px]">BONUS</i>`
+            : ''
+        }${
+          superBreakDmg
+            ? ` + <b class="${ElementColor[scaling.element]}">${toPercentage(superBreakDmg, 2)}</b> <i class="text-[10px]">SUPER BREAK BONUS</i>`
+            : ''
+        })`
       : ''
   }${
     contraBoost
@@ -105,6 +108,14 @@ export const superBreakStringConstruct = (
   )}</b> <i class="text-[10px]">VUL</i> \u{00d7} <b class="text-violet-300">${toPercentage(
     brokenMult,
   )}</b> <i class="text-[10px]">BROKEN</i>${
+    finalDmg !== 1
+      ? ` \u{00d7} <b class="text-desc">${toPercentage(finalDmg, 2)}</b> <i class="text-[10px]">OF ORIGINAL</i>`
+      : ''
+  }${
+    dmgReduction
+      ? ` \u{00d7} <b class="text-rose-500">${toPercentage(1 - dmgReduction, 2)}</b> <i class="text-[10px]">DMG REDUCTION</i>`
+      : ''
+  }${
     !weakness
       ? ` \u{00d7} <b class="text-rose-500">${toPercentage(bypass, 2)}</b> <i class="text-[10px]">BYPASS</i>`
       : ''

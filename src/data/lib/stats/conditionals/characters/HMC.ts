@@ -80,16 +80,10 @@ export default defineKit(
       { flag: StatsObjectKeys.SUPER_BREAK, when: (f) => f.backup_dancer },
       {
         stat: StatsObjectKeys.SUPER_BREAK_MULT,
-        name: 'Ultimate',
-        value: 1,
+        // the Ascension 2 bonus belongs to this instance only, so it is part of its multiplier
+        name: a.a2 ? 'Ultimate + Ascension 2' : 'Ultimate',
+        value: (_f, _x, { globalMod }) => 1 + (a.a2 ? 0.7 - 0.1 * _.min([globalMod.enemy_count, 5]) : 0),
         when: (f) => f.backup_dancer,
-        to: 'team',
-      },
-      {
-        stat: StatsObjectKeys.SUPER_BREAK_DMG,
-        name: 'Ascension 2 Passive',
-        value: (_f, _x, { globalMod }) => 0.7 - 0.1 * _.min([globalMod.enemy_count, 5]),
-        when: (f) => a.a2 && f.backup_dancer,
         to: 'team',
       },
       { flag: StatsObjectKeys.SUPER_BREAK, when: (f) => f.backup_dancer, to: 'others' },

@@ -211,7 +211,7 @@ Who receives each effect, measured through the engine for all 113 kits with E6, 
 
 | Kit | Suspected bug | How it was found | Decision |
 |---|---|---|---|
-| HMC, Backup Dancer | Super Break DMG is 0 unless another source adds a multiplier. The kit writes its 100% base plus the A2 bonus into `SUPER_BREAK_DMG` and nothing into `SUPER_BREAK_MULT`, which the formula multiplies by. The description says 1 instance. In Finality its instance is also missing from the converted Super Break count | Run through the engine: HMC alone and Boothill with HMC, with and without Finality | Fixed: 100% is a multiplier entry and `SUPER_BREAK_DMG` holds only the A2 bonus |
+| HMC, Backup Dancer | Super Break DMG is 0 unless another source adds a multiplier. The kit writes its 100% base plus the A2 bonus into `SUPER_BREAK_DMG` and nothing into `SUPER_BREAK_MULT`, which the formula multiplies by. The description says 1 instance. In Finality its instance is also missing from the converted Super Break count | Run through the engine: HMC alone and Boothill with HMC, with and without Finality | Fixed: 100% is a multiplier entry and `SUPER_BREAK_DMG` holds only the A2 bonus. 2026-12-28: A2 moved into that same multiplier entry, so it no longer boosts other Super Break instances |
 
 ## Light Cone and relic targeting (2026-12-27)
 

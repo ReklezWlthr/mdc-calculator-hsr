@@ -82,6 +82,7 @@ export interface StatBuff extends Targeting {
   // stat should write to its X_ stat, or it feeds back into what later characters read.
   value?: number | ((form: Form, target: StatsObject, battle: Battle, owner?: StatsObject) => Amount) // markers have none
   debuff?: DebuffTypes // counted once, by the owner; cannot be combined with `at`
+  original?: boolean // for MULT stats worded "X% of the original DMG"
 }
 
 /** Sets a field instead of adding a stat entry. */
@@ -179,7 +180,12 @@ interface Apply {
 
 const statEntry = (buff: StatBuff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {
   const value = typeof buff.value === 'function' ? buff.value(form, x, battle, owner) : buff.value
-  return { name: buff.name, source, ...(typeof value === 'object' ? value : { value }) }
+  return {
+    name: buff.name,
+    source,
+    ...(buff.original && { original: true }),
+    ...(typeof value === 'object' ? value : { value }),
+  }
 }
 
 const pushBuff = (buff: Buff, x: StatsObject, form: Form, source: string, battle: Battle, owner?: StatsObject) => {

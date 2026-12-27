@@ -6,6 +6,7 @@ import { BreakBaseLevel, BreakElementMult } from '@src/domain/scaling'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
+import { useState } from 'react'
 import { ElementColor } from './tables/scaling_sub_rows'
 import { toPercentage } from '@src/core/utils/data_format'
 import { Tooltip } from '@src/presentation/components/tooltip'
@@ -13,11 +14,23 @@ import { breakDamageStringConstruct } from '@src/core/utils/constructor/breakDam
 
 export const BreakBlock = observer(({ stats, index }: { stats: StatsObject; index: number }) => {
   const { teamStore, calculatorStore } = useStore()
+  // Entanglement gains a stack per hit taken, up to 5
+  const [stacks, setStacks] = useState(1)
+  const isEntangle = stats?.ELEMENT === Element.QUANTUM
+  const debuffStacks = isEntangle ? stacks : 1
 
   const {
     string: { breakString, debuffString },
     number: { delay, final, finalDebuff, prob },
-  } = breakDamageStringConstruct(calculatorStore, calculatorStore.globalMod, stats, teamStore.characters[index]?.level)
+  } = breakDamageStringConstruct(
+    calculatorStore,
+    calculatorStore.globalMod,
+    stats,
+    teamStore.characters[index]?.level,
+    undefined,
+    undefined,
+    debuffStacks,
+  )
 
   return (
     <div className="flex flex-col mb-5 text-sm rounded-lg bg-primary-darker h-fit">
@@ -44,7 +57,7 @@ export const BreakBlock = observer(({ stats, index }: { stats: StatsObject; inde
             <p className="text-red">{_.round(final).toLocaleString()}</p>
           </Tooltip>
         </p>
-        <p className="col-span-3 font-bold">
+        <div className="col-span-3 font-bold">
           {stats?.ELEMENT === Element.IMAGINARY ? (
             <p className="font-normal text-gray">-</p>
           ) : (
@@ -59,10 +72,24 @@ export const BreakBlock = observer(({ stats, index }: { stats: StatsObject; inde
               }
               style="text-start font-normal w-[400px]"
             >
-              <p className="text-red">{_.round(finalDebuff).toLocaleString()}</p>
+              <p className="text-red">{_.round(finalDebuff * debuffStacks).toLocaleString()}</p>
             </Tooltip>
           )}
-        </p>
+          {isEntangle && (
+            <select
+              aria-label="Entanglement stacks"
+              className="mt-1 text-xs font-normal rounded bg-primary-darker"
+              value={stacks}
+              onChange={(e) => setStacks(+e.target.value)}
+            >
+              {_.range(1, 6).map((n) => (
+                <option key={n} value={n}>
+                  {n} Stack{n > 1 && 's'}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         <p className="col-span-2">
           {stats?.ELEMENT === Element.ICE ? (
             <>

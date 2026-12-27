@@ -5,6 +5,7 @@ export interface StatsArray {
   name: string
   source: string
   value: number
+  original?: boolean // a MULT entry worded "X% of the original DMG": multiplies instead of adding
   base?: string | number
   multiplier?: number
   flat?: number | string
@@ -212,6 +213,7 @@ export interface RawBaseStatType {
   NATURAL_C_BREAK_MULT: StatsArray[]
 
   CONTRA_AMP: StatsArray[]
+  FINAL_DMG: StatsArray[]
   CONTRA_TIME_BOOST: StatsArray[]
   CONTRA_BREAK_BOOST: StatsArray[]
   CONTRA_TIME_VUL: StatsArray[]

@@ -203,12 +203,14 @@ export default defineKit(
       },
       {
         stat: StatsObjectKeys.ULT_MULT,
+        original: true,
         name: 'Eidolon 2',
         value: 0.3,
         when: () => c >= 2,
       },
       {
         stat: StatsObjectKeys.ASSIST_MULT,
+        original: true,
         name: 'Eidolon 2',
         value: 0.3,
         when: () => c >= 2,

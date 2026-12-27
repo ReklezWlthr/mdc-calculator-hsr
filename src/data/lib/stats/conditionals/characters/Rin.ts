@@ -160,6 +160,7 @@ export default defineKit(
         },
         {
           stat: StatsObjectKeys.SKILL_MULT,
+          original: true,
           name: `Eisolon 2`,
           value: 0.3,
           when: () => c >= 2,

@@ -13,6 +13,7 @@ export const breakDamageStringConstruct = (
   level: number,
   multiplier?: number,
   debuffs?: { type: DebuffTypes; count: number }[],
+  stacks = 1,
 ) => {
   if (!stats || !level) {
     return {
@@ -45,6 +46,8 @@ export const breakDamageStringConstruct = (
     finalAmp,
     baseContra,
     finalMult,
+    finalDmg,
+    dmgReduction,
     bleedHp,
     bleedCap,
     enemyType,
@@ -117,7 +120,15 @@ export const breakDamageStringConstruct = (
       2,
     )}</b> <i class="text-[10px]">VUL</i> \u{00d7} <b class="text-violet-300">${toPercentage(
       broken ? 1 : 0.9,
-    )}</b> <i class="text-[10px]">BROKEN</i>`
+    )}</b> <i class="text-[10px]">BROKEN</i>${
+      finalDmg !== 1
+        ? ` \u{00d7} <b class="text-desc">${toPercentage(finalDmg, 2)}</b> <i class="text-[10px]">OF ORIGINAL</i>`
+        : ''
+    }${
+      dmgReduction
+        ? ` \u{00d7} <b class="text-rose-500">${toPercentage(1 - dmgReduction, 2)}</b> <i class="text-[10px]">DMG REDUCTION</i>`
+        : ''
+    }`
 
   const critString = isContra
     ? `<br /><b class="text-red">${_.round(totalCrit).toLocaleString()}</b> CRIT (1 + <b>${toPercentage(
@@ -127,7 +138,13 @@ export const breakDamageStringConstruct = (
       ).toLocaleString()}</b> Average (<b>${toPercentage(totalCr)}</b> <i class="text-[10px]">CR</i>)`
     : ''
   const breakString = formatFormula(final, baseBreakScaling, globalMod.broken, defMult, vulMult) + critString
-  const debuffString = formatFormula(finalDebuff, debuff, globalMod.broken, debuffDefMult, debuffVulMult)
+  const debuffString = formatFormula(
+    finalDebuff * stacks,
+    stacks > 1 ? `${debuff} \u{00d7} <b>${stacks}</b> <i class="text-[10px]">STACKS</i>` : debuff,
+    globalMod.broken,
+    debuffDefMult,
+    debuffVulMult,
+  )
 
   return {
     string: { formulaString: formatFormula, breakString, debuffString },

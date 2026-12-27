@@ -53,19 +53,6 @@ export default defineKit(
       TECHNIQUE_SCALING: [
         hit(TalentType.ULT, 'AoE', [], 5, { multiplier: 0.2, property: TalentProperty.BREAK, contra: true, sum: true }),
       ],
-      ULT_SUPER_BREAK_SCALING: [
-        ...(c >= 2
-          ? [
-              {
-                name: 'Firefly E2 Bonus Toughness DMG',
-                break: 0.2,
-                element: Element.FIRE,
-                min: 10,
-                max: 300,
-              },
-            ]
-          : []),
-      ],
       SKILL_SCALING: globalMod.finality
         ? [
             hit(TalentType.SKILL, 'Total Single Target DMG', [], 45, {
@@ -269,16 +256,6 @@ export default defineKit(
                   (row.overrideIndex === index || !row.overrideIndex),
               ),
           )
-        })
-        _.forEach(base.ULT_SUPER_BREAK_SCALING, (ss) => {
-          if (ss.property !== TalentProperty.TRUE) {
-            base.ULT_SUPER_BREAK_SCALING.push({
-              ...ss,
-              name: `${ss.name} - Firefly E6`,
-              multiplier: (ss.multiplier ?? 1) * 0.2,
-              property: TalentProperty.TRUE,
-            })
-          }
         })
       }
     },

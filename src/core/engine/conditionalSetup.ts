@@ -93,7 +93,7 @@ export const buildBreakContents = (baseStats: StatsObject[]): IContent[] =>
           show: true,
           default: windShear ? 0 : false,
           min: 0,
-          max: 3,
+          max: windShear ? 5 : 3,
           debuff: true,
           chance: { base: 1.5, fixed: false },
           duration: 2,
@@ -153,4 +153,3 @@ export const buildInitialForms = ({
 
   return { forms, excluded }
 }
-

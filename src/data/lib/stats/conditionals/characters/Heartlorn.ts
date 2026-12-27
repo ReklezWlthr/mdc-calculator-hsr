@@ -192,6 +192,7 @@ export default defineKit(
             })
             if (c >= 6) {
               base.SKILL_MULT.push({
+                original: true,
                 name: 'Eidolon 6',
                 source: 'Self',
                 value: 0.2,
@@ -264,6 +265,7 @@ export default defineKit(
               })
               if (c >= 6) {
                 base.SKILL_MULT.push({
+                  original: true,
                   name: 'Eidolon 6',
                   source: 'Heartlorn',
                   value: 0.2,
