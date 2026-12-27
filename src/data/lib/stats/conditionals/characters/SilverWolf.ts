@@ -169,6 +169,7 @@ export default defineKit(
           when: () => a.a6,
           at: 'convert',
           id: 'a6',
+          label: 'ATK from EHR',
           kind: 'threshold',
         },
         {

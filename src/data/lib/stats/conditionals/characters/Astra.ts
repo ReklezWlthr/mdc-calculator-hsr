@@ -120,7 +120,7 @@ export default defineKit(
       if (form.astra_skill) {
         globalCallback.push(
           effect(
-            { id: '1515:kit:atk', label: 'Astra: ATK buff', kind: 'snapshot', weight: 99 },
+            { id: '1515:kit:atk', label: 'Team ATK from own ATK', source: 'Skill', kind: 'snapshot', weight: 99 },
             function (_b, _d, _w, a) {
               const atk = a[index].getAtk(true)
               _.forEach(a, (x, i) => {
@@ -207,7 +207,13 @@ export default defineKit(
       if (a.a2) {
         globalCallback.push(
           effect(
-            { id: '1515:kit:a2', label: 'Astra: CRIT DMG from ATK', kind: 'threshold', weight: 999 },
+            {
+              id: '1515:kit:a2',
+              label: 'CRIT DMG from ATK',
+              source: 'Ascension 2 Passive',
+              kind: 'threshold',
+              weight: 999,
+            },
             function (_1, _2, _3, a) {
               const base = _.max([a[index].getAtk() - 2000, 0])
               a[index][Stats.CRIT_DMG].push({

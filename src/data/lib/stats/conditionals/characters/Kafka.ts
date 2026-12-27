@@ -24,7 +24,12 @@ export default defineKit(
     const names = _.map(team, (item) => findCharacter(item?.cId)?.name)
     // the threshold is checked on whoever receives the ATK
     const a2 = (target: StatsObject, source: string) => {
-      const meta = { id: '1005:kit:a2', label: 'Kafka: Ascension 2 Passive', kind: 'threshold' as const }
+      const meta = {
+        id: '1005:kit:a2',
+        label: "Each character's ATK from their own EHR",
+        source: 'Ascension 2 Passive',
+        kind: 'threshold' as const,
+      }
       target.CALLBACK.push(
         effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
           if (x.getValue(Stats.EHR) > 0.75) x[Stats.P_ATK].push({ name: `Ascension 2 Passive`, source, value: 1 })

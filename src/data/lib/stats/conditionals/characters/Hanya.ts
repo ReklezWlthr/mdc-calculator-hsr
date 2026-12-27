@@ -100,6 +100,7 @@ export default defineKit(
         to: 'ally',
         at: 'convert',
         id: 'ult',
+        label: "Ally's SPD from own SPD",
         kind: 'snapshot',
         // ahead of the SPD thresholds
         weight: -30,

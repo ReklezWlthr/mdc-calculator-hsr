@@ -145,7 +145,13 @@ export default defineKit(
         // Skill CRIT DMG comes after every other bonus, so it counts all of Sparkle's own
         globalCallback.push(
           effect(
-            { id: '1306:kit:skill', label: 'Sparkle: Skill CRIT DMG', kind: 'snapshot', weight: FINAL_WEIGHT },
+            {
+              id: '1306:kit:skill',
+              label: 'Ally CRIT DMG from own CRIT DMG',
+              source: 'Skill',
+              kind: 'snapshot',
+              weight: FINAL_WEIGHT,
+            },
             (_x, _d, _w, all) => {
               const flat = percent(talents.skill, 1)
               const critDmg = all[index].getValue(Stats.CRIT_DMG)

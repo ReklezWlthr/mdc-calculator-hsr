@@ -97,6 +97,7 @@ export default defineKit(
         to: 'others',
         at: 'convert',
         id: 'e4',
+        label: "Allies' Break Effect from own Break Effect",
         kind: 'aura',
         // before the Break Effect checks that count it
         weight: -19,

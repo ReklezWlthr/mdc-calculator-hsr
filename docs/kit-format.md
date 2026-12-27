@@ -98,13 +98,15 @@ A `slot` buff with no slot picked can land on an empty team slot. Also check the
 |---|---|---|
 | omitted | While the team is set up | Flat buffs and debuffs |
 | `post` | Owner's `postCompute`, before any callback | Effects that depend on the owner's set-up stats |
-| `convert` | The owner's callbacks, as a listed entry. Needs a `stat`, an `id`, a `kind` and, unless it is a threshold, a `weight` | Conversions and thresholds that read a calculated stat (Lynx's Skill, Gepard A6) |
+| `convert` | The owner's callbacks, as a listed entry. Needs a `stat`, an `id`, a `kind`, a `label` and, unless it is a threshold, a `weight` | Conversions and thresholds that read a calculated stat (Lynx's Skill, Gepard A6) |
 | `late` | The target's callbacks | Conditions such as "enemy is debuffed" |
 | `final` | After all other stat callbacks | Conversions of a stat that others raise late |
 
 Each buff at `post`, `convert` or `final` works out every recipient's amount before applying any, so an owner who receives their own buff does not raise it for later slots.
 
-Buffs at `convert` that share an `id` are one entry. They apply in the order written, and the first one gives the label, `kind` and `weight`. A threshold without a `weight` uses `THRESHOLD_WEIGHT`.
+Buffs at `convert` that share an `id` are one entry. They apply in the order written, and the first one gives the `label`, `source`, `kind` and `weight`. A threshold without a `weight` uses `THRESHOLD_WEIGHT`.
+
+`at: 'final'` buffs are listed too and need a `label`. See `label` and `source` in the entry fields below.
 
 ### Snapshot or aura
 
@@ -142,7 +144,7 @@ A bonus that stays on its owner is a threshold, not a conversion.
 A callback that reads a calculated stat and grants something is registered with `effect()` from `src/domain/stats.ts`, so it can be listed and later reordered:
 
 ```ts
-base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'threshold' }, (x) => x))
+base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'ATK from DEF', source: 'Ascension 6 Passive', kind: 'threshold' }, (x) => x))
 ```
 
 | Field | Rule |
@@ -150,6 +152,9 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'Gepard: ...', kind: 'thre
 | `id` | `<owner character ID>:<kit, relic or lc>:<key>`. Stored with the user's order, so never change it. Team and ally effects use the giver's ID |
 | `kind` | `snapshot`, `aura` or `threshold` |
 | `weight` | Optional, replaces `ordered()` |
+| `label` | What the entry adds, without the character's name: "ATK and Healing from Break Effect". Name every stat it derives, and any flat amount another entry can read |
+| `source` | The abilities it comes from, by their `trace` names: "Skill, Eidolon 4". Relics and Light Cones leave it out. Buff entries default to the buff's `name` |
+| `note` | Optional small print under the label |
 | `rows` | Optional. Order of the damage rows where it differs from `weight` |
 | `cross` | Optional. Reads a teammate's stats |
 

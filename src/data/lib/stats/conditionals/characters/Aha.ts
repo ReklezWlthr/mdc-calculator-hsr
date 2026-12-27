@@ -202,7 +202,13 @@ export default defineKit(
         ]
         globalCallback.push(
           effect(
-            { id: '1511:kit:a6', label: 'Aha: Elation from SPD', kind: 'threshold', weight: 999 },
+            {
+              id: '1511:kit:a6',
+              label: 'Elation from SPD',
+              source: 'Ascension 6 Passive',
+              kind: 'threshold',
+              weight: 999,
+            },
             function (_x, _d, _w, all) {
               const spd = all[index].getSpd()
               if (spd >= 125 && a.a6) {

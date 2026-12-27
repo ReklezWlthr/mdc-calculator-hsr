@@ -20,7 +20,7 @@ import {
   calculateTeamRelic,
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
-import { buildQueue, EffectSummary, runQueue } from './effectQueue'
+import { buildQueue, EffectList, runQueue } from './effectQueue'
 import { getSetCount } from '../utils/data_format'
 import { addDebuff, findArtifactSet, findCharacter } from '../utils/finder'
 
@@ -58,7 +58,7 @@ export interface ComputeTeamStatsResult {
   finalStats: StatsObject[]
   debuffs: { type: DebuffTypes; count: number }[]
   elationSpd: number[]
-  effects: EffectSummary[] // conversions and thresholds, in the order they ran
+  effects: EffectList // conversions and thresholds
 }
 
 type DebuffEntry = { type: DebuffTypes; count: number }

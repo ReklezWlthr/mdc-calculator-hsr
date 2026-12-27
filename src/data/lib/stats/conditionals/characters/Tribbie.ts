@@ -99,7 +99,14 @@ export default defineKit(
     post: (base, form, _2, team) => {
       _.last(team).CALLBACK.push(
         effect(
-          { id: '1403:kit:a4', cross: true, label: 'Tribbie: Max HP from team HP', kind: 'threshold', weight: 99 },
+          {
+            id: '1403:kit:a4',
+            cross: true,
+            label: 'Max HP from team Max HP',
+            source: 'Ascension 4 Passive',
+            kind: 'threshold',
+            weight: 99,
+          },
           function (x, _d, _w, all) {
             if (form.tribbie_ult && a.a4) {
               all[index].X_HP.push({

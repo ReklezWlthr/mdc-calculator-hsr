@@ -181,7 +181,14 @@ export default defineKit(
         })
         globalCallback.push(
           effect(
-            { id: '1502:kit:elation', label: 'Yao Guang: Elation buff', kind: 'aura', weight: 99, rows: 1 },
+            {
+              id: '1502:kit:elation',
+              label: 'Elation from SPD, team Elation from own Elation',
+              source: 'Ascension 2 Passive, Skill',
+              kind: 'aura',
+              weight: 99,
+              rows: 1,
+            },
             function (_x, _d, _w, a) {
               const spd = a[index].getSpd()
 

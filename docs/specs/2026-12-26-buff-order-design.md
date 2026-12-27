@@ -384,12 +384,17 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - Lynx E4 already follows its 1.1 exception, and Fu Xuan's Max HP is cast just ahead of it.
 - Netherwing's HP bonuses are cleared in the output stage, after every effect.
 
-### 9.3 Step 3 as built (storage and engine; the list is not built yet)
+### 9.3 Step 3 as built
 
 - Decided 2026-12-27: conversions and thresholds are both listed (question 6), every entry is shown (question 3), and `calculateFinal` stays unsorted (question 4).
 - `effectOrder` is on the current team and on saved teams, and so on Compare setups. `computeTeamStats` takes it and applies it as in 4.5.
 - `effects` now lists the entries in the order they ran. Before, it followed registration order.
-- The aura recalculation points stay at the same places in the sequence, whatever is moved across them.
+- The aura recalculation points stay at the same places in the sequence, and each covers the same auras wherever they were moved.
+- The list is a pop-up (`buff_order_modal.tsx`), opened from the calculator's modifiers and from each Compare setup. Rows move by dragging (`@dnd-kit`, added with the owner's approval) or with up and down buttons.
+- Saving keeps the places of names that have no effect in the current team (`mergeOrder`). A row away from its default position shows that position ("was #3").
+- Each row shows the character and `source` above the `label` (2026-12-27). Relic and Light Cone rows show the wearer and the kind of gear above its name.
+- Lingsha and Hyacine name Healing in their label with a note that it is counted last, because of the rule in 1.1.
+- `yarn.lock` was edited by hand for the new packages: `yarn add` dropped the Next compiler entries of other platforms.
 
 ## 10. Testing without a test runner
 

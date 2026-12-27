@@ -100,7 +100,7 @@ export default defineKit(
       if (form.concerto) {
         globalCallback.push(
           effect(
-            { id: '1309:kit:concerto', label: 'Robin: Concerto ATK', kind: 'aura', weight: 99 },
+            { id: '1309:kit:concerto', label: 'Team ATK from own ATK', source: 'Ultimate', kind: 'aura', weight: 99 },
             function (_b, _d, _w, a) {
               const atk = a[index].getAtk(true)
               _.forEach(a, (x, i) => {

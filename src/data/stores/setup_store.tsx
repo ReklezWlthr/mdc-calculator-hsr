@@ -1,3 +1,4 @@
+import { EffectList } from '@src/core/engine/effectQueue'
 import {
   createDefaultGlobalMod,
   DebuffTypes,
@@ -100,8 +101,10 @@ export interface SetupStoreType {
   weakness: Element[]
   globalMod: GlobalModifiers[]
   ahaSpd: number[][]
+  effects: EffectList[]
   setValue: <k extends keyof this>(key: k, value: this[k]) => void
   setGlobalValue: (setupIndex: number, key: string, value: any) => void
+  setEffects: (setupIndex: number, value: EffectList) => void
   initForm: (i: number, initData: Record<string, any>[], exclude: string[]) => void
   setForm: (index: number, value: Record<string, any>[]) => void
   setFormValue: (setupIndex: number, charIndex: number, key: string, value: any, memo: boolean, sync: boolean) => void
@@ -160,6 +163,7 @@ export class SetupStore {
   scaling: string
   globalMod: GlobalModifiers[]
   ahaSpd: number[][]
+  effects: EffectList[]
 
   constructor() {
     this.mode = 'avg'
@@ -182,8 +186,13 @@ export class SetupStore {
     this.weakness = []
     this.globalMod = Array.from({ length: 4 }, () => createDefaultGlobalMod())
     this.ahaSpd = Array.from({ length: 4 }, () => [])
+    this.effects = Array(4)
 
     makeAutoObservable(this)
+  }
+
+  setEffects = (setupIndex: number, value: EffectList) => {
+    this.effects[setupIndex] = value
   }
 
   setGlobalValue = (setupIndex: number, key: string, value: any) => {

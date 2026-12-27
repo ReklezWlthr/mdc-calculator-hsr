@@ -91,7 +91,8 @@ export default defineKit(
           effect(
             {
               id: '1414:kit:bondmate',
-              label: 'Dan Heng • Permansor Terrae: Bondmate ATK',
+              label: 'Bondmate ATK from own ATK',
+              source: 'Ascension 2 Passive',
               kind: 'snapshot',
               weight: 99,
             },

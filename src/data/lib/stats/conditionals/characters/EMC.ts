@@ -206,7 +206,8 @@ export default defineKit(
           effect(
             {
               id: '8009:kit:a2',
-              label: 'Trailblazer (Elation): Elation from ATK',
+              label: 'Elation from ATK',
+              source: 'Ascension 2 Passive',
               kind: 'threshold',
               cross: true,
               weight: 999,

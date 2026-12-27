@@ -170,74 +170,77 @@ export default defineKit(
     post: (base, form, { debuffs }) => {
       if (a.a6) {
         base.CALLBACK.push(
-          effect({ id: '1004:kit:a2', label: 'Welt: ATK and CRIT from EHR', kind: 'threshold' }, (x, _d, _w, a) => {
-            const ehr = x.getValue(Stats.EHR)
-            if (ehr > 0.4) {
-              base[Stats.P_ATK].push({
-                name: 'Ascension 6 Passive',
-                source: 'Self',
-                value: _.min([(ehr - 0.4) * 2, 0.8]),
-                base: toPercentage(_.min([ehr - 0.4, 0.4])),
-                multiplier: 2,
-              })
-            }
-            if (countDebuff(debuffs, DebuffTypes.SPD_RED) || countDebuff(debuffs, DebuffTypes.IMPRISON)) {
-              const add = hit(TalentType.NONE, 'Talent Additional DMG', percent(talents.talent), 0, {
-                property: TalentProperty.ADD,
-                sum: true,
-              })
-              deferRows(() => {
-                x.BASIC_SCALING.push(add)
-              })
-              deferRows(() => {
-                x.SKILL_SCALING.push(
-                  { ...add, sum: false },
-                  {
-                    ...add,
-                    name: `Talent Max Single Target Additional DMG`,
-                    multiplier: 5,
-                    sum: true,
-                  },
-                )
-              })
-              deferRows(() => {
-                x.ULT_SCALING.push(add)
-              })
-              if (c >= 6) {
-                x.SKILL_CR.push({
-                  name: `Eidolon 6`,
+          effect(
+            { id: '1004:kit:a2', label: 'ATK from EHR', source: 'Ascension 6 Passive', kind: 'threshold' },
+            (x, _d, _w, a) => {
+              const ehr = x.getValue(Stats.EHR)
+              if (ehr > 0.4) {
+                base[Stats.P_ATK].push({
+                  name: 'Ascension 6 Passive',
                   source: 'Self',
-                  value: 0.3,
-                })
-                x.ULT_CR.push({
-                  name: `Eidolon 6`,
-                  source: 'Self',
-                  value: 0.3,
-                })
-                x.SKILL_CD.push({
-                  name: `Eidolon 6`,
-                  source: 'Self',
-                  value: 0.6,
-                })
-                x.ULT_CD.push({
-                  name: `Eidolon 6`,
-                  source: 'Self',
-                  value: 0.6,
+                  value: _.min([(ehr - 0.4) * 2, 0.8]),
+                  base: toPercentage(_.min([ehr - 0.4, 0.4])),
+                  multiplier: 2,
                 })
               }
-            }
-            deferRows(() => {
-              if (form.weightless && c >= 1) {
-                const add = hit(TalentType.NONE, 'E1 Additional DMG', percent(talents.ult) * 0.4, 0, {
+              if (countDebuff(debuffs, DebuffTypes.SPD_RED) || countDebuff(debuffs, DebuffTypes.IMPRISON)) {
+                const add = hit(TalentType.NONE, 'Talent Additional DMG', percent(talents.talent), 0, {
                   property: TalentProperty.ADD,
                   sum: true,
                 })
-                x.SKILL_SCALING.push(add)
-                x.ULT_SCALING.push(add)
+                deferRows(() => {
+                  x.BASIC_SCALING.push(add)
+                })
+                deferRows(() => {
+                  x.SKILL_SCALING.push(
+                    { ...add, sum: false },
+                    {
+                      ...add,
+                      name: `Talent Max Single Target Additional DMG`,
+                      multiplier: 5,
+                      sum: true,
+                    },
+                  )
+                })
+                deferRows(() => {
+                  x.ULT_SCALING.push(add)
+                })
+                if (c >= 6) {
+                  x.SKILL_CR.push({
+                    name: `Eidolon 6`,
+                    source: 'Self',
+                    value: 0.3,
+                  })
+                  x.ULT_CR.push({
+                    name: `Eidolon 6`,
+                    source: 'Self',
+                    value: 0.3,
+                  })
+                  x.SKILL_CD.push({
+                    name: `Eidolon 6`,
+                    source: 'Self',
+                    value: 0.6,
+                  })
+                  x.ULT_CD.push({
+                    name: `Eidolon 6`,
+                    source: 'Self',
+                    value: 0.6,
+                  })
+                }
               }
-            })
-            return x
-          }),
+              deferRows(() => {
+                if (form.weightless && c >= 1) {
+                  const add = hit(TalentType.NONE, 'E1 Additional DMG', percent(talents.ult) * 0.4, 0, {
+                    property: TalentProperty.ADD,
+                    sum: true,
+                  })
+                  x.SKILL_SCALING.push(add)
+                  x.ULT_SCALING.push(add)
+                }
+              })
+              return x
+            },
+          ),
         )
       }
     },

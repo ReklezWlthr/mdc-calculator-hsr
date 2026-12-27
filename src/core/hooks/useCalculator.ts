@@ -7,6 +7,7 @@ import _ from 'lodash'
 import { Element, GlobalModifiers, ITeamChar } from '@src/domain/constant'
 import { StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
 import { computeTeamStats } from '../engine/computeStats'
+import { EffectList } from '../engine/effectQueue'
 import {
   buildArtifactConditionals,
   buildBreakContents,
@@ -41,6 +42,7 @@ interface CalculatorOptions {
   ahaOverride?: (value: number[]) => void
   initFormFunction?: (f: Record<string, any>[], exclude: string[]) => void
   effectOrderOverride?: string[]
+  effectsOverride?: (effects: EffectList) => void
 }
 
 export const useCalculator = ({
@@ -59,6 +61,7 @@ export const useCalculator = ({
   globalOverride,
   ahaOverride,
   effectOrderOverride,
+  effectsOverride,
 }: CalculatorOptions) => {
   const { teamStore, artifactStore, calculatorStore, settingStore } = useStore()
 
@@ -155,6 +158,8 @@ export const useCalculator = ({
   useEffect(() => {
     if (!computedResult || !enabled) return
     ahaSetter(computedResult.elationSpd)
+    if (effectsOverride) effectsOverride(computedResult.effects)
+    else if (!doNotSaveStats) calculatorStore.setValue('effects', computedResult.effects)
     if (!doNotSaveStats) {
       calculatorStore.setValue('computedStats', computedResult.finalStats)
       calculatorStore.setValue('debuffs', computedResult.debuffs)

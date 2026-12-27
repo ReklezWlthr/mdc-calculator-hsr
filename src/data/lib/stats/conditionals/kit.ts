@@ -75,6 +75,9 @@ export const unconverted = (x: StatsObject, stat: StatsObjectKeysT) =>
 export interface StatBuff extends Targeting {
   stat: StatsObjectKeysT
   name: string
+  // for the Buff Order list, on `at: 'convert'` and `at: 'final'` buffs. `source` defaults to `name`.
+  label?: string
+  source?: string
   // owner (the kit owner's stats) is only passed to buffs with `at`. A buff that converts an owner
   // stat should write to its X_ stat, or it feeds back into what later characters read.
   value?: number | ((form: Form, target: StatsObject, battle: Battle, owner?: StatsObject) => Amount) // markers have none
@@ -300,8 +303,8 @@ export const defineKit =
       )
     // one row per kit for each stage, named after its first buff
     const listed = (buff: Buff, weight: number) => {
-      const stat = (buff as StatBuff).name
-      return { id: `${id}:kit:${_.snakeCase(stat)}`, label: `${name}: ${stat}`, kind: 'snapshot' as const, weight }
+      const { name: stat, label, source } = buff as StatBuff
+      return { id: `${id}:kit:${_.snakeCase(stat)}`, label, source: source || stat, kind: 'snapshot' as const, weight }
     }
     const pick = (ids: (string | IContent)[] = []) =>
       ids.map((key) => (typeof key === 'string' ? findContentById(spec.content, key) : key))
@@ -370,7 +373,8 @@ export const defineKit =
           deliver(post, { ...delivery, all, battle: now })
           _.forEach(_.groupBy(converts, 'id'), (group) => {
             const [first] = group
-            const meta = { id: `${id}:kit:${first.id}`, label: `${name}: ${first.name}`, kind: first.kind }
+            const { label, source = first.name, kind } = first
+            const meta = { id: `${id}:kit:${first.id}`, label, source, kind }
             base.CALLBACK.push(
               effect({ ...meta, weight: first.weight ?? THRESHOLD_WEIGHT }, (x, active, weak, team) => {
                 const battle = { ...now, debuffs: active, weakness: weak }

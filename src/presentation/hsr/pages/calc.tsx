@@ -33,6 +33,7 @@ import { buffedList, exList } from '@src/data/lib/stats/conditionals/conditional
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
 import { BonusSuperBreakSubRows } from '../components/tables/bonus_super_break_sub_rows'
 import { GlobalConditionalBlock } from '../components/conditionals/global_block'
+import { BuffOrderModal } from '../components/modals/buff_order_modal'
 
 export const Calculator = observer(({}: {}) => {
   const { teamStore, modalStore, calculatorStore, settingStore } = useStore()
@@ -465,6 +466,12 @@ export const Calculator = observer(({}: {}) => {
                   />
                 </div>
               )}
+              <div className="flex justify-end w-full">
+                <PrimaryButton
+                  title="Buff Order"
+                  onClick={() => modalStore.openModal(<BuffOrderModal />)}
+                />
+              </div>
               <GlobalConditionalBlock />
               <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />

@@ -170,7 +170,13 @@ export default defineKit(
       post: (base, form, _2, _3, allForm, globalCallback) => {
         globalCallback.push(
           effect(
-            { id: '1503:kit:def', label: 'Pearl: Elation from DEF', kind: 'threshold', weight: 999 },
+            {
+              id: '1503:kit:def',
+              label: c >= 1 && elationCount > 1 ? 'Elation from DEF, team Elation' : 'Elation from DEF',
+              source: c >= 1 && elationCount > 1 ? 'Ascension 2 Passive, Eidolon 1' : 'Ascension 2 Passive',
+              kind: 'threshold',
+              weight: 999,
+            },
             function (_x, _d, _w, all) {
               const def = all[index].getDef()
               if (def >= 2400 && a.a2) {

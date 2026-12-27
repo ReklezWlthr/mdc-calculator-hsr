@@ -179,29 +179,37 @@ export default defineKit(
       post: (base, form) => {
         if (form.supreme_stance && a.a2)
           base.CALLBACK.push(
-            effect({ id: '1402:kit:supreme_stance', label: 'Aglaea: ATK from SPD', kind: 'threshold' }, function (x) {
-              if (x.SUMMON_STATS) {
-                const summonSpd = x.SUMMON_STATS.getSpd()
-                x[Stats.ATK].push({
-                  name: `Ascension 2 Passive`,
-                  source: 'Self',
-                  value: 7.2 * x.getSpd() + summonSpd * 3.6,
-                  base: x.getSpd(),
-                  multiplier: 7.2,
-                  flat: `(${_.floor(summonSpd, 1).toLocaleString()} \u{00d7} ${toPercentage(3.6)})`,
-                })
-                x.SUMMON_STATS[Stats.ATK].push({
-                  name: `Ascension 2 Passive`,
-                  source: 'Aglaea',
-                  value: 7.2 * x.getSpd() + summonSpd * 3.6,
-                  base: x.getSpd(),
-                  multiplier: 7.2,
-                  flat: `(${_.floor(summonSpd, 1).toLocaleString()} \u{00d7} ${toPercentage(3.6)})`,
-                })
-              }
+            effect(
+              {
+                id: '1402:kit:supreme_stance',
+                label: 'ATK from SPD',
+                source: 'Ascension 2 Passive',
+                kind: 'threshold',
+              },
+              function (x) {
+                if (x.SUMMON_STATS) {
+                  const summonSpd = x.SUMMON_STATS.getSpd()
+                  x[Stats.ATK].push({
+                    name: `Ascension 2 Passive`,
+                    source: 'Self',
+                    value: 7.2 * x.getSpd() + summonSpd * 3.6,
+                    base: x.getSpd(),
+                    multiplier: 7.2,
+                    flat: `(${_.floor(summonSpd, 1).toLocaleString()} \u{00d7} ${toPercentage(3.6)})`,
+                  })
+                  x.SUMMON_STATS[Stats.ATK].push({
+                    name: `Ascension 2 Passive`,
+                    source: 'Aglaea',
+                    value: 7.2 * x.getSpd() + summonSpd * 3.6,
+                    base: x.getSpd(),
+                    multiplier: 7.2,
+                    flat: `(${_.floor(summonSpd, 1).toLocaleString()} \u{00d7} ${toPercentage(3.6)})`,
+                  })
+                }
 
-              return x
-            }),
+                return x
+              },
+            ),
           )
         if (form.supreme_stance && c >= 6)
           base.CALLBACK.push(

@@ -1,3 +1,5 @@
+import { PrimaryButton } from '@src/presentation/components/primary.button'
+import { BuffOrderModal } from '../modals/buff_order_modal'
 import { observer } from 'mobx-react-lite'
 import { ConditionalBlock, IContentIndex } from '@src/presentation/hsr/components/conditionals/conditional_block'
 import {
@@ -26,11 +28,17 @@ interface CompareConditionalBlockProps {
 }
 
 export const CompareConditionalBlock = observer(({ team, stats, content }: CompareConditionalBlockProps) => {
-  const { setupStore } = useStore()
+  const { setupStore, modalStore } = useStore()
   const [setupIndex, charIndex] = setupStore.selected
 
   return (
     <div className="w-full space-y-3 text-white">
+      <div className="flex justify-end w-full">
+        <PrimaryButton
+          title="Buff Order"
+          onClick={() => modalStore.openModal(<BuffOrderModal setup={setupIndex} />)}
+        />
+      </div>
       <GlobalConditionalBlock
         formOverride={setupStore.globalMod[setupIndex]}
         teamOverride={team}

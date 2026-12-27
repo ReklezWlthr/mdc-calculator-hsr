@@ -183,6 +183,7 @@ export default defineKit(
         when: () => a.a2,
         at: 'convert',
         id: 'a2',
+        label: 'CRIT Rate from DEF',
         kind: 'threshold',
       },
     ],

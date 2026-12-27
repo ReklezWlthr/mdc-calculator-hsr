@@ -85,6 +85,7 @@ export default defineKit(
           when: (f) => f.bronya_ult,
           to: 'team',
           at: 'final',
+          label: 'Team CRIT DMG from own CRIT DMG',
         },
         {
           stat: Stats.CRIT_DMG,

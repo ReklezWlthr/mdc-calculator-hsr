@@ -76,7 +76,14 @@ export default defineKit(
     post: (base, form, _battle, stats, _allForm, callbacks) => {
       callbacks.push(
         effect(
-          { id: '1202:kit:benediction', label: 'Tingyun: Benediction', kind: 'snapshot', weight: 99, rows: 2 },
+          {
+            id: '1202:kit:benediction',
+            label: "Target's ATK buff, capped by own ATK",
+            source: 'Skill',
+            kind: 'snapshot',
+            weight: 99,
+            rows: 2,
+          },
           function (_x, _d, _w, all) {
             _.forEach(all, (f, i) => {
               const buffIndex = +form.tingyun_skill - 1

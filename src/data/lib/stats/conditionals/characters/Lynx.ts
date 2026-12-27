@@ -86,6 +86,8 @@ export default defineKit(
         to: 'ally',
         at: 'convert',
         id: 'skill',
+        label: c >= 4 ? 'Ally Max HP and ATK from own Max HP' : 'Ally Max HP from own Max HP',
+        source: c >= 4 ? 'Skill, Eidolon 4' : 'Skill',
         kind: 'snapshot',
         weight: -20,
       },

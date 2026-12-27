@@ -105,6 +105,8 @@ export default defineKit(
         to: 'team',
         at: 'convert',
         id: 'skill_hp',
+        label: 'Team Max HP from own Max HP',
+        source: 'Skill',
         kind: 'aura',
         // ahead of Lynx's Skill, whose E4 counts it
         weight: -21,

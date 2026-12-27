@@ -264,7 +264,8 @@ export default defineKit(
           effect(
             {
               id: '1513:kit:a2',
-              label: 'Aventurine • Amazing Pure Gold: Elation from SPD',
+              label: 'Elation from SPD',
+              source: 'Ascension 2 Passive',
               kind: 'threshold',
               weight: 999,
             },

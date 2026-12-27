@@ -285,14 +285,23 @@ export default defineKit(
             }),
           )
           base.CALLBACK.push(
-            effect({ id: '1222:kit:a2', label: 'Lingsha: ATK from Break Effect', kind: 'threshold' }, (x) => {
-              x[Stats.P_ATK].push({
-                name: `Ascension 2 Passive`,
-                source: 'Self',
-                value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
-              })
-              return x
-            }),
+            effect(
+              {
+                id: '1222:kit:a2',
+                label: 'ATK and Healing from Break Effect',
+                source: 'Ascension 2 Passive',
+                note: 'Healing is always counted last',
+                kind: 'threshold',
+              },
+              (x) => {
+                x[Stats.P_ATK].push({
+                  name: `Ascension 2 Passive`,
+                  source: 'Self',
+                  value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
+                })
+                return x
+              },
+            ),
           )
         }
       },

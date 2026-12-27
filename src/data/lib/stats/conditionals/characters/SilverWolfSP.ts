@@ -275,7 +275,13 @@ export default defineKit(
       post: (base, form, _2, _3, _4, globalCallback) => {
         globalCallback.push(
           effect(
-            { id: '1506:kit:a2', label: 'Silver Wolf LV.999: Elation from SPD', kind: 'threshold', weight: 999 },
+            {
+              id: '1506:kit:a2',
+              label: 'Elation from SPD',
+              source: 'Ascension 2 Passive',
+              kind: 'threshold',
+              weight: 999,
+            },
             function (_x, _d, _w, all) {
               const spd = all[index].getSpd()
               if (spd >= 160 && a.a2) {
@@ -295,7 +301,13 @@ export default defineKit(
         )
         base.CALLBACK.push(
           effect(
-            { id: '1506:kit:talent', label: 'Silver Wolf LV.999: CRIT from CRIT Rate', kind: 'threshold', weight: 99 },
+            {
+              id: '1506:kit:talent',
+              label: 'CRIT Rate and CRIT DMG from CRIT Rate',
+              source: 'Talent',
+              kind: 'threshold',
+              weight: 99,
+            },
             function (x) {
               if (form.invincible_player) {
                 const cr = _.min([x.getValue(Stats.CRIT_RATE), 1])

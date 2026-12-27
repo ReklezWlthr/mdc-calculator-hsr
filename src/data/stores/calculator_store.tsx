@@ -1,3 +1,4 @@
+import { EffectList } from '@src/core/engine/effectQueue'
 import {
   createDefaultGlobalMod,
   DebuffTypes,
@@ -42,6 +43,7 @@ export interface CalculatorStoreType {
   customDebuff: { name: StatsObjectKeysT; value: number; debuff: boolean; toggled: boolean }[]
   globalMod: GlobalModifiers
   ahaSpd: number[]
+  effects: EffectList
   setValue: <k extends keyof this>(key: k, value: this[k]) => void
   initForm: (initData: Record<string, any>[], exclude: string[]) => void
   setFormValue: (index: number, key: string, value: any, memo: boolean) => void
@@ -83,6 +85,7 @@ export class CalculatorStore {
   customDebuff: { name: StatsObjectKeysT; value: number; debuff: boolean; toggled: boolean }[]
   globalMod: GlobalModifiers
   ahaSpd: number[]
+  effects: EffectList
 
   constructor() {
     this.tab = 'mod'
@@ -104,6 +107,7 @@ export class CalculatorStore {
     this.effRes = 0
     this.globalMod = createDefaultGlobalMod()
     this.ahaSpd = []
+    this.effects = null
 
     makeAutoObservable(this)
   }

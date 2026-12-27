@@ -131,15 +131,18 @@ export default defineKit(
     post: (base) => {
       if (a.a4)
         base.CALLBACK.push(
-          effect({ id: '1218:kit:a2', label: 'Jiaoqiu: ATK from EHR', kind: 'threshold' }, (x) => {
-            if (x.getValue(Stats.EHR) >= 0.8)
-              x[Stats.P_ATK].push({
-                name: `Ascension 4 Passive`,
-                source: 'Self',
-                value: _.min([_.max([x.getValue(Stats.EHR) - 0.8, 0]) / 0.15, 4]) * 0.6,
-              })
-            return x
-          }),
+          effect(
+            { id: '1218:kit:a2', label: 'ATK from EHR', source: 'Ascension 4 Passive', kind: 'threshold' },
+            (x) => {
+              if (x.getValue(Stats.EHR) >= 0.8)
+                x[Stats.P_ATK].push({
+                  name: `Ascension 4 Passive`,
+                  source: 'Self',
+                  value: _.min([_.max([x.getValue(Stats.EHR) - 0.8, 0]) / 0.15, 4]) * 0.6,
+                })
+              return x
+            },
+          ),
         )
     },
   }),

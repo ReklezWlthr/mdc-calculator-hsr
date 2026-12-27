@@ -278,7 +278,9 @@ export type CallbackType = ((
  */
 export interface EffectMeta {
   id: string // <owner character ID>:<kit, relic or lc>:<key>, stable across recalculation
-  label: string
+  label: string // what it does, without the character's name
+  source?: string // the abilities it comes from; relics and Light Cones are named by their label instead
+  note?: string
   kind: 'snapshot' | 'aura' | 'threshold'
   rows?: number // order of the damage rows, where it differs from the stat order
   cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's

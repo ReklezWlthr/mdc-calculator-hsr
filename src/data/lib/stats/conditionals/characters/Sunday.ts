@@ -117,6 +117,8 @@ export default defineKit(
         to: 'slot',
         slot: 'sunday_ult',
         at: 'final',
+        label: 'Target CRIT DMG from own CRIT DMG',
+        source: 'Ultimate',
       },
       {
         stat: Stats.CRIT_DMG,
@@ -146,7 +148,7 @@ export default defineKit(
       if (aForm.sunday_e6) {
         base.CALLBACK.push(
           effect(
-            { id: '1313:kit:e6', label: 'Sunday: E6 CRIT DMG from CRIT Rate', kind: 'threshold' },
+            { id: '1313:kit:e6', label: 'CRIT DMG from excess CRIT Rate', source: 'Eidolon 6', kind: 'threshold' },
             critOverflow('Sunday'),
           ),
         )
@@ -156,7 +158,7 @@ export default defineKit(
       if (form.sunday_e6)
         base.CALLBACK.push(
           effect(
-            { id: '1313:kit:e6', label: 'Sunday: E6 CRIT DMG from CRIT Rate', kind: 'threshold' },
+            { id: '1313:kit:e6', label: 'CRIT DMG from excess CRIT Rate', source: 'Eidolon 6', kind: 'threshold' },
             critOverflow('Self'),
           ),
         )

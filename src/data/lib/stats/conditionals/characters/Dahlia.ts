@@ -197,6 +197,7 @@ export default defineKit(
           // early, so Break Effect thresholds count it
           at: 'convert',
           id: 'a2',
+          label: "Allies' Break Effect from own Break Effect",
           kind: 'snapshot',
           weight: -18,
         },

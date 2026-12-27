@@ -12,7 +12,12 @@ interface Entry {
 // from here on a callback expects every aura to be final
 const LATE_WEIGHT = 999
 
-export type EffectSummary = Pick<EffectMeta, 'id' | 'label' | 'kind'>
+export type EffectSummary = Pick<EffectMeta, 'id' | 'label' | 'kind' | 'source' | 'note'>
+
+export interface EffectList {
+  list: EffectSummary[] // in the order they ran
+  defaults: string[] // their IDs in the default order
+}
 
 /**
  * Each slot's own callbacks by weight, its memosprite's after them, then the team-wide ones by weight.
@@ -32,7 +37,7 @@ export const buildQueue = (stats: StatsObject[], globalCallback: CallbackType[])
 /** The listed effects in the order they first run. Several registrations of one effect share a row. */
 const listEffects = (sequence: Entry[]): EffectSummary[] =>
   _.uniqBy(
-    _.map(sequence, ({ run }) => ({ id: run.id, label: run.label, kind: run.kind })),
+    _.map(sequence, ({ run }) => _.pick(run, ['id', 'label', 'kind', 'source', 'note']) as EffectSummary),
     'id',
   )
 
@@ -71,7 +76,7 @@ export const runQueue = (
   weakness: Element[],
   globalMod: GlobalModifiers,
   effectOrder?: string[],
-): { stats: StatsObject[]; effects: EffectSummary[] } => {
+): { stats: StatsObject[]; effects: EffectList } => {
   let team: any[] = [...stats]
   const apply = ({ run, unit, memo }: Entry) => {
     if (unit < 0) team = run(null, debuffs, weakness, team, true, globalMod)
@@ -145,7 +150,8 @@ export const runQueue = (
   const mainEnd = main.length
   const finalsEnd = mainEnd + finals.length
 
-  const sequence = applyOrder([...main, ...finals, ...readers], effectOrder)
+  const standard = [...main, ...finals, ...readers]
+  const sequence = applyOrder(standard, effectOrder)
   // only what has been cast can be worked out again
   const recast = (members: Set<Entry>) =>
     recalculate(_.filter(sequence, (entry) => members.has(entry) && rows.has(entry)))
@@ -167,5 +173,5 @@ export const runQueue = (
     else _.forEach(rows.get(entry), (build) => build())
   })
 
-  return { stats: team, effects: listEffects(sequence) }
+  return { stats: team, effects: { list: listEffects(sequence), defaults: _.map(listEffects(standard), 'id') } }
 }

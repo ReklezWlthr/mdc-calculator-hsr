@@ -81,6 +81,7 @@ export default defineKit(
         when: () => a.a6,
         at: 'convert',
         id: 'a6',
+        label: 'ATK from DEF',
         kind: 'threshold',
       },
     ],

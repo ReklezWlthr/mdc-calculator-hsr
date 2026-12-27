@@ -187,7 +187,12 @@ export default defineKit(
     ],
     post: (base, form, _2, team) => {
       if (a.a2) {
-        const meta = { id: '1406:kit:a2', label: 'Cipher: Ascension 2 Passive', kind: 'threshold' as const }
+        const meta = {
+          id: '1406:kit:a2',
+          label: 'CRIT Rate from SPD',
+          source: 'Ascension 2 Passive',
+          kind: 'threshold' as const,
+        }
         base.CALLBACK.push(
           effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
             const spd = x.getSpd()

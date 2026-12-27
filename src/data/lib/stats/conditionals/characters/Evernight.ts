@@ -230,7 +230,13 @@ export default defineKit(
         if (x.SUMMON_STATS) {
           globalCallback.push(
             effect(
-              { id: '1413:kit:skill', label: 'Evernight: memosprite CRIT DMG', kind: 'snapshot', weight: 99 },
+              {
+                id: '1413:kit:skill',
+                label: 'Memosprite CRIT DMG from own CRIT DMG',
+                source: a.a6 ? 'Skill, Ascension 6 Passive' : 'Skill',
+                kind: 'snapshot',
+                weight: 99,
+              },
               function (b, d, w, all) {
                 const index = _.findIndex(team, (item) => item?.cId === '1413')
 

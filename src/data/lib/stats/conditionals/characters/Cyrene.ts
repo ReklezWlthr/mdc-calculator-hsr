@@ -601,7 +601,13 @@ export default defineKit(
           })
           globalCallback.push(
             effect(
-              { id: '1415:kit:ode', label: 'Cyrene: Odes', kind: 'snapshot', weight: 99 },
+              {
+                id: '1415:kit:ode',
+                label: "Ode buffs, some from Cyrene's stats",
+                source: 'Memosprite Skill',
+                kind: 'snapshot',
+                weight: 99,
+              },
               function (_b, _d, _w, all) {
                 if (form.cyrene_skill) {
                   const cyrene = all[index]

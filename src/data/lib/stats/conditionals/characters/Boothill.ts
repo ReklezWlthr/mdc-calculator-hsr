@@ -210,20 +210,28 @@ export default defineKit(
     post: (base) => {
       if (a.a2)
         base.CALLBACK.push(
-          effect({ id: '1315:kit:a2', label: 'Boothill: CRIT from Break Effect', kind: 'threshold' }, (x) => {
-            x[Stats.CRIT_RATE].push({
-              name: 'Ascension 2 Passive',
-              source: 'Self',
-              value: _.min([0.1 * x.getValue(Stats.BE), 0.3]),
-            })
-            x[Stats.CRIT_DMG].push({
-              name: 'Ascension 2 Passive',
-              source: 'Self',
-              value: _.min([0.5 * x.getValue(Stats.BE), 1.5]),
-            })
+          effect(
+            {
+              id: '1315:kit:a2',
+              label: 'CRIT Rate and CRIT DMG from Break Effect',
+              source: 'Ascension 2 Passive',
+              kind: 'threshold',
+            },
+            (x) => {
+              x[Stats.CRIT_RATE].push({
+                name: 'Ascension 2 Passive',
+                source: 'Self',
+                value: _.min([0.1 * x.getValue(Stats.BE), 0.3]),
+              })
+              x[Stats.CRIT_DMG].push({
+                name: 'Ascension 2 Passive',
+                source: 'Self',
+                value: _.min([0.5 * x.getValue(Stats.BE), 1.5]),
+              })
 
-            return x
-          }),
+              return x
+            },
+          ),
         )
     },
   }),

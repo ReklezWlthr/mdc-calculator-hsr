@@ -132,7 +132,13 @@ export default defineKit(
       })
       x.CALLBACK.push(
         effect(
-          { id: '8007:kit:mem_cd', label: "Trailblazer (Remembrance): Mem's CRIT DMG", kind: 'aura', weight: 99 },
+          {
+            id: '8007:kit:mem_cd',
+            label: "Team CRIT DMG from Mem's CRIT DMG",
+            source: 'Memosprite Talent',
+            kind: 'aura',
+            weight: 99,
+          },
           function (base, b, w, all) {
             const index = _.findIndex(team, (item) => item.cId === '8007')
 

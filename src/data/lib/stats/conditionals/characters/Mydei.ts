@@ -185,7 +185,13 @@ export default defineKit(
     post: (base, form) => {
       base.CALLBACK.push(
         effect(
-          { id: '1404:kit:vendetta', label: 'Mydei: Max HP from HP', kind: 'threshold', weight: -2 },
+          {
+            id: '1404:kit:vendetta',
+            label: a.a6 ? 'Max HP from HP, CRIT Rate and Incoming Healing from Max HP' : 'Max HP from HP',
+            source: a.a6 ? 'Talent, Ascension 6 Passive' : 'Talent',
+            kind: 'threshold',
+            weight: -2,
+          },
           function (x, _d, _w, _all) {
             if (form.vendetta) {
               x.X_HP.push({

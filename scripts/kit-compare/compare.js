@@ -252,7 +252,7 @@ function run(world, sc, inputs) {
     globalMod: clone(inputs.globalMod),
     ...weapons(world, sc),
   })
-  result.effects?.forEach((e) => seen.add(e.id))
+  ;(result.effects?.list || result.effects)?.forEach((e) => seen.add(e.id))
   delete result.effects
   return { meta, stats: normalize(result) }
 }

@@ -183,7 +183,13 @@ export default defineKit(
         if (x.SUMMON_STATS) {
           globalCallback.push(
             effect(
-              { id: '1512:kit:vibes', label: 'Robin • Summeretto: ATK buff', kind: 'snapshot', weight: 99 },
+              {
+                id: '1512:kit:vibes',
+                label: 'Team ATK from own Max HP, or CRIT DMG',
+                source: 'Ascension 2 Passive',
+                kind: 'snapshot',
+                weight: 99,
+              },
               function (_x, _d, _w, all) {
                 const atk = all[index].getAtk()
                 const hp = all[index].getHP()

@@ -232,7 +232,13 @@ export default defineKit(
     post: (base) => {
       // the memosprite's pass would grant it a second time
       if (a.a6 && !base.SUMMON_ID) {
-        const meta = { id: '1409:kit:a6', label: 'Hyacine: Ascension 6 Passive', kind: 'threshold' as const }
+        const meta = {
+          id: '1409:kit:a6',
+          label: c >= 4 ? 'Max HP, CRIT DMG and Healing from SPD' : 'Max HP and Healing from SPD',
+          source: c >= 4 ? 'Ascension 6 Passive, Eidolon 4' : 'Ascension 6 Passive',
+          note: 'Healing is always counted last',
+          kind: 'threshold' as const,
+        }
         // Outgoing Healing is not a stat anything reads, so it is worked out once SPD is final
         base.CALLBACK.push(
           output((x) => {

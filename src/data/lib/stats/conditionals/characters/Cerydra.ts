@@ -79,7 +79,14 @@ export default defineKit(
       })
       globalCallback.push(
         effect(
-          { id: '1412:kit:military_merit', label: 'Cerydra: Military Merit ATK', kind: 'aura', weight: 99, rows: 3 },
+          {
+            id: '1412:kit:military_merit',
+            label: 'Military Merit ATK from own ATK',
+            source: 'Talent',
+            kind: 'aura',
+            weight: 99,
+            rows: 3,
+          },
           function (_x, _d, _w, all) {
             const cap = percent(talents.talent) * all[index].getAtk(true)
             const atk = {
@@ -186,7 +193,13 @@ export default defineKit(
       if (a.a2) {
         globalCallback.push(
           effect(
-            { id: '1412:kit:a2', label: 'Cerydra: CRIT DMG from ATK', kind: 'threshold', weight: 999 },
+            {
+              id: '1412:kit:a2',
+              label: 'CRIT DMG from ATK',
+              source: 'Ascension 2 Passive',
+              kind: 'threshold',
+              weight: 999,
+            },
             function (_1, _2, _3, a) {
               const base = _.max([a[index].getAtk() - 2000, 0])
               a[index][Stats.CRIT_DMG].push({
