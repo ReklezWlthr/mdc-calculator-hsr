@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { effect, output, THRESHOLD_WEIGHT } from '@src/domain/stats'
+import { effect, THRESHOLD_WEIGHT } from '@src/domain/stats'
 import { StatsObjectKeys } from '../../baseConstant'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { defineKit, flat, percent, hitsFor, heal } from '../kit'
@@ -236,13 +236,12 @@ export default defineKit(
           id: '1409:kit:a6',
           label: c >= 4 ? 'Max HP, CRIT DMG and Healing from SPD' : 'Max HP and Healing from SPD',
           source: c >= 4 ? 'Ascension 6 Passive, Eidolon 4' : 'Ascension 6 Passive',
-          note: 'Healing is always counted last',
           kind: 'threshold' as const,
         }
-        // Outgoing Healing is not a stat anything reads, so it is worked out once SPD is final
         base.CALLBACK.push(
-          output((x) => {
+          effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
             const spd = x.getSpd()
+
             if (spd >= 200) {
               x[Stats.HEAL].push({
                 name: `Ascension 6 Passive`,
@@ -254,15 +253,6 @@ export default defineKit(
                 source: 'Hyacine',
                 value: _.floor(_.min([spd - 200, 200])) / 100,
               })
-            }
-            return x
-          }),
-        )
-        base.CALLBACK.push(
-          effect({ ...meta, weight: THRESHOLD_WEIGHT }, (x) => {
-            const spd = x.getSpd()
-
-            if (spd >= 200) {
               x[Stats.P_HP].push({
                 name: `Ascension 6 Passive`,
                 source: 'Self',

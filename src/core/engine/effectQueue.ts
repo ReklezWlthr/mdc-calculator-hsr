@@ -12,7 +12,7 @@ interface Entry {
 // from here on a callback expects every aura to be final
 const LATE_WEIGHT = 999
 
-export type EffectSummary = Pick<EffectMeta, 'id' | 'label' | 'kind' | 'source' | 'note'>
+export type EffectSummary = Pick<EffectMeta, 'id' | 'label' | 'kind' | 'source'>
 
 export interface EffectList {
   list: EffectSummary[] // in the order they ran
@@ -37,7 +37,7 @@ export const buildQueue = (stats: StatsObject[], globalCallback: CallbackType[])
 /** The listed effects in the order they first run. Several registrations of one effect share a row. */
 const listEffects = (sequence: Entry[]): EffectSummary[] =>
   _.uniqBy(
-    _.map(sequence, ({ run }) => _.pick(run, ['id', 'label', 'kind', 'source', 'note']) as EffectSummary),
+    _.map(sequence, ({ run }) => _.pick(run, ['id', 'label', 'kind', 'source']) as EffectSummary),
     'id',
   )
 

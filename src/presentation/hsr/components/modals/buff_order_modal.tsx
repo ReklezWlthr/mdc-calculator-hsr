@@ -87,7 +87,6 @@ const Row = ({ effect, from, position, was, onUp, onDown }: RowProps) => {
           {from}
         </p>
         <p className="font-bold leading-snug">{effect.label}</p>
-        {effect.note && <p className="text-xs text-gray">{effect.note}</p>}
       </div>
       {!!was && <p className="text-xs shrink-0 text-orange-300">was #{was}</p>}
       <p className={classNames('w-20 text-xs text-center capitalize shrink-0', KIND_COLOR[effect.kind])}>

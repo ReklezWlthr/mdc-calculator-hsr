@@ -290,7 +290,7 @@ Relic sets (`src/data/db/artifacts.ts`), lines: 459 (Break Effect), 948 (EHR), 9
 
 Light Cones: `lc_bonus.ts` 180 (DEF), 301 (EHR), 391 (Effect RES), 799 (SPD), 968 (Break Effect), 1105 (CRIT DMG). `lc_conditionals.ts` 1223 (HP), 2380 (Break Effect).
 
-Superseded for buff-only entries (rule in 1.1): these now run at the output stage and are not listed for reordering. Black Swan (both), Gallagher A2, Heartlorn A6, Hycilens, Rappa_B A6, Ruan Mei A6, Xueyi, the Outgoing Healing parts of Lingsha and Hyacine, relics 119, 306, 309, 311, 320, 322 and 332, and Light Cones 21014, 21039, 23001, 23028, 23032 and 23039.
+Superseded for buff-only entries (rule in 1.1): these now run at the output stage and are not listed for reordering. Black Swan (both), Gallagher A2, Heartlorn A6, Hycilens, Rappa_B A6, Ruan Mei A6, Xueyi, the Outgoing Healing parts of Lingsha and Hyacine (reversed in 9.3), relics 119, 306, 309, 311, 320, 322 and 332, and Light Cones 21014, 21039, 23001, 23028, 23032 and 23039.
 
 ### 6.2 Callbacks that stay out of the list
 
@@ -393,7 +393,7 @@ Merging the two queues is not enough on its own to remove slot dependence: two e
 - The list is a pop-up (`buff_order_modal.tsx`), opened from the calculator's modifiers and from each Compare setup. Rows move by dragging (`@dnd-kit`, added with the owner's approval) or with up and down buttons.
 - Saving keeps the places of names that have no effect in the current team (`mergeOrder`). A row away from its default position shows that position ("was #3").
 - Each row shows the character and `source` above the `label` (2026-12-27). Relic and Light Cone rows show the wearer and the kind of gear above its name.
-- Lingsha and Hyacine name Healing in their label with a note that it is counted last, because of the rule in 1.1.
+- Exception to the rule in 1.1, decided 2026-12-27: Lingsha's and Hyacine's Outgoing Healing is worked out with their entry, so it moves with the row. Each is one passive with its ATK or HP half.
 - `yarn.lock` was edited by hand for the new packages: `yarn add` dropped the Next compiler entries of other platforms.
 
 ## 10. Testing without a test runner

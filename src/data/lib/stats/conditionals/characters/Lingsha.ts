@@ -1,4 +1,4 @@
-import { effect, output } from '@src/domain/stats'
+import { effect } from '@src/domain/stats'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { toPercentage } from '@src/core/utils/data_format'
@@ -273,24 +273,11 @@ export default defineKit(
       post: (base) => {
         if (a.a2) {
           base.CALLBACK.push(
-            output((x) => {
-              x[Stats.HEAL].push({
-                name: `Ascension 2 Passive`,
-                source: 'Self',
-                value: _.min([x.getValue(Stats.BE) * 0.1, 0.2]),
-                base: toPercentage(_.min([x.getValue(Stats.BE), 2])),
-                multiplier: 0.1,
-              })
-              return x
-            }),
-          )
-          base.CALLBACK.push(
             effect(
               {
                 id: '1222:kit:a2',
                 label: 'ATK and Healing from Break Effect',
                 source: 'Ascension 2 Passive',
-                note: 'Healing is always counted last',
                 kind: 'threshold',
               },
               (x) => {
@@ -298,6 +285,13 @@ export default defineKit(
                   name: `Ascension 2 Passive`,
                   source: 'Self',
                   value: _.min([x.getValue(Stats.BE) * 0.25, 0.5]),
+                })
+                x[Stats.HEAL].push({
+                  name: `Ascension 2 Passive`,
+                  source: 'Self',
+                  value: _.min([x.getValue(Stats.BE) * 0.1, 0.2]),
+                  base: toPercentage(_.min([x.getValue(Stats.BE), 2])),
+                  multiplier: 0.1,
                 })
                 return x
               },

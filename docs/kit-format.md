@@ -154,7 +154,6 @@ base.CALLBACK.push(effect({ id: '1104:kit:a2', label: 'ATK from DEF', source: 'A
 | `weight` | Optional, replaces `ordered()` |
 | `label` | What the entry adds, without the character's name: "ATK and Healing from Break Effect". Name every stat it derives, and any flat amount another entry can read |
 | `source` | The abilities it comes from, by their `trace` names: "Skill, Eidolon 4". Relics and Light Cones leave it out. Buff entries default to the buff's `name` |
-| `note` | Optional small print under the label |
 | `rows` | Optional. Order of the damage rows where it differs from `weight` |
 | `cross` | Optional. Reads a teammate's stats |
 
