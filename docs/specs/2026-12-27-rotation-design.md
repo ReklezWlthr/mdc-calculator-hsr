@@ -174,7 +174,7 @@ The project has no test runner. Checks extend `scripts/kit-compare`.
 - **Damage rows added by snapshots.** Tingyun, Terravox, Cyrene and Dahlia also add rows. Decided by the owner on 2026-12-27: the row follows the line's stats, like Astra's and Robin's additional damage. Only the buff value is held.
 - **Other writes.** Capture covers entries added to stat lists. Checked in step 3 (2026-12-28): no snapshot effect writes anything else.
 - **Speed.** Live effects are recalculated before every snapshot, for up to 10 passes. Cost is unmeasured until step 2.
-- **Rows with no default tick.** Whether each ability's default ticked rows describe one real use of it has not been checked kit by kit.
+- **Default ticked rows.** Settled by the owner on 2026-12-28: they are fine as single target damage. Adding multiple enemies to the rotation later means revisiting them.
 
 ## 9. References
 
