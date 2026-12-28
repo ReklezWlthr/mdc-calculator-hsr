@@ -129,9 +129,7 @@ const value = (c, current) => {
   if (c.type === 'toggle') return chance(0.6)
   if (c.type === 'multiple') return (c.options || []).map((o) => o.value).filter(() => chance(0.3))
   if (c.type === 'number') return int(c.min ?? 0, c.max ?? 40)
-  // a kit can list a blank option for an empty slot (docs/kit-findings.md)
-  const options = _.filter(c.options, (o) => o.value !== undefined)
-  if (options.length) return pick(options).value
+  if (c.options?.length) return pick(c.options).value
   return current
 }
 

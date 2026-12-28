@@ -19,7 +19,7 @@ export default defineKit(
   }),
   silverWolfBText,
   ({ c, a, talents, team }) => {
-    const elements = _.uniq(_.map(team, (item) => findCharacter(item.cId)?.element))
+    const elements = _.compact(_.uniq(_.map(team, (item) => findCharacter(item.cId)?.element)))
     return {
       content: [
         {
