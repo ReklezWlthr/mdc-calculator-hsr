@@ -278,7 +278,7 @@ const Line = ({
               onClick={() => setEarlier((prev) => !prev)}
               className={classNames(FOLD_BUTTON, 'block w-fit -ml-2')}
             >
-              {older} held from earlier
+              {older} {older === 1 ? 'buff' : 'buffs'} held from earlier
               <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', earlier && '-rotate-180')} />
             </button>
           )}
