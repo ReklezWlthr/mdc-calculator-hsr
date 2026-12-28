@@ -375,16 +375,16 @@ export const RotationPage = observer(() => {
                   Add line
                 </button>
               </div>
-              <div className="flex items-center px-2 py-3 rounded-lg bg-primary-darker">
-                <p className="font-bold">Rotation total</p>
-                <div className="grid grid-cols-3 gap-4 ml-auto text-right w-[30rem] tabular-nums">
-                  {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
-                    <div key={label}>
-                      <p className="text-xs text-gray">{label}</p>
-                      <p className={classNames(i === 2 && 'text-lg font-bold text-desc')}>{damage(result.total[i])}</p>
-                    </div>
-                  ))}
-                </div>
+              <div className="flex items-center gap-6 px-3 py-3 rounded-lg bg-primary-darker tabular-nums">
+                <p className="mr-auto font-bold leading-7">Rotation total</p>
+                {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
+                  <p key={label} className="flex items-center gap-2 leading-7">
+                    <span className="text-xs text-gray">{label}</span>
+                    <span className={classNames(i === 2 && 'text-lg font-bold text-desc')}>
+                      {damage(result.total[i])}
+                    </span>
+                  </p>
+                ))}
               </div>
               <p className="text-xs text-gray">
                 DoT ticks and Weakness Break DMG are not counted yet, and snapshot buffs follow each line&apos;s current
