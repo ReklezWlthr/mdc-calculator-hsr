@@ -407,4 +407,5 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 | Himeko | E6 `Additional DMG [x2]` | The row and its total hold one instance, though the Eidolon gives two | |
 | Aha, EMC, Silver Wolf LV.999 | Rows split by `multiplier: 1 / enemy_count` | A multiplier increase would add to the share instead of multiplying it. No current buff reaches these rows | |
 | Cyrene | Ode to Law with Cerydra's `military_merit` set to None, and Ode to Earth with Terravox's `bondmate` set to None | The engine read slot -1 and threw, so the Calculator broke. Found by the rotation check | Fixed: no one gets the buff |
+| Silver Wolf | `sw_implant` options when a team slot is empty | The list holds a blank option. Picking it turns the implant off on the Calculator, while the Rotation page keeps the default | |
 | Engine | Slot order | The same team and settings in another slot order can total slightly differently (10 of 400 random teams in the rotation check). Cause not traced | |
