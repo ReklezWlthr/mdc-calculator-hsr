@@ -1,0 +1,107 @@
+/*
+ * Totals a rotation. Each line runs the engine once with its own settings and adds up its rows with the shared row
+ * module. Snapshot buffs still follow each line's stats; holding them is a later step.
+ */
+import { StatsObject } from '@src/data/lib/stats/baseConstant'
+import { IArtifactEquip, ITeamChar, Element, TalentProperty, TalentType } from '@src/domain/constant'
+import { Rotation, RotationLine } from '@src/domain/rotation'
+import _ from 'lodash'
+import { computeTeamStats } from '../computeStats'
+import { buildWeaponConditionals } from '../conditionalSetup'
+import { EnemyFormulaInput } from '../damageFormula'
+import { AbilityRow, abilityRows, rowTotals, Totals, totalRows } from '../rowDamage'
+import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
+
+export interface RotationInput {
+  team: ITeamChar[]
+  artifacts: IArtifactEquip[]
+  buildConditionals: () => any[] // fresh ones for each run
+  schema: SettingSchema
+  enemy: EnemyFormulaInput
+  weakness: Element[]
+  effectOrder?: string[]
+}
+
+export const ABILITY_GROUPS = [
+  TalentType.BA,
+  TalentType.SKILL,
+  TalentType.ULT,
+  TalentType.TALENT,
+  TalentType.TECH,
+  TalentType.SERVANT,
+  TalentType.SERVANT_T,
+]
+
+/** Heals, shields and DoT ticks are no part of an action's damage. A detonation is. */
+export const isDamageRow = (row: AbilityRow) => {
+  if (row.kind !== 'hit') return true
+  const { property, detonate, trueOf } = row.scaling
+  const hit = trueOf?.hit || row.scaling
+  if (property === TalentProperty.HEAL || property === TalentProperty.SHIELD) return false
+  const tick = hit.property === TalentProperty.DOT || hit.property === TalentProperty.BREAK_DOT
+  return !tick || !!(detonate || hit.detonate)
+}
+
+export interface LineResult {
+  rows: { row: AbilityRow; ticked: boolean; totals: Totals }[]
+  once: Totals
+  total: Totals // times the line's count
+}
+
+export const runSettings = (input: RotationInput, settings: ResolvedSettings) => {
+  const weapons = buildWeaponConditionals(input.team, 0)
+  return computeTeamStats({
+    team: _.cloneDeep(input.team),
+    artifacts: input.artifacts,
+    conditionals: input.buildConditionals(),
+    forms: _.cloneDeep(settings.forms),
+    custom: _.cloneDeep(settings.custom),
+    customDebuff: _.cloneDeep(settings.customDebuff),
+    weakness: [...input.weakness],
+    globalMod: { ...settings.globalMod },
+    weaponConditionals: weapons.weaponConditionals,
+    weaponTeamConditionals: weapons.weaponTeamConditionals,
+    weaponAllyConditionals: weapons.weaponAllyConditionals,
+    effectOrder: input.effectOrder,
+  })
+}
+
+export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
+  const selected = _.findIndex(input.team, (member) => !!member?.cId && member.cId === rotation.character)
+  // lines with the same settings share one engine run
+  const runs = new Map<string, ReturnType<typeof computeTeamStats>>()
+
+  const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine) => {
+    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0] }
+    if (selected < 0) return empty
+    const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
+    const id = JSON.stringify(settings)
+    if (!runs.has(id)) runs.set(id, runSettings(input, settings))
+    const result = runs.get(id)
+
+    const context = {
+      enemy: input.enemy,
+      globalMod: settings.globalMod,
+      team: result.finalStats as StatsObject[],
+      levels: _.map(input.team, (member) => member?.level),
+      selected,
+      debuffs: result.debuffs,
+    }
+    const list = _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
+    const once = totalRows(list, context, line.group, line.rows)
+    return {
+      rows: _.map(list, (row) => ({
+        row,
+        ticked: line.rows[row.key] ?? row.sum,
+        totals: rowTotals(row, context, line.group),
+      })),
+      once,
+      total: _.map(once, (value) => value * line.count) as Totals,
+    }
+  })
+
+  return {
+    lines,
+    total: _.map([0, 1, 2], (i) => _.sumBy(lines, (line) => line.total[i])) as Totals,
+  }
+}

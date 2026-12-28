@@ -4,6 +4,8 @@ Status: approved by the owner, 2026-12-27.
 
 Decision (owner, 2026-12-27): step 1 starts without a recorded workshop or test case files. Its check is the comparison in section 7.
 
+Decision (owner, 2026-12-28): step 2 starts the same way. Plan: `docs/plans/2026-12-28-rotation-step-2.md`.
+
 ## 1. Problem
 
 The calculator shows damage per hit. A damage row can only be counted once or left out, and totals stop at each ability group (`sub_total_row.tsx`, `compare_total_row.tsx`). The Compare tooltip says per-hit numbers "may be inaccurate to live rotation".
