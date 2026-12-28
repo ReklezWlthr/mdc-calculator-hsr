@@ -158,8 +158,8 @@ export const SettingsPanel = observer(
 
     return (
       <div className="flex flex-col items-center w-full gap-3">
-        <div className="w-full px-3 py-2 rounded-lg bg-primary-darker">
-          <div className="flex items-center justify-between gap-2">
+        <div className="w-full px-4 py-3 space-y-2 rounded-lg bg-primary-darker">
+          <div className="flex items-center justify-between gap-3 min-h-[30px]">
             <p className="text-base font-bold truncate">
               <span className="font-normal text-gray">Editing</span> {title}
             </p>
@@ -167,17 +167,17 @@ export const SettingsPanel = observer(
               <button
                 type="button"
                 onClick={onBack}
-                className="px-2 py-1 text-xs duration-200 rounded-md bg-primary hover:bg-primary-light shrink-0"
+                className="px-3 py-1.5 text-xs duration-200 rounded-md bg-primary hover:bg-primary-light shrink-0"
               >
                 <i className="mr-1.5 fa-solid fa-arrow-left" />
                 Back to Normal
               </button>
             )}
           </div>
-          <p className="text-xs text-gray">{hint}</p>
+          <p className="text-xs leading-relaxed text-gray">{hint}</p>
         </div>
         {!isNormal && (
-          <div className="w-full px-3 py-2 space-y-1 text-xs rounded-lg bg-primary-dark">
+          <div className="w-full px-4 py-3 space-y-2 text-xs rounded-lg bg-primary-dark">
             <div className="flex items-center justify-between">
               <p className="font-bold">Changed here</p>
               {!!listed.length && (
