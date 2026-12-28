@@ -23,7 +23,7 @@ export interface SnapshotInput {
   recast: string[] // effect IDs to capture again
 }
 
-export type ActiveSnapshot = Pick<EffectMeta, 'id' | 'label' | 'source'>
+export type ActiveSnapshot = Pick<EffectMeta, 'id' | 'label' | 'source' | 'reads'>
 
 export interface SnapshotResult {
   held: HeldSnapshots // what the next cast starts from
@@ -86,7 +86,7 @@ export const createHolder = (input: SnapshotInput, team: () => any[]) => {
     insert: () => _.forEach(_.keys(held), place),
 
     /** Runs one snapshot, keeping the held values of those who have them. */
-    run: ({ id, label, source }: ActiveSnapshot, cast: () => void) => {
+    run: ({ id, label, source, reads }: ActiveSnapshot, cast: () => void) => {
       // the effect must not read what it gave last time
       const own = _.filter(Array.from(placed.keys()), (key) => effectOfKey(key) === id)
       _.forEach(own, lift)
@@ -105,7 +105,7 @@ export const createHolder = (input: SnapshotInput, team: () => any[]) => {
           if (!item?.name) return
           const key = groupKey(id, unit.cId, unit.memo, item.name)
           seen.add(key)
-          on.set(id, { id, label, source })
+          on.set(id, { id, label, source, reads })
           if (held[key]) list.splice(list.lastIndexOf(item), 1)
           else (captured[key] ||= []).push({ stat, item: { ...item } })
         })

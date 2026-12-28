@@ -204,7 +204,11 @@ export const RotationPage = observer(() => {
                 style="whitespace-nowrap"
               />
               <PrimaryButton
-                onClick={() => modalStore.openModal(<BuffOrderModal />)}
+                onClick={() =>
+                  modalStore.openModal(
+                    <BuffOrderModal note="In a rotation, this order applies to buffs cast at the same moment. A held buff counts for everything cast after it, wherever it sits here." />,
+                  )
+                }
                 title="Buff Order"
                 style="whitespace-nowrap"
               />
@@ -416,7 +420,8 @@ export const RotationPage = observer(() => {
               </div>
               <p className="text-xs text-gray">
                 DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value of the line that cast
-                it, until a cast line casts it again, its target changes, or it is turned off and on.
+                it, until a cast line casts it again, one of its own settings or its target changes, or it is turned off
+                and on.
               </p>
             </>
           )}

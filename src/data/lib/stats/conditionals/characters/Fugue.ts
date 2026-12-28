@@ -134,6 +134,7 @@ export default defineKit(
           // level with Dahlia's A2, so team order decides whether each sees the other
           at: 'convert',
           id: 'a6',
+          reads: ['fugue_a6'],
           label: "Allies' Break Effect, based on own Break Effect",
           kind: 'snapshot',
           weight: -18,

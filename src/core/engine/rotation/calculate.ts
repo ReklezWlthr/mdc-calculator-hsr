@@ -79,12 +79,17 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   const runs = new Map<string, ReturnType<typeof computeTeamStats>>()
   let held: HeldSnapshots = {}
   let since: Record<string, number> = {} // the line that captured each held group
+  // the settings each held effect was cast with, for those whose amount they change
+  let used: Record<string, { reads: string[]; values: string }> = {}
+  const settingsRead = (reads: string[], forms: any[]) =>
+    JSON.stringify(_.map(forms, (form) => [_.pick(form, reads), _.pick(form?.memo, reads)]))
 
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
     const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], snapshots: [] }
     if (selected < 0) return empty
     const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
-    const recast = line.type === 'cast' ? _.compact([line.effect]) : []
+    const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
+    const recast = _.uniq([...(line.type === 'cast' ? _.compact([line.effect]) : []), ...changed])
     const id = JSON.stringify([settings, held, recast])
     if (!runs.has(id)) runs.set(id, runSettings(input, settings, { held, recast }))
     const result = runs.get(id)
@@ -94,6 +99,12 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       key in held && !_.includes(recast, effectOfKey(key)) ? since[key] : at,
     )
     held = next
+    used = _.fromPairs(
+      _.map(_.filter(result.snapshots.on, 'reads'), ({ id, reads }) => [
+        id,
+        { reads, values: settingsRead(reads, settings.forms) },
+      ]),
+    )
     const snapshots = _.map(result.snapshots.on, (effect) => ({
       ...effect,
       since: _.min(_.values(_.pickBy(since, (_line, key) => effectOfKey(key) === effect.id))),

@@ -287,6 +287,7 @@ export interface EffectMeta {
   kind: 'snapshot' | 'aura' | 'threshold' // calculated once; live from its place in the order; always live
   rows?: number // order of the damage rows, where it differs from the stat order
   cross?: boolean // reads a teammate's stats, so it runs after the conversions that only read their owner's
+  reads?: string[] // settings that change how much it gives: the rotation casts it again when one changes
 }
 
 // Effects at this weight or below form an early band, ahead of every other conversion, which may count what

@@ -105,7 +105,7 @@ const Row = ({ effect, from, position, was, onUp, onDown }: RowProps) => {
 }
 
 /** The order of snapshots and auras, for the current team or for one Compare setup (0 is the main one). */
-export const BuffOrderModal = observer(({ setup }: { setup?: number }) => {
+export const BuffOrderModal = observer(({ setup, note }: { setup?: number; note?: string }) => {
   const { modalStore, teamStore, calculatorStore, setupStore } = useStore()
 
   const isCompare = _.isNumber(setup)
@@ -149,6 +149,7 @@ export const BuffOrderModal = observer(({ setup }: { setup?: number }) => {
           Effects run from top to bottom. Passives that are always on are not listed: they keep updating, so every entry
           counts them.
         </p>
+        {note && <p className="mt-1 text-xs text-desc">{note}</p>}
         <dl className="mt-2 space-y-0.5 text-xs">
           {_.map(KIND_HELP, (help, kind: keyof typeof KIND_HELP) => (
             <div key={kind} className="flex gap-2">

@@ -147,6 +147,7 @@ export default defineKit(
           effect(
             {
               id: '1306:kit:skill',
+              reads: ['cipher'],
               label: 'Ally CRIT DMG from own CRIT DMG',
               source: 'Skill',
               kind: 'snapshot',

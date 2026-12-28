@@ -110,7 +110,7 @@ Results are non-CRIT, CRIT and average, per line and in total.
 A snapshot is an effect with `kind: 'snapshot'`. Today these come from character kits only.
 
 - It is captured on the first line where it is on, or by a `cast` line.
-- Its value is held until a `cast` line casts it again, its target changes, or it is turned off and on again.
+- Its value is held until a `cast` line casts it again, a setting that changes its amount changes (stack counts and options such as Vibes, decided by the owner on 2026-12-28), its target changes, or it is turned off and on again.
 - Only a `cast` line casts it again (decided by the owner on 2026-12-28: a recast mark on other lines did the same job and confused). Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
 - Line order decides what was cast first. Buff Order only decides between snapshots captured on the same line.
 

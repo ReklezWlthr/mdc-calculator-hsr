@@ -233,6 +233,7 @@ export default defineKit(
             effect(
               {
                 id: '1413:kit:skill',
+                reads: ['cyrene_evernight'],
                 label: 'Memosprite CRIT DMG from own CRIT DMG',
                 source: a.a6 ? 'Skill, Ascension 6 Passive' : 'Skill',
                 kind: 'snapshot',

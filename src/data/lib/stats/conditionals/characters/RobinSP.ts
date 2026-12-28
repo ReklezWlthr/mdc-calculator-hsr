@@ -185,6 +185,7 @@ export default defineKit(
             effect(
               {
                 id: '1512:kit:vibes',
+                reads: ['vibes'],
                 label: 'Team ATK from own Max HP, or CRIT DMG',
                 source: 'Ascension 2 Passive',
                 kind: 'snapshot',

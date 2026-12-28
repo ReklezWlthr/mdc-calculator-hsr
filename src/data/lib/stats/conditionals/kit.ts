@@ -61,6 +61,7 @@ interface Targeting {
   id?: string // the last part of the entry's ID
   kind?: EffectMeta['kind']
   weight?: number // required unless kind is 'threshold'
+  reads?: EffectMeta['reads']
 }
 
 /** A number, or the full breakdown entry shown in the stat tooltip. */
@@ -379,8 +380,8 @@ export const defineKit =
           deliver(post, { ...delivery, all, battle: now })
           _.forEach(_.groupBy(converts, 'id'), (group) => {
             const [first] = group
-            const { label, source = first.name, kind } = first
-            const meta = { id: `${id}:kit:${first.id}`, label, source, kind }
+            const { label, source = first.name, kind, reads } = first
+            const meta = { id: `${id}:kit:${first.id}`, label, source, kind, reads }
             base.CALLBACK.push(
               effect({ ...meta, weight: first.weight ?? THRESHOLD_WEIGHT }, (x, active, weak, team) => {
                 const battle = { ...now, debuffs: active, weakness: weak }

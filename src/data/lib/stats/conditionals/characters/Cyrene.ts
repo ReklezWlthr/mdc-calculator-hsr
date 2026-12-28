@@ -630,6 +630,7 @@ export default defineKit(
             effect(
               {
                 id: '1415:kit:ode',
+                reads: ['cyrene_cipher'],
                 label: "Ode buffs, some from Cyrene's stats",
                 source: 'Memosprite Skill',
                 kind: 'snapshot',

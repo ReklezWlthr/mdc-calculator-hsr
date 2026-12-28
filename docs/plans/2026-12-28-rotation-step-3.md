@@ -23,6 +23,7 @@ Held values are grouped by effect, recipient and entry name, not by stat name: R
 
 The recast box on ability lines was removed: it did the same job as a cast line. A cast line takes one buff again while the others stay held, so two buffs that read each other (Evernight and Sparkle's CRIT DMG) include each other after a cast. `rotation.js` compares state and line changes with the Calculator only when one buff at most is held.
 
-## Open for the owner
+## Settled with the owner (2026-12-28)
 
-A held buff does not follow a change to the caster's own stack or option setting (for example Fugue's Ascension 6 stacks) until it is recast: the control moves and the damage does not. Section 2 lets stack counts vary by line, while section 4.2 lists only recast, target change, and off and on. Proposed: capture again when a setting the effect reads changes on a line.
+- A held buff is cast again on a line that changes a setting which changes its amount (`reads` on the effect): Fugue's A6 stacks, Robin • Summeretto's Vibes, Sparkle's Cipher, Cyrene's Ode to Trickery and Evernight's Ode. Each was tested by changing it on a line. Going back to the old setting casts again with that line's stats.
+- The Buff Order window on the Rotation page says the order applies to buffs cast at the same moment.
