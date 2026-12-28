@@ -6,6 +6,8 @@ Decision (owner, 2026-12-27): step 1 starts without a recorded workshop or test 
 
 Decision (owner, 2026-12-28): step 2 starts the same way. Plan: `docs/plans/2026-12-28-rotation-step-2.md`.
 
+Decision (owner, 2026-12-28): step 3 starts the same way. Plan: `docs/plans/2026-12-28-rotation-step-3.md`.
+
 ## 1. Problem
 
 The calculator shows damage per hit. A damage row can only be counted once or left out, and totals stop at each ability group (`sub_total_row.tsx`, `compare_total_row.tsx`). The Compare tooltip says per-hit numbers "may be inaccurate to live rotation".
@@ -112,7 +114,7 @@ A snapshot is an effect with `kind: 'snapshot'`. Today these come from character
 - Any line type can mark a recast. Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
 - Line order decides what was cast first. Buff Order only decides between snapshots captured on the same line.
 
-`runQueue` records added stat entries for auras and skips snapshots, so recording has to be extended to them. To hold a value, the callback still runs so that its damage rows are built, what it added is taken back, and the held entries are inserted. Held entries go in before new captures, so a new capture counts them. They are stored by effect ID, recipient (character ID and memosprite flag) and stat name, because unit objects are rebuilt on every run. Each recipient is captured separately, so a buff that reaches allies on different lines holds a value for each.
+`runQueue` records added stat entries for auras and skips snapshots, so recording has to be extended to them. To hold a value, the callback still runs so that its damage rows are built, what it added is taken back, and the held entries are inserted. Held entries go in before new captures, so a new capture counts them. They are stored by effect ID, recipient (character ID and memosprite flag) and entry name, because unit objects are rebuilt on every run. Entry name, not stat name, as built in step 3: Robin • Summeretto picks ATK or CRIT DMG by a comparison, and that choice is held too. Each recipient is captured separately, so a buff that reaches allies on different lines holds a value for each.
 
 ### 4.3 One damage calculation
 

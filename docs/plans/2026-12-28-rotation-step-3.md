@@ -1,0 +1,22 @@
+# Plan: Rotation step 3
+
+Owner's go-ahead: 2026-12-28. Spec: `docs/specs/2026-12-27-rotation-design.md`, section 4.2.
+
+| Slice | Content | Check |
+|---|---|---|
+| 1 | Holding in `effectQueue.ts` (rules in `core/engine/snapshots.ts`), carried from line to line in `calculate.ts` | `scripts/kit-compare/snapshots.js`: capture, hold, recast, off and on, target change, cast line, for every snapshot effect. `compare.js --rows` over all kits unchanged |
+| 2 | `cast` lines and recast boxes on the page | Type check, then use it in a copy of the app |
+
+Held values are grouped by effect, recipient and entry name, not by stat name: Robin • Summeretto picks ATK or CRIT DMG by a comparison, and that choice is part of what is held. A recipient that gets nothing from the effect loses its held value, which covers both a target change and off and on.
+
+## Result (2026-12-28)
+
+- `scripts/kit-compare/snapshots.js`: no failures over 377 cases, 15 effects.
+- `compare.js --rows`, all 113 kits against the previous commit: identical with nothing held.
+- `scripts/kit-compare/rotation.js`: no failures over 1500 teams.
+- Jingliu (pre-buff) ATK from team HP is capped on the test gear, so the check never saw its value move. Cyrene's values did not move in that script either; her Ode to Trailblaze was tested by hand (held ATK 842.7 while a fresh cast gave 967.9).
+- Page used in a copy of the app: held buffs with their source line, a cast line, a recast box, adding a cast.
+
+## Open for the owner
+
+A held buff does not follow a change to the caster's own stack or option setting (for example Fugue's Ascension 6 stacks) until it is recast, as section 4.2 lists only recast, target change, and off and on.

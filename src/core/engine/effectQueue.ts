@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { createHolder, SnapshotInput, SnapshotResult } from './snapshots'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { DebuffTypes, Element, GlobalModifiers } from '@src/domain/constant'
 import { CallbackType, collectRows, compareWeight, EARLY_WEIGHT, EffectMeta } from '@src/domain/stats'
@@ -76,7 +77,8 @@ export const runQueue = (
   weakness: Element[],
   globalMod: GlobalModifiers,
   effectOrder?: string[],
-): { stats: StatsObject[]; effects: EffectList } => {
+  snapshots?: SnapshotInput, // hold earlier snapshot values, and say what this run captured
+): { stats: StatsObject[]; effects: EffectList; snapshots?: SnapshotResult; stale?: string[] } => {
   let team: any[] = [...stats]
   const apply = ({ run, unit, memo }: Entry) => {
     if (unit < 0) team = run(null, debuffs, weakness, team, true, globalMod)
@@ -109,14 +111,19 @@ export const runQueue = (
         ),
       ),
     )
+  const holder = snapshots && createHolder(snapshots, () => team)
+  const holding = (entry: Entry, run: () => void) =>
+    holder && entry.run.kind === 'snapshot' ? holder.run(entry.run as Required<EffectMeta>, run) : run()
   const rows = new Map<Entry, (() => void)[]>()
   const added = new Map<Entry, [any, string, any[]][]>()
   const cast = (entry: Entry) => {
     const sizes =
       entry.run.kind === 'snapshot' ? [] : _.map(lists(), ([unit, key]) => [unit, key, unit[key].length] as const)
-    rows.set(
-      entry,
-      collectRows(() => apply(entry)),
+    holding(entry, () =>
+      rows.set(
+        entry,
+        collectRows(() => apply(entry)),
+      ),
     )
     added.set(
       entry,
@@ -153,6 +160,7 @@ export const runQueue = (
 
   const sequence = applyOrder(movable, effectOrder)
   _.forEach(setup, cast)
+  holder?.insert()
   _.forEach(sequence, (entry) => {
     if (entry.run.kind === 'snapshot') refresh()
     cast(entry)
@@ -164,9 +172,14 @@ export const runQueue = (
   const rowOrder = ({ run }: Entry) => run.rows ?? run.weight ?? 0
   const byRows = [..._.sortBy(own, ['unit', 'memo', rowOrder]), ..._.sortBy(shared, rowOrder)]
   _.forEach(byRows, (entry) => {
-    if (entry.run.output) apply(entry)
+    if (entry.run.output) holding(entry, () => apply(entry))
     else _.forEach(rows.get(entry), (build) => build())
   })
 
-  return { stats: team, effects: { list: listEffects(sequence), defaults: _.map(listEffects(movable), 'id') } }
+  return {
+    stats: team,
+    effects: { list: listEffects(sequence), defaults: _.map(listEffects(movable), 'id') },
+    snapshots: holder?.result(),
+    stale: holder?.stale(),
+  }
 }

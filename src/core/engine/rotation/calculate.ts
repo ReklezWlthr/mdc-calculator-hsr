@@ -1,6 +1,6 @@
 /*
  * Totals a rotation. Each line runs the engine once with its own settings and adds up its rows with the shared row
- * module. Snapshot buffs still follow each line's stats; holding them is a later step.
+ * module. Lines run from top to bottom: a snapshot buff keeps what it first gave until a line casts it again.
  */
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { IArtifactEquip, ITeamChar, Element, TalentProperty, TalentType } from '@src/domain/constant'
@@ -11,6 +11,7 @@ import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
 import { AbilityRow, abilityRows, rowTotals, Totals, totalRows } from '../rowDamage'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
+import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
 export interface RotationInput {
   team: ITeamChar[]
@@ -46,9 +47,14 @@ export interface LineResult {
   rows: { row: AbilityRow; ticked: boolean; totals: Totals }[]
   once: Totals
   total: Totals // times the line's count
+  snapshots: LineSnapshot[] // the ones on for this line
 }
 
-export const runSettings = (input: RotationInput, settings: ResolvedSettings) => {
+export interface LineSnapshot extends ActiveSnapshot {
+  since: number // the index of the earliest line whose cast still counts here
+}
+
+export const runSettings = (input: RotationInput, settings: ResolvedSettings, snapshots?: SnapshotInput) => {
   const weapons = buildWeaponConditionals(input.team, 0)
   return computeTeamStats({
     team: _.cloneDeep(input.team),
@@ -63,21 +69,36 @@ export const runSettings = (input: RotationInput, settings: ResolvedSettings) =>
     weaponTeamConditionals: weapons.weaponTeamConditionals,
     weaponAllyConditionals: weapons.weaponAllyConditionals,
     effectOrder: input.effectOrder,
+    snapshots,
   })
 }
 
 export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   const selected = _.findIndex(input.team, (member) => !!member?.cId && member.cId === rotation.character)
-  // lines with the same settings share one engine run
+  // lines with the same settings and held values share one engine run
   const runs = new Map<string, ReturnType<typeof computeTeamStats>>()
+  let held: HeldSnapshots = {}
+  let since: Record<string, number> = {} // the line that captured each held group
 
-  const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine) => {
-    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0] }
+  const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
+    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], snapshots: [] }
     if (selected < 0) return empty
     const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
-    const id = JSON.stringify(settings)
-    if (!runs.has(id)) runs.set(id, runSettings(input, settings))
+    const recast = line.type === 'cast' ? _.compact([line.effect]) : line.recast || []
+    const id = JSON.stringify([settings, held, recast])
+    if (!runs.has(id)) runs.set(id, runSettings(input, settings, { held, recast }))
     const result = runs.get(id)
+
+    const next = result.snapshots.held
+    since = _.mapValues(next, (_entries, key) =>
+      key in held && !_.includes(recast, effectOfKey(key)) ? since[key] : at,
+    )
+    held = next
+    const snapshots = _.map(result.snapshots.on, (effect) => ({
+      ...effect,
+      since: _.min(_.values(_.pickBy(since, (_line, key) => effectOfKey(key) === effect.id))),
+    }))
+    if (line.type === 'cast') return { ...empty, snapshots }
 
     const context = {
       enemy: input.enemy,
@@ -97,6 +118,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       })),
       once,
       total: _.map(once, (value) => value * line.count) as Totals,
+      snapshots,
     }
   })
 

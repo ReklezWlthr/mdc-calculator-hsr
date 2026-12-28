@@ -102,6 +102,13 @@ export const RotationPage = observer(() => {
     ? _.filter(ABILITY_GROUPS, (type) => _.some(abilityRows(normalStats, type), isDamageRow))
     : []
 
+  // every snapshot some line or Normal has on
+  const casts = useMemo(() => {
+    const normal = resolveSettings(schema, rotation.base, [rotation.normal])
+    const onNormal = runSettings(input, normal, { held: {}, recast: [] }).snapshots.on
+    return _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id')
+  }, [result])
+
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
     modalStore.openModal(
       <CommonModal icon="fa-solid fa-question-circle text-yellow" title={title} desc={desc} onConfirm={onConfirm} />,
@@ -110,12 +117,16 @@ export const RotationPage = observer(() => {
   const chooseCharacter = (cId: string) => {
     if (cId === rotation.character) return
     const apply = () => {
-      update((prev) => ({ character: cId, lines: [], normal: { ...defaultTargets(schema), ...prev.normal } }))
+      update((prev) => ({
+        character: cId,
+        lines: _.filter(prev.lines, { type: 'cast' }),
+        normal: { ...defaultTargets(schema), ...prev.normal },
+      }))
       setSelection(NORMAL)
       setMarked([])
     }
-    if (!rotation.lines.length) return apply()
-    confirm('Change Character', 'This removes every line. States stay.', apply)
+    if (_.every(rotation.lines, { type: 'cast' })) return apply()
+    confirm('Change Character', 'This removes every ability line. States and cast lines stay.', apply)
   }
 
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
@@ -123,18 +134,21 @@ export const RotationPage = observer(() => {
       update(() => ({ base, normal: normal() })),
     )
 
-  const addLine = () => {
+  // a new line starts under the state and changes of the line above, without its recast marks
+  const append = (line: Pick<RotationLine, 'type' | 'effect' | 'group'>) => {
     const above = _.last(rotation.lines)
-    const line: RotationLine = {
+    const next: RotationLine = {
       id: newId(),
-      group: above?.group || groups[0],
       count: 1,
       state: above?.state || null,
       changes: _.cloneDeep(toJS(above?.changes) || {}),
       rows: {},
+      ...line,
     }
-    update((prev) => ({ lines: [...prev.lines, line] }))
+    update((prev) => ({ lines: [...prev.lines, next] }))
   }
+  const addLine = () => append({ group: _.findLast(rotation.lines, (item) => !item.type)?.group || groups[0] })
+  const addCast = () => append({ type: 'cast', effect: casts[0]?.id, group: groups[0] })
 
   const addState = () => {
     const state = { id: newId(), name: `State ${rotation.states.length + 1}`, changes: {} }
@@ -345,6 +359,7 @@ export const RotationPage = observer(() => {
                 results={result.lines}
                 states={rotation.states}
                 groups={groups}
+                casts={casts}
                 selected={current.type === 'line' ? current.id : null}
                 marked={marked}
                 onSelect={(id) =>
@@ -365,7 +380,7 @@ export const RotationPage = observer(() => {
                   setMarked((prev) => _.without(prev, id))
                 }}
               />
-              <div className="flex justify-center">
+              <div className="flex justify-center gap-2">
                 <button
                   type="button"
                   onClick={addLine}
@@ -375,6 +390,17 @@ export const RotationPage = observer(() => {
                   <i className="mr-1.5 text-xs fa-solid fa-plus" />
                   Add line
                 </button>
+                {!!casts.length && (
+                  <button
+                    type="button"
+                    onClick={addCast}
+                    title="Cast a held buff again without dealing damage"
+                    className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+                  >
+                    <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                    Add cast
+                  </button>
+                )}
               </div>
               <div className="flex items-center gap-6 px-3 py-3 rounded-lg bg-primary-darker tabular-nums">
                 <p className="mr-auto font-bold leading-7 whitespace-nowrap">Rotation total</p>
@@ -388,8 +414,8 @@ export const RotationPage = observer(() => {
                 ))}
               </div>
               <p className="text-xs text-gray">
-                DoT ticks and Weakness Break DMG are not counted yet, and snapshot buffs follow each line&apos;s current
-                stats.
+                DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value of the line that cast
+                it, until a line recasts it, its target changes, or it is turned off and on.
               </p>
             </>
           )}

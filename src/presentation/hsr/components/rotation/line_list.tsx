@@ -16,6 +16,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { LineResult } from '@src/core/engine/rotation/calculate'
+import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { TalentType } from '@src/domain/constant'
 import { RotationLine, RotationState } from '@src/domain/rotation'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
@@ -25,7 +26,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
 import { Damage } from './damage'
-import { GROUP_LABELS } from './labels'
+import { GROUP_LABELS, snapshotName } from './labels'
 
 interface LineProps {
   line: RotationLine
@@ -33,6 +34,7 @@ interface LineProps {
   result: LineResult
   states: RotationState[]
   groups: TalentType[]
+  casts: ActiveSnapshot[] // what a cast line can name
   selected: boolean
   marked: boolean
   onSelect: () => void
@@ -76,6 +78,7 @@ const Line = ({
   result,
   states,
   groups,
+  casts,
   selected,
   marked,
   onSelect,
@@ -91,6 +94,9 @@ const Line = ({
   const name = `line ${position}`
   const changes = _.size(line.changes)
   const lostState = !!line.state && !_.find(states, ['id', line.state])
+  const isCast = line.type === 'cast'
+  const recast = line.recast || []
+  const castOn = !!_.find(result?.snapshots, ['id', line.effect])
 
   return (
     <div
@@ -115,22 +121,38 @@ const Line = ({
           <i className="fa-solid fa-grip-vertical" />
         </button>
         <p className="w-6 text-right text-gray shrink-0">{position}</p>
-        <SelectInput
-          value={line.group}
-          options={_.map(_.uniq([...groups, line.group]), (value) => ({ value, name: GROUP_LABELS[value] }))}
-          onChange={(value) => onChange({ group: value as TalentType, rows: {} })}
-          style="w-36"
-          small
-        />
-        <p className="text-gray">&times;</p>
-        <TextInput
-          type="number"
-          value={String(line.count)}
-          onChange={(value) => onChange({ count: _.clamp(parseInt(value) || 0, 0, 999) })}
-          max={999}
-          style="!w-14"
-          small
-        />
+        {isCast ? (
+          <>
+            <p className="font-bold shrink-0">Cast</p>
+            <SelectInput
+              value={line.effect || ''}
+              placeholder="Choose a buff"
+              options={_.map(casts, (effect) => ({ value: effect.id, name: snapshotName(effect) }))}
+              onChange={(effect) => onChange({ effect })}
+              style="w-60"
+              small
+            />
+          </>
+        ) : (
+          <>
+            <SelectInput
+              value={line.group}
+              options={_.map(_.uniq([...groups, line.group]), (value) => ({ value, name: GROUP_LABELS[value] }))}
+              onChange={(value) => onChange({ group: value as TalentType, rows: {} })}
+              style="w-36"
+              small
+            />
+            <p className="text-gray">&times;</p>
+            <TextInput
+              type="number"
+              value={String(line.count)}
+              onChange={(value) => onChange({ count: _.clamp(parseInt(value) || 0, 0, 999) })}
+              max={999}
+              style="!w-14"
+              small
+            />
+          </>
+        )}
         <SelectInput
           value={lostState ? 'lost' : line.state || 'normal'}
           options={[
@@ -142,28 +164,36 @@ const Line = ({
           style="w-32"
           small
         />
-        <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
-          <p>
-            <Damage value={result?.total[0]} />
-          </p>
-          <p>
-            <Damage value={result?.total[1]} />
-          </p>
-          <p className="font-bold text-desc">
-            <Damage value={result?.total[2]} />
-          </p>
-        </div>
+        {isCast ? (
+          <p className="ml-auto text-xs text-gray">No damage</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
+            <p>
+              <Damage value={result?.total[0]} />
+            </p>
+            <p>
+              <Damage value={result?.total[1]} />
+            </p>
+            <p className="font-bold text-desc">
+              <Damage value={result?.total[2]} />
+            </p>
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-1 text-xs pl-14">
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          className="px-2 py-0.5 mr-auto rounded-md text-gray hover:bg-primary-light hover:text-white"
-        >
-          {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
-          <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
-        </button>
+        {isCast ? (
+          <p className="px-2 mr-auto text-gray">Casts the buff again, so later lines hold its new values.</p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            className="px-2 py-0.5 mr-auto rounded-md text-gray hover:bg-primary-light hover:text-white"
+          >
+            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
+            <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
+          </button>
+        )}
         <ActionButton
           icon={selected ? 'fa-solid fa-check' : 'fa-solid fa-sliders'}
           text={selected ? 'Done' : changes ? `Modifiers (${changes} changed)` : 'Modifiers'}
@@ -175,7 +205,35 @@ const Line = ({
         <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
       </div>
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
-      {!_.size(result?.rows) && (
+      {!isCast && !_.isEmpty(result?.snapshots) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-16">
+          <p className="text-gray">Held buffs</p>
+          {_.map(result.snapshots, (effect) => {
+            const marked = _.includes(recast, effect.id)
+            // the line that first casts it has nothing to cast again
+            const first = effect.since === position - 1 && !marked
+            return (
+              <div className="flex items-center gap-1.5" key={effect.id} title={effect.label}>
+                {!first && (
+                  <CheckboxInput
+                    small
+                    checked={marked}
+                    onClick={(v) => onChange({ recast: v ? [...recast, effect.id] : _.without(recast, effect.id) })}
+                  />
+                )}
+                <p>{snapshotName(effect)}</p>
+                <p className="text-gray">
+                  {marked ? 'recast here' : first ? 'cast here' : `from line ${effect.since + 1}`}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {isCast && line.effect && !castOn && (
+        <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is cast.</p>
+      )}
+      {!isCast && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">Nothing to count for this ability right now.</p>
       )}
       {open && (
@@ -211,6 +269,7 @@ export const LineList = ({
   results,
   states,
   groups,
+  casts,
   selected,
   marked,
   onSelect,
@@ -224,6 +283,7 @@ export const LineList = ({
   results: LineResult[]
   states: RotationState[]
   groups: TalentType[]
+  casts: ActiveSnapshot[]
   selected: string
   marked: string[]
   onSelect: (id: string) => void
@@ -256,6 +316,7 @@ export const LineList = ({
               result={results[i]}
               states={states}
               groups={groups}
+              casts={casts}
               selected={selected === line.id}
               marked={_.includes(marked, line.id)}
               onSelect={() => onSelect(line.id)}

@@ -22,6 +22,7 @@ import {
 import { getTeamOutOfCombat } from '../utils/calculator'
 import { attachBattleStart, battleStartForms, lateOpener } from './battleStart'
 import { buildQueue, EffectList, runQueue } from './effectQueue'
+import { SnapshotInput, SnapshotResult } from './snapshots'
 import { getSetCount } from '../utils/data_format'
 import { addDebuff, findArtifactSet, findCharacter, findFinalityLeader } from '../utils/finder'
 
@@ -53,6 +54,7 @@ export interface ComputeTeamStatsInput {
   weaponTeamConditionals: any[][]
   weaponAllyConditionals: any[][]
   effectOrder?: string[] // the user's order of conversions and thresholds, by effect ID
+  snapshots?: SnapshotInput // held snapshot values, for the rotation
 }
 
 export interface ComputeTeamStatsResult {
@@ -60,6 +62,7 @@ export interface ComputeTeamStatsResult {
   debuffs: { type: DebuffTypes; count: number }[]
   elationSpd: number[]
   effects: EffectList // conversions and thresholds
+  snapshots?: SnapshotResult // present when the input has `snapshots`
 }
 
 type DebuffEntry = { type: DebuffTypes; count: number }
@@ -173,11 +176,7 @@ const runSharedConditionals = (
     return x
   })
 
-const applyCustomStats = (
-  stats: StatsObject[],
-  custom: CustomStatEntry[][],
-  customDebuff: CustomDebuffEntry[],
-) =>
+const applyCustomStats = (stats: StatsObject[], custom: CustomStatEntry[][], customDebuff: CustomDebuffEntry[]) =>
   _.map(stats, (x, index) => {
     applyManualEntries(
       x,
@@ -337,11 +336,7 @@ const runPostConditionals = (
   })
 }
 
-const applyRelicSetCallbacks = (
-  stats: StatsObject[],
-  team: ITeamChar[],
-  artifacts: IArtifactEquip[],
-) => {
+const applyRelicSetCallbacks = (stats: StatsObject[], team: ITeamChar[], artifacts: IArtifactEquip[]) => {
   const artifactById = new Map(artifacts.map((a) => [a.id, a]))
   return _.map(stats, (base, index) => {
     let x = base
@@ -368,7 +363,8 @@ const computeStatsFrom = ({
   weaponTeamConditionals,
   weaponAllyConditionals,
   effectOrder,
-}: ComputeTeamStatsInput): ComputeTeamStatsResult => {
+  snapshots,
+}: ComputeTeamStatsInput): ComputeTeamStatsResult & { stale?: string[] } => {
   const baseStats = getTeamOutOfCombat(team, artifacts)
   _.forEach(baseStats, (x, i) => {
     x.FINALITY_TRACE = _.some(conditionals[i]?.talents, (t: any) => _.includes(t?.trace, 'Finality'))
@@ -406,7 +402,12 @@ const computeStatsFrom = ({
   const s7 = applyRelicSetCallbacks(s6, team, artifacts)
   // 8. Final per-character & global callbacks
   const queue = buildQueue(s7, globalCallback)
-  const { stats: converted, effects } = runQueue(queue, s7, debuffs, weakness, effectiveGlobalMod, effectOrder)
+  const {
+    stats: converted,
+    effects,
+    snapshots: captured,
+    stale,
+  } = runQueue(queue, s7, debuffs, weakness, effectiveGlobalMod, effectOrder, snapshots)
   const finalStats = _.map(converted, (item) => ({
     ...item,
     WEAKNESS: weakness,
@@ -428,11 +429,23 @@ const computeStatsFrom = ({
     finalStats,
     debuffs,
     elationSpd,
+    snapshots: captured,
+    stale,
   }
 }
 
-export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStatsResult => {
+/** A held value whose effect gave its recipient nothing this time is dropped, and the team worked out again. */
+const runHeld = (input: ComputeTeamStatsInput): ReturnType<typeof computeStatsFrom> => {
+  const { conditionals, forms, snapshots } = input
+  // kits write on their forms and hold state of their own, so a second pass gets untouched copies
+  const spare = snapshots && !_.isEmpty(snapshots.held) ? _.cloneDeep({ conditionals, forms }) : null
   const result = computeStatsFrom(input)
+  if (!spare || !result.stale?.length) return result
+  return runHeld({ ...input, ...spare, snapshots: { ...snapshots, held: _.omit(snapshots.held, result.stale) } })
+}
+
+export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStatsResult => {
+  const { stale, ...result } = runHeld(input)
   if (!_.some(result.finalStats, (item) => _.size(item.TECHNIQUE_SCALING))) return result
   // the Finality state is entered during combat
   const globalMod = { ...input.globalMod, finality: false }
@@ -440,6 +453,7 @@ export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStats
   const startWith = _.memoize((cId: string) =>
     computeStatsFrom({
       ...input,
+      snapshots: undefined, // the battle has not started, so nothing has been cast
       globalMod,
       forms: battleStartForms(input.team, input.forms, lateOpener(cId, input.weakness)),
     }),

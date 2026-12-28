@@ -7,166 +7,29 @@
  * team is reordered. A change on a state or a line must equal the same change made in the Calculator. Times a long
  * rotation at the end.
  */
-const fs = require('fs')
-const os = require('os')
-const path = require('path')
-const Module = require('module')
-const { spawnSync } = require('child_process')
-
-const root = path.resolve(__dirname, '../..')
-const at = process.argv.indexOf('--runs')
-const RUNS = at >= 0 ? +process.argv[at + 1] : 300
-
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rotation-check-'))
-fs.cpSync(path.join(root, 'src'), path.join(tmp, 'src'), { recursive: true })
-fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'))
-const config = JSON.parse(fs.readFileSync(path.join(root, 'tsconfig.json'), 'utf8'))
-Object.assign(config.compilerOptions, {
-  noEmit: false,
-  incremental: false,
-  outDir: 'out',
-  rootDir: 'src',
-  module: 'commonjs',
-  target: 'es2019',
-  baseUrl: '.',
-  jsx: 'react-jsx',
-  paths: { '@src/*': ['src/*'] },
-  isolatedModules: false,
-})
-config.include = undefined
-config.files = [
-  'src/core/engine/rotation/calculate.ts',
-  'src/core/engine/enemyMath.ts',
-  'src/core/utils/calculator.ts',
-  'src/data/lib/stats/conditionals/conditionals.ts',
-]
-fs.writeFileSync(path.join(tmp, 'tsconfig.json'), JSON.stringify(config))
-spawnSync(path.join(root, 'node_modules/.bin/tsc'), ['-p', 'tsconfig.json'], { cwd: tmp })
-const out = path.join(tmp, 'out')
-const resolve = Module._resolveFilename
-Module._resolveFilename = function (request, ...rest) {
-  if (request.startsWith('@src/')) request = path.join(out, request.slice(5))
-  return resolve.call(this, request, ...rest)
-}
-const load = (p) => require(path.join(out, p))
-const _ = require(path.join(root, 'node_modules/lodash'))
-const { calculateRotation, runSettings, isDamageRow, ABILITY_GROUPS } = load('core/engine/rotation/calculate.js')
-const settings = load('core/engine/rotation/settings.js')
-const { abilityRows, totalRows } = load('core/engine/rowDamage.js')
-const { getTeamOutOfCombat } = load('core/utils/calculator.js')
-const kits = load('data/lib/stats/conditionals/conditionals.js').default
-const { LightCones } = load('data/db/lightcone.js')
-const { Characters } = load('data/db/characters.js')
-const relics = load('data/db/artifacts.js')
-const { Stats, Element, TalentType } = load('domain/constant.js')
-const math = load('core/engine/enemyMath.js')
-
-const enemy = {
-  enemy: '',
-  hp: 100000,
-  toughness: 90,
-  getDefMult: (level, pen = 0, red = 0) => math.calcDefMult('', 90, level, pen, red),
-  getResMult: () => 1,
-  getEffRes: () => 0.3,
-}
-
-let seed = 7
-const rand = () => ((seed = (seed * 48271) % 2147483647) - 1) / 2147483646
-const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1))
-const pick = (list) => list[int(0, list.length - 1)]
-const chance = (p) => rand() < p
-let ids = 0
-const newId = () => `e${ids++}`
-
-function makeTeam() {
-  const pool = kits.map((k) => k.id)
-  const artifacts = []
-  const team = [0, 1, 2, 3].map((i) => {
-    const cId = i && chance(0.1) ? null : pool.splice(int(0, pool.length - 1), 1)[0]
-    const member = {
-      cId,
-      level: 80,
-      ascension: 6,
-      cons: int(0, 6),
-      major_traces: { a2: chance(0.8), a4: chance(0.8), a6: chance(0.8) },
-      minor_traces: Array(10).fill(undefined),
-      talents: {
-        basic: int(1, 6),
-        skill: int(1, 10),
-        ult: int(1, 10),
-        talent: int(1, 10),
-        memo_skill: int(1, 6),
-        memo_talent: int(1, 6),
-        elation: int(1, 10),
-        finality: int(1, 10),
-      },
-      equipments: { weapon: null, artifacts: [] },
-    }
-    if (!cId) return member
-    const set = pick(relics.RelicSets).id
-    const planar = pick(relics.PlanarSets).id
-    ;[set, set, set, set, planar, planar].forEach((setId, n) => {
-      const id = `${i}-${n}`
-      artifacts.push({
-        id,
-        setId,
-        type: n + 1,
-        level: 15,
-        quality: 5,
-        main: Stats.HP,
-        subList: [{ stat: Stats.SPD, value: rand() * 40 }],
-      })
-      member.equipments.artifacts.push(id)
-    })
-    const cones = LightCones.filter((c) => c.type === Characters.find((x) => x.id === cId)?.path)
-    if (cones.length) member.equipments.weapon = { wId: pick(cones).id, level: 80, ascension: 6, refinement: int(1, 5) }
-    return member
-  })
-  return { team, artifacts }
-}
-
-const value = (c, current) => {
-  if (c.type === 'toggle') return chance(0.6)
-  if (c.type === 'multiple') return (c.options || []).map((o) => o.value).filter(() => chance(0.3))
-  if (c.type === 'number') return int(c.min ?? 0, c.max ?? 40)
-  if (c.options?.length) return pick(c.options).value
-  return current
-}
-
-function inputFor(team, artifacts, weakness) {
-  const buildConditionals = () =>
-    team.map((m) =>
-      m.cId ? kits.find((k) => k.id === m.cId).conditionals(m.cons, m.major_traces, m.talents, team, false) : null,
-    )
-  const schema = settings.buildSchema(team, artifacts, buildConditionals(), getTeamOutOfCombat(team, artifacts))
-  return { team, artifacts, buildConditionals, schema, enemy, weakness }
-}
-
-/** What a user could have set on the Calculator. */
-function calculatorSettings(schema) {
-  const forms = _.cloneDeep(schema.forms)
-  forms.forEach((form, slot) =>
-    [form, form.memo].forEach((values) =>
-      _.forEach(values, (current, key) => {
-        const content = schema.contents[slot][key]
-        if (key !== 'memo' && content) values[key] = value(content, current)
-      }),
-    ),
-  )
-  const custom = schema.team.map((m) =>
-    m.cId && chance(0.3) ? [{ name: Stats.ALL_DMG, value: 0.25, toggled: true, debuff: false, memo: false }] : [],
-  )
-  const customDebuff = chance(0.3) ? [{ name: 'VULNERABILITY', value: 0.2, toggled: true, debuff: true }] : []
-  const globalMod = {
-    punchline: int(0, 60),
-    enemy_count: int(1, 5),
-    broken: chance(0.5),
-    frozen: chance(0.2),
-    finality: chance(0.6),
-    finality_leader: null,
-  }
-  return { forms, globalMod, custom, customDebuff }
-}
+const {
+  _,
+  RUNS,
+  cleanup,
+  calculateRotation,
+  runSettings,
+  isDamageRow,
+  ABILITY_GROUPS,
+  settings,
+  abilityRows,
+  totalRows,
+  Element,
+  TalentType,
+  enemy,
+  rand,
+  int,
+  pick,
+  chance,
+  newId,
+  makeTeam,
+  inputFor,
+  calculatorSettings,
+} = require('./rotation-setup')
 
 /** The Calculator's totals for one character: the rows ticked by default. */
 function calculatorTotals(input, values, slot) {
@@ -238,6 +101,9 @@ for (let run = 0; run < RUNS; run++) {
         line(g, { state: 's', changes: { [lineChange.key]: lineChange.value }, count: 3 }),
       ]),
     }
+    // later lines would keep the first line's snapshots, so each casts again all that any line has on
+    const every = _.uniq(_.map(_.flatMap(calculateRotation(input, changed).lines, 'snapshots'), 'id'))
+    changed.lines.forEach((l) => (l.recast = every))
     const result = calculateRotation(input, changed).lines
     const edited = _.cloneDeep(values)
     edited.forms[a.s][a.key] = !a.current
@@ -297,5 +163,5 @@ const started = process.hrtime.bigint()
 calculateRotation(input, rotation)
 console.log(`30 different lines: ${Number(process.hrtime.bigint() - started) / 1e6} ms`)
 
-fs.rmSync(tmp, { recursive: true, force: true })
+cleanup()
 process.exit(failures ? 1 : 0)
