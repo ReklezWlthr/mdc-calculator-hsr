@@ -34,12 +34,13 @@ interface LineProps {
   result: LineResult
   states: RotationState[]
   groups: TalentType[]
-  casts: ActiveSnapshot[] // what a cast line can name
+  casts: ActiveSnapshot[] // what a buff trigger line can name
   selected: boolean
   marked: boolean
   onSelect: () => void
   onMark: (value: boolean) => void
   onChange: (line: Partial<RotationLine>) => void
+  onTrigger: () => void
   onDuplicate: () => void
   onRemove: () => void
 }
@@ -84,6 +85,7 @@ const Line = ({
   onSelect,
   onMark,
   onChange,
+  onTrigger,
   onDuplicate,
   onRemove,
 }: LineProps) => {
@@ -122,7 +124,7 @@ const Line = ({
         <p className="w-6 text-right text-gray shrink-0">{position}</p>
         {isCast ? (
           <>
-            <p className="font-bold shrink-0">Cast</p>
+            <p className="font-bold shrink-0">Trigger</p>
             <SelectInput
               value={line.effect || ''}
               placeholder="Choose a buff"
@@ -181,7 +183,7 @@ const Line = ({
       </div>
       <div className="flex items-center gap-1 text-xs pl-14">
         {isCast ? (
-          <p className="px-2 mr-auto text-gray">Casts the buff again, so later lines hold its new values.</p>
+          <p className="px-2 mr-auto text-gray">Triggers the buff again, so later lines hold its new values.</p>
         ) : (
           <button
             type="button"
@@ -192,6 +194,14 @@ const Line = ({
             {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
+        )}
+        {!isCast && !_.isEmpty(result?.snapshots) && (
+          <ActionButton
+            icon="fa-solid fa-bolt"
+            text="Trigger above"
+            label={`Add a buff trigger above ${name}`}
+            onClick={onTrigger}
+          />
         )}
         <ActionButton
           icon={selected ? 'fa-solid fa-check' : 'fa-solid fa-sliders'}
@@ -211,14 +221,14 @@ const Line = ({
             <div className="flex items-center gap-1.5" key={effect.id} title={effect.label}>
               <p>{snapshotName(effect)}</p>
               <p className="text-gray">
-                {effect.since === position - 1 ? 'cast here' : `from line ${effect.since + 1}`}
+                {effect.since === position - 1 ? 'triggered here' : `from line ${effect.since + 1}`}
               </p>
             </div>
           ))}
         </div>
       )}
       {isCast && line.effect && !castOn && (
-        <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is cast.</p>
+        <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is triggered.</p>
       )}
       {!isCast && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">Nothing to count for this ability right now.</p>
@@ -263,6 +273,7 @@ export const LineList = ({
   onMark,
   onReorder,
   onChange,
+  onTrigger,
   onDuplicate,
   onRemove,
 }: {
@@ -277,6 +288,7 @@ export const LineList = ({
   onMark: (id: string, value: boolean) => void
   onReorder: (lines: RotationLine[]) => void
   onChange: (id: string, line: Partial<RotationLine>) => void
+  onTrigger: (id: string) => void
   onDuplicate: (id: string) => void
   onRemove: (id: string) => void
 }) => {
@@ -309,6 +321,7 @@ export const LineList = ({
               onSelect={() => onSelect(line.id)}
               onMark={(value) => onMark(line.id, value)}
               onChange={(next) => onChange(line.id, next)}
+              onTrigger={() => onTrigger(line.id)}
               onDuplicate={() => onDuplicate(line.id)}
               onRemove={() => onRemove(line.id)}
             />

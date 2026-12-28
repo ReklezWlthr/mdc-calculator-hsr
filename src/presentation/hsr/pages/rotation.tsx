@@ -103,11 +103,11 @@ export const RotationPage = observer(() => {
     : []
 
   // every snapshot some line or Normal has on
-  const casts = useMemo(() => {
-    if (!character) return []
+  const { casts, onNormal } = useMemo(() => {
+    if (!character) return { casts: [], onNormal: [] }
     const normal = resolveSettings(schema, rotation.base, [rotation.normal])
     const onNormal = runSettings(input, normal, { held: {}, recast: [] }).snapshots.on
-    return _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id')
+    return { casts: _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id'), onNormal }
   }, [result])
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
@@ -127,7 +127,7 @@ export const RotationPage = observer(() => {
       setMarked([])
     }
     if (_.every(rotation.lines, { type: 'cast' })) return apply()
-    confirm('Change Character', 'This removes every ability line. States and cast lines stay.', apply)
+    confirm('Change Character', 'This removes every attack line. States and buff triggers stay.', apply)
   }
 
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
@@ -136,7 +136,7 @@ export const RotationPage = observer(() => {
     )
 
   // a new line starts under the state and changes of the line above
-  const append = (line: Pick<RotationLine, 'type' | 'effect' | 'group'>) => {
+  const append = (line: Pick<RotationLine, 'group'>) => {
     const above = _.last(rotation.lines)
     const next: RotationLine = {
       id: newId(),
@@ -148,8 +148,26 @@ export const RotationPage = observer(() => {
     }
     update((prev) => ({ lines: [...prev.lines, next] }))
   }
-  const addLine = () => append({ group: _.findLast(rotation.lines, (item) => !item.type)?.group || groups[0] })
-  const addCast = () => append({ type: 'cast', effect: casts[0]?.id, group: groups[0] })
+  const addAttack = () => append({ group: _.findLast(rotation.lines, (item) => !item.type)?.group || groups[0] })
+
+  // A buff trigger takes its settings from the nearest line above that has the buff on, so that a line which
+  // switched it off is passed over. Normal stands in if there is none, or a line below if Normal has it off too.
+  const addTrigger = (effect: string, at = rotation.lines.length) => {
+    const has = (_line: RotationLine, i: number) => !!_.find(result.lines[i]?.snapshots, ['id', effect])
+    const above = _.findLast(_.take(rotation.lines, at), has)
+    const source = above || (_.find(onNormal, ['id', effect]) ? undefined : _.find(rotation.lines, has))
+    const next: RotationLine = {
+      id: newId(),
+      type: 'cast',
+      effect,
+      group: groups[0],
+      count: 1,
+      state: source?.state || null,
+      changes: _.cloneDeep(toJS(source?.changes) || {}),
+      rows: {},
+    }
+    update((prev) => ({ lines: [..._.take(prev.lines, at), next, ..._.drop(prev.lines, at)] }))
+  }
 
   const addState = () => {
     const state = { id: newId(), name: `State ${rotation.states.length + 1}`, changes: {} }
@@ -206,7 +224,7 @@ export const RotationPage = observer(() => {
               <PrimaryButton
                 onClick={() =>
                   modalStore.openModal(
-                    <BuffOrderModal note="In a rotation, this order applies to buffs cast at the same moment. A held buff counts for everything cast after it, wherever it sits here." />,
+                    <BuffOrderModal note="In a rotation, this order applies to buffs triggered at the same moment. A held buff counts for everything triggered after it, wherever it sits here." />,
                   )
                 }
                 title="Buff Order"
@@ -373,6 +391,10 @@ export const RotationPage = observer(() => {
                 onMark={(id, value) => setMarked((prev) => (value ? [...prev, id] : _.without(prev, id)))}
                 onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
                 onChange={updateLine}
+                onTrigger={(id) => {
+                  const at = _.findIndex(rotation.lines, ['id', id])
+                  addTrigger(result.lines[at].snapshots[0].id, at)
+                }}
                 onDuplicate={(id) =>
                   update((prev) => {
                     const at = _.findIndex(prev.lines, ['id', id])
@@ -388,22 +410,22 @@ export const RotationPage = observer(() => {
               <div className="flex justify-center gap-2">
                 <button
                   type="button"
-                  onClick={addLine}
+                  onClick={addAttack}
                   disabled={!groups.length}
                   className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <i className="mr-1.5 text-xs fa-solid fa-plus" />
-                  Add line
+                  Add attack
                 </button>
                 {!!casts.length && (
                   <button
                     type="button"
-                    onClick={addCast}
-                    title="Cast a held buff again without dealing damage. Drag it to where the cast happens."
+                    onClick={() => addTrigger(casts[0]?.id)}
+                    title="Trigger a held buff again without dealing damage"
                     className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
                   >
                     <i className="mr-1.5 text-xs fa-solid fa-plus" />
-                    Add cast
+                    Add buff trigger
                   </button>
                 )}
               </div>
@@ -419,9 +441,9 @@ export const RotationPage = observer(() => {
                 ))}
               </div>
               <p className="text-xs text-gray">
-                DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value of the line that cast
-                it, until a cast line casts it again, one of its own settings or its target changes, or it is turned off
-                and on.
+                DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value from the line that
+                triggered it, until it is triggered again, one of its own settings or its target changes, or it is
+                turned off and on.
               </p>
             </>
           )}
