@@ -309,6 +309,15 @@ const reasons = () => {
     '1:setting',
     '1:',
   ])
+
+  // switched off and on again is not a change, a different value is, and so is one for an absent character
+  const skill = key('tingyun_skill', '1')
+  const toggle = `f|1202|0|${Object.keys(input.schema.forms[1]).find((k) => input.schema.contents[1][k]?.type === 'toggle')}`
+  const absent = 'f|9999|0|some_toggle'
+  const real = (layer) =>
+    _.keys(settings.realChanges(input.schema, 'defaults', [{ ...allOn(input.schema), ...to('1') }], layer))
+  expect('put back', real({ [toggle]: true, ...to('1'), [stacks]: String(input.schema.forms[2].fugue_a6) }), [])
+  expect('changed', real({ [toggle]: false, [skill]: to('3')[target], [absent]: true }), [toggle, skill, absent])
   counts.reasons = 1
 }
 reasons()

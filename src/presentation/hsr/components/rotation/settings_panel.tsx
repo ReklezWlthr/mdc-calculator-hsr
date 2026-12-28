@@ -5,6 +5,7 @@ import {
   hasMemosprite,
   isTechniqueSetting,
   layers,
+  realChanges,
   resolveSettings,
   SettingSchema,
   storeSetting,
@@ -158,7 +159,11 @@ export const SettingsPanel = observer(
       teamOverride: team,
       setForm,
     }
-    const listed = _.map(changes, (value, key) => ({ key, ...describe(schema, key, value) }))
+    const under = [rotation.normal, ...(line ? [_.find(rotation.states, ['id', stateId])?.changes || {}] : [])]
+    const listed = _.map(isNormal ? {} : realChanges(schema, rotation.base, under, changes), (value, key) => ({
+      key,
+      ...describe(schema, key, value),
+    }))
 
     const where = line ? `${title.toLowerCase()} only` : stateId ? `every line using ${title}` : 'every line'
     const holder = memo ? SummonName[team[slot]?.cId] : findCharacter(team[slot]?.cId)?.name

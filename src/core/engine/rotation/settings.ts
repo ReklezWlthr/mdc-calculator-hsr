@@ -217,6 +217,30 @@ export const resolveSettings = (
   return { forms, globalMod, custom, customDebuff }
 }
 
+/** The changes in a layer that differ from what the layers below already give. */
+export const realChanges = (
+  schema: SettingSchema,
+  base: Rotation['base'],
+  below: SettingChanges[],
+  layer: SettingChanges,
+): SettingChanges => {
+  const under = resolveSettings(schema, base, below)
+  const stored: SettingChanges = Object.assign({}, ...below)
+  return _.pickBy(layer, (value, key) => {
+    const [kind, cId, memo, name] = key.split('|')
+    if (kind === 'g') return under.globalMod[cId] !== value
+    if (kind !== 'f') return !_.isEqual(stored[key], value)
+    const slot = _.findIndex(schema.team, (member) => member?.cId === cId)
+    const values = +memo ? under.forms[slot]?.memo : under.forms[slot]
+    const form = formKeyIn(schema, name)
+    // one that cannot be compared, for a character or a toggle that is not there, is kept
+    if (!values || !(form in values)) return true
+    const next = fromTarget(schema, value)
+    // a number input can give back text
+    return _.isObject(next) ? !_.isEqual(values[form], next) : String(values[form]) !== String(next)
+  })
+}
+
 /** Every setting of a team as changes, for copying the Calculator's values or keeping targets on a character. */
 export const captureSettings = (
   schema: SettingSchema,

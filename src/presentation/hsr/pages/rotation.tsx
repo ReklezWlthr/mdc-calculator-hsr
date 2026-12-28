@@ -1,5 +1,11 @@
 import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
-import { buildSchema, captureSettings, defaultTargets, resolveSettings } from '@src/core/engine/rotation/settings'
+import {
+  realChanges,
+  buildSchema,
+  captureSettings,
+  defaultTargets,
+  resolveSettings,
+} from '@src/core/engine/rotation/settings'
 import { calcResMult } from '@src/core/engine/enemyMath'
 import { abilityRows } from '@src/core/engine/rowDamage'
 import { buildCharacterConditionals } from '@src/core/hooks/useCalculator'
@@ -121,8 +127,10 @@ export const RotationPage = observer(() => {
       (effect) => !!_.find(counted, ['id', effect.id]),
     )
   })
+  // the layers under a line's own changes, or under a state's
+  const below = (stateId?: string | null) => [rotation.normal, _.find(rotation.states, ['id', stateId])?.changes || {}]
   const describeChanges = (item: RotationLine) =>
-    _.map(item.changes, (value, key) => {
+    _.map(realChanges(schema, rotation.base, below(item.state), item.changes), (value, key) => {
       const { who, what, value: shown } = describe(schema, key, value)
       if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
       // a number or a choice is a setting, so it must not read as an amount of damage or stats
@@ -200,11 +208,20 @@ export const RotationPage = observer(() => {
   const current: Selection = line || state ? selection : NORMAL
 
   const onChanges = (next: (prev: SettingChanges) => SettingChanges) => {
+    // a setting put back to what the layers below give is not kept as a change
+    const tidy = (prev: SettingChanges, stateId?: string) => {
+      const result = next(prev)
+      const written = _.pickBy(result, (value, key) => value !== prev[key])
+      const real = realChanges(schema, rotation.base, stateId ? below(stateId) : [rotation.normal], written)
+      return _.omit(result, _.difference(_.keys(written), _.keys(real)))
+    }
     if (line)
-      return updateLine(line.id, { changes: next(toJS(_.find(teamStore.rotation.lines, ['id', line.id]).changes)) })
+      return updateLine(line.id, {
+        changes: tidy(toJS(_.find(teamStore.rotation.lines, ['id', line.id]).changes), line.state),
+      })
     if (state)
       return update((prev) => ({
-        states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, changes: next(item.changes) } : item)),
+        states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, changes: tidy(item.changes) } : item)),
       }))
     update((prev) => ({ normal: next(prev.normal) }))
   }
