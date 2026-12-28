@@ -20,7 +20,7 @@ const enemy = {
   enemy: '',
   hp: 100000,
   toughness: 90,
-  getDefMult: (level, defPen = 0, defRed = 0) => (level + 20) / ((level + 20) + (level + 20) * (1 - defPen - defRed)),
+  getDefMult: (level, defPen = 0, defRed = 0) => (level + 20) / (level + 20 + (level + 20) * (1 - defPen - defRed)),
   getResMult: (element, resPen) => 0.8 + resPen,
   getEffRes: (reduction) => 0.3 - (reduction || 0),
 }
@@ -36,16 +36,25 @@ function addUp(rows) {
   })
 }
 
-function shown(world, sc, result, selected, scaling, debuffs) {
+// Technique DMG is worked out from the stats at battle start; damage that ticks later is not
+const TICKS = ['DOT', 'BREAK_DOT', 'FROZEN']
+function atStart(world, name, stats, scaling) {
+  const hit = scaling?.trueOf?.hit || scaling
+  const ticks = TICKS.some((p) => world.constant.TalentProperty[p] === hit?.property)
+  return name === 'TECH' && stats.BATTLE_START && !ticks ? stats.BATTLE_START : null
+}
+
+function shown(world, sc, result, selected, scaling, name, withDebuffs) {
   const index = scaling.overrideIndex ?? selected
+  const start = atStart(world, name, result.finalStats[index], scaling)
   return world.strings.standard(
     enemy,
     sc.globalMod,
     scaling,
-    result.finalStats[index],
+    start?.stats || result.finalStats[index],
     sc.team[index]?.level,
     true,
-    debuffs,
+    withDebuffs ? (start ? start.debuffs : result.debuffs) : undefined,
   ).number
 }
 
@@ -58,34 +67,38 @@ function asShown(world, sc, result) {
       const list = own[field] || []
       const rows = list.map((s) => {
         const index = s.overrideIndex ?? selected
-        const stats = result.finalStats[index]
-        const n = shown(world, sc, result, selected, s)
+        const stats = atStart(world, name, result.finalStats[index], s)?.stats || result.finalStats[index]
+        const n = shown(world, sc, result, selected, s, name)
         // a True DMG copy CRITs when the hit it copies does
         const hit = s.trueOf?.hit || s
         const isContra =
           hit.contra ||
-          (stats.CONTRA_TIME_OVERRIDE && ['NORMAL', 'FUA'].some((p) => world.constant.TalentProperty[p] === hit.property)) ||
+          (stats.CONTRA_TIME_OVERRIDE &&
+            ['NORMAL', 'FUA'].some((p) => world.constant.TalentProperty[p] === hit.property)) ||
           (stats.CONTRA_BREAK_OVERRIDE && hit.property === world.constant.TalentProperty.BREAK)
         const noCrit =
           (NO_CRIT.some((p) => world.constant.TalentProperty[p] === hit.property) && !isContra) || !!hit.trueRaw
-        const withDebuffs = shown(world, sc, result, selected, s, result.debuffs)
+        const withDebuffs = shown(world, sc, result, selected, s, name, true)
         return { key: s.name, sum: !!s.sum, totals: triple(n, noCrit), figures: n, withDebuffs }
       })
-      if (own.SUPER_BREAK) {
+      // a Technique takes Super Break from the stats at battle start
+      const base = (name === 'TECH' && own.BATTLE_START?.stats) || own
+      if (base.SUPER_BREAK) {
         const breaking = list.filter((s) => !!s.break)
         breaking.forEach((s) => {
           const index = s.overrideIndex ?? selected
-          const stats = result.finalStats[index]
-          const n = world.strings.superBreak(enemy, sc.globalMod, s, stats, sc.team[index]?.level)
+          const start = atStart(world, name, result.finalStats[index], s)
+          const stats = start?.stats || result.finalStats[index]
+          const n = world.strings.superBreak(enemy, sc.globalMod, s, stats, sc.team[index]?.level, start?.debuffs)
           const figures = { dmg: n.dmg, totalCrit: n.totalCrit, totalAvg: n.totalAvg }
           rows.push({ key: s.name + '_SB', sum: !!s.sum, totals: triple(n, !stats.CONTRA_BREAK_STATE), figures })
         })
         if (breaking.length) {
-          const bonus = [...own.SUPER_BREAK_SCALING, ...(name === 'ULT' ? own.ULT_SUPER_BREAK_SCALING || [] : [])]
+          const bonus = [...base.SUPER_BREAK_SCALING, ...(name === 'ULT' ? base.ULT_SUPER_BREAK_SCALING || [] : [])]
           bonus.forEach((s) => {
-            const n = world.strings.bonusSuperBreak(enemy, s, own, sc.team[selected]?.level, type)
+            const n = world.strings.bonusSuperBreak(enemy, s, base, sc.team[selected]?.level, type)
             const figures = { dmg: n.dmg, totalCrit: n.totalCrit, totalAvg: n.totalAvg }
-            rows.push({ key: s.name + '_SB', sum: true, totals: triple(n, !own.CONTRA_BREAK_STATE), figures })
+            rows.push({ key: s.name + '_SB', sum: true, totals: triple(n, !base.CONTRA_BREAK_STATE), figures })
           })
         }
       }
@@ -111,14 +124,16 @@ function asShared(world, sc, result) {
       const rows = list.map((row) => {
         const out = { key: row.key, sum: !!row.sum, totals: shared.rowTotals(row, context, type) }
         if (row.kind === 'hit') {
-          out.figures = shown(world, sc, result, selected, row.scaling)
-          out.withDebuffs = shown(world, sc, result, selected, row.scaling, result.debuffs)
+          out.figures = shown(world, sc, result, selected, row.scaling, name)
+          out.withDebuffs = shown(world, sc, result, selected, row.scaling, name, true)
         } else {
           const index = row.kind === 'superBreak' ? (row.scaling.overrideIndex ?? selected) : selected
+          const start = atStart(world, name, result.finalStats[index], row.scaling)
+          const stats = start?.stats || result.finalStats[index]
           const n =
             row.kind === 'superBreak'
-              ? world.strings.superBreak(enemy, sc.globalMod, row.scaling, result.finalStats[index], sc.team[index]?.level)
-              : world.strings.bonusSuperBreak(enemy, row.scaling, own, sc.team[selected]?.level, type)
+              ? world.strings.superBreak(enemy, sc.globalMod, row.scaling, stats, sc.team[index]?.level, start?.debuffs)
+              : world.strings.bonusSuperBreak(enemy, row.scaling, stats, sc.team[selected]?.level, type)
           out.figures = { dmg: n.dmg, totalCrit: n.totalCrit, totalAvg: n.totalAvg }
         }
         return out
