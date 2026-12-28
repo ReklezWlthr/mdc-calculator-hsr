@@ -4,6 +4,8 @@
     "date": "Dec 28th, 2026",
     "desc": [
       "Added: a badge in the team row showing who the Finality Leader is",
+      "Added: Low, Medium and High roll buttons for relic substats",
+      "Fixed: substats on 2 to 4 star relics were read as 5 star rolls, so those builds now show lower figures",
       "Updated: <span class=\"text-desc\">Technique DMG</span> now only counts buffs active when the battle starts, including <span class=\"text-hsr-physical\">Yunli</span>'s later counter timing",
       "Fixed: <span class=\"text-hsr-lightning\">Serval</span>'s Shock now counts as a debuff, so her E6 and other Shock checks apply",
       "Fixed: <b class=\"text-violet-400\">Contra-Break DMG</b> from abilities and converted Super Break no longer gets attack type bonuses"
