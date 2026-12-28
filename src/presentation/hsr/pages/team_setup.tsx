@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { CharacterBlock } from '../components/character_block'
+import { createDefaultRotation } from '@src/domain/rotation'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { StatBlock } from '../components/stat_block'
@@ -110,6 +111,7 @@ export const TeamSetup = observer(() => {
         onSelect={(team) => {
           teamStore.setValue('characters', team.char)
           teamStore.setValue('effectOrder', team.effectOrder || [])
+          teamStore.setValue('rotation', _.cloneDeep(team.rotation) || createDefaultRotation())
         }}
         hideCurrent
       />)

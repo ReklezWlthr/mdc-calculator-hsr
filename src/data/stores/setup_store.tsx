@@ -8,6 +8,7 @@ import {
   ITeamChar,
   TalentType,
 } from '@src/domain/constant'
+import { Rotation } from '@src/domain/rotation'
 import _ from 'lodash'
 import { makeAutoObservable } from 'mobx'
 import { enableStaticRendering } from 'mobx-react-lite'
@@ -26,6 +27,7 @@ enableStaticRendering(typeof window === 'undefined')
 export interface TSetup {
   char: ITeamChar[]
   effectOrder?: string[]
+  rotation?: Rotation
   name: string
   id: string
 }

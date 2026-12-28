@@ -27,6 +27,7 @@ export const SaveTeamModal = observer(() => {
         name,
         char: _.cloneDeep(teamStore.characters),
         effectOrder: _.cloneDeep(teamStore.effectOrder),
+        rotation: _.cloneDeep(teamStore.rotation),
       })
       if (pass) {
         modalStore.closeModal()
@@ -72,6 +73,7 @@ export const SaveTeamModal = observer(() => {
                         setupStore.editTeam(team.id, {
                           char: _.cloneDeep(teamStore.characters),
                           effectOrder: _.cloneDeep(teamStore.effectOrder),
+                          rotation: _.cloneDeep(teamStore.rotation),
                         })
                         toastStore.openNotification({
                           title: 'Update Team Successfully',

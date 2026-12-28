@@ -13,6 +13,7 @@ import {
   PathType,
   Stats,
 } from '@src/domain/constant'
+import { createDefaultRotation, Rotation } from '@src/domain/rotation'
 import _ from 'lodash'
 import { makeAutoObservable } from 'mobx'
 import { enableStaticRendering } from 'mobx-react-lite'
@@ -54,6 +55,7 @@ export const DefaultCharacter: ITeamChar = createDefaultCharacter()
 export interface TeamStoreType {
   characters: ITeamChar[]
   effectOrder: string[]
+  rotation: Rotation
   selected: number
   hydrated: boolean
   setValue: <k extends keyof this>(key: k, value: this[k]) => void
@@ -81,12 +83,14 @@ export interface TeamStoreType {
 export class Team {
   characters: ITeamChar[]
   effectOrder: string[]
+  rotation: Rotation
   selected: number
   hydrated: boolean = false
 
   constructor() {
     this.characters = Array.from({ length: 4 }, () => createDefaultCharacter())
     this.effectOrder = []
+    this.rotation = createDefaultRotation()
     this.selected = 0
 
     makeAutoObservable(this)

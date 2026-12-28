@@ -1,5 +1,6 @@
 import { useStore } from '@src/data/providers/app_store_provider'
 import { EnemyHpScaling } from '@src/domain/scaling'
+import { createDefaultRotation } from '@src/domain/rotation'
 import _ from 'lodash'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
@@ -31,6 +32,7 @@ export const useLocalUpdater = (game: string) => {
     json?.team && teamStore.hydrateCharacters(json?.team)
     // data saved before buff ordering has no order, which means the default
     json?.team && teamStore.setValue('effectOrder', json?.effectOrder || [])
+    json?.team && teamStore.setValue('rotation', json?.rotation || createDefaultRotation())
     json?.artifacts && artifactStore.hydrateArtifacts(json?.artifacts)
     json?.builds && buildStore.hydrateBuilds(json?.builds)
     json?.characters && charStore.hydrateCharacters(json?.characters)
@@ -103,6 +105,7 @@ export const useLocalUpdater = (game: string) => {
         JSON.stringify({
           team,
           effectOrder: teamStore.effectOrder,
+          rotation: teamStore.rotation,
           artifacts: artifactStore.artifacts,
           builds: buildStore.builds,
           characters,
@@ -113,6 +116,7 @@ export const useLocalUpdater = (game: string) => {
   }, [
     ...teamStore.characters,
     teamStore.effectOrder,
+    teamStore.rotation,
     artifactStore.artifacts,
     buildStore.builds,
     charStore.characters,
