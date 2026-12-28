@@ -14,9 +14,11 @@ Held values are grouped by effect, recipient and entry name, not by stat name: R
 - `scripts/kit-compare/snapshots.js`: no failures over 377 cases, 15 effects.
 - `compare.js --rows`, all 113 kits against the previous commit: identical with nothing held.
 - `scripts/kit-compare/rotation.js`: no failures over 1500 teams.
-- Jingliu (pre-buff) ATK from team HP is capped on the test gear, so the check never saw its value move. Cyrene's values did not move in that script either; her Ode to Trailblaze was tested by hand (held ATK 842.7 while a fresh cast gave 967.9).
-- Page used in a copy of the app: held buffs with their source line, a cast line, a recast box, adding a cast.
+- Jingliu (pre-buff) ATK from team HP is capped on the test gear, so the script never saw its value move. Tested once with teammates below the cap: captured 868.61, held at 868.61 after their gear was added (fresh cast 1,349.79), and 1,349.79 after a recast.
+- Cyrene's values did not move in that script either; her Ode to Trailblaze was tested by hand (held ATK 842.7 while a fresh cast gave 967.9).
+- Page used in a copy of the app: held buffs with their source line, a cast line, a cast line whose buff is off, a recast box changing a line's damage, adding a cast, changing the character, no character chosen, empty team.
+- No snapshot effect in any kit writes anything other than stat list entries.
 
 ## Open for the owner
 
-A held buff does not follow a change to the caster's own stack or option setting (for example Fugue's Ascension 6 stacks) until it is recast, as section 4.2 lists only recast, target change, and off and on.
+A held buff does not follow a change to the caster's own stack or option setting (for example Fugue's Ascension 6 stacks) until it is recast: the control moves and the damage does not. Section 2 lets stack counts vary by line, while section 4.2 lists only recast, target change, and off and on. Proposed: capture again when a setting the effect reads changes on a line.

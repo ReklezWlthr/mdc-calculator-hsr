@@ -104,6 +104,7 @@ export const RotationPage = observer(() => {
 
   // every snapshot some line or Normal has on
   const casts = useMemo(() => {
+    if (!character) return []
     const normal = resolveSettings(schema, rotation.base, [rotation.normal])
     const onNormal = runSettings(input, normal, { held: {}, recast: [] }).snapshots.on
     return _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id')

@@ -171,7 +171,7 @@ The project has no test runner. Checks extend `scripts/kit-compare`.
 ## 8. Risks to resolve while building
 
 - **Damage rows added by snapshots.** Tingyun, Terravox, Cyrene and Dahlia also add rows. Decided by the owner on 2026-12-27: the row follows the line's stats, like Astra's and Robin's additional damage. Only the buff value is held.
-- **Other writes.** Capture covers entries added to stat lists. The snapshot kits were read in excerpts, so any other kind of write has to be ruled out in step 3.
+- **Other writes.** Capture covers entries added to stat lists. Checked in step 3 (2026-12-28): no snapshot effect writes anything else.
 - **Speed.** Live effects are recalculated before every snapshot, for up to 10 passes. Cost is unmeasured until step 2.
 - **Rows with no default tick.** Whether each ability's default ticked rows describe one real use of it has not been checked kit by kit.
 
