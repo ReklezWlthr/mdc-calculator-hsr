@@ -51,7 +51,7 @@ const describe = (schema: SettingSchema, key: string, value: any): { who: string
   if (kind === 'c') {
     const entry = value as CustomEntry
     return {
-      who: entry.debuff ? 'Enemy' : findCharacter(entry.owner)?.name,
+      who: entry.debuff ? 'Enemy' : entry.memo ? SummonName[entry.owner] : findCharacter(entry.owner)?.name,
       what: CustomConditionalMap[entry.name] || entry.name,
       value: entry.toggled ? shown(entry.value) : 'Off',
     }
