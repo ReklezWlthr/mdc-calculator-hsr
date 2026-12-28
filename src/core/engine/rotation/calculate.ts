@@ -50,8 +50,21 @@ export interface LineResult {
   snapshots: LineSnapshot[] // the ones on for this line
 }
 
+export interface HeldValue {
+  cId: string // who holds it
+  memo: boolean
+  stat: string
+  value: number
+}
+
+/** Why a line triggered a buff, other than being its trigger line. */
+export type TriggerReason = 'first' | 'setting' | 'target' | 'again'
+
 export interface LineSnapshot extends ActiveSnapshot {
-  since: number // the index of the earliest line whose cast still counts here
+  since: number // the index of the earliest line whose cast still counts here, for those in `values`
+  reason?: TriggerReason // set on the line that triggered it
+  values: HeldValue[] // what the chosen character holds, else their memosprite, else whoever does
+  others: HeldValue[] // what the rest of the team holds
 }
 
 export const runSettings = (input: RotationInput, settings: ResolvedSettings, snapshots?: SnapshotInput) => {
@@ -83,6 +96,21 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   let used: Record<string, { reads: string[]; values: string }> = {}
   const settingsRead = (reads: string[], forms: any[]) =>
     JSON.stringify(_.map(forms, (form) => [_.pick(form, reads), _.pick(form?.memo, reads)]))
+  const triggered = new Set<string>() // effects some earlier line has had on
+
+  /** One effect as a line has it: the values held, who holds them, and since which line. */
+  const describe = (effect: ActiveSnapshot, next: HeldSnapshots) => {
+    const groups = _.filter(_.keys(next), (key) => effectOfKey(key) === effect.id)
+    const all: (HeldValue & { key: string })[] = _.flatMap(groups, (key) => {
+      const [, cId, memo] = key.split('|')
+      return _.map(next[key], ({ stat, item }) => ({ key, cId, memo: !!+memo, stat, value: item.value }))
+    })
+    const own = _.filter(all, { cId: rotation.character, memo: false })
+    const summon = _.filter(all, { cId: rotation.character, memo: true })
+    const first = _.first(all)
+    const values = own.length ? own : summon.length ? summon : _.filter(all, { cId: first?.cId, memo: first?.memo })
+    return { values, others: _.difference(all, values), keys: _.uniq(_.map(values, 'key')) }
+  }
 
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
     const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], snapshots: [] }
@@ -95,6 +123,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     const result = runs.get(id)
 
     const next = result.snapshots.held
+    const before = held
     since = _.mapValues(next, (_entries, key) =>
       key in held && !_.includes(recast, effectOfKey(key)) ? since[key] : at,
     )
@@ -105,10 +134,18 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
         { reads, values: settingsRead(reads, settings.forms) },
       ]),
     )
-    const snapshots = _.map(result.snapshots.on, (effect) => ({
-      ...effect,
-      since: _.min(_.values(_.pickBy(since, (_line, key) => effectOfKey(key) === effect.id))),
-    }))
+    const snapshots: LineSnapshot[] = _.map(result.snapshots.on, (effect) => {
+      const { values, others, keys } = describe(effect, next)
+      const from = _.min(_.map(keys, (key) => since[key]))
+      let reason: TriggerReason
+      if (from === at && !(line.type === 'cast' && line.effect === effect.id)) {
+        if (_.includes(changed, effect.id)) reason = 'setting'
+        else if (_.some(_.keys(before), (key) => effectOfKey(key) === effect.id)) reason = 'target'
+        else reason = triggered.has(effect.id) ? 'again' : 'first'
+      }
+      return { ...effect, since: from, reason, values, others }
+    })
+    _.forEach(snapshots, ({ id }) => triggered.add(id))
     if (line.type === 'cast') return { ...empty, snapshots }
 
     const context = {

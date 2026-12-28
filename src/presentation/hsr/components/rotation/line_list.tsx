@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { LineResult } from '@src/core/engine/rotation/calculate'
+import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { TalentType } from '@src/domain/constant'
 import { RotationLine, RotationState } from '@src/domain/rotation'
@@ -26,7 +26,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
 import { Damage } from './damage'
-import { GROUP_LABELS, snapshotName } from './labels'
+import { GROUP_LABELS, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
 
 interface LineProps {
   line: RotationLine
@@ -35,6 +35,7 @@ interface LineProps {
   states: RotationState[]
   groups: TalentType[]
   casts: ActiveSnapshot[] // what a buff trigger line can name
+  character: string
   selected: boolean
   marked: boolean
   onSelect: () => void
@@ -73,6 +74,41 @@ const ActionButton = ({
   </button>
 )
 
+/** One held buff: whose, how much, and where it comes from. The tooltip lists everything it gives. */
+const HeldBuff = ({
+  effect,
+  character,
+  position,
+  named,
+}: {
+  effect: LineSnapshot
+  character: string
+  position: number
+  named: boolean
+}) => {
+  const texts = statTexts(effect.values)
+  const [holder] = effect.values
+  // only said when it is not the chosen character themselves
+  const on = holder && (holder.cId !== character || holder.memo) ? ` on ${holderName(holder)}` : ''
+  const full = _.map(
+    _.groupBy([...effect.values, ...effect.others], holderName),
+    (values, name) => `${name}: ${statTexts(values).join(', ')}`,
+  )
+  const source = effect.since === position - 1 ? REASON_LABELS[effect.reason] : `from line ${effect.since + 1}`
+
+  return (
+    <div className="flex items-baseline gap-2" title={[effect.label, ...full].join('\n')}>
+      {named && <p className="shrink-0">{snapshotName(effect)}</p>}
+      <p className="truncate text-desc tabular-nums">
+        {_.take(texts, 2).join(', ')}
+        {texts.length > 2 && ` +${texts.length - 2} more`}
+        {on}
+      </p>
+      {source && <p className="ml-auto text-gray shrink-0">{source}</p>}
+    </div>
+  )
+}
+
 const Line = ({
   line,
   position,
@@ -80,6 +116,7 @@ const Line = ({
   states,
   groups,
   casts,
+  character,
   selected,
   marked,
   onSelect,
@@ -97,7 +134,7 @@ const Line = ({
   const changes = _.size(line.changes)
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
-  const castOn = !!_.find(result?.snapshots, ['id', line.effect])
+  const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
 
   return (
     <div
@@ -183,7 +220,9 @@ const Line = ({
       </div>
       <div className="flex items-center gap-1 text-xs pl-14">
         {isCast ? (
-          <p className="px-2 mr-auto text-gray">Triggers the buff again, so later lines hold its new values.</p>
+          <div className="min-w-0 px-2 mr-auto">
+            {cast && <HeldBuff effect={cast} character={character} position={position} named={false} />}
+          </div>
         ) : (
           <button
             type="button"
@@ -215,19 +254,13 @@ const Line = ({
       </div>
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
       {!isCast && !_.isEmpty(result?.snapshots) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-16">
-          <p className="text-gray">Held buffs</p>
+        <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
           {_.map(result.snapshots, (effect) => (
-            <div className="flex items-center gap-1.5" key={effect.id} title={effect.label}>
-              <p>{snapshotName(effect)}</p>
-              <p className="text-gray">
-                {effect.since === position - 1 ? 'triggered here' : `from line ${effect.since + 1}`}
-              </p>
-            </div>
+            <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
           ))}
         </div>
       )}
-      {isCast && line.effect && !castOn && (
+      {isCast && line.effect && !cast && (
         <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is triggered.</p>
       )}
       {!isCast && !_.size(result?.rows) && (
@@ -267,6 +300,7 @@ export const LineList = ({
   states,
   groups,
   casts,
+  character,
   selected,
   marked,
   onSelect,
@@ -282,6 +316,7 @@ export const LineList = ({
   states: RotationState[]
   groups: TalentType[]
   casts: ActiveSnapshot[]
+  character: string
   selected: string
   marked: string[]
   onSelect: (id: string) => void
@@ -316,6 +351,7 @@ export const LineList = ({
               states={states}
               groups={groups}
               casts={casts}
+              character={character}
               selected={selected === line.id}
               marked={_.includes(marked, line.id)}
               onSelect={() => onSelect(line.id)}

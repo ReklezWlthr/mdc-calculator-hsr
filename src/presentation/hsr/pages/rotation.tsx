@@ -383,6 +383,7 @@ export const RotationPage = observer(() => {
                 states={rotation.states}
                 groups={groups}
                 casts={casts}
+                character={character.cId}
                 selected={current.type === 'line' ? current.id : null}
                 marked={marked}
                 onSelect={(id) =>

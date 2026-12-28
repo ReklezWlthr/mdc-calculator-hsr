@@ -245,6 +245,74 @@ for (const [list, kit] of [...kits.map((k) => [kits, k]), ...baseKits.map((k) =>
   }
 }
 
+/** What the page says about one held buff on each line: the value, the line it is from, and why it was triggered. */
+const reasons = () => {
+  const { team, artifacts } = makeTeam()
+  ;['1102', '1202', '1225', '1217'].forEach((cId, i) =>
+    Object.assign(team[i], {
+      cId,
+      cons: 0,
+      major_traces: { a2: true, a4: true, a6: true },
+      equipments: { weapon: null, artifacts: team[i].equipments.artifacts },
+    }),
+  )
+  const input = inputFor(team, artifacts, [])
+  const key = (name, value) => {
+    const slot = input.schema.forms.findIndex((form) => name in form)
+    return settings.storeSetting(input.schema, slot, name, value, false).key
+  }
+  const target = key('tingyun_skill', '1')
+  const stacks = key('fugue_a6', 1)
+  const to = (slot) => ({ [target]: settings.storeSetting(input.schema, 1, 'tingyun_skill', slot, false).value })
+  const line = (changes = {}, extra = {}) => ({
+    id: newId(),
+    group: TalentType.BA,
+    count: 1,
+    state: null,
+    changes,
+    rows: {},
+    ...extra,
+  })
+  const read = (id, lines) =>
+    calculateRotation(input, {
+      character: '1102',
+      base: 'defaults',
+      normal: { ...allOn(input.schema), ...to('1') },
+      states: [],
+      lines,
+    }).lines.map((l) => _.find(l.snapshots, ['id', id]))
+  const expect = (name, got, want) => {
+    if (!_.isEqual(got, want)) fail(name, `${JSON.stringify(got)} != ${JSON.stringify(want)}`)
+  }
+  const said = (effects) => effects.map((e) => (e ? `${e.since}:${e.reason || ''}` : '-'))
+
+  const boost = { 'c|x': { owner: '1202', memo: false, name: Stats.P_ATK, value: 80, toggled: true, debuff: false } }
+  const tingyun = '1202:kit:benediction'
+  const held = read(tingyun, [
+    line(),
+    line(boost),
+    line(boost, { type: 'cast', effect: tingyun }),
+    line(),
+    line({ [target]: false }),
+    line(),
+    line(to('3')),
+    line(),
+  ])
+  expect('reasons', said(held), ['0:first', '0:', '2:', '2:', '-', '5:again', '6:target', '7:target'])
+  const atk = (e) => _.round(_.sumBy(e.values, 'value'), 3)
+  expect('held value', atk(held[1]), atk(held[0]))
+  expect('triggered value rises', atk(held[2]) > atk(held[1]) && atk(held[3]) === atk(held[2]), true)
+  expect('holder', [held[0].values[0].cId, held[6].values[0].cId], ['1102', '1225'])
+  const a6 = '1225:kit:a6'
+  expect('setting', said(read(a6, [line(), line({ [stacks]: 1 }), line({ [stacks]: 1 })])), [
+    '0:first',
+    '1:setting',
+    '1:',
+  ])
+  counts.reasons = 1
+}
+reasons()
+
 console.log(counts)
 console.log('effects and how often the owner buff changed their value:', Object.fromEntries(effects))
 console.log(`${failures} failures`)
