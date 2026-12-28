@@ -1,4 +1,4 @@
-import { MainStatValueMap, SubStatMap } from '@src/domain/artifact'
+import { MainStatValueMap, SpdSubStatQuality, SubStatMap, SubStatQuality } from '@src/domain/artifact'
 import { Element, IArtifactEquip, ICharacter, ITeamChar, PathType, Stats, SummonName } from '@src/domain/constant'
 import _ from 'lodash'
 import { findCharacter } from './finder'
@@ -61,54 +61,73 @@ export const findCoefficient = (x: number, y: number, z: number, d: number, prec
   const maxSum = 6
 
   const results: { value: number; co: { a: number; b: number; c: number } }[] = []
+  // a total that only matches once rounded or cut off, kept in case nothing matches exactly
+  let floored: { a: number; b: number; c: number }
+  let rounded: { a: number; b: number; c: number }
 
   for (let a = 0; a <= maxSum; a++) {
     for (let b = 0; b <= maxSum; b++) {
       for (let c = 0; c <= maxSum; c++) {
         if (a + b + c >= minSum && a + b + c <= maxSum) {
           const rd = _.round(d, precision)
-          const rs = _.round(a * x + b * y + c * z, precision)
-          const fs = _.floor(a * x + b * y + c * z, precision)
+          const total = a * x + b * y + c * z
+          const rs = _.round(total, precision)
+          const fs = _.floor(total + 1e-9, precision)
           results.push({ value: fs, co: { a, b, c } })
-          if (_.includes([rs, fs], rd)) {
-            return { a, b, c }
-          }
+          if (Math.abs(total - d) < 1e-6) return { a, b, c }
+          if (fs === rd) floored ||= { a, b, c }
+          if (rs === rd) rounded ||= { a, b, c }
         }
       }
     }
   }
+
+  if (floored || rounded) return floored || rounded
 
   results.sort((a, b) => a.value - b.value)
 
   return _.find(results, (v) => v.value >= d)?.co || { a: 0, b: 0, c: 0 }
 }
 
-export const getNearestSpd = (value: number) => {
-  const { min, bonus } = _.find(SubStatMap, (item) => item.stat === Stats.SPD)
-  const { a, b, c } = findCoefficient(min, min + bonus, min + bonus * 2, value, 1)
-  return _.sum([a * min, b * (min + bonus), c * (min + bonus * 2)])
+/** The low, medium and high rolls of a substat on a relic of this rarity. Percentages are fractions. */
+export const getSubStatTiers = (stat: Stats, quality: number = 5) => {
+  const base = _.find(SubStatMap, (item) => item.stat === stat)
+  const scale = SubStatQuality[quality] || 1
+  const { min, bonus } =
+    stat === Stats.SPD
+      ? SpdSubStatQuality[quality] || SpdSubStatQuality[5]
+      : { min: base.min * scale, bonus: base.bonus * scale }
+  return [min, min + bonus, min + bonus * 2]
 }
 
-export const getRolls = (stat: Stats, value: number) => {
-  const flat = _.includes([Stats.ATK, Stats.HP, Stats.DEF, Stats.SPD], stat)
-  const { min, bonus } = _.find(SubStatMap, (item) => item.stat === stat)
+const isFlat = (stat: Stats) => _.includes([Stats.ATK, Stats.HP, Stats.DEF, Stats.SPD], stat)
 
-  const roundValue = value / (flat ? 1 : 100)
+export const getRolls = (stat: Stats, value: number, quality?: number) => {
+  const [low, med, high] = getSubStatTiers(stat, quality)
 
-  return findCoefficient(min, min + bonus, min + bonus * 2, roundValue, flat ? (stat === Stats.SPD ? 1 : 0) : 3)
+  const roundValue = value / (isFlat(stat) ? 1 : 100)
+
+  return findCoefficient(low, med, high, roundValue, isFlat(stat) ? (stat === Stats.SPD ? 1 : 0) : 3)
 }
 
-export const correctSubStat = (stat: Stats, value: number) => {
-  const data = _.find(SubStatMap, (item) => item.stat === stat)
-  const low = data?.min
-  const bonus = data?.bonus
+export const correctSubStat = (stat: Stats, value: number, quality?: number) => {
+  const [low, med, high] = getSubStatTiers(stat, quality)
+  const { a, b, c } = getRolls(stat, value, quality)
 
-  const { a, b, c } = getRolls(stat, value)
-  const accLow = low * a
-  const accMed = (low + bonus) * b
-  const accHigh = (low + bonus * 2) * c
+  // more than six rolls cannot be read back, so the entered value stands
+  if (!(a + b + c)) return (value || 0) / (isFlat(stat) ? 1 : 100)
 
-  return accLow + accMed + accHigh
+  return low * a + med * b + high * c
+}
+
+export const getNearestSpd = (value: number, quality?: number) => correctSubStat(Stats.SPD, value, quality)
+
+/** The value the game would show after one more roll of the given tier (0 low, 1 medium, 2 high). */
+export const addSubStatRoll = (stat: Stats, value: number, tier: number, quality?: number) => {
+  const unit = isFlat(stat) ? 1 : 100
+  const current = +value ? correctSubStat(stat, +value, quality) : 0
+  const total = (current + getSubStatTiers(stat, quality)[tier]) * unit
+  return _.floor(total + 1e-9, isFlat(stat) && stat !== Stats.SPD ? 0 : 1)
 }
 
 export const getSetCount = (artifacts: IArtifactEquip[]) => {

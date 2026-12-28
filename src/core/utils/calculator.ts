@@ -116,10 +116,10 @@ export const addArtifactStats = (conditionals: StatsObject, artifacts: IArtifact
     })
   })
   const sub = _.reduce(
-    _.flatMap(artifacts, (item) => item.subList),
+    _.flatMap(artifacts, (item) => _.map(item?.subList, (s) => ({ ...s, quality: item.quality }))),
     (acc, curr) => {
       if (!acc[curr?.stat]) acc[curr?.stat] = 0
-      acc[curr?.stat] += correctSubStat(curr.stat, curr.value)
+      acc[curr?.stat] += correctSubStat(curr.stat, curr.value, curr.quality)
       return acc
     },
     {} as Record<Stats, number>

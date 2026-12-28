@@ -1,4 +1,4 @@
-import { toPercentage } from '@src/core/utils/data_format'
+import { addSubStatRoll, getSubStatTiers, toPercentage } from '@src/core/utils/data_format'
 import { getMainStat } from '@src/core/utils/data_format'
 import { findArtifactSet } from '@src/core/utils/finder'
 import { PlanarSets, RelicSets } from '@src/data/db/artifacts'
@@ -202,27 +202,65 @@ export const ArtifactModal = ({ type, index, aId }: { type: number; index?: numb
       <div className="space-y-1">
         <p className="text-xs">Sub Stats</p>
         <div className="space-y-2">
-          {_.map(subList.fields, (field, index) => (
-            <div className="flex items-center justify-center gap-3" key={index}>
-              <SelectTextInput
-                value={subList.fields[index]?.stat}
-                options={_.map(SubStat, (item) => ({
-                  name: item,
-                  value: item,
-                }))}
-                style="w-3/4"
-                onChange={(value) => subList.update(index, { ...subList.fields[index], stat: value?.name })}
-                placeholder={`Sub Stat ${index + 1}`}
-              />
-              <TextInput
-                type="number"
-                value={subList.fields[index]?.value?.toString()}
-                onChange={(value) => subList.update(index, { ...subList.fields[index], value })}
-                disabled={!subList.fields[index]?.stat}
-                style="!w-1/4"
-              />
-            </div>
-          ))}
+          {_.map(subList.fields, (field, index) => {
+            const row = subList.fields[index]
+            const stat = row?.stat as Stats
+            return (
+              <div className="space-y-1" key={index}>
+                <div className="flex items-center justify-center gap-3">
+                  <SelectTextInput
+                    value={row?.stat}
+                    options={_.map(SubStat, (item) => ({
+                      name: item,
+                      value: item,
+                    }))}
+                    style="w-3/4"
+                    onChange={(value) => subList.update(index, { ...row, stat: value?.name })}
+                    placeholder={`Sub Stat ${index + 1}`}
+                  />
+                  <TextInput
+                    type="number"
+                    value={row?.value?.toString() || ''}
+                    onChange={(value) => subList.update(index, { ...row, value })}
+                    disabled={!stat}
+                    style="!w-1/4"
+                  />
+                </div>
+                {stat && (
+                  <div className="flex gap-1 text-xs">
+                    {_.map(getSubStatTiers(stat, values.quality), (roll, tier) => (
+                      <button
+                        key={tier}
+                        type="button"
+                        className="flex-1 py-0.5 duration-200 border rounded border-primary-light bg-primary-darker hover:bg-primary-lighter"
+                        title={`Add a ${['low', 'medium', 'high'][tier]} roll`}
+                        onClick={() =>
+                          subList.update(index, {
+                            ...row,
+                            value: addSubStatRoll(stat, +row.value, tier, values.quality).toString(),
+                          })
+                        }
+                      >
+                        +{_.includes([Stats.HP, Stats.ATK, Stats.DEF], stat)
+                          ? _.floor(roll)
+                          : stat === Stats.SPD
+                            ? _.round(roll, 1)
+                            : `${_.floor(roll * 100 + 1e-9, 1)}%`}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="px-2 duration-200 rounded text-gray hover:bg-primary-lighter"
+                      title="Clear this value"
+                      onClick={() => subList.update(index, { ...row, value: '' })}
+                    >
+                      <i className="fa-solid fa-rotate-left" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">

@@ -66,7 +66,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
   const mainStat = getMainStat(artifact?.main, artifact?.quality, artifact?.level)
 
   const subListWithRolls = useMemo(() => {
-    const rolls = _.map(artifact?.subList, (item) => _.sum(_.map(getRolls(item.stat, item.value))))
+    const rolls = _.map(artifact?.subList, (item) => _.sum(_.map(getRolls(item.stat, item.value, artifact?.quality))))
     const sum = _.sum(rolls)
     if (sum > 9) {
       const max = _.max(rolls)
@@ -214,7 +214,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
                 >
                   {_.includes([Stats.HP, Stats.ATK, Stats.DEF, Stats.SPD], item.stat)
                     ? item.stat === Stats.SPD
-                      ? _.round(getNearestSpd(item.value), 1).toLocaleString()
+                      ? _.round(getNearestSpd(item.value, artifact?.quality), 1).toLocaleString()
                       : _.round(item.value, 0).toLocaleString()
                     : toPercentage(item.value / 100)}
                 </p>
