@@ -124,14 +124,14 @@ export default defineKit(
             { id: '1212:kit:talent', label: 'ATK from team Max HP', source: 'Talent', kind: 'snapshot', weight: -1 },
             (x, d, w, all) => {
               const totalHp = _.sumBy(_.reject(all, { ID: x.ID }), (item) => item.getHP()) * 0.04
-              const atk = _.min([
-                (5.4 + (c >= 4 ? 0.9 : 0)) * totalHp,
-                (percent(talents.talent, 1) + (c >= 4 ? 0.3 : 0)) * x.BASE_ATK,
-              ])
+              const raw = (5.4 + (c >= 4 ? 0.9 : 0)) * totalHp
+              const cap = (percent(talents.talent, 1) + (c >= 4 ? 0.3 : 0)) * x.BASE_ATK
+              const atk = _.min([raw, cap])
               x[Stats.ATK].push({
                 name: 'Talent',
                 source: 'Self',
                 value: atk,
+                max: raw >= cap || undefined,
               })
 
               return x

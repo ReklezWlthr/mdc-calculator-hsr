@@ -2,6 +2,7 @@ import { Element, GlobalModifiers, PathType, Stats, DebuffTypes } from './consta
 import { IScaling, ISuperBreakScaling } from './conditional'
 
 export interface StatsArray {
+  max?: boolean // the value has reached its cap
   name: string
   source: string
   value: number

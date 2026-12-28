@@ -303,6 +303,15 @@ const reasons = () => {
   expect('held value', atk(held[1]), atk(held[0]))
   expect('triggered value rises', atk(held[2]) > atk(held[1]) && atk(held[3]) === atk(held[2]), true)
   expect('holder', [held[0].values[0].cId, held[6].values[0].cId], ['1102', '1225'])
+  const huge = { 'c|x': { ...boost['c|x'], value: 100 } }
+  const rich = read(tingyun, [line(), line(huge, { type: 'cast', effect: tingyun }), line(huge)])
+  const capped = (e) => _.some(e.values, 'max')
+  expect('at its cap, held, then under it', [held[0], held[1], rich[1], rich[2]].map(capped), [
+    true,
+    true,
+    false,
+    false,
+  ])
   const a6 = '1225:kit:a6'
   expect('setting', said(read(a6, [line(), line({ [stacks]: 1 }), line({ [stacks]: 1 })])), [
     '0:first',

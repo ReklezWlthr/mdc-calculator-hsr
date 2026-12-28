@@ -191,6 +191,7 @@ export default defineKit(
                     name: 'Ascension 6 Passive',
                     source: 'Self',
                     value: 0.02 + base * multiplier,
+                    max: base >= 8 || undefined,
                     base: `(${_.floor(base * 100).toLocaleString()} ÷ 100)`,
                     multiplier,
                     flat: '2%',

@@ -48,7 +48,8 @@ export const statTexts = (values: HeldValue[]) =>
         const size = Math.abs(total)
         const amount = isFlatStat(stat) ? _.floor(size).toLocaleString() : toPercentage(size)
         const name = (CustomConditionalMap[stat] || stat).replace(/%$/, '')
-        return `${total < 0 ? '-' : '+'}${amount} ${name}`
+        const capped = _.some(entries, 'max') ? ' (max)' : ''
+        return `${total < 0 ? '-' : '+'}${amount} ${name}${capped}`
       },
     ),
   )

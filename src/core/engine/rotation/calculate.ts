@@ -55,6 +55,7 @@ export interface HeldValue {
   memo: boolean
   stat: string
   value: number
+  max?: boolean // at its cap
 }
 
 /** Why a line triggered a buff, other than being its trigger line. */
@@ -104,7 +105,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     const groups = _.filter(_.keys(next), (key) => effectOfKey(key) === effect.id)
     const all: (HeldValue & { key: string })[] = _.flatMap(groups, (key) => {
       const [, cId, memo] = key.split('|')
-      return _.map(next[key], ({ stat, item }) => ({ key, cId, memo: !!+memo, stat, value: item.value }))
+      return _.map(next[key], ({ stat, item }) => ({ key, cId, memo: !!+memo, stat, value: item.value, max: item.max }))
     })
     const own = _.filter(all, { cId: rotation.character, memo: false })
     const summon = _.filter(all, { cId: rotation.character, memo: true })

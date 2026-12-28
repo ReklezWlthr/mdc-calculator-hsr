@@ -127,6 +127,7 @@ export default defineKit(
                   name: 'Skill',
                   source: index === i ? 'Self' : 'Tingyun',
                   value: _.min([raw, cap]),
+                  max: raw >= cap || undefined,
                   base,
                   multiplier,
                 })
