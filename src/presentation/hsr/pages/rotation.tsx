@@ -202,94 +202,111 @@ export const RotationPage = observer(() => {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2 p-2 text-sm rounded-lg bg-primary-darker">
-                {_.map([{ id: null, name: 'Normal' }, ...rotation.states], (item) => {
-                  const active = item.id
-                    ? current.type === 'state' && current.id === item.id
-                    : current.type === 'normal'
-                  return (
-                    <button
-                      type="button"
-                      key={item.id || 'normal'}
-                      aria-pressed={active}
-                      onClick={() => setSelection(item.id ? { type: 'state', id: item.id } : NORMAL)}
-                      className={classNames(
-                        'px-3 py-1 rounded-lg duration-200',
-                        active ? 'bg-primary-lighter' : 'bg-primary hover:bg-primary-light',
-                      )}
-                    >
-                      {item.name}
-                    </button>
-                  )
-                })}
-                <button type="button" onClick={addState} className="px-2 py-1 text-gray hover:text-white">
-                  <i className="mr-1 text-xs fa-solid fa-plus" />
-                  State
-                </button>
-              </div>
-              {current.type === 'normal' && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <p className="text-gray">
-                    Normal starts from {rotation.base === 'off' ? 'everything off' : 'the defaults'}.
+              <section aria-labelledby="rotation-states" className="p-3 space-y-3 rounded-lg bg-primary-darker">
+                <div>
+                  <h2 id="rotation-states" className="font-bold">
+                    States
+                  </h2>
+                  <p className="text-xs text-gray">
+                    Every line starts from Normal. Add a state for modifiers that several lines share, such as an active
+                    Ultimate, then pick it on those lines.
                   </p>
-                  <div className="flex gap-2 ml-auto">
-                    <GhostButton
-                      title="Reset to defaults"
-                      onClick={() => reset('Reset to Defaults', 'defaults', () => defaultTargets(schema))}
-                    />
-                    <GhostButton
-                      title="All off"
-                      onClick={() => reset('All Off', 'off', () => defaultTargets(schema))}
-                    />
-                    <GhostButton
-                      title="Copy of Calculator"
-                      tooltip="Takes the values set on the Damage Calculator now"
-                      disabled={!_.some(calculatorStore.form)}
-                      onClick={() =>
-                        reset('Copy of Calculator', 'defaults', () => ({
-                          ...defaultTargets(schema),
-                          ...captureSettings(
-                            schema,
-                            {
-                              forms: toJS(calculatorStore.form),
-                              globalMod: toJS(calculatorStore.globalMod),
-                              custom: toJS(calculatorStore.custom),
-                              customDebuff: toJS(calculatorStore.customDebuff),
-                            },
-                            newId,
-                          ),
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {_.map([{ id: null, name: 'Normal' }, ...rotation.states], (item) => {
+                    const active = item.id
+                      ? current.type === 'state' && current.id === item.id
+                      : current.type === 'normal'
+                    return (
+                      <button
+                        type="button"
+                        key={item.id || 'normal'}
+                        aria-pressed={active}
+                        onClick={() => setSelection(item.id ? { type: 'state', id: item.id } : NORMAL)}
+                        className={classNames(
+                          'px-3 py-1 rounded-lg duration-200',
+                          active ? 'bg-primary-lighter' : 'bg-primary hover:bg-primary-light',
+                        )}
+                      >
+                        {active && <i className="mr-1.5 text-xs fa-solid fa-pen" />}
+                        {item.name || 'Unnamed state'}
+                      </button>
+                    )
+                  })}
+                  <button
+                    type="button"
+                    onClick={addState}
+                    className="px-3 py-1 border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+                  >
+                    <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                    New state
+                  </button>
+                </div>
+                {current.type === 'normal' && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <p className="text-gray">
+                      Normal starts from {rotation.base === 'off' ? 'everything off' : 'the defaults'}. Start over from:
+                    </p>
+                    <div className="flex gap-2 ml-auto">
+                      <GhostButton
+                        title="Reset to defaults"
+                        onClick={() => reset('Reset to Defaults', 'defaults', () => defaultTargets(schema))}
+                      />
+                      <GhostButton
+                        title="All off"
+                        onClick={() => reset('All Off', 'off', () => defaultTargets(schema))}
+                      />
+                      <GhostButton
+                        title="Copy of Calculator"
+                        tooltip="Takes the values set on the Damage Calculator now"
+                        disabled={!_.some(calculatorStore.form)}
+                        onClick={() =>
+                          reset('Copy of Calculator', 'defaults', () => ({
+                            ...defaultTargets(schema),
+                            ...captureSettings(
+                              schema,
+                              {
+                                forms: toJS(calculatorStore.form),
+                                globalMod: toJS(calculatorStore.globalMod),
+                                custom: toJS(calculatorStore.custom),
+                                customDebuff: toJS(calculatorStore.customDebuff),
+                              },
+                              newId,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+                {state && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <p className="text-gray">Name</p>
+                    <TextInput
+                      value={state.name}
+                      onChange={(name) =>
+                        update((prev) => ({
+                          states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, name } : item)),
                         }))
                       }
+                      style="!w-56"
+                      small
                     />
+                    <div className="ml-auto">
+                      <GhostButton
+                        title="Delete state"
+                        onClick={() =>
+                          confirm('Delete State', 'Lines using it fall back to Normal.', () => {
+                            update((prev) => ({ states: _.reject(prev.states, ['id', state.id]) }))
+                            setSelection(NORMAL)
+                          })
+                        }
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
-              {state && (
-                <div className="flex items-center gap-2 text-xs">
-                  <p className="text-gray">Name</p>
-                  <TextInput
-                    value={state.name}
-                    onChange={(name) =>
-                      update((prev) => ({
-                        states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, name } : item)),
-                      }))
-                    }
-                    style="!w-56"
-                    small
-                  />
-                  <div className="ml-auto">
-                    <GhostButton
-                      title="Delete state"
-                      onClick={() =>
-                        confirm('Delete State', 'Lines using it fall back to Normal.', () => {
-                          update((prev) => ({ states: _.reject(prev.states, ['id', state.id]) }))
-                          setSelection(NORMAL)
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              )}
+                )}
+              </section>
+              <h2 className="pt-2 font-bold">Lines</h2>
               {!!marked.length && (
                 <div className="flex items-center gap-2 text-xs">
                   <p>{marked.length} selected</p>
@@ -316,7 +333,7 @@ export const RotationPage = observer(() => {
                 </div>
               )}
               <div className="flex justify-end pr-2 text-xs font-bold">
-                <div className="grid grid-cols-3 gap-2 text-right w-72">
+                <div className="grid grid-cols-3 gap-2 text-right w-60">
                   <p>Base</p>
                   <p>CRIT</p>
                   <p>Average</p>
@@ -329,7 +346,9 @@ export const RotationPage = observer(() => {
                 groups={groups}
                 selected={current.type === 'line' ? current.id : null}
                 marked={marked}
-                onSelect={(id) => setSelection({ type: 'line', id })}
+                onSelect={(id) =>
+                  setSelection(current.type === 'line' && current.id === id ? NORMAL : { type: 'line', id })
+                }
                 onMark={(id, value) => setMarked((prev) => (value ? [...prev, id] : _.without(prev, id)))}
                 onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
                 onChange={updateLine}
@@ -348,7 +367,7 @@ export const RotationPage = observer(() => {
               <PrimaryButton onClick={addLine} title="Add line" style="w-full" disabled={!groups.length} />
               <div className="flex items-center px-2 py-3 rounded-lg bg-primary-darker">
                 <p className="font-bold">Rotation total</p>
-                <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 tabular-nums">
+                <div className="grid grid-cols-3 gap-2 ml-auto text-right w-60 tabular-nums">
                   <p>{damage(result.total[0])}</p>
                   <p>{damage(result.total[1])}</p>
                   <p className="text-lg font-bold text-desc">{damage(result.total[2])}</p>
@@ -364,6 +383,16 @@ export const RotationPage = observer(() => {
         {character && (
           <SettingsPanel
             title={line ? `Line ${_.findIndex(rotation.lines, ['id', line.id]) + 1}` : state ? state.name : 'Normal'}
+            hint={
+              line
+                ? `Changes apply to this line only, on top of ${
+                    _.find(rotation.states, ['id', line.state])?.name || 'Normal'
+                  }.`
+                : state
+                  ? 'Changes apply to every line that uses this state, on top of Normal.'
+                  : 'Every line starts from these.'
+            }
+            onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}
             rotation={rotation}
             schema={schema}
             team={team}

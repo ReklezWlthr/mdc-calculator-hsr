@@ -41,15 +41,31 @@ interface LineProps {
   onRemove: () => void
 }
 
-const IconButton = ({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) => (
+const ActionButton = ({
+  icon,
+  text,
+  label,
+  active,
+  onClick,
+}: {
+  icon: string
+  text: string
+  label: string
+  active?: boolean
+  onClick: () => void
+}) => (
   <button
     type="button"
-    title={label}
     aria-label={label}
+    aria-pressed={active}
     onClick={onClick}
-    className="w-7 h-7 rounded-md duration-200 bg-primary hover:bg-primary-light shrink-0"
+    className={classNames(
+      'px-2 py-0.5 rounded-md duration-200 shrink-0 whitespace-nowrap',
+      active ? 'bg-primary-lighter text-white' : 'text-gray hover:bg-primary-light hover:text-white',
+    )}
   >
-    <i className={icon} />
+    <i className={classNames('mr-1.5', icon)} />
+    {text}
   </button>
 )
 
@@ -102,7 +118,7 @@ const Line = ({
           value={line.group}
           options={_.map(_.uniq([...groups, line.group]), (value) => ({ value, name: GROUP_LABELS[value] }))}
           onChange={(value) => onChange({ group: value as TalentType, rows: {} })}
-          style="w-40"
+          style="w-36"
           small
         />
         <p className="text-gray">&times;</p>
@@ -121,44 +137,39 @@ const Line = ({
             ...(lostState ? [{ value: 'lost', name: 'Deleted state' }] : []),
           ]}
           onChange={(value) => value !== 'lost' && onChange({ state: value === 'normal' ? null : value })}
-          style="w-36"
+          style="w-32"
           small
         />
-        <div className="flex justify-end gap-1 ml-auto text-xs">
-          <button
-            type="button"
-            onClick={onSelect}
-            aria-pressed={selected}
-            className={classNames(
-              'px-2 h-7 rounded-md duration-200 shrink-0 whitespace-nowrap',
-              selected ? 'bg-primary-lighter' : 'bg-primary hover:bg-primary-light',
-            )}
-          >
-            <i className="mr-1 fa-solid fa-sliders" />
-            {changes ? `${changes} changed` : 'Modifiers'}
-          </button>
-          <IconButton icon="fa-solid fa-copy" label={`Duplicate ${name}`} onClick={onDuplicate} />
-          <IconButton icon="fa-solid fa-trash" label={`Remove ${name}`} onClick={onRemove} />
-        </div>
-      </div>
-      <div className="flex items-center gap-3 pl-14 text-xs">
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          className="text-gray hover:text-white"
-        >
-          {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} rows
-          <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
-        </button>
-        {lostState && <p className="text-orange-300">Its state was deleted, so it uses Normal.</p>}
-        {!_.size(result?.rows) && <p className="text-orange-300">Nothing to count for this ability right now.</p>}
-        <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 tabular-nums">
+        <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-60 shrink-0 tabular-nums">
           <p>{damage(result?.total[0])}</p>
           <p>{damage(result?.total[1])}</p>
           <p className="font-bold text-desc">{damage(result?.total[2])}</p>
         </div>
       </div>
+      <div className="flex items-center gap-1 text-xs pl-14">
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          className="px-2 py-0.5 mr-auto rounded-md text-gray hover:bg-primary-light hover:text-white"
+        >
+          {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
+          <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
+        </button>
+        <ActionButton
+          icon={selected ? 'fa-solid fa-check' : 'fa-solid fa-sliders'}
+          text={selected ? 'Done' : changes ? `Modifiers (${changes} changed)` : 'Modifiers'}
+          label={selected ? `Stop editing ${name}` : `Edit modifiers of ${name}`}
+          active={selected}
+          onClick={onSelect}
+        />
+        <ActionButton icon="fa-solid fa-copy" text="Duplicate" label={`Duplicate ${name}`} onClick={onDuplicate} />
+        <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
+      </div>
+      {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
+      {!_.size(result?.rows) && (
+        <p className="text-xs text-orange-300 pl-14">Nothing to count for this ability right now.</p>
+      )}
       {open && (
         <div className="space-y-1 text-xs pl-14">
           {_.map(result?.rows, ({ row, ticked, totals }, index) => (
@@ -168,7 +179,7 @@ const Line = ({
                 {row.scaling.name}
                 {row.kind !== 'hit' && ' (Super Break)'}
               </p>
-              <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
+              <div className="grid grid-cols-3 gap-2 ml-auto text-right w-60 shrink-0 tabular-nums">
                 <p>{damage(totals[0])}</p>
                 <p>{damage(totals[1])}</p>
                 <p>{damage(totals[2])}</p>
