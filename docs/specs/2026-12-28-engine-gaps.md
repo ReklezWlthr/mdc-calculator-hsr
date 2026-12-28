@@ -7,6 +7,7 @@ Decided by the owner on 2026-12-28: close the gaps found against `docs/ENGINE.md
 | Rule | Detail |
 |---|---|
 | "X% of the original DMG" effects multiply | Marked `original: true` on their MULT entry: Evernight E1, Rin E2, Hearthlorn E6, Himeko • Nova E2, Yao Guang E4, Hysilens E1. "Multiplier increases by X% of its original" stays additive |
+| The same effects written on a hit | Acheron, Castorice, Silver Wolf LV.999 (Hidden MMR), Tribbie E2, Terravox E2 (damage only), Feixiao E1, Gilgamesh's buff on Saber, Himeko E6 and every DoT detonation use `ofOriginal`, which multiplies. `multiplier` adds with multiplier increases |
 | Anaxa E6 covers every kind of DMG he deals | New `FINAL_DMG` stat: hits, Weakness Break, Break debuff, Super Break |
 | Super Break takes elemental Vulnerability | As Weakness Break already did |
 | Enemy DMG reduction applies to every formula | Weakness Break, Break debuff and Super Break now too |

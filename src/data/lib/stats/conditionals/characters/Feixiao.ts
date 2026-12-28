@@ -97,7 +97,7 @@ export default defineKit(
           }),
           hit(TalentType.ULT, 'Final Hit DMG', percent(talents.ult, 1), 0, {
             property: a.a4 ? TalentProperty.FUA : TalentProperty.NORMAL,
-            multiplier: c >= 1 ? 1.5 : 1,
+            ofOriginal: c >= 1 ? 1.5 : 1,
           }),
         ],
       }

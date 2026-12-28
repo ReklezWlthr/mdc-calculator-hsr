@@ -20,6 +20,7 @@ export interface IScaling {
   property: TalentProperty
   type: TalentType
   multiplier?: number
+  ofOriginal?: number // "X% of the original DMG": multiplies after the multiplier increases, unlike `multiplier`
   flat?: number
   bonus?: number //Bonus dmg or bonus elation for each component (is Break Effect for break)
   cr?: number //Bonus crit rate for each component

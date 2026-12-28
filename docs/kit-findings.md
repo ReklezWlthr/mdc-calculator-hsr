@@ -399,3 +399,10 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 | `Recorded Healing DMG` | Two wearers of Time Waits for No One, both toggled on the same unit. Their values can differ, and one is dropped | |
 | `... Trend Burn Detonation` | Unknown. The name carries the wearer's name, so two wearers would not clash | |
 | `Warmth - Trailblazer` | Two Trailblazer forms in one random team, which the game does not allow. Nothing to fix | |
+
+## Found while moving "of the original DMG" effects (2026-12-28)
+
+| Kit | Where | Suspected bug | Decision |
+|---|---|---|---|
+| Himeko | E6 `Additional DMG [x2]` | The row and its total hold one instance, though the Eidolon gives two | |
+| Aha, EMC, Silver Wolf LV.999 | Rows split by `multiplier: 1 / enemy_count` | A multiplier increase would add to the share instead of multiplying it. No current buff reaches these rows | |

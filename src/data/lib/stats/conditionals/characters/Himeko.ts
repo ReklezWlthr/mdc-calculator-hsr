@@ -97,7 +97,7 @@ export default defineKit(
           hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { energy: 5, sum: true }),
           ...(form.himeko_a2 ? [burn] : []),
           ...(c >= 6
-            ? [hit(TalentType.ULT, 'Additional DMG [x2]', 0.4, 0, { property: TalentProperty.ADD, sum: true })]
+            ? [hit(TalentType.ULT, 'Additional DMG [x2]', percent(talents.ult), 0, { ofOriginal: 0.4, sum: true })]
             : []),
         ],
         TALENT_SCALING: [

@@ -202,7 +202,7 @@ export default defineKit(
             s.property === TalentProperty.NORMAL && s.type === TalentType.ULT
               ? {
                   ...s,
-                  multiplier: percent(talents.talent, 3),
+                  ofOriginal: percent(talents.talent, 3),
                 }
               : s,
           )

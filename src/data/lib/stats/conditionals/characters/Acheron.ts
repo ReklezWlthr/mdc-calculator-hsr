@@ -24,7 +24,7 @@ export default defineKit(
       2,
     ])
     const baseCount = c >= 2 ? 0 : 1
-    const multiplier = nihilCount >= baseCount + 1 ? 1.6 : nihilCount >= baseCount ? 1.15 : undefined
+    const ofOriginal = nihilCount >= baseCount + 1 ? 1.6 : nihilCount >= baseCount ? 1.15 : undefined
     return {
       content: [
         {
@@ -65,28 +65,28 @@ export default defineKit(
         const r3 =
           percent(talents.ult, 3) * _.min([_.max([form.crimson_knot - 6 + Number(form.crimson_knot > 6), 0]), 4])
         const ra = _.sum([r1, r2, r3])
-        const rs1 = form.crimson_knot > 0 ? [hit(TalentType.ULT, 'Rainblade AoE [1]', r1, 5, { multiplier })] : []
-        const rs2 = form.crimson_knot > 3 ? [hit(TalentType.ULT, 'Rainblade AoE [2]', r2, 5, { multiplier })] : []
-        const rs3 = form.crimson_knot > 6 ? [hit(TalentType.ULT, 'Rainblade AoE [3]', r3, 5, { multiplier })] : []
+        const rs1 = form.crimson_knot > 0 ? [hit(TalentType.ULT, 'Rainblade AoE [1]', r1, 5, { ofOriginal })] : []
+        const rs2 = form.crimson_knot > 3 ? [hit(TalentType.ULT, 'Rainblade AoE [2]', r2, 5, { ofOriginal })] : []
+        const rs3 = form.crimson_knot > 6 ? [hit(TalentType.ULT, 'Rainblade AoE [3]', r3, 5, { ofOriginal })] : []
         const trs =
           form.crimson_knot > 0
-            ? [hit(TalentType.ULT, 'Total Rainblade AoE', ra, 5 * _.ceil(form.crimson_knot / 3), { multiplier })]
+            ? [hit(TalentType.ULT, 'Total Rainblade AoE', ra, 5 * _.ceil(form.crimson_knot / 3), { ofOriginal })]
             : []
         return {
           BASIC_SCALING: [
             hit(c >= 6 ? TalentType.ULT : TalentType.BA, 'Single Target', percent(talents.normal), 10, {
-              multiplier,
+              ofOriginal,
               sum: true,
             }),
           ],
           SKILL_SCALING: [
             hit(c >= 6 ? TalentType.ULT : TalentType.SKILL, 'Main Target', percent(talents.skill), 20, {
-              multiplier,
+              ofOriginal,
               sum: true,
               hitSplit: [0.1, 0.1, 0.1, 0.7],
             }),
             hit(c >= 6 ? TalentType.ULT : TalentType.SKILL, 'Adjacent', percent(talents.skill, 1), 10, {
-              multiplier,
+              ofOriginal,
               hitSplit: [0.1, 0.1, 0.1, 0.7],
             }),
           ],
@@ -96,12 +96,12 @@ export default defineKit(
               ? [
                   hit(TalentType.ULT, 'Affinitive Eidolon - AoE', 3, 0, {
                     property: TalentProperty.FUA,
-                    multiplier,
+                    ofOriginal,
                     sum: true,
                   }),
                   hit(TalentType.ULT, 'Affinitive Eidolon - Bounce', 0.8, 0, {
                     property: TalentProperty.FUA,
-                    multiplier,
+                    ofOriginal,
                     sum: false,
                   }),
                   hit(
@@ -112,14 +112,14 @@ export default defineKit(
                       { scaling: 0.8, hits: 6, multiplier: Stats.ATK },
                     ],
                     0,
-                    { property: TalentProperty.FUA, multiplier, sum: true },
+                    { property: TalentProperty.FUA, ofOriginal, sum: true },
                   ),
                 ]
               : []),
           ],
           ULT_SCALING: [
             ...[
-              hit(TalentType.ULT, 'Rainblade Main', percent(talents.ult, 2), 5, { multiplier, hitSplit: [0.5, 0.5] }),
+              hit(TalentType.ULT, 'Rainblade Main', percent(talents.ult, 2), 5, { ofOriginal, hitSplit: [0.5, 0.5] }),
               ...rs1,
               ...rs2,
               ...rs3,
@@ -128,11 +128,11 @@ export default defineKit(
                 'Total Rainblade Main',
                 percent(talents.ult, 2) * 3 + ra,
                 5 * (3 + _.ceil(form.crimson_knot / 3)),
-                { multiplier, sum: true },
+                { ofOriginal, sum: true },
               ),
               ...trs,
               hit(TalentType.ULT, 'Stygian Resurge', percent(talents.ult, 5), 5, {
-                multiplier,
+                ofOriginal,
                 sum: true,
                 hitSplit: [0.1, 0.9],
               }),
@@ -144,7 +144,7 @@ export default defineKit(
                     'Total Thunder Core DMG',
                     [{ scaling: 0.25, hits: 6, multiplier: Stats.ATK }],
                     0,
-                    { multiplier, sum: true },
+                    { ofOriginal, sum: true },
                   ),
                 ]
               : []),

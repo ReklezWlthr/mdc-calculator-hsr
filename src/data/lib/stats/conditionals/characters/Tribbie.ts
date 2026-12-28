@@ -158,7 +158,7 @@ export default defineKit(
                     (s) => {
                       const add = hit(TalentType.NONE, 'Additional DMG per Enemy', percent(talents.ult, 1), 0, {
                         property: TalentProperty.ADD,
-                        multiplier: c >= 2 ? 1.2 : 1,
+                        ofOriginal: c >= 2 ? 1.2 : 1,
                         overrideIndex: index,
                         sum: true,
                       })

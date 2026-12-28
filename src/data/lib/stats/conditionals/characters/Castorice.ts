@@ -132,13 +132,13 @@ export default defineKit(
           ? [
               hit(TalentType.SKILL, 'AoE - Castorice', percent(talents.skill, 1), 20, {
                 sum: true,
-                multiplier: c1Mult,
+                ofOriginal: c1Mult || 1,
               }),
               hit(TalentType.SERVANT, 'AoE - Netherwing', percent(talents.skill), 0, {
                 property: TalentProperty.SERVANT,
                 sum: true,
                 useOwnerStats: true,
-                multiplier: c1Mult,
+                ofOriginal: c1Mult || 1,
               }),
             ]
           : [
@@ -165,14 +165,14 @@ export default defineKit(
             sum: false,
             useOwnerStats: true,
             bonus: form.castorice_a6 ? 0.3 * form.castorice_a6 : 0,
-            multiplier: c1Mult,
+            ofOriginal: c1Mult || 1,
           }),
           hit(TalentType.SERVANT, 'Total Breath DMG', totalScaling, 10, {
             property: TalentProperty.SERVANT,
             sum: true,
             useOwnerStats: true,
             bonusSplit: a.a6 ? _.map(Array(form.castorice_breath), (_v, i) => 0.3 * (i + 1)) : [],
-            multiplier: c1Mult,
+            ofOriginal: c1Mult || 1,
             hitSplit: _.map(Array(form.castorice_breath), (_v, i) => {
               switch (i) {
                 case 0:
@@ -192,7 +192,7 @@ export default defineKit(
             [{ scaling: percent(talents.summon_talent), multiplier: Stats.HP, hits: c >= 6 ? 9 : 6 }],
             24,
             {
-              multiplier: c1Mult || 1,
+              ofOriginal: c1Mult || 1,
               property: TalentProperty.SERVANT,
               sum: true,
               useOwnerStats: true,
@@ -203,7 +203,7 @@ export default defineKit(
             property: TalentProperty.SERVANT,
             useOwnerStats: true,
             bonus: form.castorice_a6 ? 0.3 * form.castorice_a6 : 0,
-            multiplier: c1Mult,
+            ofOriginal: c1Mult || 1,
           }),
           heal('Healing', [{ scaling: calcScaling(0.03, 0.006, memo_talent, 'linear'), multiplier: Stats.HP }], {
             flat: calcScaling(400, 80, memo_talent, 'linear'),

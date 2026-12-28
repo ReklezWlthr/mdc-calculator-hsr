@@ -397,7 +397,7 @@ export default defineKit(
                   ...item,
                   chance: undefined,
                   name: `${names?.[item.overrideIndex]}'s ${item.name}`.replace('DMG', 'Detonation'),
-                  multiplier: (item.multiplier || 1) * 1.5,
+                  ofOriginal: 1.5,
                   sum: true,
                   detonate: true,
                 })),

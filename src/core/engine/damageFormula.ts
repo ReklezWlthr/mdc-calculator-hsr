@@ -164,6 +164,7 @@ export const computeStandardDamage = (
   const isDamageRow = !_.includes([TalentProperty.SHIELD, TalentProperty.HEAL], scaling.property) && !scaling.trueRaw
   const globalMultiplier =
     ((scaling.multiplier || 1) + addedMult) *
+    (scaling.ofOriginal ?? 1) *
     _.reduce(multKeys, (acc, key) => acc * originalMult(rawStats, key), 1) *
     // a Break DoT row takes it in computeBreakDamage
     (isDamageRow && !breakDoT ? finalDmgMult(rawStats) : 1)

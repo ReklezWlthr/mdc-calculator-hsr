@@ -112,7 +112,7 @@ export default defineKit(
                       hit(TalentType.NONE, `Souldragon Additional DMG (${x.NAME})`, percent(talents.ult, 3), 0, {
                         element: x.ELEMENT,
                         property: TalentProperty.ADD,
-                        multiplier: c >= 2 ? 2 : 1,
+                        ofOriginal: c >= 2 ? 2 : 1,
                         overrideIndex: i,
                         summon: true,
                       }),
@@ -124,7 +124,7 @@ export default defineKit(
                         hit(TalentType.NONE, `A6 Souldragon Additional DMG (${x.NAME})`, 0.4, 0, {
                           element: x.ELEMENT,
                           property: TalentProperty.ADD,
-                          multiplier: c >= 2 ? 2 : 1,
+                          ofOriginal: c >= 2 ? 2 : 1,
                           overrideIndex: i,
                           summon: true,
                         }),
