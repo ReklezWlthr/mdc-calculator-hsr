@@ -13,7 +13,13 @@ import { Tooltip } from '@src/presentation/components/tooltip'
 
 export { isFlat }
 
-export const CustomModal = observer(({ setCustomValue, memo }: { setCustomValue?: CustomSetterT; memo?: boolean }) => {
+interface Props {
+  setCustomValue?: CustomSetterT
+  memo?: boolean
+  scope?: string // who the entry goes to and where it applies
+}
+
+export const CustomModal = observer(({ setCustomValue, memo, scope }: Props) => {
   const { calculatorStore, modalStore } = useStore()
 
   const [selectedTab, setSelectedTab] = useState('stats')
@@ -137,6 +143,7 @@ export const CustomModal = observer(({ setCustomValue, memo }: { setCustomValue?
           <i className="fa-regular fa-question-circle text-gray" />
         </Tooltip>
       </div>
+      {scope && <p className="text-xs text-desc">{scope}</p>}
       <div className="flex justify-center pb-2 border-b gap-x-1 border-primary-border">
         <Tab title="General" value="stats" defaultKey={options.stats[0].value} />
         <Tab title="Elemental" value="element" defaultKey={options.element[0].value} />

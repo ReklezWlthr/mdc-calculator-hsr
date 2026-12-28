@@ -32,10 +32,20 @@ interface CustomConditionalBlockProps {
     toggled: boolean
   }[]
   memo?: boolean
+  // who a new entry goes to and where it applies, for pages where that is not the whole fight
+  scope?: { self: string; enemy: string }
 }
 
 export const CustomConditionalBlock = observer(
-  ({ index, removeValue, setValue, customOverride, customDebuffOverride, memo }: CustomConditionalBlockProps) => {
+  ({
+    index,
+    removeValue,
+    setValue,
+    customOverride,
+    customDebuffOverride,
+    memo,
+    scope,
+  }: CustomConditionalBlockProps) => {
     const [open, setOpen] = useState(true)
 
     const { calculatorStore, modalStore } = useStore()
@@ -43,13 +53,13 @@ export const CustomConditionalBlock = observer(
     const customDebuff = customDebuffOverride || calculatorStore.customDebuff
 
     const onOpenCustomModal = useCallback(
-      () => modalStore.openModal(<CustomModal setCustomValue={setValue} memo={memo} />),
-      [setValue, memo],
+      () => modalStore.openModal(<CustomModal setCustomValue={setValue} memo={memo} scope={scope?.self} />),
+      [setValue, memo, scope?.self],
     )
 
     const onOpenCustomDebuffModal = useCallback(
-      () => modalStore.openModal(<CustomDebuffModal setCustomValue={setValue} />),
-      [setValue],
+      () => modalStore.openModal(<CustomDebuffModal setCustomValue={setValue} scope={scope?.enemy} />),
+      [setValue, scope?.enemy],
     )
 
     const set = setValue || calculatorStore.setCustomValue

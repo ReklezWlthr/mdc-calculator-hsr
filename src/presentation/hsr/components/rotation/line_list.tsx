@@ -35,6 +35,8 @@ interface LineProps {
   states: RotationState[]
   groups: TalentType[]
   casts: ActiveSnapshot[] // what a buff trigger line can name
+  off: ActiveSnapshot[] // had by an earlier line or by Normal, and off here
+  changed: string[] // the line's own changes, in words
   character: string
   selected: boolean
   marked: boolean
@@ -88,8 +90,8 @@ const HeldBuff = ({
 }) => {
   const texts = statTexts(effect.values)
   const [holder] = effect.values
-  // only said when it is not the chosen character themselves
-  const on = holder && (holder.cId !== character || holder.memo) ? ` on ${holderName(holder)}` : ''
+  // only said when someone other than the chosen character has it
+  const who = holder && (holder.cId !== character || holder.memo) ? `${holderName(holder)} gets ` : ''
   const full = _.map(
     _.groupBy([...effect.values, ...effect.others], holderName),
     (values, name) => `${name}: ${statTexts(values).join(', ')}`,
@@ -100,9 +102,9 @@ const HeldBuff = ({
     <div className="flex items-baseline gap-2" title={[effect.label, ...full].join('\n')}>
       {named && <p className="shrink-0">{snapshotName(effect)}</p>}
       <p className="truncate text-desc tabular-nums">
+        {who}
         {_.take(texts, 2).join(', ')}
         {texts.length > 2 && ` +${texts.length - 2} more`}
-        {on}
       </p>
       {source && <p className="ml-auto text-gray shrink-0">{source}</p>}
     </div>
@@ -116,6 +118,8 @@ const Line = ({
   states,
   groups,
   casts,
+  off,
+  changed,
   character,
   selected,
   marked,
@@ -131,7 +135,6 @@ const Line = ({
     id: line.id,
   })
   const name = `line ${position}`
-  const changes = _.size(line.changes)
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
@@ -244,7 +247,7 @@ const Line = ({
         )}
         <ActionButton
           icon={selected ? 'fa-solid fa-check' : 'fa-solid fa-sliders'}
-          text={selected ? 'Done' : changes ? `Modifiers (${changes} changed)` : 'Modifiers'}
+          text={selected ? 'Done' : 'Modifiers'}
           label={selected ? `Stop editing ${name}` : `Edit modifiers of ${name}`}
           active={selected}
           onClick={onSelect}
@@ -252,11 +255,22 @@ const Line = ({
         <ActionButton icon="fa-solid fa-copy" text="Duplicate" label={`Duplicate ${name}`} onClick={onDuplicate} />
         <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
       </div>
+      {!!changed.length && (
+        <p className="text-xs truncate text-gray pl-16" title={changed.join('\n')}>
+          Changed: <span className="text-white">{_.take(changed, 2).join(', ')}</span>
+          {changed.length > 2 && ` +${changed.length - 2} more`}
+        </p>
+      )}
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
-      {!isCast && !_.isEmpty(result?.snapshots) && (
+      {!isCast && !(_.isEmpty(result?.snapshots) && _.isEmpty(off)) && (
         <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
           {_.map(result.snapshots, (effect) => (
             <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
+          ))}
+          {_.map(off, (effect) => (
+            <p key={effect.id} className="text-gray">
+              {snapshotName(effect)} <span className="italic">off</span>
+            </p>
           ))}
         </div>
       )}
@@ -300,6 +314,8 @@ export const LineList = ({
   states,
   groups,
   casts,
+  off,
+  describeChanges,
   character,
   selected,
   marked,
@@ -316,6 +332,8 @@ export const LineList = ({
   states: RotationState[]
   groups: TalentType[]
   casts: ActiveSnapshot[]
+  off: ActiveSnapshot[][] // by line
+  describeChanges: (line: RotationLine) => string[]
   character: string
   selected: string
   marked: string[]
@@ -351,6 +369,8 @@ export const LineList = ({
               states={states}
               groups={groups}
               casts={casts}
+              off={off[i]}
+              changed={describeChanges(line)}
               character={character}
               selected={selected === line.id}
               marked={_.includes(marked, line.id)}

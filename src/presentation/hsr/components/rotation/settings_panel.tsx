@@ -38,7 +38,11 @@ interface SettingsPanelProps {
   onChanges: (changes: (prev: SettingChanges) => SettingChanges) => void
 }
 
-const describe = (schema: SettingSchema, key: string, value: any): { who: string; what: string; value: string } => {
+export const describe = (
+  schema: SettingSchema,
+  key: string,
+  value: any,
+): { who: string; what: string; value: string } => {
   const [kind, ...rest] = key.split('|')
   const shown = (v: any) => {
     if (_.isBoolean(v)) return v ? 'On' : 'Off'
@@ -156,6 +160,14 @@ export const SettingsPanel = observer(
     }
     const listed = _.map(changes, (value, key) => ({ key, ...describe(schema, key, value) }))
 
+    const where = line ? `${title.toLowerCase()} only` : stateId ? `every line using ${title}` : 'every line'
+    const holder = memo ? SummonName[team[slot]?.cId] : findCharacter(team[slot]?.cId)?.name
+    const hidden =
+      !isNormal &&
+      _.some([..._.filter(contents.main, 'show'), ..._.filter(contents.team, 'show')], (item: any) =>
+        isTechniqueSetting(item),
+      )
+
     return (
       <div className="flex flex-col items-center w-full gap-3">
         <div className="w-full px-4 py-3 space-y-2 rounded-lg bg-primary-darker">
@@ -175,6 +187,7 @@ export const SettingsPanel = observer(
             )}
           </div>
           <p className="text-xs leading-relaxed text-gray">{hint}</p>
+          {hidden && <p className="text-xs text-gray">Technique buffs are set in Normal.</p>}
         </div>
         {!isNormal && (
           <div className="w-full px-4 py-3 space-y-2 text-xs rounded-lg bg-primary-dark">
@@ -269,6 +282,7 @@ export const SettingsPanel = observer(
           memo={memo}
           setValue={setCustom}
           removeValue={removeCustom}
+          scope={{ self: `${holder}, ${where}`, enemy: `Enemy, ${where}` }}
           customOverride={resolved.custom[slot]}
           customDebuffOverride={resolved.customDebuff}
         />

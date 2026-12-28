@@ -20,7 +20,7 @@ export const snapshotName = (effect: ActiveSnapshot) =>
   `${findCharacter(effect.id.split(':')[0])?.name}: ${effect.source || effect.label}`
 
 export const REASON_LABELS: Record<TriggerReason, string> = {
-  first: 'triggered here',
+  first: 'first use',
   setting: 'setting changed',
   target: 'target changed',
   again: 'turned back on',

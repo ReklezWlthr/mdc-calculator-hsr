@@ -18,7 +18,7 @@ import { EnemyModal } from '../components/modals/enemy_modal'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
 import { LineList } from '../components/rotation/line_list'
-import { SettingsPanel } from '../components/rotation/settings_panel'
+import { describe, SettingsPanel } from '../components/rotation/settings_panel'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { toJS } from 'mobx'
@@ -109,6 +109,19 @@ export const RotationPage = observer(() => {
     const onNormal = runSettings(input, normal, { held: {}, recast: [] }).snapshots.on
     return { casts: _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id'), onNormal }
   }, [result])
+
+  // buffs some earlier line or Normal has on, which a line has lost
+  const off = _.map(rotation.lines, (item, i) => {
+    if (item.type) return []
+    const known = _.uniqBy([...onNormal, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
+    return _.differenceBy(known, result.lines[i]?.snapshots || [], 'id')
+  })
+  const describeChanges = (item: RotationLine) =>
+    _.map(item.changes, (value, key) => {
+      const { who, what, value: shown } = describe(schema, key, value)
+      const amount = key.startsWith('c|') && value.toggled ? `+${shown}`.replace('+-', '-') : shown
+      return `${who} ${what} ${amount}`
+    })
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
     modalStore.openModal(
@@ -383,6 +396,8 @@ export const RotationPage = observer(() => {
                 states={rotation.states}
                 groups={groups}
                 casts={casts}
+                off={off}
+                describeChanges={describeChanges}
                 character={character.cId}
                 selected={current.type === 'line' ? current.id : null}
                 marked={marked}

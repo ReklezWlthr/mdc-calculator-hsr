@@ -14,7 +14,12 @@ import { Tooltip } from '@src/presentation/components/tooltip'
 export const isFlat = (key: string) =>
   _.includes([Stats.ATK, Stats.HP, Stats.DEF, Stats.SPD], key) || _.includes(key, '_F_')
 
-export const CustomDebuffModal = observer(({ setCustomValue }: { setCustomValue?: CustomSetterT }) => {
+interface Props {
+  setCustomValue?: CustomSetterT
+  scope?: string // who the entry goes to and where it applies
+}
+
+export const CustomDebuffModal = observer(({ setCustomValue, scope }: Props) => {
   const { calculatorStore, modalStore } = useStore()
 
   const [selectedTab, setSelectedTab] = useState('red')
@@ -89,6 +94,7 @@ export const CustomDebuffModal = observer(({ setCustomValue }: { setCustomValue?
             <i className="fa-regular fa-question-circle text-gray" />
           </Tooltip>
         </div>
+        {scope && <p className="text-xs text-desc">{scope}</p>}
         <p className="text-xs italic text-red">
           Note: Custom debuffs do NOT count towards Debuff Count (e.g. Silver Wolf's E6).
         </p>
