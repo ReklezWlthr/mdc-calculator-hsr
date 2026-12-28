@@ -140,7 +140,7 @@ const Line = ({
           style="w-32"
           small
         />
-        <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-60 shrink-0 tabular-nums">
+        <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
           <p>{damage(result?.total[0])}</p>
           <p>{damage(result?.total[1])}</p>
           <p className="font-bold text-desc">{damage(result?.total[2])}</p>
@@ -179,7 +179,7 @@ const Line = ({
                 {row.scaling.name}
                 {row.kind !== 'hit' && ' (Super Break)'}
               </p>
-              <div className="grid grid-cols-3 gap-2 ml-auto text-right w-60 shrink-0 tabular-nums">
+              <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
                 <p>{damage(totals[0])}</p>
                 <p>{damage(totals[1])}</p>
                 <p>{damage(totals[2])}</p>

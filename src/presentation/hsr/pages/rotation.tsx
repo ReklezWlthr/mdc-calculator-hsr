@@ -306,7 +306,6 @@ export const RotationPage = observer(() => {
                   </div>
                 )}
               </section>
-              <h2 className="pt-2 font-bold">Lines</h2>
               {!!marked.length && (
                 <div className="flex items-center gap-2 text-xs">
                   <p>{marked.length} selected</p>
@@ -332,8 +331,9 @@ export const RotationPage = observer(() => {
                   </button>
                 </div>
               )}
-              <div className="flex justify-end pr-2 text-xs font-bold">
-                <div className="grid grid-cols-3 gap-2 text-right w-60">
+              <div className="flex items-end justify-between pt-2 pr-2">
+                <h2 className="font-bold">Lines</h2>
+                <div className="grid grid-cols-3 gap-2 text-xs font-bold text-right w-72">
                   <p>Base</p>
                   <p>CRIT</p>
                   <p>Average</p>
@@ -364,13 +364,26 @@ export const RotationPage = observer(() => {
                   setMarked((prev) => _.without(prev, id))
                 }}
               />
-              <PrimaryButton onClick={addLine} title="Add line" style="w-full" disabled={!groups.length} />
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={addLine}
+                  disabled={!groups.length}
+                  className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                  Add line
+                </button>
+              </div>
               <div className="flex items-center px-2 py-3 rounded-lg bg-primary-darker">
                 <p className="font-bold">Rotation total</p>
-                <div className="grid grid-cols-3 gap-2 ml-auto text-right w-60 tabular-nums">
-                  <p>{damage(result.total[0])}</p>
-                  <p>{damage(result.total[1])}</p>
-                  <p className="text-lg font-bold text-desc">{damage(result.total[2])}</p>
+                <div className="grid grid-cols-3 gap-4 ml-auto text-right w-[30rem] tabular-nums">
+                  {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
+                    <div key={label}>
+                      <p className="text-xs text-gray">{label}</p>
+                      <p className={classNames(i === 2 && 'text-lg font-bold text-desc')}>{damage(result.total[i])}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
               <p className="text-xs text-gray">
