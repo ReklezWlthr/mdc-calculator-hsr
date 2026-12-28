@@ -316,7 +316,7 @@ export const RotationPage = observer(() => {
                     New state
                   </button>
                 </div>
-                {current.type === 'normal' && (
+                {!state && (
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <p className="text-gray">
                       Normal starts from {rotation.base === 'off' ? 'everything off' : 'the defaults'}. Start over from:

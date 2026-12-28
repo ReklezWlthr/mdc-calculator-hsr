@@ -131,6 +131,7 @@ const Line = ({
   onRemove,
 }: LineProps) => {
   const [open, setOpen] = useState(false)
+  const [earlier, setEarlier] = useState(false)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: line.id,
   })
@@ -140,6 +141,9 @@ const Line = ({
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
   // a buff that only a teammate has, and no hit here reads, would only be noise
   const held = _.filter(result?.snapshots, 'matters')
+  // buffs carried over from a line above are folded away until asked for
+  const fresh = _.filter(held, (effect) => effect.since === position - 1)
+  const older = _.size(held) - _.size(fresh)
 
   return (
     <div
@@ -207,9 +211,7 @@ const Line = ({
           style="w-32"
           small
         />
-        {isCast ? (
-          <p className="ml-auto text-xs text-gray">No damage</p>
-        ) : (
+        {!isCast && (
           <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
             <p>
               <Damage value={result?.total[0]} />
@@ -266,9 +268,20 @@ const Line = ({
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
       {!isCast && !(_.isEmpty(held) && _.isEmpty(off)) && (
         <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
-          {_.map(held, (effect) => (
+          {_.map(earlier ? held : fresh, (effect) => (
             <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
           ))}
+          {!!older && (
+            <button
+              type="button"
+              aria-expanded={earlier}
+              onClick={() => setEarlier((prev) => !prev)}
+              className="block text-gray hover:text-white"
+            >
+              {older} held from earlier
+              <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', earlier && '-rotate-180')} />
+            </button>
+          )}
           {_.map(off, (effect) => (
             <p key={effect.id} className="text-gray">
               {snapshotName(effect)} <span className="italic">off</span>
