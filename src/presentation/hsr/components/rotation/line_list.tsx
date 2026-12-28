@@ -48,6 +48,9 @@ interface LineProps {
   onRemove: () => void
 }
 
+// the buttons that unfold something on a line
+const FOLD_BUTTON = 'px-2 py-0.5 rounded-md text-gray hover:bg-primary-light hover:text-white'
+
 const ActionButton = ({
   icon,
   text,
@@ -235,7 +238,7 @@ const Line = ({
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
-            className="px-2 py-0.5 mr-auto rounded-md text-gray hover:bg-primary-light hover:text-white"
+            className={classNames(FOLD_BUTTON, 'mr-auto')}
           >
             {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
@@ -268,20 +271,20 @@ const Line = ({
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
       {!isCast && !(_.isEmpty(held) && _.isEmpty(off)) && (
         <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
-          {_.map(earlier ? held : fresh, (effect) => (
-            <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
-          ))}
           {!!older && (
             <button
               type="button"
               aria-expanded={earlier}
               onClick={() => setEarlier((prev) => !prev)}
-              className="block text-gray hover:text-white"
+              className={classNames(FOLD_BUTTON, 'block w-fit -ml-2')}
             >
               {older} held from earlier
               <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', earlier && '-rotate-180')} />
             </button>
           )}
+          {_.map(earlier ? held : fresh, (effect) => (
+            <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
+          ))}
           {_.map(off, (effect) => (
             <p key={effect.id} className="text-gray">
               {snapshotName(effect)} <span className="italic">off</span>
