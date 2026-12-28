@@ -50,7 +50,7 @@ export const Sidebar = ({
         <p className="p-2 font-bold text-white">Calculator</p>
         <Pill name="Team Setup" page={HsrPage.TEAM} icon="fa-solid fa-user" />
         <Pill name="Damage Calculator" page={HsrPage.DMG} icon="fa-solid fa-chart-simple" />
-        {/* <Pill name="Turn Cycle" page={HsrPage.CYCLE} /> */}
+        <Pill name="Rotation" page={HsrPage.ROTATION} icon="fa-solid fa-list-ol" />
         <Pill name="Compare" page={HsrPage.COMPARE} icon="fa-solid fa-arrow-right-arrow-left" />
         <Pill name="Import / Export" page={HsrPage.IMPORT} icon="fa-solid fa-file-import" />
         <p className="p-2 font-bold text-white">Account</p>

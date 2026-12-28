@@ -7,6 +7,7 @@ export enum HsrPage {
   TEAM = 'team',
   DMG = 'dmg',
   COMPARE = 'compare',
+  ROTATION = 'rotation',
   IMPORT = 'import',
   BUILD = 'build',
   INVENTORY = 'inventory',

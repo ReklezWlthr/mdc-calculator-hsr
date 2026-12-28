@@ -4,6 +4,7 @@
     "date": "Dec 28th, 2026",
     "desc": [
       "Added: a badge in the team row showing who the Finality Leader is",
+      "Added: a <span class=\"text-desc\">Rotation</span> page that totals a list of abilities for one character, with named buff states and per-line modifiers. DoT ticks and Weakness Break DMG are not counted yet",
       "Updated: <span class=\"text-desc\">Technique DMG</span> now only counts buffs active when the battle starts, including <span class=\"text-hsr-physical\">Yunli</span>'s later counter timing",
       "Fixed: <span class=\"text-hsr-ice\">Trailblazer (Remembrance)</span>'s <b class=\"text-hsr-ice\">Mem's Support</b> added <b class=\"true\">True DMG</b> that some units should not get, which raised their totals",
       "Fixed: <b class=\"text-hsr-ice\">Mem's Support</b> missed some hits, including <span class=\"text-hsr-wind\">Blade</span>'s Ultimate, <span class=\"text-hsr-fire\">Firefly</span>'s Enhanced Skill, <span class=\"text-hsr-fire\">Sparxie</span>'s Ultimate, and extra hits added by teammates",

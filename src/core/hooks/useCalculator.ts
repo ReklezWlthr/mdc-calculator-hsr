@@ -45,6 +45,28 @@ interface CalculatorOptions {
   effectsOverride?: (effects: EffectList) => void
 }
 
+/** Each character's kit for this team, or null for an empty slot. */
+export const buildCharacterConditionals = (
+  team: ITeamChar[],
+  settings: { buffed: Record<string, boolean>; exEidolon: Record<string, boolean>; liveOnly: boolean },
+  talentOverride?: ITeamChar,
+) =>
+  _.map(team, (item) => {
+    if (!item) return null
+    const data = talentOverride?.cId === item?.cId ? talentOverride : item
+    const exToggled = settings.exEidolon[item?.cId]
+
+    const baseKit = usesBaseKit(item?.cId, settings.buffed[item?.cId], settings.liveOnly)
+
+    return _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', item.cId])?.conditionals(
+      data.cons,
+      data.major_traces,
+      data.talents,
+      team,
+      exToggled,
+    )
+  })
+
 export const useCalculator = ({
   enabled = true,
   teamOverride,
@@ -81,19 +103,7 @@ export const useCalculator = ({
   const baseStats = useMemo(() => getTeamOutOfCombat(team, artifactStore.artifacts), [team, artifactStore.artifacts])
 
   const conditionals = useMemo(
-    () =>
-      _.map(team, (item) => {
-        if (!item) return null
-        const data = talentOverride?.cId === item?.cId ? talentOverride : item
-        const exToggled = exEidolon[item?.cId]
-
-        const baseKit = usesBaseKit(item?.cId, buffer[item?.cId], settingStore.settings.liveOnly)
-
-        return _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
-          'id',
-          item.cId,
-        ])?.conditionals(data.cons, data.major_traces, data.talents, team, exToggled)
-      }),
+    () => buildCharacterConditionals(team, { ...settingStore.settings, buffed: buffer, exEidolon }, talentOverride),
     [team, buffer, exEidolon, talentOverride, settingStore.settings.liveOnly],
   )
 
@@ -148,7 +158,19 @@ export const useCalculator = ({
       weaponAllyConditionals: weaponConds.weaponAllyConditionals,
       effectOrder,
     })
-  }, [enabled, team, artifactStore.artifacts, conditionals, forms, custom, customDebuff, weakness, globalMod, weaponConds, effectOrder])
+  }, [
+    enabled,
+    team,
+    artifactStore.artifacts,
+    conditionals,
+    forms,
+    custom,
+    customDebuff,
+    weakness,
+    globalMod,
+    weaponConds,
+    effectOrder,
+  ])
 
   const finalStats = computedResult?.finalStats ?? null
   const finalDebuff = computedResult?.debuffs ?? []

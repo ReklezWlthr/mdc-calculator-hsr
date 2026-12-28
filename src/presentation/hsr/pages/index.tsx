@@ -11,7 +11,7 @@ import { Calculator } from './calc'
 import { MyCharacters } from './my_chars'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { IntroModal } from '@src/presentation/hsr/components/modals/intro_modal'
-// import { CyclePage } from './cycle'
+import { RotationPage } from './rotation'
 import { ComparePage } from './compare'
 
 const InternalPage = ({ page }: { page: HsrPage }) => {
@@ -28,8 +28,8 @@ const InternalPage = ({ page }: { page: HsrPage }) => {
       return <Calculator />
     case HsrPage.CHAR:
       return <MyCharacters />
-    // case HsrPage.CYCLE:
-    //   return <CyclePage />
+    case HsrPage.ROTATION:
+      return <RotationPage />
     case HsrPage.COMPARE:
       return <ComparePage />
     default:
