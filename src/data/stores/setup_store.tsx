@@ -21,6 +21,7 @@ import {
   removeArrayItem,
   upsertArrayItem,
 } from './store_helpers'
+import { removeRelicFrom } from '@src/core/utils/relic_usage'
 
 enableStaticRendering(typeof window === 'undefined')
 
@@ -128,6 +129,7 @@ export interface SetupStoreType {
   editTeam: (tId: string, team: Partial<TSetup>) => boolean
   deleteTeam: (tId: string) => boolean
   findTeam: (tId: string) => TSetup
+  removeArtifact: (aId: string) => void
   hydrateTeams: (data: TSetup[]) => void
   hydrate: (data: SetupStoreType) => void
 }
@@ -385,6 +387,18 @@ export class SetupStore {
 
   findTeam = (tId: string) => {
     return _.find(this.team, (item) => item.id === tId)
+  }
+
+  // new objects throughout, so a Compare setup never edits the saved team it was copied from, and saving notices
+  removeArtifact = (aId: string) => {
+    const strip = <T extends TSetup>(setup: T): T => {
+      if (!setup) return setup
+      const char = removeRelicFrom(setup.char, aId)
+      return char === setup.char ? setup : { ...setup, char }
+    }
+    this.team = _.map(this.team, strip)
+    this.main = strip(this.main)
+    this.comparing = Array.from(this.comparing, strip)
   }
 
   hydrateTeams = (data: TSetup[]) => {

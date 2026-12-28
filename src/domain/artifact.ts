@@ -15,11 +15,19 @@ export const SubStatMap = {
   11: { stat: Stats.E_RES, min: 0.03456, bonus: 0.00432 },
 }
 
+// SubStatMap holds the 5-star rolls. Lower rarities roll a share of them, except for SPD.
 export const SubStatQuality = {
-  1: 0.7,
-  2: 0.8,
-  3: 0.9,
-  4: 1,
+  2: 0.4,
+  3: 0.6,
+  4: 0.8,
+  5: 1,
+}
+
+export const SpdSubStatQuality = {
+  2: { min: 1, bonus: 0.1 },
+  3: { min: 1.2, bonus: 0.1 },
+  4: { min: 1.6, bonus: 0.2 },
+  5: { min: 2, bonus: 0.3 },
 }
 
 export const MainStat = {

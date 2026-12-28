@@ -6,7 +6,7 @@ import classNames from 'classnames'
 
 interface CommonModalProps {
   title: string
-  desc: string
+  desc: React.ReactNode
   icon?: string
   onCancel?: () => void
   onConfirm: () => void
@@ -22,7 +22,7 @@ export const CommonModal = observer(({ title, desc, onCancel, onConfirm, icon, o
         <i className={classNames('w-8 h-8 flex items-center justify-center text-xl', icon)} />
         <p className="text-lg">{title}</p>
       </div>
-      <p className="text-sm font-normal whitespace-pre-wrap">{desc}</p>
+      <div className="text-sm font-normal whitespace-pre-wrap">{desc}</div>
       <div className="flex justify-end gap-x-2">
         {!oneButton && (
           <GhostButton

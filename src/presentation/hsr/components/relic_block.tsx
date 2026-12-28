@@ -5,6 +5,9 @@ import { observer } from 'mobx-react-lite'
 import { useCallback, useMemo, useState } from 'react'
 import { ArtifactModal } from '@src/presentation/hsr/components/modals/artifact_modal'
 import { RarityGauge } from '@src/presentation/components/rarity_gauge'
+import { CharacterPortrait } from './character_portrait'
+import { findRelicUses } from '@src/core/utils/relic_usage'
+import { countRelicUses, describeRelicUses, relicSources } from '@src/core/utils/relic_usage_text'
 import { getMainStat, getNearestSpd, getRolls } from '@src/core/utils/data_format'
 import { toPercentage } from '@src/core/utils/data_format'
 import { StatIcons } from '../../../domain/constant'
@@ -60,13 +63,14 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
   const pieceName = RelicPiece[props.piece]
 
   const { modalStore, teamStore, artifactStore, buildStore, setupStore, toastStore } = useStore()
+  const rootStores = useStore()
   const artifact = _.find(props.override || artifactStore.artifacts, ['id', props.aId])
   const setData = findArtifactSet(artifact?.setId)
 
   const mainStat = getMainStat(artifact?.main, artifact?.quality, artifact?.level)
 
   const subListWithRolls = useMemo(() => {
-    const rolls = _.map(artifact?.subList, (item) => _.sum(_.map(getRolls(item.stat, item.value))))
+    const rolls = _.map(artifact?.subList, (item) => _.sum(_.map(getRolls(item.stat, item.value, artifact?.quality))))
     const sum = _.sum(rolls)
     if (sum > 9) {
       const max = _.max(rolls)
@@ -114,6 +118,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
     if (char >= 0) {
       teamStore.setArtifact(char, oldType, null)
     }
+    setupStore.removeArtifact(props.aId)
     _.forEach(build, (item) => {
       const i = _.findIndex(item.artifacts, (a) => a === props.aId)
       const newArr = _.cloneDeep(item.artifacts)
@@ -123,11 +128,26 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
   }, [artifactStore.artifacts, teamStore.characters, buildStore.builds, props.aId])
 
   const onOpenDeleteModal = useCallback(() => {
+    // read now, as this callback outlives the render that made it
+    const uses = findRelicUses(props.aId, relicSources(rootStores))
     modalStore.openModal(
       <CommonModal
         icon="fa-solid fa-exclamation-circle text-red"
         title="Delete Artifact"
-        desc="Do you want to delete this artifact? This will also remove and unequip this artifact in every build that uses it."
+        desc={
+          uses.length ? (
+            <div className="space-y-3">
+              <p>Do you want to delete this artifact? It will also be removed from {countRelicUses(uses)}.</p>
+              <div className="flex flex-wrap gap-1.5">
+                {_.map(_.uniq(_.map(uses, 'cId')), (cId) => (
+                  <CharacterPortrait key={cId} cId={cId} className="w-9 h-9" />
+                ))}
+              </div>
+            </div>
+          ) : (
+            'Do you want to delete this artifact? Nothing is using it.'
+          )
+        }
         onConfirm={onDelete}
       />,
     )
@@ -135,7 +155,8 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
 
   const [loading, setLoading] = useState(true)
 
-  // const wearer = _.find(teamStore.characters, (item) => _.includes(item.equipments.artifacts, props.aId))
+  const uses = props.showWearer ? findRelicUses(props.aId, relicSources(rootStores)) : []
+  const wearers = _.uniq(_.map(uses, 'cId'))
 
   return (
     <div
@@ -146,6 +167,17 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
         },
       )}
     >
+      {!!wearers.length && (
+        <div
+          className="absolute z-20 flex items-center top-1 left-1"
+          title={`Used by\n${describeRelicUses(uses)}`}
+        >
+          {_.map(_.take(wearers, 3), (cId) => (
+            <CharacterPortrait key={cId} cId={cId} className="w-6 h-6 -mr-1" />
+          ))}
+          {wearers.length > 3 && <span className="pl-1.5 text-xs text-gray">+{wearers.length - 3}</span>}
+        </div>
+      )}
       <div className="absolute top-0 right-0 flex items-center justify-center h-8 pointer-events-none w-9 rounded-se-lg rounded-es-lg bg-primary-light">
         <img src={`${YATTA}/relic/white/${RelicPieceIcon[props.piece]}.png`} className="w-5 h-5" />
       </div>
@@ -214,7 +246,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
                 >
                   {_.includes([Stats.HP, Stats.ATK, Stats.DEF, Stats.SPD], item.stat)
                     ? item.stat === Stats.SPD
-                      ? _.round(getNearestSpd(item.value), 1).toLocaleString()
+                      ? _.round(getNearestSpd(item.value, artifact?.quality), 1).toLocaleString()
                       : _.round(item.value, 0).toLocaleString()
                     : toPercentage(item.value / 100)}
                 </p>
