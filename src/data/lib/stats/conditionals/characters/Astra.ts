@@ -56,6 +56,7 @@ export default defineKit(
             hit(TalentType.BA, 'Cadenza Cascade - AoE', percent(talents.normal_alt), 20, {
               sum: true,
               multiplier: c >= 4 ? 1.6 : 1,
+              hitSplit: [0.3, 0.3, 0.4],
             }),
           ]
         : [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],

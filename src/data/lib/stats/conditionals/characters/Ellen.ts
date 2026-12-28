@@ -63,10 +63,12 @@ export default defineKit(
           ? [
               hit(TalentType.BA, 'Main', percent(talents.normal_alt), 20, {
                 sum: true,
+                hitSplit: [0.3, 0.7],
                 res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
               }),
               hit(TalentType.BA, 'Adjacent', percent(talents.normal_alt, 1), 10, {
                 sum: false,
+                hitSplit: [0.3, 0.7],
                 res_pen: c >= 6 ? 0.4 : c >= 1 ? 0.2 : 0,
               }),
               hit(
@@ -103,8 +105,11 @@ export default defineKit(
           : []),
       ],
       SKILL_SCALING: [
-        hit(TalentType.SKILL, 'Main', percent(talents.skill, 1), 20, { sum: true }),
-        hit(TalentType.SKILL, 'Adjacent', percent(talents.skill, 2), 10),
+        hit(TalentType.SKILL, 'Main', percent(talents.skill, 1), 20, {
+          sum: true,
+          hitSplit: [0.1, 0.1, 0.1, 0.1, 0.6],
+        }),
+        hit(TalentType.SKILL, 'Adjacent', percent(talents.skill, 2), 10, { hitSplit: [0.1, 0.1, 0.1, 0.1, 0.6] }),
       ],
       ULT_SCALING: [
         hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { sum: true }),
@@ -117,6 +122,7 @@ export default defineKit(
           property: TalentProperty.FUA,
           sum: true,
           summon: true,
+          hitSplit: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.6],
         }),
       ],
       TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 0.5, 0, { sum: true })],
