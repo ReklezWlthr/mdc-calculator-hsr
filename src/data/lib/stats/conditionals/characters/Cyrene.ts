@@ -591,7 +591,7 @@ export default defineKit(
               }
               if (t.ID === '1412' && form.cyrene_cerydra) {
                 const meritIndex = +allForm[i].military_merit - 1
-                all[meritIndex][Stats.CRIT_DMG].push({
+                all[meritIndex]?.[Stats.CRIT_DMG].push({
                   name: `Ode to Law`,
                   source: meritIndex === index ? 'Self' : 'Cyrene',
                   value: calcScaling(0.15, 0.03, memo_skill, 'linear'),
@@ -842,7 +842,7 @@ export default defineKit(
                     // Terravox
                     if (t.ID === '1414' && form.cyrene_dhpt) {
                       const bondmateIndex = +allForm[i].bondmate - 1
-                      all[bondmateIndex][Stats.ALL_DMG].push({
+                      all[bondmateIndex]?.[Stats.ALL_DMG].push({
                         name: `Ode to Earth`,
                         source: bondmateIndex === index ? 'Self' : 'Cyrene',
                         value: calcScaling(0.12, 0.024, memo_skill, 'linear'),

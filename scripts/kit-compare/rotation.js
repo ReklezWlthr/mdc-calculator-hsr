@@ -129,9 +129,7 @@ const value = (c, current) => {
   if (c.type === 'toggle') return chance(0.6)
   if (c.type === 'multiple') return (c.options || []).map((o) => o.value).filter(() => chance(0.3))
   if (c.type === 'number') return int(c.min ?? 0, c.max ?? 40)
-  // 'None' here crashes the engine when Cyrene's Ode to Law is on (docs/kit-findings.md)
-  if (c.id === 'military_merit') return pick(c.options.filter((o) => o.value !== '0')).value
-  if (c.options) return pick(c.options).value
+  if (c.options?.length) return pick(c.options).value
   return current
 }
 

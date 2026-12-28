@@ -15,6 +15,7 @@
       "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s Skill, including its <b>Elation DMG</b>, now counts as <b>Skill DMG</b>",
       "Fixed: <span class=\"text-hsr-lightning\">Serval</span>'s Shock now counts as a debuff, so her E6 and other Shock checks apply",
       "Fixed: <b class=\"text-violet-400\">Contra-Break DMG</b> from abilities and converted Super Break no longer gets attack type bonuses",
+      "Fixed: the calculator no longer crashes when <span class=\"text-hsr-ice\">Cyrene</span> is in the team and <b>Military Merit</b> or <b>Bondmate</b> is set to None",
       "Fixed: <span class=\"text-hsr-fire\">Himeko</span>'s E6 extra Ultimate hit now deals 40% of the Ultimate's DMG instead of 40% of ATK"
     ]
   },
