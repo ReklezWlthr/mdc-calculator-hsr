@@ -95,7 +95,6 @@ const Line = ({
   const changes = _.size(line.changes)
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
-  const recast = line.recast || []
   const castOn = !!_.find(result?.snapshots, ['id', line.effect])
 
   return (
@@ -208,26 +207,14 @@ const Line = ({
       {!isCast && !_.isEmpty(result?.snapshots) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-16">
           <p className="text-gray">Held buffs</p>
-          {_.map(result.snapshots, (effect) => {
-            const marked = _.includes(recast, effect.id)
-            // the line that first casts it has nothing to cast again
-            const first = effect.since === position - 1 && !marked
-            return (
-              <div className="flex items-center gap-1.5" key={effect.id} title={effect.label}>
-                {!first && (
-                  <CheckboxInput
-                    small
-                    checked={marked}
-                    onClick={(v) => onChange({ recast: v ? [...recast, effect.id] : _.without(recast, effect.id) })}
-                  />
-                )}
-                <p>{snapshotName(effect)}</p>
-                <p className="text-gray">
-                  {marked ? 'recast here' : first ? 'cast here' : `from line ${effect.since + 1}`}
-                </p>
-              </div>
-            )
-          })}
+          {_.map(result.snapshots, (effect) => (
+            <div className="flex items-center gap-1.5" key={effect.id} title={effect.label}>
+              <p>{snapshotName(effect)}</p>
+              <p className="text-gray">
+                {effect.since === position - 1 ? 'cast here' : `from line ${effect.since + 1}`}
+              </p>
+            </div>
+          ))}
         </div>
       )}
       {isCast && line.effect && !castOn && (

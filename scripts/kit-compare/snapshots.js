@@ -4,7 +4,7 @@
  *   node scripts/kit-compare/snapshots.js [--runs 40]     (runs per character)
  *
  * For each effect: a first line captures what the Calculator shows; a later line keeps it after its owner's stats
- * rise; a recast takes the new values; turning the effect off and on captures again; and a line that recasts
+ * rise; a recast takes the new values; turning the effect off and on captures again; and recasting
  * everything equals a run with nothing held.
  */
 const {
@@ -234,14 +234,13 @@ for (const [list, kit] of [...kits.map((k) => [kits, k]), ...baseKits.map((k) =>
         line({ changes: boost }),
         line({ type: 'cast', effect: owned[0].id, changes: boost }),
         line({ changes: boost }),
-        line({ changes: boost, recast: owned.map((e) => e.id) }),
       ],
     }
     const result = calculateRotation(input, rotation).lines
     counts.line++
     const at = (n) => _.find(result[n].snapshots, ['id', owned[0].id])
-    if (at(0)?.since !== 0 || at(1)?.since !== 0 || at(2)?.since !== 2 || at(3)?.since !== 2 || at(4)?.since !== 4)
-      fail('lines', `${label} ${[0, 1, 2, 3, 4].map((n) => at(n)?.since)}`)
+    if (at(0)?.since !== 0 || at(1)?.since !== 0 || at(2)?.since !== 2 || at(3)?.since !== 2)
+      fail('lines', `${label} ${[0, 1, 2, 3].map((n) => at(n)?.since)}`)
     if (result[2].total.some((v) => v)) fail('cast line counts nothing', label)
   }
 }

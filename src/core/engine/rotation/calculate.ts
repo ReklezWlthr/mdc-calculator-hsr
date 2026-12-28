@@ -84,7 +84,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], snapshots: [] }
     if (selected < 0) return empty
     const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
-    const recast = line.type === 'cast' ? _.compact([line.effect]) : line.recast || []
+    const recast = line.type === 'cast' ? _.compact([line.effect]) : []
     const id = JSON.stringify([settings, held, recast])
     if (!runs.has(id)) runs.set(id, runSettings(input, settings, { held, recast }))
     const result = runs.get(id)

@@ -135,7 +135,7 @@ export const RotationPage = observer(() => {
       update(() => ({ base, normal: normal() })),
     )
 
-  // a new line starts under the state and changes of the line above, without its recast marks
+  // a new line starts under the state and changes of the line above
   const append = (line: Pick<RotationLine, 'type' | 'effect' | 'group'>) => {
     const above = _.last(rotation.lines)
     const next: RotationLine = {
@@ -395,7 +395,7 @@ export const RotationPage = observer(() => {
                   <button
                     type="button"
                     onClick={addCast}
-                    title="Cast a held buff again without dealing damage"
+                    title="Cast a held buff again without dealing damage. Drag it to where the cast happens."
                     className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
                   >
                     <i className="mr-1.5 text-xs fa-solid fa-plus" />
@@ -416,7 +416,7 @@ export const RotationPage = observer(() => {
               </div>
               <p className="text-xs text-gray">
                 DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value of the line that cast
-                it, until a line recasts it, its target changes, or it is turned off and on.
+                it, until a cast line casts it again, its target changes, or it is turned off and on.
               </p>
             </>
           )}

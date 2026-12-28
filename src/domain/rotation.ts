@@ -36,7 +36,6 @@ export interface RotationLine {
   id: string
   type?: 'cast' // absent for an ability, which is every line saved before cast lines
   effect?: string // cast lines: the snapshot it casts again
-  recast?: string[] // snapshots an ability line casts again
   group: TalentType
   count: number
   state: string | null

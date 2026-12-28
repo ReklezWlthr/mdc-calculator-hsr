@@ -101,37 +101,44 @@ for (let run = 0; run < RUNS; run++) {
         line(g, { state: 's', changes: { [lineChange.key]: lineChange.value }, count: 3 }),
       ]),
     }
-    // later lines would keep the first line's snapshots, so each casts again all that any line has on
+    // later lines would keep the first line's snapshots, so a cast line goes ahead of each one for all that any
+    // line has on
     const every = _.uniq(_.map(_.flatMap(calculateRotation(input, changed).lines, 'snapshots'), 'id'))
-    changed.lines.forEach((l) => (l.recast = every))
-    const result = calculateRotation(input, changed).lines
-    const edited = _.cloneDeep(values)
-    edited.forms[a.s][a.key] = !a.current
-    counts.state++
-    if (
-      !same(
-        result.filter((_l, i) => i % 2 === 0).map((l) => l.once),
-        calculatorTotals(input, edited, slot),
+    const casts = (l) => every.map((effect) => ({ ...l, id: `${l.id}-${effect}`, type: 'cast', effect }))
+    changed.lines = changed.lines.flatMap((l) => [...casts(l), l])
+    const result = calculateRotation(input, changed).lines.filter((_l, i) => !changed.lines[i].type)
+    // Two held buffs can read each other, and a cast line takes one of them again while the other is still held,
+    // so only a rotation holding one buff at most must match the Calculator
+    if (every.length > 1) counts.severalHeld = (counts.severalHeld || 0) + 1
+    else {
+      counts.state++
+      counts.line++
+      const edited = _.cloneDeep(values)
+      edited.forms[a.s][a.key] = !a.current
+      if (
+        !same(
+          result.filter((_l, i) => i % 2 === 0).map((l) => l.once),
+          calculatorTotals(input, edited, slot),
+        )
       )
-    )
-      fail('state', `${label} ${a.key}`)
-    edited.forms[b.s][b.key] = !b.current
-    const wantLine = calculatorTotals(input, edited, slot)
-    counts.line++
-    if (
-      !same(
-        result.filter((_l, i) => i % 2 === 1).map((l) => l.once),
-        wantLine,
+        fail('state', `${label} ${a.key}`)
+      edited.forms[b.s][b.key] = !b.current
+      const wantLine = calculatorTotals(input, edited, slot)
+      if (
+        !same(
+          result.filter((_l, i) => i % 2 === 1).map((l) => l.once),
+          wantLine,
+        )
       )
-    )
-      fail('line', `${label} ${a.key} ${b.key}`)
-    if (
-      !same(
-        result.filter((_l, i) => i % 2 === 1).map((l) => l.total),
-        wantLine.map((t) => t.map((v) => v * 3)),
+        fail('line', `${label} ${a.key} ${b.key}`)
+      if (
+        !same(
+          result.filter((_l, i) => i % 2 === 1).map((l) => l.total),
+          wantLine.map((t) => t.map((v) => v * 3)),
+        )
       )
-    )
-      fail('count', label)
+        fail('count', label)
+    }
   }
 
   // the same rotation on the same team in another order

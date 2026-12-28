@@ -34,7 +34,7 @@ Each setup has one rotation. The current team keeps it next to `effectOrder`, sa
 | Rotation | The character being totalled, Normal, named states, ordered lines |
 | Normal | A starting point (`defaults` or `off`) and the settings changed from it |
 | Named state | A name and the settings that differ from Normal |
-| Line | Type, count, optional state, its own changes, recast marks, row choices |
+| Line | Type, count, optional state, its own changes, row choices |
 
 Line types are `ability`, `cast` (a teammate's buff), `dot` and `break`.
 
@@ -110,8 +110,8 @@ Results are non-CRIT, CRIT and average, per line and in total.
 A snapshot is an effect with `kind: 'snapshot'`. Today these come from character kits only.
 
 - It is captured on the first line where it is on, or by a `cast` line.
-- Its value is held until a line marks a recast, its target changes, or it is turned off and on again.
-- Any line type can mark a recast. Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
+- Its value is held until a `cast` line casts it again, its target changes, or it is turned off and on again.
+- Only a `cast` line casts it again (decided by the owner on 2026-12-28: a recast mark on other lines did the same job and confused). Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
 - Line order decides what was cast first. Buff Order only decides between snapshots captured on the same line.
 
 `runQueue` records added stat entries for auras and skips snapshots, so recording has to be extended to them. To hold a value, the callback still runs so that its damage rows are built, what it added is taken back, and the held entries are inserted. Held entries go in before new captures, so a new capture counts them. They are stored by effect ID, recipient (character ID and memosprite flag) and entry name, because unit objects are rebuilt on every run. Entry name, not stat name, as built in step 3: Robin • Summeretto picks ATK or CRIT DMG by a comparison, and that choice is held too. Each recipient is captured separately, so a buff that reaches allies on different lines holds a value for each.
@@ -141,7 +141,7 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 
 - A setup picker: Calculator, Main or a Sub setup.
 - State buttons, with Normal first.
-- A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above, without its recast marks. Selected lines can be given a state together.
+- A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.
 - Recast boxes on lines where a snapshot is on.
 - Enemy settings and Buff Order buttons.
