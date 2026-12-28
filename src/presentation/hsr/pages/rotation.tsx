@@ -114,13 +114,19 @@ export const RotationPage = observer(() => {
   const off = _.map(rotation.lines, (item, i) => {
     if (item.type) return []
     const known = _.uniqBy([...onNormal, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
-    return _.differenceBy(known, result.lines[i]?.snapshots || [], 'id')
+    // only those that some line shows as counting
+    const counted = _.filter(_.flatMap(result.lines, 'snapshots'), 'matters')
+    return _.filter(
+      _.differenceBy(known, result.lines[i]?.snapshots || [], 'id'),
+      (effect) => !!_.find(counted, ['id', effect.id]),
+    )
   })
   const describeChanges = (item: RotationLine) =>
     _.map(item.changes, (value, key) => {
       const { who, what, value: shown } = describe(schema, key, value)
-      const amount = key.startsWith('c|') && value.toggled ? `+${shown}`.replace('+-', '-') : shown
-      return `${who} ${what} ${amount}`
+      if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
+      // a number or a choice is a setting, so it must not read as an amount of damage or stats
+      return `${who}: ${what} ${_.isBoolean(value) ? shown.toLowerCase() : `set to ${shown}`}`
     })
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
@@ -409,7 +415,7 @@ export const RotationPage = observer(() => {
                 onChange={updateLine}
                 onTrigger={(id) => {
                   const at = _.findIndex(rotation.lines, ['id', id])
-                  addTrigger(result.lines[at].snapshots[0].id, at)
+                  addTrigger(_.find(result.lines[at].snapshots, 'matters').id, at)
                 }}
                 onDuplicate={(id) =>
                   update((prev) => {

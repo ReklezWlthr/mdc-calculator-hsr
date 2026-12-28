@@ -63,7 +63,8 @@ export type TriggerReason = 'first' | 'setting' | 'target' | 'again'
 export interface LineSnapshot extends ActiveSnapshot {
   since: number // the index of the earliest line whose cast still counts here, for those in `values`
   reason?: TriggerReason // set on the line that triggered it
-  values: HeldValue[] // what the chosen character holds, else their memosprite, else whoever does
+  values: HeldValue[] // what the chosen character holds, else their memosprite, else a teammate
+  matters: boolean // whether those in `values` count towards this line's total
   others: HeldValue[] // what the rest of the team holds
 }
 
@@ -99,7 +100,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   const triggered = new Set<string>() // effects some earlier line has had on
 
   /** One effect as a line has it: the values held, who holds them, and since which line. */
-  const describe = (effect: ActiveSnapshot, next: HeldSnapshots) => {
+  const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[]) => {
     const groups = _.filter(_.keys(next), (key) => effectOfKey(key) === effect.id)
     const all: (HeldValue & { key: string })[] = _.flatMap(groups, (key) => {
       const [, cId, memo] = key.split('|')
@@ -107,9 +108,11 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     })
     const own = _.filter(all, { cId: rotation.character, memo: false })
     const summon = _.filter(all, { cId: rotation.character, memo: true })
-    const first = _.first(all)
+    // a teammate whose stats a hit uses, or anyone if there is none
+    const first = _.find(all, (item) => _.includes(read, item.cId)) || _.first(all)
     const values = own.length ? own : summon.length ? summon : _.filter(all, { cId: first?.cId, memo: first?.memo })
-    return { values, others: _.difference(all, values), keys: _.uniq(_.map(values, 'key')) }
+    const matters = !!(own.length || summon.length) || _.includes(read, first?.cId)
+    return { values, matters, others: _.difference(all, values), keys: _.uniq(_.map(values, 'key')) }
   }
 
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
@@ -134,8 +137,14 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
         { reads, values: settingsRead(reads, settings.forms) },
       ]),
     )
+    // a buff trigger line has no hits of its own
+    const list = line.type === 'cast' ? [] : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
+    // teammates whose stats one of the hits is worked out from
+    const read = _.compact(
+      _.map(list, (row) => row.kind !== 'bonusSuperBreak' && input.team[row.scaling.overrideIndex]?.cId),
+    )
     const snapshots: LineSnapshot[] = _.map(result.snapshots.on, (effect) => {
-      const { values, others, keys } = describe(effect, next)
+      const { values, matters, others, keys } = describe(effect, next, read)
       const from = _.min(_.map(keys, (key) => since[key]))
       let reason: TriggerReason
       if (from === at && !(line.type === 'cast' && line.effect === effect.id)) {
@@ -143,7 +152,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
         else if (_.some(_.keys(before), (key) => effectOfKey(key) === effect.id)) reason = 'target'
         else reason = triggered.has(effect.id) ? 'again' : 'first'
       }
-      return { ...effect, since: from, reason, values, others }
+      return { ...effect, since: from, reason, values, matters, others }
     })
     _.forEach(snapshots, ({ id }) => triggered.add(id))
     if (line.type === 'cast') return { ...empty, snapshots }
@@ -156,7 +165,6 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       selected,
       debuffs: result.debuffs,
     }
-    const list = _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
     const once = totalRows(list, context, line.group, line.rows)
     return {
       rows: _.map(list, (row) => ({

@@ -138,6 +138,8 @@ const Line = ({
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
+  // a buff that only a teammate has, and no hit here reads, would only be noise
+  const held = _.filter(result?.snapshots, 'matters')
 
   return (
     <div
@@ -237,7 +239,7 @@ const Line = ({
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
-        {!isCast && !_.isEmpty(result?.snapshots) && (
+        {!isCast && !_.isEmpty(held) && (
           <ActionButton
             icon="fa-solid fa-bolt"
             text="Trigger above"
@@ -262,9 +264,9 @@ const Line = ({
         </p>
       )}
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
-      {!isCast && !(_.isEmpty(result?.snapshots) && _.isEmpty(off)) && (
+      {!isCast && !(_.isEmpty(held) && _.isEmpty(off)) && (
         <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
-          {_.map(result.snapshots, (effect) => (
+          {_.map(held, (effect) => (
             <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
           ))}
           {_.map(off, (effect) => (
