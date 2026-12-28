@@ -1,5 +1,4 @@
 import { TalentType } from '@src/domain/constant'
-import _ from 'lodash'
 
 export const GROUP_LABELS: Partial<Record<TalentType, string>> = {
   [TalentType.BA]: 'Basic ATK',
@@ -12,6 +11,3 @@ export const GROUP_LABELS: Partial<Record<TalentType, string>> = {
 }
 
 export const newId = () => crypto.randomUUID()
-
-// rounded down, as the Calculator shows it
-export const damage = (value: number) => _.floor(value || 0).toLocaleString()

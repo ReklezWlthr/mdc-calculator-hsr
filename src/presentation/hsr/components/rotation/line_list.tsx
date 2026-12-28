@@ -24,7 +24,8 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
-import { damage, GROUP_LABELS } from './labels'
+import { Damage } from './damage'
+import { GROUP_LABELS } from './labels'
 
 interface LineProps {
   line: RotationLine
@@ -125,7 +126,8 @@ const Line = ({
         <TextInput
           type="number"
           value={String(line.count)}
-          onChange={(value) => onChange({ count: _.max([parseInt(value) || 0, 0]) })}
+          onChange={(value) => onChange({ count: _.clamp(parseInt(value) || 0, 0, 999) })}
+          max={999}
           style="!w-14"
           small
         />
@@ -141,9 +143,15 @@ const Line = ({
           small
         />
         <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
-          <p>{damage(result?.total[0])}</p>
-          <p>{damage(result?.total[1])}</p>
-          <p className="font-bold text-desc">{damage(result?.total[2])}</p>
+          <p>
+            <Damage value={result?.total[0]} />
+          </p>
+          <p>
+            <Damage value={result?.total[1]} />
+          </p>
+          <p className="font-bold text-desc">
+            <Damage value={result?.total[2]} />
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-1 text-xs pl-14">
@@ -180,9 +188,15 @@ const Line = ({
                 {row.kind !== 'hit' && ' (Super Break)'}
               </p>
               <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
-                <p>{damage(totals[0])}</p>
-                <p>{damage(totals[1])}</p>
-                <p>{damage(totals[2])}</p>
+                <p>
+                  <Damage value={totals[0]} />
+                </p>
+                <p>
+                  <Damage value={totals[1]} />
+                </p>
+                <p>
+                  <Damage value={totals[2]} />
+                </p>
               </div>
             </div>
           ))}

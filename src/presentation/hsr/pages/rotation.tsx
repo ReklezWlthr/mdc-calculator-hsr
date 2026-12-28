@@ -15,7 +15,8 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
-import { damage, newId } from '../components/rotation/labels'
+import { Damage } from '../components/rotation/damage'
+import { newId } from '../components/rotation/labels'
 import { LineList } from '../components/rotation/line_list'
 import { SettingsPanel } from '../components/rotation/settings_panel'
 import classNames from 'classnames'
@@ -376,12 +377,12 @@ export const RotationPage = observer(() => {
                 </button>
               </div>
               <div className="flex items-center gap-6 px-3 py-3 rounded-lg bg-primary-darker tabular-nums">
-                <p className="mr-auto font-bold leading-7">Rotation total</p>
+                <p className="mr-auto font-bold leading-7 whitespace-nowrap">Rotation total</p>
                 {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
                   <p key={label} className="flex items-center gap-2 leading-7">
                     <span className="text-xs text-gray">{label}</span>
                     <span className={classNames(i === 2 && 'text-lg font-bold text-desc')}>
-                      {damage(result.total[i])}
+                      <Damage value={result.total[i]} />
                     </span>
                   </p>
                 ))}
