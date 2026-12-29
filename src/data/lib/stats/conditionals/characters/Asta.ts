@@ -31,7 +31,7 @@ export default defineKit(
         type: 'toggle',
         id: 'asta_ult',
         text: `Astral Blessing SPD Bonus`,
-        ...talents.talent,
+        ...talents.ult,
         show: true,
         default: true,
       },

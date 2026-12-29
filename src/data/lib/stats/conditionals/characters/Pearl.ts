@@ -38,6 +38,7 @@ export default defineKit(
       }
     }
     const maxBanger = nihilux ? 75 : 50
+    const allies = _.filter(teamOptionGenerator(team), (item) => item.value !== (index + 1).toString())
     return {
       content: [
         { ...Banger, max: maxBanger, default: maxBanger },
@@ -47,8 +48,9 @@ export default defineKit(
           text: `Aesthetic Archetype`,
           ...talents.ult,
           show: true,
-          default: '1',
-          options: _.filter(teamOptionGenerator(team), (item) => item.value !== (index + 1).toString()),
+          // the first teammate, as Pearl cannot pick herself
+          default: _.find(allies, (item) => item.value !== '0')?.value || '0',
+          options: allies,
         },
         {
           type: 'toggle',

@@ -1650,8 +1650,10 @@ export const LCAllyConditionals: IWeaponContent[] = [
     self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23013_${owner}`]) {
+        // rows are totalled by name, so a second wearer's needs its own
+        const taken = _.some(base.BASIC_SCALING, { name: 'Recorded Healing DMG' })
         base.BASIC_SCALING.push({
-          name: 'Recorded Healing DMG',
+          name: taken ? `Recorded Healing DMG - ${own.NAME}` : 'Recorded Healing DMG',
           value: [{ scaling: calcRefinement(0.36, 0.06, r), multiplier: Stats.HEAL, override: form[`23013_${owner}`] }],
           element: own.ELEMENT,
           property: TalentProperty.PURE,

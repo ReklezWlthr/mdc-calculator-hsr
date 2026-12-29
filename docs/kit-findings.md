@@ -294,12 +294,12 @@ Decided behaviour, not bugs.
 
 ## Applied without the state the description asks for (2026-12-28)
 
-Found while checking what Technique damage still receives. Both apply to all damage, not only Technique damage. Not fixed.
+Found while checking what Technique damage still receives. Checked in the engine on 2026-12-29.
 
-| Kit | Description | Code |
-|---|---|---|
-| Rappa E1 | DEF ignore only in the Sealform state from her Ultimate | 20% DEF ignore always, so her Technique gets it too |
-| Black Swan E1 | RES reduction only on enemies with Wind Shear, Bleed, Burn or Shock | 25% reduction always, with or without Arcana |
+| Kit | Description | Code | Decision |
+|---|---|---|---|
+| Rappa E1 | DEF ignore only in the Sealform state from her Ultimate | 20% DEF ignore always (15% pre-buff), so her Technique got it too | Fixed: needs Sealform, which also keeps it out of Technique damage |
+| Black Swan E1 | RES reduction only on enemies with Wind Shear, Bleed, Burn or Shock | Read as 25% reduction always | Not a bug: it does not apply without Arcana or another of the four states |
 
 ## Unused code
 
@@ -396,7 +396,7 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 
 | Rows | Likely source, not reproduced | Decision |
 |---|---|---|
-| `Recorded Healing DMG` | Two wearers of Time Waits for No One, both toggled on the same unit. Their values can differ, and one is dropped | |
+| `Recorded Healing DMG` | Two wearers of Time Waits for No One, both toggled on the same unit. Their values can differ, and one is dropped | Fixed: a second wearer's row carries their name |
 | `... Trend Burn Detonation` | Unknown. The name carries the wearer's name, so two wearers would not clash | |
 | `Warmth - Trailblazer` | Two Trailblazer forms in one random team, which the game does not allow. Nothing to fix | |
 
@@ -404,11 +404,18 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 
 | Kit | Where | Suspected bug | Decision |
 |---|---|---|---|
-| Himeko | E6 `Additional DMG [x2]` | The row and its total hold one instance, though the Eidolon gives two | |
+| Himeko | E6 `Additional DMG [x2]` | The row and its total hold one instance, though the Eidolon gives two | Fixed: 80%, both hits on the one enemy |
 | Aha, EMC, Silver Wolf LV.999 | Rows split by `multiplier: 1 / enemy_count` | A multiplier increase would add to the share instead of multiplying it. No current buff reaches these rows | |
 | Cyrene | Ode to Law with Cerydra's `military_merit` set to None, and Ode to Earth with Terravox's `bondmate` set to None | The engine read slot -1 and threw, so the Calculator broke. Found by the rotation check | Fixed: no one gets the buff |
 | Silver Wolf, both versions | `sw_implant` options when a team slot is empty | The list held a blank option, which turned the implant off on the Calculator but not on the Rotation page | Fixed: no blank option |
 | Engine | Slot order | The same team and settings in another slot order can total slightly differently (10 of 400 random teams in the rotation check). Cause not traced | |
+
+Checked on 2026-12-29:
+
+- `multiplier: 1 / enemy_count` rows: unchanged, still no current effect.
+- Slot order: with targets kept on the same character, 60 of 500 random teams differed, against 177 when targets were left on slot numbers. The largest differences are effects that go to the first slot (Finality Overture, Lushaka). The rest look like snapshot order or SPD thresholds following from them, which was not traced case by case.
+- `Recorded Healing DMG`: reproduced with two wearers of 23013 on one unit, and fixed.
+- `... Trend Burn Detonation`: not reproduced.
 
 ## Found while adding Break lines to the rotation (2026-12-29)
 
@@ -416,8 +423,8 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 
 ## Found while mapping modifiers to abilities (2026-12-29)
 
-- Asta's "Astral Blessing SPD Bonus" (`asta_ult`) takes its title and text from her Talent (`...talents.talent`), so the tooltip describes Charging. The value added is the Ultimate's SPD. Not changed.
+- Asta's "Astral Blessing SPD Bonus" (`asta_ult`) takes its title and text from her Talent (`...talents.talent`), so the tooltip describes Charging. The value added is the Ultimate's SPD. Fixed.
 
 ## Found while checking the Aha Instant line (2026-12-29)
 
-- Pearl's "Aesthetic Archetype" selector defaults to `'1'` but leaves Pearl out of its options, so with Pearl in the first slot it starts blank. Read in `Pearl.ts`; not changed.
+- Pearl's "Aesthetic Archetype" selector defaults to `'1'` but leaves Pearl out of its options, so with Pearl in the first slot it starts blank. Read in `Pearl.ts`. Fixed.

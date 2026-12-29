@@ -172,7 +172,7 @@ export default defineKit(
         stat: StatsObjectKeys.DEF_PEN,
         name: 'Eidolon 1',
         value: 0.2,
-        when: () => c >= 1,
+        when: (f) => f.sealform && c >= 1,
       },
       {
         stat: StatsObjectKeys.BREAK_VUL,

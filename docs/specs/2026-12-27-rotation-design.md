@@ -23,7 +23,7 @@ Success means:
 - A line with no changes, under the same buffs as the Calculator, gives the same damage as the Calculator.
 - The current Calculator and Compare numbers do not change.
 
-Not included: computed turn order, action value, energy, automatic buff durations, and multiple enemies. The order of lines is the user's own and is not checked against SPD. Later stages, each needing the owner's go-ahead: an action value column, then buff duration warnings, then full simulation. Multiple enemies are left for later; the first step would be identical enemies, with a target count applied to AoE and Blast rows.
+Not included: computed turn order, action value, energy, automatic buff durations, and multiple enemies. The order of lines is the user's own and is not checked against SPD. Later stages, each needing the owner's go-ahead: an action value column, then buff duration warnings, then full simulation. Multiple enemies are left for later; the first step would be identical enemies, with a target count applied to AoE and Blast rows. The owner noted (2026-12-29) that several of the same enemy is rare in game, so identical enemies would not be realistic on their own.
 
 ## 3. Rotation data
 
@@ -213,7 +213,7 @@ Section 4.2 triggers held values again. This section decides whether a modifier 
 
 ### 10.2 Mapping
 
-From each modifier's source label in the kit. Corrections by hand: Hanya's Burden and Cerydra's Military Merit are labelled Talent but applied by their Skill; Asta's Astral Blessing shows her Talent's text but is her Ultimate (`docs/kit-findings.md`); Peerage is left out because the Skill only upgrades to it at 6 Charge. Gallagher and Firefly switch on only from the enhanced form of the ability.
+From each modifier's source label in the kit. Corrections by hand: Hanya's Burden and Cerydra's Military Merit are labelled Talent but applied by their Skill; Asta's Astral Blessing is her Ultimate; Peerage is left out because the Skill only upgrades to it at 6 Charge. Gallagher and Firefly switch on only from the enhanced form of the ability.
 
 | Character | Line | Switches on |
 |---|---|---|
@@ -355,7 +355,7 @@ Those used up by the next attack in game (Saber, Hook, Yunli, March, Gallagher, 
 
 Status: agreed and built on 2026-12-29, as one line.
 
-Rules (owner, and the kit text): every Elation character in the team uses their Elation Skill once, in order of Participant ID (lowest first, per a fan guide, not confirmed), with Aeon ★ Aha last. Every one of them takes the same Punchline.
+Rules (owner, and the kit text): every Elation character in the team uses their Elation Skill once, in order of Participant ID (lowest first, confirmed by the owner on 2026-12-29), with Aeon ★ Aha last. Every one of them takes the same Punchline.
 
 | Participant ID | Character |
 |---|---|

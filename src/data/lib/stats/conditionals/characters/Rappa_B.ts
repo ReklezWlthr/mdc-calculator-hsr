@@ -159,7 +159,7 @@ export default defineKit(
         stat: StatsObjectKeys.DEF_PEN,
         name: 'Eidolon 1',
         value: 0.15,
-        when: () => c >= 1,
+        when: (f) => f.sealform && c >= 1,
       },
       { flag: StatsObjectKeys.BA_ALT, when: (f) => f.sealform },
       { flag: StatsObjectKeys.SUPER_BREAK, when: (f) => a.a4 && f.sealform },

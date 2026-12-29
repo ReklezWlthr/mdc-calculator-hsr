@@ -3,6 +3,10 @@
     "version": "1.2-4",
     "date": "Dec 28th, 2026",
     "desc": [
+      "Fixed: <span class=\"text-hsr-imaginary\">Rappa</span>'s Eidolon 1 DEF ignore applies only in <b>Sealform</b>, so her Technique no longer gets it",
+      "Fixed: <span class=\"text-hsr-fire\">Himeko</span>'s Eidolon 6 counts both extra hits of her Ultimate",
+      "Fixed: with two wearers of <b>Time Waits for No One</b> on one character's damage list, both <b>Recorded Healing DMG</b> hits are counted",
+      "Fixed: <span class=\"text-hsr-ice\">Pearl</span>'s <b>Aesthetic Archetype</b> no longer starts blank in the first slot, and <span class=\"text-hsr-fire\">Asta</span>'s <b>Astral Blessing</b> shows her Ultimate's description",
       "Updated: <span class=\"text-hsr-ice\">Cyrene</span>'s <b>Ode to Trickery</b> no longer has a Non-Patron choice, as <span class=\"text-hsr-quantum\">Cipher</span>'s own settings have none. The enemy is taken to be the Patron",
       "Updated: stacks that start lower than what a character has on their first turn now start higher: <span class=\"text-hsr-ice\">The Herta</span>'s <b>Interpretation</b> on the main target (26), <span class=\"text-hsr-wind\">Black Swan</span>'s <b>Arcana</b> at Eidolon 2 (30) and <span class=\"text-hsr-quantum\">Jade</span>'s <b>Pawned Asset</b> (3)",
       "Added: a badge in the team row showing who the Finality Leader is",
