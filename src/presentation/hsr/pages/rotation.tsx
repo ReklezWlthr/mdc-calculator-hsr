@@ -8,6 +8,8 @@ import {
   defaultTargets,
   resolveSettings,
   globalKey,
+  storeSetting,
+  hasMemosprite,
 } from '@src/core/engine/rotation/settings'
 import { calcResMult } from '@src/core/engine/enemyMath'
 import { abilityRows } from '@src/core/engine/rowDamage'
@@ -173,6 +175,21 @@ export const RotationPage = observer(() => {
     normalFor(lineId),
     _.find(rotation.states, ['id', stateId])?.changes || {},
   ]
+  // a counter typed on a line is that line's own change, like one made under its Modifiers
+  const setCounter = (id: string, key: string, value: number) => {
+    const item = _.find(rotation.lines, ['id', id])
+    const slot = _.findIndex(team, ['cId', item.character])
+    const written: SettingChanges = {}
+    _.forEach([false, true], (memo) => {
+      if (memo && !(hasMemosprite(team[slot]) && key in (schema.forms[slot].memo || {}))) return
+      const stored = storeSetting(schema, slot, key, value, memo)
+      written[stored.key] = stored.value
+    })
+    const real = realChanges(schema, rotation.base, below(item.state, id), written)
+    updateLine(id, {
+      changes: { ..._.omit(toJS(item.changes), _.keys(written)), ...real },
+    })
+  }
   const describeChanges = (item: RotationLine) =>
     _.map(
       // an Aha Instant shows its Punchline on the line itself
@@ -563,6 +580,7 @@ export const RotationPage = observer(() => {
             onMark={(id, value) => setMarked((prev) => (value ? [...prev, id] : _.without(prev, id)))}
             onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
             onChange={changeLine}
+            onCounter={setCounter}
             onTrigger={(id) => {
               const at = _.findIndex(rotation.lines, ['id', id])
               addTrigger(_.find(result.lines[at].snapshots, 'matters').id, at)
