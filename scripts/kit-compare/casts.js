@@ -460,6 +460,99 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   expect('one more healed', with3.tally.healed > with2.tally.healed, true)
 }
 
+// Cipher's and Robin Summer's tallies are the non-True DMG the lines deal
+{
+  const team = (cipher = 0, robin = 1) => {
+    const input = teamOf(['1406', '1512', '1409', '1005'])
+    input.team[0].cons = cipher
+    input.team[1].cons = robin
+    return inputFor(input.team, input.artifacts, [])
+  }
+  const kafka = () => line('1005', BA)
+  const thief = (extra) => line('1406', ULT, extra)
+  const birds = (extra) => line('1512', SERVANT, extra)
+  const near = (name, got, want) =>
+    expect(name, [got, Math.abs(got - want) <= Math.abs(want) * 1e-9 || want], [got, true])
+  const record = (result, cId) => _.find(result.records, { cId })
+  const input = team()
+
+  const [basic, spent, again] = run(input, [kafka(), thief(), thief()])
+  const rate = record(spent, '1406').before[2] / basic.total[2]
+  expect(
+    'a share of 12%, more when fast',
+    [0.12, 0.18, 0.24].some((v) => Math.abs(v - rate) < 1e-9),
+    true,
+  )
+  near('Base has its own', record(spent, '1406').before[0], basic.total[0] * rate)
+  near('CRIT has its own', record(spent, '1406').before[1], basic.total[1] * rate)
+  expect(
+    'the Ultimate clears it',
+    [record(spent, '1406').after, record(again, '1406').before],
+    [
+      [0, 0, 0],
+      [0, 0, 0],
+    ],
+  )
+  near('which is its True DMG', spent.total[1] - again.total[1], record(spent, '1406').before[1] * 0.5 || 0)
+  near('each use of two', run(input, [kafka(), thief({ count: 2 })])[1].total[2], spent.total[2] + again.total[2])
+
+  const typed = run(input, [thief({ changes: { 'f|1406|0|recorded_dmg': 100000 } }), thief()])
+  expect('a typed tally', record(typed[0], '1406').before, [100000, 100000, 100000])
+  expect('spent once', record(typed[1], '1406').before, [0, 0, 0])
+
+  // True DMG is not tallied: two Ultimates tally nothing back once Cipher's own is cleared
+  const e6 = team(6)
+  const [, six] = run(e6, [kafka(), thief()])
+  const kept = record(six, '1406')
+  expect('Eidolon 6 returns 20%', kept.after[2] > kept.before[2] * 0.2, true)
+  const follow = run(e6, [line('1406', TalentType.TALENT), thief()])
+  near(
+    'and tallies 16% more of the follow-up',
+    record(follow[1], '1406').before[2] / follow[0].total[2],
+    record(six, '1406').before[2] / run(e6, [kafka()])[0].total[2] + 0.16,
+  )
+
+  const e4 = team(4)
+  const extra = (lines) => _.some(run(e4, lines, {})[0].rows, (r) => r.row.key.startsWith("Cipher E4's"))
+  expect('Eidolon 4 at an empty tally', [extra([kafka()]), extra([line('1406', BA)])], [true, true])
+  const off = run(e4, [line('1406', BA)], { 'f|1406|0|recorded_dmg': 0 })[0]
+  expect(
+    'and under All off',
+    _.some(off.rows, (r) => r.row.key.startsWith("Cipher E4's")),
+    true,
+  )
+
+  const [first, sing, repeat] = run(input, [kafka(), birds(), birds()])
+  near('Robin takes it all', record(sing, '1512').before[2], first.total[2])
+  const empty = run(input, [birds()])[0]
+  near('then halves it, own hit in', record(sing, '1512').after[2], (first.total[2] + empty.total[2]) / 2)
+  near('so the next starts there', record(repeat, '1512').before[2], record(sing, '1512').after[2])
+  near(
+    'twice over on one line',
+    run(input, [kafka(), birds({ count: 2 })])[1].total[2],
+    sing.total[2] + repeat.total[2],
+  )
+  expect('no tally without Eidolon 1', run(team(0, 0), [kafka(), birds()])[1].records, undefined)
+
+  // DoT ticks and Break DMG are dealt too
+  const tally = (lines) => record(_.last(run(input, [...lines, thief()])), '1406').before[2]
+  expect('a DoT line', tally([line('1005', NONE, { type: 'dot' })]) > 0, true)
+  expect('a Break line', tally([line('1005', NONE, { type: 'break' })]) > 0, true)
+
+  const all = run(input, [kafka(), line('1409', SKILL), line('1409', SERVANT), thief(), birds()])
+  expect(
+    'all three in one team',
+    [all[2].tally.before > 0, record(all[3], '1406').before[2] > 0, record(all[4], '1512').before[2] > 0],
+    [true, true, true],
+  )
+
+  // Aha's True DMG is not tallied either
+  const aha = teamOf(['1406', '1511', '1506', '1005'])
+  const [instant, after] = run(aha, [line(null, NONE, { type: 'aha' }), thief()])
+  const share = record(after, '1406').before[2] / instant.total[2]
+  expect('an Aha Instant, its True DMG apart', share > 0 && share < rate * 1.5 + 1e-9, true)
+}
+
 // every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose
 const LEFT_OUT = [
   'sunday_e6',

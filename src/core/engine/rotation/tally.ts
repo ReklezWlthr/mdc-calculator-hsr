@@ -13,7 +13,13 @@ import { formKey } from './settings'
 
 export const HYACINE = '1409'
 export const TALLY_KEY = 'ica_tally'
-export const TALLY_KEYS = [formKey(HYACINE, false, TALLY_KEY), formKey(HYACINE, true, TALLY_KEY)]
+/** Who each tally's setting belongs to. It is offered on their lines only, and no new line or copy takes it. */
+export const TALLY_OWNERS: Record<string, string> = {
+  ica_tally: HYACINE,
+  recorded_dmg: '1406',
+  robin_sp_c1: '1512',
+}
+export const TALLY_KEYS = _.flatMap(TALLY_OWNERS, (cId, key) => [formKey(cId, false, key), formKey(cId, true, key)])
 /** Stacks of Ode to Sky from one use of Demiurge's Memosprite Skill, on anyone. */
 export const SKY_STACKS = 2
 
@@ -109,18 +115,8 @@ export const tallyRules = (team: ITeamChar[], kits: any[]) => {
   }
 }
 
-/** Little Ica's hit and its True DMG copies: what an empty tally deals nothing with. */
-export const isTallyHit = (row: AbilityRow) =>
-  row.kind === 'hit' && (row.scaling.trueOf?.hit || row.scaling).name === 'AoE'
-
-/** A line's rows as another tally has them. */
-export const withTally = (rows: AbilityRow[], tally: number): AbilityRow[] =>
-  _.map(rows, (row) => {
-    if (row.kind !== 'hit' || !isTallyHit(row)) return row
-    const { trueOf } = row.scaling
-    const copy = trueOf && { trueOf: { ...trueOf, hit: { ...trueOf.hit, flat: tally } } }
-    return { ...row, scaling: { ...row.scaling, flat: tally, ...copy } }
-  })
+/** Little Ica's hit: what her tally is dealt by. */
+export const ICA_HITS = ['AoE']
 
 const isHeal = (row: AbilityRow) => row.kind === 'hit' && row.scaling.property === TalentProperty.HEAL
 

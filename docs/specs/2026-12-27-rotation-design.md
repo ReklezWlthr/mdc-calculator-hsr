@@ -376,7 +376,9 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 - Aha's Technique is entered as an Instant at Punchline 20.
 - Not included: when an Instant happens (the user places it), and the Certified Banger given out afterwards, which stays a modifier the user sets.
 
-## 12. Little Ica's healing tally (agreed and built 2026-12-29)
+## 12. Tallies (agreed and built 2026-12-29)
+
+### 12.1 Little Ica's healing tally
 
 - The tally starts at 0. Only the healing on the rotation's lines is in it, "Total Healing Tally" is offered on a line only, and Normal's is not used.
 - A value typed on a line replaces the running one from that line. New, duplicated and trigger lines do not copy a typed value.
@@ -387,4 +389,14 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 - Little Ica's Memosprite Skill deals its damage from the tally, then clears 50% of it (12% at Eidolon 6). Each use on a line with a count above 1 sees what the one before left. An empty tally deals nothing.
 - Ode to Sky: each use of Demiurge's Memosprite Skill, on anyone or no one, gives Hyacine 2 stacks. While she has one, what she heals counts for more; her Skill and Ultimate then use one up. Little Ica's heals are not raised.
 - Assumed: overhealing counts, and stacks add up with no cap. The kit text states neither.
+
+### 12.2 Cipher's Patron and Robin • Summeretto's E1
+
+- Each starts at 0 and takes non-True DMG from every line: hits, DoT, Break, Super Break, teammates' extra hits and Aha Instants. It is kept in Base, CRIT and Average.
+- Cipher: 12% of it, times 1.5 at 140 SPD or 2 at 170 with her Ascension 2, times 1.5 at Eidolon 1. At Eidolon 6 her follow-up attack tallies 16% more. The enemy is taken to be the Patron, so the 8% on other enemies is not used.
+- Cipher's Ultimate deals True DMG from the tally as the line began, then clears it, her own hit included. Eidolon 6 returns 20%.
+- Robin, from Eidolon 1: all of it. The Songbirds' Memosprite Skill deals True DMG from the tally as the line began, adds its own hit, then clears 50%.
+- A typed value replaces all three figures. It is offered on the owner's lines only, and the row shows on the line that spends it.
+- Cipher's Eidolon 4 damage no longer depends on the typed figure being above 0.
+- Assumed: overflow damage is counted as enemy HP is not tracked, the SPD and Eidolon 1 bonuses multiply, and the order within a line is as above.
 

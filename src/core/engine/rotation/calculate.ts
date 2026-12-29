@@ -13,18 +13,9 @@ import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, split
 import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
 import { castLayers, isOdeLine, LineCasts, odeTarget } from './casts'
-import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
-import {
-  healedBy,
-  isTallyHit,
-  LineTally,
-  SKY_STACKS,
-  spriteField,
-  TALLY_KEY,
-  TALLY_KEYS,
-  tallyRules,
-  withTally,
-} from './tally'
+import { formKey, layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
+import { damageRecords, isTrueRow, LineRecord, PLACEHOLDER, withFigure } from './records'
+import { healedBy, ICA_HITS, LineTally, SKY_STACKS, spriteField, TALLY_KEY, TALLY_OWNERS, tallyRules } from './tally'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
 export interface RotationInput {
@@ -69,6 +60,7 @@ export interface LineResult {
   snapshots: LineSnapshot[] // the ones on for this line
   tally?: LineTally // Little Ica's healing tally, on a line that reads or adds to it
   sky?: number // stacks of Ode to Sky this line gives Hyacine
+  records?: LineRecord[] // the damage tallies this line spends
   members?: { cId: string; total: Totals }[] // an Aha Instant: everyone in it, in the order they act
 }
 
@@ -155,12 +147,15 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
   let tally = 0
   let sky = 0
   const field = spriteField(input.team, rotation)
+  const records = damageRecords(input.team)
+  // damage tallies start from nothing too, one figure each for Base, CRIT and Average
+  const figures: Record<string, Totals> = _.fromPairs(_.map(records, ({ cId }) => [cId, [0, 0, 0] as Totals]))
   /** The stacks and other numbers a character's kit assumes, as a line has them. */
   const countersOf = (slot: number, forms: Record<string, any>[]) =>
     _.map(
       _.filter(
         _.uniqBy(_.compact<any>(kits[slot]?.content), 'id'),
-        (item) => item.type === 'number' && item.show && item.id !== TALLY_KEY && item.id in (forms[slot] || {}),
+        (item) => item.type === 'number' && item.show && !TALLY_OWNERS[item.id] && item.id in (forms[slot] || {}),
       ),
       ({ id, text, min, max }) => ({ key: id, text, value: +forms[slot][id], min: min || 0, max }),
     )
@@ -174,11 +169,17 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     field.enter(line)
     // Hyacine's own line, or Little Ica's
     const hers = !!ica && !line.type && selected === ica.slot
+    // the damage tallies of whoever's line this is, which can be typed here
+    const mine = _.filter(records, (record) => !cast && selected === record.slot)
     // casts sit above Normal, so a state or the line itself still has the last word
     const normal = {
       ...rotation.normal,
       ...layer,
-      ...(hers && _.fromPairs(_.map(TALLY_KEYS, (key) => [key, tally]))),
+      ...(hers && { [formKey(line.character, false, TALLY_KEY)]: tally }),
+      ...(hers && { [formKey(line.character, true, TALLY_KEY)]: tally }),
+      ..._.fromPairs(
+        _.flatMap(mine, ({ cId, key }) => _.map([false, true], (memo) => [formKey(cId, memo, key), figures[cId][2]])),
+      ),
     }
     const empty: LineResult = {
       rows: [],
@@ -198,6 +199,15 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     empty.punchline = settings.globalMod.punchline
     // a tally typed on the line or its state takes over from here
     if (hers) tally = +settings.forms[ica.slot][TALLY_KEY] || 0
+    _.forEach(mine, ({ cId, key, slot }) => {
+      const set = +settings.forms[slot][key] || 0
+      if (set !== figures[cId][2]) figures[cId] = [set, set, set]
+    })
+    _.forEach(records, ({ key, slot }) => {
+      const form = settings.forms[slot]
+      if (form.memo && key in form.memo) form.memo = { ...form.memo, [key]: PLACEHOLDER }
+      settings.forms[slot] = { ...form, [key]: PLACEHOLDER }
+    })
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
     // a support using the ability that casts a buff triggers it again, without a trigger line
     const usedOn = odeTarget(line, _.compact(_.map(input.team, 'cId')))
@@ -264,14 +274,35 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       selected,
       debuffs: result.debuffs,
     }
-    // the engine never works a hit out to less than 1, so an empty tally's is left out here
-    const icaHit = hers && line.group === TalentType.SERVANT
-    const dealing = (rows: AbilityRow[], value: number) => (icaHit && value <= 0 ? _.reject(rows, isTallyHit) : rows)
-    const counted = dealing(list, tally)
+    // a hit taken from a tally is worked out from the running figure instead of the engine's
+    const spent = line.type || !(line.count > 0) ? null : _.find(mine, { spends: line.group })
+    const icaHit = hers && line.group === TalentType.SERVANT && line.count > 0
+    /** One use's rows, as Base, CRIT or Average has the tally they are taken from. */
+    const rowsFor = (column: number) =>
+      spent
+        ? withFigure(list, spent.hits, figures[spent.cId][column])
+        : icaHit
+          ? withFigure(list, ICA_HITS, tally)
+          : list
     // by the slot that deals it: an extra hit on this line can be a teammate's
-    const split: Record<number, Totals> =
-      line.type === 'break' ? { [selected]: breakTotals(context) } : splitRows(counted, context, group, line.rows)
+    const splitUse = (keep: (row: AbilityRow) => boolean = () => true): Record<number, Totals> => {
+      if (line.type === 'break') return { [selected]: breakTotals(context) }
+      if (!spent) return splitRows(_.filter(rowsFor(0), keep), context, group, line.rows)
+      const columns = _.map([0, 1, 2], (i) => splitRows(_.filter(rowsFor(i), keep), context, group, line.rows))
+      const slots = _.uniq(_.flatMap(columns, _.keys))
+      return _.fromPairs(_.map(slots, (slot) => [slot, _.map([0, 1, 2], (i) => columns[i][slot]?.[i] || 0)])) as any
+    }
+    const split = splitUse()
     const once = sum(_.values(split))
+    const counted = _.map([0, 1, 2], rowsFor)
+    const rows = _.map(list, (row, index) => ({
+      row,
+      ticked: line.rows[row.key] ?? row.sum,
+      totals: _.map([0, 1, 2], (i) => {
+        const used = _.find(counted[i], { key: row.key, kind: row.kind })
+        return used ? rowTotals(used, context, group)[i] : 0
+      }) as Totals,
+    }))
 
     let total = _.map(once, (value) => value * line.count) as Totals
     let dealt = _.mapValues(split, (totals) => _.map(totals, (value) => value * line.count) as Totals)
@@ -279,28 +310,37 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     const afterRain = !!ica && !!settings.forms[ica.slot].clear_skies
     // Eidolon 1 heals an ally who attacks in After Rain
     const e1 = !!ica?.e1 && afterRain && !line.type && !!list.length
-    if (ica && !line.type && line.count > 0 && (hers || e1)) {
-      const attacks = hers && line.group === TalentType.SERVANT
-      const before = tally
-      // everyone healed by a heal on all allies, Little Ica apart
-      const sprites = field.present()
-      const allies = ica.members + sprites.length
-      let healed = 0
-      let boosted = false
-      const parts: { slot: string; totals: Totals }[] = []
-      // one use at a time: each attack leaves less behind, and Ode to Sky's stacks run out
-      for (let left = line.count; left > 0; left--) {
-        const share = Math.min(left, 1)
-        // later uses differ only in the figure Little Ica's hit is worked out from, so the engine is not run again
-        const each =
-          !attacks || left === line.count
-            ? split
-            : splitRows(dealing(withTally(list, tally), tally), context, group, line.rows)
-        _.forEach(each, (totals, slot) =>
-          parts.push({ slot, totals: _.map(totals, (value) => value * share) as Totals }),
-        )
-        if (attacks) tally *= 1 - (1 - ica.keep) * share
+    const healing = !!ica && !line.type && line.count > 0 && (hers || e1)
+    const tallyBefore = tally
+    // everyone healed by a heal on all allies, Little Ica apart
+    const sprites = field.present()
+    let healed = 0
+    let boosted = false
+    const parts: { slot: string; totals: Totals }[] = []
+    const spentBefore = spent && ([...figures[spent.cId]] as Totals)
+    const rates = _.map(records, (record) => record.rate(line, result.finalStats as StatsObject[]))
+    let each = split
+    // one use at a time: a tally that is spent leaves less behind, and Ode to Sky's stacks run out
+    for (let left = line.count; left > 0; left--) {
+      const share = Math.min(left, 1)
+      // later uses differ only in the figure taken from a tally, so the engine is not run again
+      if (left < line.count && (spent || icaHit)) each = splitUse()
+      _.forEach(each, (totals, slot) => parts.push({ slot, totals: _.map(totals, (value) => value * share) as Totals }))
 
+      // True DMG is never tallied
+      if (records.length) {
+        const dealtNow = sum(_.values(splitUse((row) => !isTrueRow(row))))
+        _.forEach(records, (record, r) => {
+          const gain = _.map(dealtNow, (value) => value * rates[r])
+          figures[record.cId] = _.map(figures[record.cId], (value, i) => {
+            const next = record === spent ? record.left(value, gain[i]) : value + gain[i]
+            return value + (next - value) * share
+          }) as Totals
+        })
+      }
+      if (icaHit) tally *= 1 - (1 - ica.keep) * share
+
+      if (healing) {
         const hyacine = { ...context, selected: ica.slot }
         // Ode to Sky adds to what Hyacine heals, not Little Ica
         const boost = (amount: number) => {
@@ -309,20 +349,21 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
           return amount * (1 + ica.boost)
         }
         let heal = e1 ? boost(healedBy(hyacine, TalentType.TALENT, 1, afterRain)) : 0
-        if (hers && !attacks && line.group !== TalentType.TALENT) {
-          const amount = healedBy(hyacine, line.group, allies, afterRain)
+        if (hers && !icaHit && line.group !== TalentType.TALENT) {
+          const amount = healedBy(hyacine, line.group, ica.members + sprites.length, afterRain)
           heal += line.group === TalentType.SERVANT_T ? amount : boost(amount)
           if (sky && (line.group === TalentType.SKILL || line.group === TalentType.ULT)) sky--
         }
         tally += heal * share
         healed += heal * share
       }
-      if (attacks) {
-        dealt = _.mapValues(_.groupBy(parts, 'slot'), (items) => sum(_.map(items, 'totals')))
-        total = sum(_.values(dealt))
-      }
-      if (hers || healed) tallied = { before, healed, boosted, after: tally, own: hers, sprites }
     }
+    if (spent || icaHit) {
+      dealt = _.mapValues(_.groupBy(parts, 'slot'), (items) => sum(_.map(items, 'totals')))
+      total = sum(_.values(dealt))
+    }
+    if (healing && (hers || healed))
+      tallied = { before: tallyBefore, healed, boosted, after: tally, own: hers, sprites }
 
     field.leave(line, settings.forms[selected])
 
@@ -331,16 +372,13 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       normal,
       punchline: empty.punchline,
       counters: countersOf(selected, settings.forms),
-      rows: _.map(list, (row) => ({
-        row,
-        ticked: line.rows[row.key] ?? row.sum,
-        totals: _.includes(counted, row) ? rowTotals(row, context, group) : ([0, 0, 0] as Totals),
-      })),
+      rows,
       once,
       total,
       dealt,
       snapshots,
       tally: tallied,
+      records: spent && [{ cId: spent.cId, key: spent.key, before: spentBefore, after: figures[spent.cId] }],
       sky: given || undefined,
     }
   })

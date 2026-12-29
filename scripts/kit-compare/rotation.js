@@ -248,8 +248,8 @@ for (let run = 0; run < RUNS; run++) {
         )
       )
         fail('line', `${label} ${a.key} ${b.key}`)
-      // Little Ica's attack leaves less healing for its next use, so casts.js covers its count
-      const fades = input.team[slot].cId === '1409'
+      // a tally is spent as it is used, so casts.js covers the count of those who spend one
+      const fades = ['1406', '1409', '1512'].includes(input.team[slot].cId)
       if (
         !fades &&
         !same(
