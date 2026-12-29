@@ -14,7 +14,6 @@ import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
 import { castLayers, LineCasts } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
-import { TALLY_OWNERS } from './characters/tallyFields'
 import { characterRules, LineRecord, LineTally } from './characters'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -77,7 +76,6 @@ export interface LineResult {
   casts: Pick<LineCasts, 'cast' | 'on'>
   normal: SettingChanges // Normal as this line has it, with what has been cast
   punchline?: number // as this line has it
-  counters?: { key: string; text: string; value: number; min: number; max?: number }[] // the acting character's own
   snapshots: LineSnapshot[] // the ones on for this line
   tally?: LineTally // Little Ica's healing tally, on a line that reads or adds to it
   sky?: number // stacks of Ode to Sky this line gives Hyacine
@@ -166,15 +164,6 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
   const casting = castLayers(input.schema, rotation, deals)
   const kits = input.buildConditionals()
   const rules = characterRules(input.team, kits, rotation)
-  /** The stacks and other numbers a character's kit assumes, as a line has them. */
-  const countersOf = (slot: number, forms: Record<string, any>[]) =>
-    _.map(
-      _.filter(
-        _.uniqBy(_.compact<any>(kits[slot]?.content), 'id'),
-        (item) => item.type === 'number' && item.show && !TALLY_OWNERS[item.id] && item.id in (forms[slot] || {}),
-      ),
-      ({ id, text, min, max }) => ({ key: id, text, value: +forms[slot][id], min: min || 0, max }),
-    )
 
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
     const { cast: casts, on, layer } = casting[at]
@@ -314,7 +303,6 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       casts: empty.casts,
       normal,
       punchline: empty.punchline,
-      counters: countersOf(selected, settings.forms),
       rows,
       once,
       total,

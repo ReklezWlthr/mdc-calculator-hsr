@@ -412,36 +412,6 @@ const Line = ({
         <ActionButton icon="fa-solid fa-copy" text="Duplicate" label={`Duplicate ${name}`} onClick={onDuplicate} />
         <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
       </div>
-      {/* what this line assumes of its character's stacks, two of them; the rest are under Modifiers */}
-      {hasNumbers && !!_.size(result?.counters) && (
-        <div className="flex items-center gap-4 text-xs pl-16">
-          {_.map(_.take(result.counters, 2), (item) => (
-            <div className="flex items-center min-w-0 gap-2" key={item.key}>
-              <p className="truncate text-gray" title={item.text}>
-                {item.text}
-              </p>
-              <div className="shrink-0">
-                <TextInput
-                  type="number"
-                  value={String(item.value)}
-                  onChange={(value) => onCounter(item.key, _.clamp(Number(value) || 0, 0, item.max ?? 1e9))}
-                  style={item.value > 999 ? '!w-24' : '!w-14'}
-                  small
-                />
-              </div>
-            </div>
-          ))}
-          {result.counters.length > 2 && (
-            <button
-              type="button"
-              onClick={() => !selected && onSelect()}
-              className={classNames(FOLD_BUTTON, 'shrink-0')}
-            >
-              +{result.counters.length - 2} more
-            </button>
-          )}
-        </div>
-      )}
       <CharacterRows result={result} onCounter={onCounter} />
       {ending && !!canEnd.length && (
         <div className="space-y-1 text-xs pl-14">

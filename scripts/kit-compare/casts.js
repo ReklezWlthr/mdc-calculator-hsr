@@ -420,7 +420,6 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
 
   // other characters' lines and the tally's own counter
   expect('no tally without Hyacine', run(teamOf(['1005', '1415', '1102', '1403']), [minuet()])[0].sky, undefined)
-  expect('listed apart from counters', _.map(first.counters, 'key').includes('ica_tally'), false)
 }
 
 // only a memosprite the lines have on the field is healed
