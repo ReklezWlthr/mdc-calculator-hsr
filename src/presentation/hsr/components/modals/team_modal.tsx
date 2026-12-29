@@ -18,8 +18,32 @@ export interface TeamModalProps {
   hideCurrent?: boolean
 }
 
+export const PortraitBlock = observer(({ cId, faded }: { cId: string; faded?: boolean }) => {
+  const { settingStore } = useStore()
+  const character = findCharacter(cId)
+
+  return (
+    <div
+      className={classNames(
+        'relative overflow-hidden rounded-lg w-14 h-7 bg-opacity-25 shrink-0',
+        ElementIconColor[character?.element] || 'bg-primary',
+        { 'opacity-40 grayscale': faded },
+      )}
+      title={character?.name}
+    >
+      {!!cId && (
+        <img
+          src={`${NANOKA}/avatarshopicon/${formatIdIcon(cId, settingStore.settings?.travelerGender)}.webp`}
+          alt={character?.name}
+          className="absolute object-cover scale-[1.75]"
+        />
+      )}
+    </div>
+  )
+})
+
 export const TeamModalBlock = ({ team, button }: { team: TSetup; button: React.ReactNode }) => {
-  const { settingStore, setupStore, toastStore } = useStore()
+  const { setupStore, toastStore } = useStore()
 
   const [edit, setEdit] = useState(false)
   const [name, setName] = useState(team.name || '')
@@ -73,20 +97,7 @@ export const TeamModalBlock = ({ team, button }: { team: TSetup; button: React.R
         </div>
         <div className="flex gap-2">
           {_.map(team.char, (item) => (
-            <div
-              className={classNames(
-                'relative overflow-hidden rounded-lg w-14 h-7 bg-opacity-25',
-                ElementIconColor[findCharacter(item.cId)?.element] || 'bg-primary',
-              )}
-              key={item.cId}
-            >
-              {!!item.cId && (
-                <img
-                  src={`${NANOKA}/avatarshopicon/${formatIdIcon(item.cId, settingStore.settings?.travelerGender)}.webp`}
-                  className="absolute object-cover scale-[1.75]"
-                />
-              )}
-            </div>
+            <PortraitBlock cId={item.cId} key={item.cId} />
           ))}
         </div>
       </div>

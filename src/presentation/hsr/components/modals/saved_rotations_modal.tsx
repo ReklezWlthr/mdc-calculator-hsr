@@ -1,5 +1,4 @@
 import { actorsOf, loadRotation, missingCharacters, rotationToSave } from '@src/core/engine/rotation/saved'
-import { findCharacter } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { SavedRotation, SettingChanges } from '@src/domain/rotation'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
@@ -10,6 +9,7 @@ import { toJS } from 'mobx'
 import { observer } from 'mobx-react-lite'
 import { useState } from 'react'
 import { newId } from '../rotation/labels'
+import { PortraitBlock } from './team_modal'
 
 interface Props {
   team: string[] // character IDs
@@ -41,7 +41,7 @@ const IconButton = ({
     aria-label={label}
     title={label}
     onClick={onClick}
-    className={classNames('w-7 h-7 rounded-md hover:bg-primary-light', color)}
+    className={classNames('w-7 h-7 rounded-md shrink-0 hover:bg-primary-light', color)}
   >
     <i className={icon} />
   </button>
@@ -54,7 +54,6 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
   const [renaming, setRenaming] = useState<{ id: string; name: string }>(null)
 
   const { rotation } = teamStore
-  const names = (cIds: string[]) => _.map(cIds, (cId) => findCharacter(cId)?.name).join(', ')
 
   const setSaved = (next: SavedRotation[]) => teamStore.setValue('rotations', next)
   const change = (id: string, value: Partial<SavedRotation>) =>
@@ -114,6 +113,8 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
         {_.map(teamStore.rotations, (item) => {
           const missing = missingCharacters(item.rotation, team)
           const asking = asked?.id === item.id ? asked.action : null
+          // teammates it relies on without giving them a line still need a portrait, to show as missing
+          const members = _.union(actorsOf(item.rotation.lines), missing)
           return (
             <div key={item.id} className="px-3 py-2 space-y-1 rounded-lg bg-primary-darker">
               {renaming?.id === item.id ? (
@@ -141,10 +142,14 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
                 <div className="flex items-center gap-1">
                   <div className="min-w-0 mr-auto">
                     <p className="text-sm truncate">{item.name}</p>
-                    <p className="text-xs truncate text-gray">
+                    <p className="text-xs text-gray">
                       {item.rotation.lines.length} {item.rotation.lines.length === 1 ? 'line' : 'lines'}
-                      {!!actorsOf(item.rotation.lines).length && `: ${names(actorsOf(item.rotation.lines))}`}
                     </p>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {_.map(members, (cId) => (
+                        <PortraitBlock cId={cId} faded={_.includes(missing, cId)} key={cId} />
+                      ))}
+                    </div>
                   </div>
                   <PrimaryButton small onClick={() => ask(item, 'load')} title="Load" />
                   <IconButton
@@ -162,7 +167,7 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
               )}
               {!!missing.length && (
                 <p className="text-xs text-orange-300">
-                  Not in this team: {names(missing)}. What depends on them is skipped.
+                  Faded characters are not in this team. What depends on them is skipped.
                 </p>
               )}
               {asking && (
