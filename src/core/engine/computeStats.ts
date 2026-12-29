@@ -11,6 +11,7 @@ import {
   Stats,
   TalentProperty,
   TalentType,
+  SummonName,
 } from '@src/domain/constant'
 import { CallbackType } from '@src/domain/stats'
 import { StatsObject, StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
@@ -112,19 +113,31 @@ const runSelfConditionals = (
       x.MAX_SP += elationCount
     }
 
-    if (forms[index]?.[`break_${x.NAME}`]) {
+    // a memosprite that breaks the enemy leaves a DoT of its own, worked from its stats
+    const summon = x.SUMMON_STATS && SummonName[team[index]?.cId]
+    const breaks = [
+      { id: `break_${x.NAME}`, name: `Break ${BreakDebuffType[x.ELEMENT]} DMG` },
+      summon && {
+        id: `break_memo_${x.NAME}`,
+        name: `Break ${BreakDebuffType[x.ELEMENT]} DMG (${summon})`,
+        byMemo: true,
+      },
+    ]
+    _.forEach(_.compact(breaks), ({ id, name, byMemo }: { id: string; name: string; byMemo?: boolean }) => {
+      if (!forms[index]?.[id]) return
       x.DOT_SCALING.push({
-        name: `Break ${BreakDebuffType[x.ELEMENT]} DMG`,
+        name,
         value: [],
         element: x.ELEMENT,
         property: TalentProperty.BREAK_DOT,
         type: TalentType.NONE,
         overrideIndex: index,
         dotType: BreakDebuffType[x.ELEMENT],
-        multiplier: forms[index][`break_${x.NAME}`],
+        multiplier: forms[index][id],
+        byMemo,
       })
       addDebuff(debuffs, BreakDebuffType[x.ELEMENT])
-    }
+    })
     return x
   })
 }

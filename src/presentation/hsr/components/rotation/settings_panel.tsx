@@ -17,7 +17,7 @@ import { useStore } from '@src/data/providers/app_store_provider'
 import { CustomConditionalMap, ITeamChar, SummonName } from '@src/domain/constant'
 import { CustomEntry, Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import { CharacterSelect } from '../character_select'
-import { ConditionalBlock } from '../conditionals/conditional_block'
+import { breakHint, ConditionalBlock } from '../conditionals/conditional_block'
 import { CustomConditionalBlock } from '../conditionals/custom_conditional_block'
 import { GlobalConditionalBlock } from '../conditionals/global_block'
 import { WeaponConditionalBlock } from '../conditionals/weapon_conditional_block'
@@ -308,7 +308,12 @@ export const SettingsPanel = observer(
             />
             <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />
             {!!contents.break.length && (
-              <ConditionalBlock title="Weakness Break DoT" contents={contents.break} {...props} />
+              <ConditionalBlock
+                title="Weakness Break DoT"
+                hint={breakHint(contents.break)}
+                contents={contents.break}
+                {...props}
+              />
             )}
             <WeaponConditionalBlock contents={offered(contents.weapon(slot))} {...props} />
             <ConditionalBlock

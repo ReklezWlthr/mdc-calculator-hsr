@@ -23,6 +23,10 @@ export interface IContentIndex extends IContent {
 
 export type FormSetterT = (index: number, key: string, value: any, memo: boolean, sync?: boolean) => void
 
+/** A memosprite's row beside its owner's invites ticking both. */
+export const breakHint = (contents: IContent[]) =>
+  _.some(contents, 'byMemo') ? 'Tick only who broke the enemy.' : undefined
+
 interface ConditionalBlockProps {
   title: string
   selected: number
@@ -34,6 +38,7 @@ interface ConditionalBlockProps {
   setForm?: FormSetterT
   compare?: boolean
   memo?: boolean
+  hint?: string
 }
 
 export const ConditionalBlock = observer(
@@ -48,6 +53,7 @@ export const ConditionalBlock = observer(
     compare,
     memo,
     selected,
+    hint,
   }: ConditionalBlockProps) => {
     const { calculatorStore, teamStore, setupStore } = useStore()
     const baseForm = formOverride || calculatorStore.form
@@ -77,6 +83,7 @@ export const ConditionalBlock = observer(
         <div
           className={classNames('space-y-3 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
         >
+          {hint && <p className="text-xs text-center text-gray">{hint}</p>}
           {_.size(contents) ? (
             _.map(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), (content) => {
               const formattedString = _.reduce(
@@ -103,7 +110,9 @@ export const ConditionalBlock = observer(
 
               const form =
                 selected === content.index && memo ? baseForm?.[content.index]?.memo : baseForm?.[content.index]
-              const stats = teamStats[content.index]
+              const stats = content.byMemo
+                ? (teamStats[content.index]?.SUMMON_STATS as any)
+                : teamStats[content.index]
               const { prob, ProbComponent } = chanceStringConstruct(
                 compare ? setupStore : calculatorStore,
                 stats,
@@ -140,7 +149,10 @@ export const ConditionalBlock = observer(
                         style={tooltipStyle}
                         position="left"
                       >
-                        <p className="w-full text-xs text-center text-white truncate">{content.text}</p>
+                        <div className="w-full text-xs text-center">
+                          <p className="text-white truncate">{content.short || content.text}</p>
+                          {content.sub && <p className="truncate text-gray">{content.sub}</p>}
+                        </div>
                       </Tooltip>
                     </div>
                     <div

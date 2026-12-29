@@ -54,6 +54,7 @@ export interface IScaling {
   bonusSplit?: number[] // Used by DHIL
   cdSplit?: number[] // Used by DHIL
   summon?: boolean
+  byMemo?: boolean // worked out with the memosprite's stats, whatever its type
   useOwnerStats?: boolean // Used Owner's Stats (Netherwing)
   trueRaw?: boolean // Ignore enemy's multipliers
   atkBonus?: number
@@ -102,6 +103,9 @@ export interface IContent {
   value?: { base: number; growth: number; style: TalentScalingStyle }[]
   level?: number
   sync?: boolean // Determine if this modifier should be synced when comparing builds
+  byMemo?: boolean // a memosprite's, so its hit chance is worked from their stats
+  short?: string // a card's label, where `text` is too long for it
+  sub?: string // and a second line under it
   debuffElement?: Element // Only used for chance
   showServant?: boolean
   excludeSummon?: boolean

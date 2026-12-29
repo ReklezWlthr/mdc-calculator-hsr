@@ -1,5 +1,6 @@
 import _ from 'lodash'
-import { BreakDebuffType, Element, ElementColor, IArtifactEquip, ITeamChar } from '@src/domain/constant'
+import { BreakDebuffType, Element, ElementColor, IArtifactEquip, ITeamChar, SummonName } from '@src/domain/constant'
+import { Characters } from '@src/data/db/characters'
 import { IContent } from '@src/domain/conditional'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { getRelicConditionals } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
@@ -77,29 +78,38 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
   }
 }
 
-export const buildBreakContents = (baseStats: StatsObject[]): IContent[] =>
+/** Each slot's Break DoT toggles: the character's, and their memosprite's, which breaks with its own stats. */
+export const buildBreakContents = (baseStats: StatsObject[]): IContent[][] =>
   _.map(baseStats, (item) => {
+    if (!checkIsDoT(item.ELEMENT)) return []
     const color = ElementColor[item.ELEMENT]
     const type = BreakDebuffType[item.ELEMENT]
     const windShear = item.ELEMENT === Element.WIND
-    return checkIsDoT(item.ELEMENT)
-      ? {
-          type: windShear ? 'number' : 'toggle',
-          id: `break_${item.NAME}`,
-          title: `${item.NAME}'s Break ${type}`,
-          text: `${item.NAME}'s Break ${type}`,
-          trace: 'Weakness Break',
-          content: `Using <b class="${color}">${item.ELEMENT}</b> attacks to trigger Weakness Break will deal <b class="${color}">${item.ELEMENT} DMG</b> and apply the <b class="${color}">${type}</b> Effect, dealing <b class="${color}">${item.ELEMENT} DoT</b>.`,
-          show: true,
-          default: windShear ? 0 : false,
-          min: 0,
-          max: windShear ? 5 : 3,
-          debuff: true,
-          chance: { base: 1.5, fixed: false },
-          duration: 2,
-          debuffElement: item.ELEMENT,
-        }
-      : null
+    const toggle = (id: string, name: string, byMemo?: boolean): IContent => ({
+      type: windShear ? 'number' : 'toggle',
+      id,
+      title: `${name}'s Break ${type}`,
+      text: `${name} Break ${type}`,
+      // the card shows these on two lines, as one is cut off
+      short: name,
+      sub: `Break ${type}`,
+      trace: 'Weakness Break',
+      content: `Using <b class="${color}">${item.ELEMENT}</b> attacks to trigger Weakness Break will deal <b class="${color}">${item.ELEMENT} DMG</b> and apply the <b class="${color}">${type}</b> Effect, dealing <b class="${color}">${item.ELEMENT} DoT</b>.`,
+      show: true,
+      default: windShear ? 0 : false,
+      min: 0,
+      max: windShear ? 5 : 3,
+      debuff: true,
+      chance: { base: 1.5, fixed: false },
+      duration: 2,
+      debuffElement: item.ELEMENT,
+      byMemo,
+    })
+    const summon = SummonName[_.find(Characters, ['name', item.NAME])?.id]
+    return _.compact([
+      toggle(`break_${item.NAME}`, item.NAME),
+      summon && toggle(`break_memo_${item.NAME}`, summon === 'Summer Songbirds' ? 'Songbirds' : summon, true),
+    ])
   })
 
 export const buildInitialForms = ({
@@ -113,7 +123,7 @@ export const buildInitialForms = ({
   conditionals: any[]
   artifactConditionals: ReturnType<typeof buildArtifactConditionals>
   weaponSelectable: (i: number) => any[]
-  breakContents: IContent[]
+  breakContents: IContent[][]
   allyContents: (i: number) => any[]
   formMode: 'default' | 'min' | 'max'
 }) => {

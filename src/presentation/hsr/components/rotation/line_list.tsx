@@ -19,7 +19,7 @@ import { findCharacter } from '@src/core/utils/finder'
 import { globalKey } from '@src/core/engine/rotation/settings'
 import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
-import { TalentType } from '@src/domain/constant'
+import { TalentType, SummonName } from '@src/domain/constant'
 import { RotationLine, RotationState } from '@src/domain/rotation'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
@@ -285,10 +285,10 @@ const Line = ({
               value={line.character}
               members={members}
               label={`Who acts on ${name}`}
-              onChange={(character) => onChange({ character })}
+              onChange={(character) => onChange({ character, memo: undefined })}
             />
             <SelectInput
-              value={line.type || line.group}
+              value={line.type === 'break' && line.memo ? 'break_memo' : line.type || line.group}
               options={[
                 ..._.map(_.uniq(line.type ? groups : [...groups, line.group]), (value) => ({
                   value: value as string,
@@ -296,12 +296,18 @@ const Line = ({
                 })),
                 { value: 'dot', name: 'DoT tick' },
                 { value: 'break', name: 'Weakness Break' },
+                ...(SummonName[line.character] ? [{ value: 'break_memo', name: 'Memosprite Break' }] : []),
               ]}
               onChange={(value) =>
                 onChange(
-                  value === 'dot' || value === 'break'
-                    ? { type: value, rows: {}, target: undefined }
-                    : { type: undefined, group: value as TalentType, rows: {}, target: undefined },
+                  value === 'dot' || value === 'break' || value === 'break_memo'
+                    ? {
+                        type: value === 'dot' ? 'dot' : 'break',
+                        memo: value === 'break_memo' || undefined,
+                        rows: {},
+                        target: undefined,
+                      }
+                    : { type: undefined, memo: undefined, group: value as TalentType, rows: {}, target: undefined },
                 )
               }
               style="w-32"

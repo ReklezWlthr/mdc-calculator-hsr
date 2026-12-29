@@ -1,7 +1,7 @@
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../modals/buff_order_modal'
 import { observer } from 'mobx-react-lite'
-import { ConditionalBlock, IContentIndex } from '@src/presentation/hsr/components/conditionals/conditional_block'
+import { breakHint, ConditionalBlock, IContentIndex } from '@src/presentation/hsr/components/conditionals/conditional_block'
 import {
   IContentIndexOwner,
   WeaponConditionalBlock,
@@ -72,6 +72,7 @@ export const CompareConditionalBlock = observer(({ team, stats, content }: Compa
       {!!content.break.length && (
         <ConditionalBlock
           title="Weakness Break DoT"
+          hint={breakHint(content.break)}
           contents={content.break}
           formOverride={setupStore.forms[setupIndex]}
           statsOverride={stats}

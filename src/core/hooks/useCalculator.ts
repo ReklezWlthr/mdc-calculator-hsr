@@ -202,7 +202,7 @@ export const useCalculator = ({
   ]
 
   // a Break DoT is on the enemy, so it is listed once for the team, whoever is selected
-  const breakList = _.compact(_.map(breakContents, (item, index) => item && { ...item, index }))
+  const breakList = _.flatMap(breakContents, (items, index) => _.map(items, (item) => ({ ...item, index })))
 
   const artifactContents = (target: number) =>
     _.flatMap(

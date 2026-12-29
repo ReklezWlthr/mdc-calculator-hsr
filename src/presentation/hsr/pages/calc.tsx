@@ -1,6 +1,7 @@
+import { memoStats } from '@src/core/engine/damageFormula'
 import { findCharacter, findFinalityLeader } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
-import { BaseAggro, BaseSummonAggro, PathType, Stats, TalentType } from '@src/domain/constant'
+import { BaseAggro, BaseSummonAggro, PathType, Stats, TalentType, SummonName } from '@src/domain/constant'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -9,7 +10,7 @@ import { ScalingWrapper } from '../components/tables/scaling_wrapper'
 import { StatBlock } from '../components/stat_block'
 import { CharacterSelect } from '../components/character_select'
 import { ConsCircle } from '../components/cons_circle'
-import { ConditionalBlock } from '@src/presentation/hsr/components/conditionals/conditional_block'
+import { breakHint, ConditionalBlock } from '@src/presentation/hsr/components/conditionals/conditional_block'
 import classNames from 'classnames'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { AscensionIcons } from '../components/ascension_icons'
@@ -279,6 +280,13 @@ export const Calculator = observer(({}: {}) => {
                 </ScalingWrapper>
               </div>
               {mainComputed && <BreakBlock stats={mainComputed} index={selected} />}
+              {mainComputed?.SUMMON_STATS && (
+                <BreakBlock
+                  stats={memoStats(mainComputed)}
+                  index={selected}
+                  who={SummonName[teamStore.characters[selected]?.cId]}
+                />
+              )}
             </>
           ) : (
             <div className="flex items-center justify-center w-full text-xl rounded-lg h-[66vh] bg-primary-darker">
@@ -369,7 +377,12 @@ export const Calculator = observer(({}: {}) => {
               <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
               {!!contents.break.length && (
-                <ConditionalBlock title="Weakness Break DoT" contents={contents.break} selected={selected} />
+                <ConditionalBlock
+                  title="Weakness Break DoT"
+                  hint={breakHint(contents.break)}
+                  contents={contents.break}
+                  selected={selected}
+                />
               )}
               <WeaponConditionalBlock contents={contents.weapon(selected)} selected={selected} />
               <ConditionalBlock

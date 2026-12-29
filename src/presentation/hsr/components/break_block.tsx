@@ -12,7 +12,13 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { breakDamageStringConstruct } from '@src/core/utils/constructor/breakDamageStringConstruct'
 
-export const BreakBlock = observer(({ stats, index }: { stats: StatsObject; index: number }) => {
+interface BreakBlockProps {
+  stats: StatsObject
+  index: number
+  who?: string // whose it is, where it is not the character's
+}
+
+export const BreakBlock = observer(({ stats, index, who }: BreakBlockProps) => {
   const { teamStore, calculatorStore } = useStore()
   // Entanglement gains a stack per hit taken, up to 5
   const [stacks, setStacks] = useState(1)
@@ -35,7 +41,7 @@ export const BreakBlock = observer(({ stats, index }: { stats: StatsObject; inde
   return (
     <div className="flex flex-col mb-5 text-sm rounded-lg bg-primary-darker h-fit">
       <div className="px-2 py-1 text-lg font-bold text-center rounded-t-lg bg-primary-light">
-        <p>Break DMG</p>
+        <p>{who ? `Break DMG - ${who}` : 'Break DMG'}</p>
       </div>
       <div className="grid w-full grid-cols-12 gap-2 py-0.5 pr-2 text-sm font-bold text-center bg-primary-dark">
         <p className="col-span-2">Element</p>

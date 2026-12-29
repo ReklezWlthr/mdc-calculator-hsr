@@ -10,7 +10,7 @@ export const BulletPoint = observer(
         <p>{children}</p>
       </p>
     )
-  }
+  },
 )
 
 export const Collapsible = observer(
@@ -33,13 +33,13 @@ export const Collapsible = observer(
         </div>
         <div
           className={classNames(
-            'space-y-1 transition-all duration-200 overflow-hidden px-3',
-            open ? 'max-h-screen pb-3' : 'max-h-0'
+            'space-y-1 transition-all duration-200 px-3',
+            open ? 'max-h-[60vh] overflow-y-auto customScrollbar pb-3' : 'max-h-0 overflow-hidden',
           )}
         >
           {children}
         </div>
       </div>
     )
-  }
+  },
 )

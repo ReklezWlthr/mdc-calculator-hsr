@@ -8,7 +8,7 @@ import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
-import { EnemyFormulaInput } from '../damageFormula'
+import { EnemyFormulaInput, memoStats } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
 import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
@@ -119,7 +119,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
   const triggered = new Set<string>() // effects some earlier line has had on
 
   /** One effect as a line has it: the values held, who holds them, and since which line. */
-  const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[], actor: string) => {
+  const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[], actor: string, byMemo?: boolean) => {
     const groups = _.filter(_.keys(next), (key) => effectOfKey(key) === effect.id)
     const all: (HeldValue & { key: string })[] = _.flatMap(groups, (key) => {
       const [, cId, memo] = key.split('|')
@@ -129,7 +129,8 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     const summon = _.filter(all, { cId: actor, memo: true })
     // a teammate whose stats a hit uses, or anyone if there is none
     const first = _.find(all, (item) => _.includes(read, item.cId)) || _.first(all)
-    const values = own.length ? own : summon.length ? summon : _.filter(all, { cId: first?.cId, memo: first?.memo })
+    const mine = byMemo && summon.length ? summon : own.length ? own : summon
+    const values = mine.length ? mine : _.filter(all, { cId: first?.cId, memo: first?.memo })
     const matters = !!(own.length || summon.length) || _.includes(read, first?.cId)
     return { values, matters, others: _.difference(all, values), keys: _.uniq(_.map(values, 'key')) }
   }
@@ -215,7 +216,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       ? _.find(_.drop(rotation.lines, at + 1), (item) => item.type !== 'cast' && slotOf(item.character) >= 0)?.character
       : line.character
     const snapshots: LineSnapshot[] = _.map(result.snapshots.on, (effect) => {
-      const { values, matters, others, keys } = describe(effect, next, read, actor)
+      const { values, matters, others, keys } = describe(effect, next, read, actor, line.type === 'break' && line.memo)
       const from = _.min(_.map(keys, (key) => since[key]))
       let reason: TriggerReason
       const castHere = from === at && _.includes(triggers, effect.id)
@@ -240,7 +241,12 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     }
     // by the slot that deals it: an extra hit on this line can be a teammate's
     const splitUse = (keep: (row: AbilityRow) => boolean = () => true): Record<number, Totals> => {
-      if (line.type === 'break') return { [selected]: breakTotals(context) }
+      if (line.type === 'break') {
+        const owner = context.team[selected]
+        const byMemo = line.memo && owner?.SUMMON_STATS
+        const team = byMemo ? _.assign([...context.team], { [selected]: memoStats(owner) }) : context.team
+        return { [selected]: breakTotals({ ...context, team }) }
+      }
       const columns = _.times(own.columns, (i) =>
         splitRows(_.filter(own.rows(list, i), keep), context, group, line.rows),
       )

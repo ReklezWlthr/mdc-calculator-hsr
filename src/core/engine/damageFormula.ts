@@ -115,6 +115,10 @@ const isAbsolute = (debuffs?: { type: DebuffTypes; count: number }[]) =>
 // 1. Standard / Skill / DoT / Elation Damage
 // ==========================================
 
+/** A memosprite's stats for a Weakness Break of their own: they carry no element, so it is their owner's. */
+export const memoStats = (owner: StatsObject): StatsObject =>
+  _.assign(_.cloneDeep((owner.SUMMON_STATS as any) || owner), { ELEMENT: owner.ELEMENT })
+
 export const computeStandardDamage = (
   enemyCtx: EnemyFormulaInput,
   globalMod: GlobalModifiers,
@@ -180,7 +184,11 @@ export const computeStandardDamage = (
   const isServant = scaling.type === TalentType.SERVANT
   const isSplit = !!_.size(scaling.hitSplit)
   const ownerHP = rawStats.getHP()
-  const stats = isServant ? _.cloneDeep(rawStats.SUMMON_STATS || rawStats) : rawStats
+  const stats = scaling.byMemo
+    ? memoStats(rawStats)
+    : isServant
+      ? _.cloneDeep(rawStats.SUMMON_STATS || rawStats)
+      : rawStats
 
   // Talent & Property Modifiers
   const assistDmg = scaling.assist ? stats.getValue(StatsObjectKeys.ASSIST_DMG) || 0 : 0

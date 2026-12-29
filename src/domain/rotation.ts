@@ -39,6 +39,7 @@ export interface RotationLine {
   type?: 'cast' | 'dot' | 'break' | 'aha'
   effect?: string // cast lines: the snapshot it casts again
   character?: string // who acts, by ID; a buff trigger line has nobody acting
+  memo?: boolean // a Break line: the actor's memosprite broke the enemy, not the actor
   group: TalentType
   count: number
   state: string | null
