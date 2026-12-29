@@ -10,6 +10,7 @@ import {
   SettingSchema,
   storeSetting,
 } from '@src/core/engine/rotation/settings'
+import { TALLY_KEY } from '@src/core/engine/rotation/tally'
 import { findCharacter } from '@src/core/utils/finder'
 import { GlobalContents } from '@src/core/utils/global_contents'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -294,7 +295,12 @@ export const SettingsPanel = observer(
         ) : (
           <>
             <GlobalConditionalBlock formOverride={resolved.globalMod} teamOverride={team} setForm={setGlobal} />
-            <ConditionalBlock title="Self Modifiers" contents={offered(_.filter(contents.main, 'show'))} {...props} />
+            <ConditionalBlock
+              title="Self Modifiers"
+              // the lines' own healing makes Little Ica's tally, so Normal has nothing to say about it
+              contents={offered(_.filter(contents.main, (item) => item.show && !(isNormal && item.id === TALLY_KEY)))}
+              {...props}
+            />
             <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />
             <WeaponConditionalBlock contents={offered(contents.weapon(slot))} {...props} />
             <ConditionalBlock

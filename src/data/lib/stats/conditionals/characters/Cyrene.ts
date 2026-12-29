@@ -165,6 +165,8 @@ export default defineKit(
           memo_skill,
           'linear',
         )}%</span> of the healing value this time. After Hyacine uses Skill/Ultimate, consumes <span class="text-desc">1</span> stack of <b class="text-hsr-wind">Ode to Sky</b>.`,
+        level: memo_skill,
+        value: [{ base: 36, growth: 7.2, style: 'linear' }],
         show: false,
         default: false,
         debuffElement: Element.WIND,

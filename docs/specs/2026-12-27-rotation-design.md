@@ -344,7 +344,7 @@ Those used up by the next attack in game (Saber, Hook, Yunli, March, Gallagher, 
 
 - A line with Demiurge's Memosprite Skill, or a buff trigger line for it, picks Minuet of Blooms and Plumes (no target) or one ally.
 - Left alone, it is Minuet. With exactly one Heir in the team whose Ode runs out (Aglaea, Mydei, Anaxa, Hysilens), it goes to that Heir.
-- On an ally, the line counts no Minuet damage. A Chrysos Heir gets their Ode; anyone else gets the non-Heir bonus. Hyacine's Ode adds nothing, as the kit hides it.
+- On an ally, the line counts no Minuet damage. A Chrysos Heir gets their Ode; anyone else gets the non-Heir bonus. Hyacine gets neither: her Ode comes with any use (section 12).
 - Dan Heng • Permansor Terrae's Ode to Earth comes with any use, Minuet included, as the kit text reads "When Demiurge uses Memosprite Skill".
 - Whole-battle Odes (Trailblazer, Tribbie, Castorice, Cipher, Phainon, Cerydra, Evernight) stay on and are never listed under "End buff". The rest stay on until marked as ended.
 - Ode to Trickery counts the enemy as the Patron. Ode to Life and Death counts all 100% overflow. A choice made on Normal for either stands.
@@ -375,3 +375,15 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 - Elation Skill lines stay available for uses outside an Instant, such as after Trailblazer (Elation)'s Ultimate.
 - Aha's Technique is entered as an Instant at Punchline 20.
 - Not included: when an Instant happens (the user places it), and the Certified Banger given out afterwards, which stays a modifier the user sets.
+
+## 12. Little Ica's healing tally (agreed and built 2026-12-29)
+
+- The tally starts at 0. Only the healing on the rotation's lines is in it, and Normal's "Total Healing Tally" is not used (nor offered there).
+- A value typed on a line, or held by its state, replaces the running one on that line. New, duplicated and trigger lines do not copy a typed value.
+- Skill and Ultimate: the ally heal for each teammate and memosprite except Little Ica, plus Little Ica's own. Technique: the same allies.
+- Memosprite Talent: one heal, or in After Rain one on the hurt ally and one on everyone, Little Ica included. These are lines the user adds.
+- Eidolon 1: any line that attacks in After Rain adds its heal by itself. A Talent line adds nothing.
+- Little Ica's Memosprite Skill deals its damage from the tally, then clears 50% of it (12% at Eidolon 6). Each use on a line with a count above 1 sees what the one before left. An empty tally deals nothing.
+- Ode to Sky: each use of Demiurge's Memosprite Skill, on anyone or no one, gives Hyacine 2 stacks. While she has one, what she heals counts for more; her Skill and Ultimate then use one up. Little Ica's heals are not raised.
+- Assumed: overhealing counts, and stacks add up with no cap. The kit text states neither.
+

@@ -353,6 +353,76 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   expect('turned on under All off', list(list({}, 'off')[2].flipped(), 'off')[2].used, true)
 }
 
+// Little Ica's healing tally is what the lines heal, and Ode to Sky adds to Hyacine's part of it
+{
+  const KEY = 'f|1409|0|ica_tally'
+  const input = teamOf(['1409', '1415', '1005', '1102'])
+  const skill = () => line('1409', SKILL)
+  const ica = (extra) => line('1409', SERVANT, extra)
+  const typed = (value) => ica({ changes: { [KEY]: value } })
+  const minuet = () => line('1415', SERVANT, { target: '' })
+  const near = (name, got, want) =>
+    expect(name, [got, Math.abs(got - want) <= Math.abs(want) * 1e-9 || want], [got, true])
+
+  const [empty] = run(input, [ica()])
+  expect('nothing healed yet', [empty.tally.before, empty.total[0]], [0, 0])
+
+  const [heal, first, second] = run(input, [skill(), ica(), ica()])
+  // four in the team and Demiurge are healed, and Little Ica once
+  expect('a heal fills it', [heal.tally.before, heal.tally.healed > 0, heal.tally.after], [0, true, heal.tally.healed])
+  near('Little Ica leaves half', first.tally.after, heal.tally.healed / 2)
+  near('so the next hit is half', second.total[0], first.total[0] / 2)
+  near('twice over on one line', run(input, [skill(), ica({ count: 2 })])[1].total[0], first.total[0] * 1.5)
+  near('dealt agrees', run(input, [skill(), ica({ count: 2 })])[1].dealt[0][0], first.total[0] * 1.5)
+
+  const carried = run(input, [typed(10000), ica()])
+  expect(
+    'a typed tally',
+    [carried[0].tally.before, carried[0].tally.after, carried[1].tally.before],
+    [10000, 5000, 5000],
+  )
+  near('the hit is in proportion', carried[1].total[0], carried[0].total[0] / 2)
+
+  const e6 = teamOf(['1409', '1415', '1005', '1102'])
+  e6.team[0].cons = 6
+  const six = inputFor(e6.team, e6.artifacts, [])
+  // Eidolon 1 comes with it, so the attack heals some of it back
+  const kept = run(six, [typed(10000)])[0].tally
+  near('Eidolon 6 clears 12%', kept.after - kept.healed, 8800)
+
+  const plain = heal.tally.healed
+  const raised = 1 + 0.36 + 0.072 * (input.team[1].talents.memo_skill - 1)
+  const sky = run(input, [minuet(), line('1409', SKILL, { count: 3 }), skill()])
+  expect('Minuet gives two stacks', sky[0].sky, 2)
+  near('which run out within a line', sky[1].tally.healed, plain * (raised * 2 + 1))
+  expect('and are then gone', sky[2].tally.boosted, false)
+  near(
+    'one use more',
+    run(input, [minuet(), minuet(), line('1409', SKILL, { count: 3 })])[2].tally.healed,
+    plain * raised * 3,
+  )
+  const trigger = run(input, [line(null, NONE, { type: 'cast', effect: '1415:kit:ode', target: '1409' }), skill()])
+  expect('a trigger line too', [trigger[0].sky, trigger[1].tally.boosted], [2, true])
+
+  // Little Ica's own Talent heal takes no stack
+  const talent = run(input, [minuet(), line('1409', TalentType.SERVANT_T), skill()])
+  expect('Talent heal not raised', [talent[1].tally.healed > 0, talent[1].tally.boosted], [true, false])
+  near('both stacks left', talent[2].tally.healed, plain * raised)
+
+  // Eidolon 1 heals an ally who attacks in After Rain
+  const e1 = teamOf(['1409', '1415', '1005', '1102'])
+  e1.team[0].cons = 1
+  const one = inputFor(e1.team, e1.artifacts, [])
+  const attack = run(one, [line('1005', BA)])[0]
+  expect('an ally attack adds to it', [attack.tally.own, attack.tally.healed > 0], [false, true])
+  expect('not without Eidolon 1', run(input, [line('1005', BA)])[0].tally, undefined)
+  expect('not out of After Rain', run(one, [line('1005', BA)], { 'f|1409|0|clear_skies': false })[0].tally, undefined)
+
+  // other characters' lines and the tally's own counter
+  expect('no tally without Hyacine', run(teamOf(['1005', '1415', '1102', '1403']), [minuet()])[0].sky, undefined)
+  expect('listed apart from counters', _.map(first.counters, 'key').includes('ica_tally'), false)
+}
+
 // every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose
 const LEFT_OUT = [
   'sunday_e6',
@@ -362,7 +432,7 @@ const LEFT_OUT = [
   'mem_support',
   'true_knowledge',
   'phainon_excess_coreflame',
-  // hidden in the kit
+  // hidden in the kit; Little Ica's tally works it out
   'cyrene_hyacine',
   // how strong the Bondmate's Shield is, not a buff
   'cyrene_dhpt_shield',

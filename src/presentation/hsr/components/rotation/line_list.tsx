@@ -17,6 +17,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { findCharacter } from '@src/core/utils/finder'
 import { globalKey } from '@src/core/engine/rotation/settings'
+import { TALLY_KEY } from '@src/core/engine/rotation/tally'
 import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { TalentType } from '@src/domain/constant'
@@ -24,6 +25,7 @@ import { RotationLine, RotationState } from '@src/domain/rotation'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
+import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { Fragment, useState } from 'react'
@@ -119,6 +121,18 @@ const HeldBuff = ({
   )
 }
 
+/** How a rule of one character's kit plays out in a rotation, kept behind an icon. */
+const Rule = ({ title, children }: { title: string; children: string }) => (
+  <Tooltip title={title} body={<p className="font-normal w-72">{children}</p>} position="top" containerStyle="shrink-0">
+    <i className="text-xs fa-solid fa-circle-info" aria-label={`${title}: ${children}`} />
+  </Tooltip>
+)
+
+const ODE_RULE =
+  "Demiurge attacks with Minuet unless you pick an ally. A lone Chrysos Heir with a one-time Ode gets it unasked. A whole-battle Ode needs one line on that Heir, or its switch in Normal. One-time Odes stay on until End buff. Dan Heng's and Hyacine's Odes come with any use."
+const TALLY_RULE =
+  "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears half (12% at Eidolon 6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on."
+
 const Line = ({
   line,
   position,
@@ -172,6 +186,7 @@ const Line = ({
   // buffs carried over from a line above are folded away until asked for
   const fresh = _.filter(held, (effect) => effect.since === position - 1)
   const older = _.size(held) - _.size(fresh)
+  const tally = result?.tally
   const aimed = _.filter(result?.casts.cast, (item) => !!item.targets.length)
   const switched = _.filter(result?.casts.cast, (item) => !item.targets.length && item.fresh)
   const canEnd = result?.casts.on || []
@@ -183,6 +198,7 @@ const Line = ({
       <p className="truncate text-gray" title={item.idle ? item.text : `${item.text} on`}>
         {item.idle ? item.text : `${item.text} on`}
       </p>
+      {item.idle && <Rule title="Demiurge's Odes">{ODE_RULE}</Rule>}
       <div className="shrink-0">
         <SelectInput
           value={item.target || ''}
@@ -413,6 +429,42 @@ const Line = ({
             </button>
           )}
         </div>
+      )}
+      {tally && (
+        <div className="flex items-center gap-2 text-xs pl-16">
+          {tally.own ? (
+            <>
+              <p className="text-gray">Healing tally</p>
+              <TextInput
+                type="number"
+                value={String(Math.round(tally.before))}
+                onChange={(value) => onCounter(TALLY_KEY, Math.max(Number(value) || 0, 0))}
+                style="!w-24"
+                small
+              />
+              <p className="truncate text-gray">
+                {!!tally.healed && (
+                  <>
+                    heals <span className="text-desc">+{Math.round(tally.healed).toLocaleString()}</span>
+                    {tally.boosted && ' with Ode to Sky'},{' '}
+                  </>
+                )}
+                leaves <span className="text-white">{Math.round(tally.after).toLocaleString()}</span>
+              </p>
+            </>
+          ) : (
+            <p className="truncate text-gray">
+              Adds <span className="text-desc">{Math.round(tally.healed).toLocaleString()}</span> to Little Ica&apos;s
+              healing tally{tally.boosted && ' with Ode to Sky'}
+            </p>
+          )}
+          <Rule title="Little Ica's healing tally">{TALLY_RULE}</Rule>
+        </div>
+      )}
+      {!!result?.sky && (
+        <p className="text-xs truncate text-gray pl-16">
+          Gives Hyacine <span className="text-white">{result.sky} stacks of Ode to Sky</span>
+        </p>
       )}
       {ending && !!canEnd.length && (
         <div className="space-y-1 text-xs pl-14">

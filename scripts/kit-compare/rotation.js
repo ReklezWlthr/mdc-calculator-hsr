@@ -248,7 +248,10 @@ for (let run = 0; run < RUNS; run++) {
         )
       )
         fail('line', `${label} ${a.key} ${b.key}`)
+      // Little Ica's attack leaves less healing for its next use, so casts.js covers its count
+      const fades = input.team[slot].cId === '1409'
       if (
+        !fades &&
         !same(
           result.filter((_l, i) => i % 2 === 1).map((l) => l.total),
           wantLine.map((t) => t.map((v) => v * 3)),

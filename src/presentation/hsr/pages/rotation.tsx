@@ -1,5 +1,6 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
+import { TALLY_KEYS } from '@src/core/engine/rotation/tally'
 import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
@@ -228,7 +229,10 @@ export const RotationPage = observer(() => {
       count: 1,
       state: above?.state || null,
       // an Instant's Punchline is its own, not the next attack's
-      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), above?.type === 'aha' ? [globalKey('punchline')] : []),
+      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), [
+        ...TALLY_KEYS,
+        ...(above?.type === 'aha' ? [globalKey('punchline')] : []),
+      ]),
       rows: {},
     }
     update((prev) => ({
@@ -245,7 +249,7 @@ export const RotationPage = observer(() => {
       group: TalentType.NONE,
       count: 1,
       state: above?.state || null,
-      changes: _.cloneDeep(toJS(above?.changes) || {}),
+      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), TALLY_KEYS),
       rows: {},
     }
     update((prev) => ({
@@ -267,7 +271,10 @@ export const RotationPage = observer(() => {
       group: TalentType.NONE,
       count: 1,
       state: source?.state || null,
-      changes: _.omit(_.cloneDeep(toJS(source?.changes) || {}), source?.type === 'aha' ? [globalKey('punchline')] : []),
+      changes: _.omit(_.cloneDeep(toJS(source?.changes) || {}), [
+        ...TALLY_KEYS,
+        ...(source?.type === 'aha' ? [globalKey('punchline')] : []),
+      ]),
       rows: {},
     }
     update((prev) => ({
@@ -588,7 +595,9 @@ export const RotationPage = observer(() => {
             onDuplicate={(id) =>
               update((prev) => {
                 const at = _.findIndex(prev.lines, ['id', id])
-                const copy = { ..._.omit(_.cloneDeep(prev.lines[at]), 'ended'), id: newId() }
+                const source = _.cloneDeep(prev.lines[at])
+                const changes = _.omit(source.changes, TALLY_KEYS)
+                const copy = { ..._.omit(source, 'ended'), changes, id: newId() }
                 return { lines: [...prev.lines.slice(0, at + 1), copy, ...prev.lines.slice(at + 1)] }
               })
             }
