@@ -403,3 +403,13 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 - Confirmed by the owner: the SPD and Eidolon 1 bonuses multiply. Overflow damage does not count in game; enemy HP is not tracked, so nothing is taken off.
 - Assumed: the order within a line is as above.
 
+## 13. Starting values (owner, 2026-12-29)
+
+Recorded for reference. No default was changed for them: counters keep their higher built-in values, since nothing counts them up from line to line.
+
+- A stack with no start stated in its kit starts a battle at 0, Gluttony included. Netherwing's Breath Count starts fresh at 0.
+- Certified Banger starts at 20. Aha's Technique adds a free Aha Instant at Punchline 20, so with it everyone starts at 40.
+- Pearl's Technique gives Pearl 20 more (kit text). Pearl's Banger is capped at 50, or 75 once Aha has made the Path of Elation ascend. The app raises the cap whenever Aha is in the team.
+- Evanescia also starts at 20, but turns Energy into Certified Banger: in endgame modes that start at 50% Energy, that Energy becomes Banger too.
+- That Instant comes before the Skills that Techniques cast, so it does not benefit from Yao Guang's. A rotation that opens with it has to switch that buff off on the line.
+
