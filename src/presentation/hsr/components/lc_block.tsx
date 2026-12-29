@@ -147,7 +147,9 @@ export const LCBlock = observer(
     const onOpenModal = useCallback(() => {
       char &&
         canEdit &&
-        modalStore.openModal(<LCModal index={index} setWeapon={setWeapon} pathOverride={findCharacter(char)?.path} />)
+        modalStore.openModal(
+          <LCModal index={index} setWeapon={setWeapon} pathOverride={findCharacter(char)?.path} charId={char} />,
+        )
     }, [modalStore, index, char, setWeapon])
 
     return (

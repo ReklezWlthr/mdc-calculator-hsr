@@ -19,10 +19,12 @@ const { publicRuntimeConfig } = getConfig()
 interface LCModalProps {
   index: number
   pathOverride?: PathType
+  /** whose Light Cone is being picked, to mark their signature one */
+  charId?: string
   setWeapon?: (index: number, info: Partial<IWeaponEquip>) => void
 }
 
-export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProps) => {
+export const LCModal = observer(({ index, setWeapon, pathOverride, charId }: LCModalProps) => {
   const { teamStore, modalStore, settingStore } = useStore()
   const char = findCharacter(teamStore.characters[index]?.cId)
   const { setParams, params } = useParams({
@@ -32,18 +34,23 @@ export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProp
   })
 
   const set = setWeapon || teamStore.setWeapon
+  const signature = findCharacter(charId)?.signature
 
   const filteredWeapon = useMemo(
     () =>
-      _.filter(_.orderBy(LightCones, ['rarity', 'name'], ['desc', 'asc']), (item) => {
-        const regex = new RegExp(params.searchWord, 'i')
-        const nameMatch = item.name.match(regex)
-        const typeMatch = _.size(params.path) ? _.includes(params.path, item.type) : true
-        const liveMatch = !(item.beta && settingStore.settings.liveOnly)
+      // the signature cone leads; the rest keep their order
+      _.sortBy(
+        _.filter(_.orderBy(LightCones, ['rarity', 'name'], ['desc', 'asc']), (item) => {
+          const regex = new RegExp(params.searchWord, 'i')
+          const nameMatch = item.name.match(regex)
+          const typeMatch = _.size(params.path) ? _.includes(params.path, item.type) : true
+          const liveMatch = !(item.beta && settingStore.settings.liveOnly)
 
-        return nameMatch && typeMatch && liveMatch
-      }),
-    [params, settingStore.settings.liveOnly],
+          return nameMatch && typeMatch && liveMatch
+        }),
+        (item) => item.id !== signature,
+      ),
+    [params, settingStore.settings.liveOnly, signature],
   )
 
   const FilterIcon = ({ path }: { path: PathType }) => {
@@ -151,7 +158,12 @@ export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProp
               style="w-[500px]"
             >
               <div
-                className="text-xs duration-200 border rounded-lg cursor-pointer bg-primary border-primary-border hover:scale-95"
+                className={classNames(
+                  'text-xs duration-200 border rounded-lg cursor-pointer border-primary-border hover:scale-95',
+                  // the signature cone's card is coloured through, so it shows among the plain ones
+                  'bg-primary',
+                  { 'bg-gradient-to-br from-unique-end/70 to-unique-start/70': item.id === signature },
+                )}
                 onClick={() => {
                   set(index, { wId: item.id })
                   if (item.id === '2057') set(index, { refinement: 1 })
@@ -168,15 +180,26 @@ export const LCModal = observer(({ index, setWeapon, pathOverride }: LCModalProp
                   <div className="absolute bg-primary-darker py-0.5 px-1.5 rounded-full right-1 bottom-0.5">
                     <RarityGauge rarity={item.rarity} />
                   </div>
+                  {item.id === signature && (
+                    <div className="absolute flex items-center justify-center rounded-full w-7 h-7 top-2 right-2 bg-primary">
+                      <i className="text-sm fa-solid fa-crown text-yellow" />
+                    </div>
+                  )}
                   {item.beta && (
                     <div className="absolute right-0 px-1.5 py-0.5 bottom-6 bg-rose-600 rounded-l-md">Beta</div>
                   )}
                   <img
                     src={`${NANOKA}/lightconemediumicon/${item.id}.webp`}
-                    className="object-contain w-full p-0.5 rounded-t-lg bg-primary-darker aspect-square"
+                    className={classNames('object-contain w-full p-0.5 rounded-t-lg aspect-square', {
+                      'bg-primary-darker': item.id !== signature,
+                    })}
                   />
                 </div>
-                <div className="w-full h-10 px-2 py-1">
+                <div
+                  className={classNames('w-full h-10 px-2 py-1 rounded-b-lg', {
+                    'bg-primary-darker/40': item.id === signature,
+                  })}
+                >
                   <p className="text-center line-clamp-2">{item.name}</p>
                 </div>
               </div>
