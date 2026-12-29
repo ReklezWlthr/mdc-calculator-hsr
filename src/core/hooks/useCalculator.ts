@@ -191,11 +191,7 @@ export const useCalculator = ({
   // 4. Mapped contents for UI selectors
   const customMapped = (target: number) =>
     _.flatMap(
-      _.map(conditionals, (item, index) =>
-        index === target
-          ? _.concat(item?.content, breakContents[index])
-          : _.concat(item?.teammateContent, breakContents[index]),
-      ),
+      _.map(conditionals, (item, index) => (index === target ? item?.content : item?.teammateContent) || []),
       (item, index) => _.map(item, (inner) => ({ ...inner, index })),
     )
 
@@ -204,6 +200,9 @@ export const useCalculator = ({
     ..._.filter(customMapped(target), (item) => target !== item.index),
     ..._.map(allyContents(target), (item) => ({ ...item, index: target })),
   ]
+
+  // a Break DoT is on the enemy, so it is listed once for the team, whoever is selected
+  const breakList = _.compact(_.map(breakContents, (item, index) => item && { ...item, index }))
 
   const artifactContents = (target: number) =>
     _.flatMap(
@@ -221,6 +220,7 @@ export const useCalculator = ({
     contents: {
       main: customMain(selected),
       team: customTeam(selected),
+      break: breakList,
       weapon: weaponConds.weaponSelectable,
       artifact: artifactContents,
       customMain,

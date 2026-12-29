@@ -3,6 +3,7 @@
     "version": "1.2-4",
     "date": "Dec 28th, 2026",
     "desc": [
+      "Updated: <b>Weakness Break DoT</b> toggles have their own card below <b>Team Modifiers</b>, one row for each character who can leave one",
       "Fixed: <span class=\"text-hsr-imaginary\">Rappa</span>'s Eidolon 1 DEF ignore applies only in <b>Sealform</b>, so her Technique no longer gets it",
       "Fixed: <span class=\"text-hsr-fire\">Himeko</span>'s Eidolon 6 counts both extra hits of her Ultimate",
       "Fixed: with two wearers of <b>Time Waits for No One</b> on one character's damage list, both <b>Recorded Healing DMG</b> hits are counted",

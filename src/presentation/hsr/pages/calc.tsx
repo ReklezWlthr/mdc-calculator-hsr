@@ -368,6 +368,9 @@ export const Calculator = observer(({}: {}) => {
               <GlobalConditionalBlock />
               <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
+              {!!contents.break.length && (
+                <ConditionalBlock title="Weakness Break DoT" contents={contents.break} selected={selected} />
+              )}
               <WeaponConditionalBlock contents={contents.weapon(selected)} selected={selected} />
               <ConditionalBlock
                 title="Relic Modifiers"

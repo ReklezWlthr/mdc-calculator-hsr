@@ -307,6 +307,9 @@ export const SettingsPanel = observer(
               {...props}
             />
             <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />
+            {!!contents.break.length && (
+              <ConditionalBlock title="Weakness Break DoT" contents={contents.break} {...props} />
+            )}
             <WeaponConditionalBlock contents={offered(contents.weapon(slot))} {...props} />
             <ConditionalBlock
               title="Relic Modifiers"

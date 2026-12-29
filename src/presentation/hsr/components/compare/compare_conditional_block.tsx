@@ -20,6 +20,7 @@ interface CompareConditionalBlockProps {
   content: {
     main: IContentIndex[]
     team: IContentIndex[]
+    break: IContentIndex[]
     weapon: (i: number) => IContentIndex[]
     artifact: (i: number) => IContentIndex[]
     customMain: (selected: number) => IContentIndex[]
@@ -68,6 +69,18 @@ export const CompareConditionalBlock = observer(({ team, stats, content }: Compa
         selected={charIndex}
         compare
       />
+      {!!content.break.length && (
+        <ConditionalBlock
+          title="Weakness Break DoT"
+          contents={content.break}
+          formOverride={setupStore.forms[setupIndex]}
+          statsOverride={stats}
+          teamOverride={team}
+          setForm={(...params) => setupStore.setFormValue(setupIndex, ...params)}
+          selected={charIndex}
+          compare
+        />
+      )}
       <WeaponConditionalBlock
         contents={content.weapon(charIndex)}
         formOverride={setupStore.forms[setupIndex]}
