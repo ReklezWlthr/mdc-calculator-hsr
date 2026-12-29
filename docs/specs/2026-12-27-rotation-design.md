@@ -97,7 +97,7 @@ The ability groups are Basic ATK, Skill, Ultimate, Talent, Technique, memosprite
 
 A row is identified by ability group and `scaling.name`, with `_SB` added for Super Break. Rows that share a key overwrite each other in today's totals. The shared function keeps that rule, so numbers do not change. Any real clash found in step 1 is logged in `docs/kit-findings.md` for the owner to decide.
 
-Break Freeze and Entanglement are not DoTs (added 2026-12-29): they are kept in their own list, so no detonation reads them and no DoT multiplier or bonus reaches them. Entanglement has 1 to 5 stacks. Imprisonment deals no DMG. Freeze DMG from an ability stays a row of that ability, worked out with the stats of the line that casts it, although in game it lands on the enemy's turn.
+Break Freeze and Entanglement are not DoTs (added 2026-12-29): they are kept in their own list, so no detonation reads them and no DoT multiplier or bonus reaches them. Entanglement has 1 to 5 stacks. Imprisonment deals no DMG. Freeze DMG from an ability is worked out when it lands on the enemy's turn, with the caster's stats then, not at application (owner, 2026-12-29). So it is not a row of the ability: every such row is listed on the enemy turn, unticked, and the user ticks the ones that froze the enemy.
 
 A detonation belongs to the ability that triggers it. A DoT that is also listed as an ability row (Black Swan's Arcana) is counted only through `dot` lines.
 

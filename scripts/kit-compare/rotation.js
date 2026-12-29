@@ -126,7 +126,8 @@ function checkTicks(input, rotation, slot, label) {
   const byMember = input.team.map((m, i) => (m.cId ? ticksOf(i) : []))
   const ticks = _.flatten(byMember)
   const tick = _.sum(ticks)
-  if (got[0].rows.length !== ticks.length || !got[0].total.every((v) => close(v, tick)))
+  // Frozen DMG from abilities is listed too, unticked
+  if (got[0].rows.filter((r) => r.ticked).length !== ticks.length || !got[0].total.every((v) => close(v, tick)))
     fail('dot line', `${label} ${got[0].total} != ${tick} over ${ticks.length} DoTs`)
   byMember.forEach((mine, i) => {
     const dealt = got[0].dealt[i]

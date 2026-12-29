@@ -630,6 +630,26 @@ for (const [name, list] of [
   expect('no DoT multiplier on it', freeze(1), freeze(0))
 }
 
+// an ability's Frozen DMG lands on the enemy's turn, with the caster's stats then
+{
+  const input = teamOf(['1001', '1104', '1002', '1005'])
+  const tick = (extra) => line(undefined, NONE, { type: 'dot', ...extra })
+  const [hit, turn] = run(input, [line('1001', ULT), tick()])
+  expect('not on the ability', _.some(hit.rows, (r) => r.row.key.startsWith('Frozen DMG')), false)
+  const frozen = turn.rows.filter((r) => r.cId === '1001')
+  expect(
+    'listed on the enemy turn, unticked',
+    frozen.map((r) => [r.row.key, r.ticked]),
+    [['Frozen DMG (Ultimate)', false], ['Frozen DMG (Technique)', false]],
+  )
+  const ticked = { rows: { '1001:Frozen DMG (Ultimate)': true } }
+  const boost = { 'c|1': { owner: '1001', memo: false, name: 'ATK%', value: 1, toggled: true, debuff: false } }
+  const [before] = run(input, [tick(ticked)])
+  const [after] = run(input, [tick({ ...ticked, changes: boost })])
+  expect('counted once ticked', before.total[2] > 0, true)
+  expect('with the stats of the enemy turn', after.total[2] > before.total[2], true)
+}
+
 _.forEach(TECHNIQUE, (keys, cId) =>
   expect(
     `Technique ${cId}`,

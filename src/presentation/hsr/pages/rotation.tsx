@@ -1,7 +1,13 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
 import { TALLY_KEYS } from '@src/core/engine/rotation/characters/tallyFields'
-import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
+import {
+  ABILITY_GROUPS,
+  calculateRotation,
+  isDamageRow,
+  isFrozenRow,
+  runSettings,
+} from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
   buildSchema,
@@ -122,7 +128,10 @@ export const RotationPage = observer(() => {
         cId,
         _.filter(
           ABILITY_GROUPS,
-          (type) => _.includes(ALWAYS, type) || (!!stats && _.some(abilityRows(stats, type), isDamageRow)),
+          // one that only freezes is still an action, though its DMG is counted on the enemy's turn
+          (type) =>
+            _.includes(ALWAYS, type) ||
+            (!!stats && _.some(abilityRows(stats, type), (row) => isDamageRow(row) || isFrozenRow(row))),
         ),
       ]
     }),

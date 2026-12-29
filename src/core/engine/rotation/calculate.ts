@@ -38,12 +38,33 @@ export const ABILITY_GROUPS = [
   TalentType.SERVANT_T,
 ]
 
-/** Heals, shields and DoT ticks are no part of an action's damage. A detonation is. */
+/** DMG from an ability freezing the enemy, or a True DMG copy of it. It lands on the enemy's turn. */
+export const isFrozenRow = (row: AbilityRow) =>
+  row.kind === 'hit' && (row.scaling.trueOf?.hit || row.scaling).property === TalentProperty.FROZEN
+
+/**
+ * A character's Frozen DMG rows from all their abilities, for an enemy turn: worked out with the stats they have then.
+ * Unticked, as the app does not know which cast froze the enemy, if any did.
+ */
+const frozenRows = (stats: StatsObject): AbilityRow[] => {
+  const seen: Record<string, number> = {}
+  return _.flatMap(ABILITY_GROUPS, (group) =>
+    _.map(_.filter(abilityRows(stats, group), isFrozenRow), (row): AbilityRow => {
+      if (row.kind !== 'hit') return row
+      const name = `${row.scaling.name} (${group})`
+      const nth = (seen[name] = (seen[name] || 0) + 1)
+      return { ...row, key: nth > 1 ? `${name} ${nth}` : name, sum: false, scaling: { ...row.scaling, name } }
+    }),
+  )
+}
+
+/** Heals, shields and ticks are no part of an action's damage. A detonation is. */
 export const isDamageRow = (row: AbilityRow) => {
   if (row.kind !== 'hit') return true
   const { property, detonate, trueOf } = row.scaling
   const hit = trueOf?.hit || row.scaling
   if (property === TalentProperty.HEAL || property === TalentProperty.SHIELD) return false
+  if (isFrozenRow(row)) return false
   const tick = hit.property === TalentProperty.DOT || hit.property === TalentProperty.BREAK_DOT
   return !tick || !!(detonate || hit.detonate)
 }
@@ -202,7 +223,10 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     // a buff trigger line has no hits of its own, and a Weakness Break is one hit without rows
     const list =
       line.type === 'dot'
-        ? dotRows(result.finalStats as StatsObject[], selected)
+        ? [
+            ...dotRows(result.finalStats as StatsObject[], selected),
+            ...frozenRows(result.finalStats[selected] as StatsObject),
+          ]
         : line.type || own.silent
           ? []
           : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
