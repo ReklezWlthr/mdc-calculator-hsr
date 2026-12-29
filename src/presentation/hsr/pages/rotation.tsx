@@ -43,7 +43,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { toJS } from 'mobx'
 import { observer } from 'mobx-react-lite'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 type Selection = { type: 'normal' } | { type: 'state' | 'line'; id: string }
 
@@ -52,7 +52,7 @@ const NORMAL: Selection = { type: 'normal' }
 // offered to everyone, so that an action with no damage still has a place in the order
 const ALWAYS = [TalentType.BA, TalentType.SKILL, TalentType.ULT]
 
-export const RotationPage = observer(() => {
+const RotationContent = observer(() => {
   const { teamStore, calculatorStore, artifactStore, settingStore, modalStore } = useStore()
   const team = calculatorStore.team?.[0] ? calculatorStore.team : teamStore.characters
   const { liveOnly, buffed, exEidolon } = settingStore.settings
@@ -727,3 +727,28 @@ export const RotationPage = observer(() => {
     </div>
   )
 })
+
+/**
+ * Working the rotation out takes long enough to be felt on the way in, so the page is put up first and the numbers
+ * follow once that has been drawn.
+ */
+export const RotationPage = () => {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let timer: number
+    // a frame callback runs before the paint, so the work waits one task more
+    const frame = requestAnimationFrame(() => (timer = window.setTimeout(() => setReady(true))))
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [])
+
+  if (ready) return <RotationContent />
+  return (
+    <div className="flex items-center justify-center w-full gap-2 text-sm text-gray" role="status">
+      <i className="fa-solid fa-spinner fa-spin" />
+      Calculating the rotation...
+    </div>
+  )
+}
