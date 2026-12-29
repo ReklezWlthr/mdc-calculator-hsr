@@ -34,7 +34,9 @@ export interface RotationState {
 
 export interface RotationLine {
   id: string
-  type?: 'cast' | 'dot' | 'break' // absent for an ability, which is every line saved before the others
+  // absent for an ability, which is every line saved before the others. An `aha` line has nobody acting: every
+  // Elation character in the team does, at the Punchline in its changes
+  type?: 'cast' | 'dot' | 'break' | 'aha'
   effect?: string // cast lines: the snapshot it casts again
   character?: string // who acts, by ID; a buff trigger line has nobody acting
   group: TalentType

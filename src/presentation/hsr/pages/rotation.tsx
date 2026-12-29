@@ -7,6 +7,7 @@ import {
   captureSettings,
   defaultTargets,
   resolveSettings,
+  globalKey,
 } from '@src/core/engine/rotation/settings'
 import { calcResMult } from '@src/core/engine/enemyMath'
 import { abilityRows } from '@src/core/engine/rowDamage'
@@ -125,7 +126,10 @@ export const RotationPage = observer(() => {
   )
 
   // only someone with a line can be picked out, so a filter that has nobody left shows everything
-  const actors = _.intersection(members, actorsOf(rotation.lines))
+  const actors = _.intersection(members, [
+    ...actorsOf(rotation.lines),
+    ..._.flatMap(result.lines, (item) => _.map(item.members, 'cId')),
+  ])
   const only = _.includes(actors, filter) ? filter : ''
   // those with damage of their own, which can include someone without a line
   const dealers = _.filter(members, (cId) => result.byCharacter[cId]?.[2] > 0)
@@ -139,13 +143,17 @@ export const RotationPage = observer(() => {
 
   // buffs some earlier line or Normal has on, which a line has lost
   const off = _.map(rotation.lines, (item, i) => {
-    if (item.type === 'cast') return []
+    if (item.type === 'cast' || item.type === 'aha') return []
     // what a line further down casts was never on to begin with
     const toCome = (id: string) =>
       _.some(
         rotation.lines,
         (other) => !other.type && other.character === id.split(':')[0] && _.includes(CAST_BY[id], other.group),
-      )
+      ) ||
+      // everyone in an Aha Instant uses their Elation Skill
+      (_.includes(CAST_BY[id], TalentType.SERVANT) &&
+        _.includes(result.participants, id.split(':')[0]) &&
+        _.some(rotation.lines, { type: 'aha' }))
     const had = _.reject(onNormal, (effect) => toCome(effect.id))
     const known = _.uniqBy([...had, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
     // only those that some line of the same character shows as counting
@@ -164,12 +172,19 @@ export const RotationPage = observer(() => {
     _.find(rotation.states, ['id', stateId])?.changes || {},
   ]
   const describeChanges = (item: RotationLine) =>
-    _.map(realChanges(schema, rotation.base, below(item.state, item.id), item.changes), (value, key) => {
-      const { who, what, value: shown } = describe(schema, key, value)
-      if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
-      // a number or a choice is a setting, so it must not read as an amount of damage or stats
-      return `${who}: ${what} ${_.isBoolean(value) ? shown.toLowerCase() : `set to ${shown}`}`
-    })
+    _.map(
+      // an Aha Instant shows its Punchline on the line itself
+      _.omit(
+        realChanges(schema, rotation.base, below(item.state, item.id), item.changes),
+        item.type === 'aha' ? [globalKey('punchline')] : [],
+      ) as SettingChanges,
+      (value, key) => {
+        const { who, what, value: shown } = describe(schema, key, value)
+        if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
+        // a number or a choice is a setting, so it must not read as an amount of damage or stats
+        return `${who}: ${what} ${_.isBoolean(value) ? shown.toLowerCase() : `set to ${shown}`}`
+      },
+    )
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
     modalStore.openModal(
@@ -191,6 +206,24 @@ export const RotationPage = observer(() => {
       id: newId(),
       character,
       group: last?.group || groupsOf[character][0],
+      count: 1,
+      state: above?.state || null,
+      // an Instant's Punchline is its own, not the next attack's
+      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), above?.type === 'aha' ? [globalKey('punchline')] : []),
+      rows: {},
+    }
+    update((prev) => ({
+      normal: { ...defaultTargets(schema), ...prev.normal },
+      lines: [...prev.lines, next],
+    }))
+  }
+
+  const addInstant = () => {
+    const above = _.last(rotation.lines)
+    const next: RotationLine = {
+      id: newId(),
+      type: 'aha',
+      group: TalentType.NONE,
       count: 1,
       state: above?.state || null,
       changes: _.cloneDeep(toJS(above?.changes) || {}),
@@ -565,6 +598,17 @@ export const RotationPage = observer(() => {
               <i className="mr-1.5 text-xs fa-solid fa-plus" />
               Add attack
             </button>
+            {!!result.participants.length && (
+              <button
+                type="button"
+                onClick={addInstant}
+                title="Everyone's Elation Skill in turn, at one Punchline"
+                className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+              >
+                <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                Add Aha Instant
+              </button>
+            )}
             {!!casts.length && (
               <button
                 type="button"

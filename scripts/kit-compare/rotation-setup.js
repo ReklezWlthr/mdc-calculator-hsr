@@ -31,6 +31,7 @@ config.include = undefined
 config.files = [
   'src/core/engine/rotation/calculate.ts',
   'src/core/engine/rotation/saved.ts',
+  'src/core/engine/rotation/aha.ts',
   'src/core/engine/enemyMath.ts',
   'src/core/utils/calculator.ts',
   'src/data/lib/stats/conditionals/conditionals.ts',

@@ -328,9 +328,9 @@ Some Techniques switch a buff on or use a Skill as the battle starts. Each chara
 - Techniques that have their own modifier today (Himeko, Bronya, Serval, Natasha, Pela, Hook, Huohuo, Aventurine, Sunday, The Dahlia, Robin • Summeretto, Trailblazer (Harmony)) keep it as it is.
 - Only one dimension Technique can be active, and only one character starts the battle by attacking. The setting does not enforce either. The user turns off what did not happen.
 
-## 11. Proposed: Aha Instant
+## 11. Aha Instant
 
-Status: proposed on 2026-12-29, not yet agreed.
+Status: agreed and built on 2026-12-29, as one line.
 
 Rules (owner, and the kit text): every Elation character in the team uses their Elation Skill once, in order of Participant ID (lowest first, per a fan guide, not confirmed), with Aeon ★ Aha last. Every one of them takes the same Punchline.
 
@@ -345,18 +345,10 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 | 999 | Silver Wolf LV.999 |
 | none (last) | Aeon ★ Aha |
 
-Two ways to build it:
-
-| | One "Aha Instant" line | A button that adds the Elation Skill lines |
-|---|---|---|
-| Punchline | One value, always shared | Written on each line, can drift apart |
-| Aha's True DMG | Totalled by the line | Still typed by hand |
-| Modifiers per character | One set for the whole Instant | Each line its own |
-| Work | A new line type, with hit choices kept per character | Uses today's lines |
-
-Recommendation (my judgment, not from a reference): the single line, unfolding to show each Elation Skill, for the shared Punchline and the self-totalled True DMG.
-
-- A buff from one Elation Skill reaches those after it in the same Instant and not those before (Yao Guang's Woe's Whisper).
+- The line has its own Punchline, count, state and modifiers. It starts from the Punchline the line would have anyway, and the next added attack does not copy it.
+- It unfolds to each character's total and hits. Which hits count is chosen per character.
+- A buff from one Elation Skill reaches those after it in the same Instant and not those before (Yao Guang's Woe's Whisper). A buff marked as ended runs out before the first of them.
+- Aha's True DMG is worked out from the Instant itself: the counted non-True DMG of everyone in it, their own hit included, for each of Base, CRIT and Average. The typed "Aha Instant Total DMG" only applies to an Elation Skill line.
 - Elation Skill lines stay available for uses outside an Instant, such as after Trailblazer (Elation)'s Ultimate.
-- Aha's Technique reads as an extra Instant at a fixed 20 Punchline that consumes none.
+- Aha's Technique is entered as an Instant at Punchline 20.
 - Not included: when an Instant happens (the user places it), and the Certified Banger given out afterwards, which stays a modifier the user sets.

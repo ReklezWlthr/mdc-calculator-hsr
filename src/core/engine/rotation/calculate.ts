@@ -10,6 +10,7 @@ import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
+import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
 import { castLayers, LineCasts } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
@@ -46,13 +47,15 @@ export const isDamageRow = (row: AbilityRow) => {
 }
 
 export interface LineResult {
-  rows: { row: AbilityRow; ticked: boolean; totals: Totals }[]
+  rows: { row: AbilityRow; ticked: boolean; totals: Totals; cId?: string }[] // `cId`: whose, in an Aha Instant
   once: Totals
   total: Totals // times the line's count
   dealt: Record<string, Totals> // `total` by the team slot that deals it
   casts: Pick<LineCasts, 'cast' | 'on'>
   normal: SettingChanges // Normal as this line has it, with what has been cast
+  punchline?: number // as this line has it
   snapshots: LineSnapshot[] // the ones on for this line
+  members?: { cId: string; total: Totals }[] // an Aha Instant: everyone in it, in the order they act
 }
 
 export interface HeldValue {
@@ -96,7 +99,8 @@ export const runSettings = (input: RotationInput, settings: ResolvedSettings, sn
 
 const sum = (list: Totals[]) => _.map([0, 1, 2], (i) => _.sumBy(list, (totals) => totals[i])) as Totals
 
-export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
+/** Every line as written, none of them an Aha Instant. */
+const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] => {
   const slotOf = (cId: string) => (cId ? _.findIndex(input.team, (member) => member?.cId === cId) : -1)
   // lines with the same settings and held values share one engine run
   const runs = new Map<string, ReturnType<typeof computeTeamStats>>()
@@ -151,6 +155,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     if (!cast && selected < 0) return empty
     const above = layers(rotation, line.state, line).slice(1)
     const settings = resolveSettings(input.schema, rotation.base, [normal, ...above])
+    empty.punchline = settings.globalMod.punchline
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
     // a support using the ability that casts a buff triggers it again, without a trigger line
     const triggers = !line.type && line.count > 0 ? castBy(line.character, line.group) : []
@@ -219,6 +224,7 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     return {
       casts: empty.casts,
       normal,
+      punchline: empty.punchline,
       rows: _.map(list, (row) => ({
         row,
         ticked: line.rows[row.key] ?? row.sum,
@@ -231,11 +237,20 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     }
   })
 
+  return lines
+}
+
+export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
+  const participants = participantsOf(input.team, input.buildConditionals())
+  const expanded = expandInstants(rotation.lines, participants)
+  const results = calculateLines(input, { ...rotation, lines: expanded.lines })
+  const lines = foldInstants(results, expanded, rotation.lines, input.team)
+
   const dealt = _.flatMap(lines, (line) => _.toPairs(line.dealt))
   // what each character deals, whoever's line it lands on
   const byCharacter = _.fromPairs(
     _.map(_.groupBy(dealt, '0'), (items, slot) => [input.team[+slot].cId, sum(_.map(items, '1'))]),
   )
 
-  return { lines, byCharacter, total: sum(_.map(lines, 'total')) }
+  return { lines, byCharacter, total: sum(_.map(lines, 'total')), participants }
 }

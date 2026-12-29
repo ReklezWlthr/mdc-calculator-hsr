@@ -16,6 +16,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { findCharacter } from '@src/core/utils/finder'
+import { globalKey } from '@src/core/engine/rotation/settings'
 import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { TalentType } from '@src/domain/constant'
@@ -25,7 +26,7 @@ import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import classNames from 'classnames'
 import _ from 'lodash'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { ActorSelect } from './actor_select'
 import { Damage } from './damage'
 import { groupLabel, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
@@ -148,7 +149,21 @@ const Line = ({
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
   const isBreak = line.type === 'break'
-  const absent = !isCast && !_.includes(members, line.character)
+  const isAha = line.type === 'aha'
+  const absent = !isCast && !isAha && !_.includes(members, line.character)
+  const count = (
+    <>
+      <p className="text-gray">&times;</p>
+      <TextInput
+        type="number"
+        value={String(line.count)}
+        onChange={(value) => onChange({ count: _.clamp(parseInt(value) || 0, 0, 999) })}
+        max={999}
+        style="!w-14"
+        small
+      />
+    </>
+  )
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
   // a buff that only a teammate has, and no hit here reads, would only be noise, unless this line triggers it
   const held = _.filter(result?.snapshots, (effect) => effect.matters || effect.castHere)
@@ -159,6 +174,26 @@ const Line = ({
   const switched = _.filter(result?.casts.cast, (item) => !item.targets.length && item.fresh)
   const canEnd = result?.casts.on || []
   const ended = _.filter(canEnd, (item) => _.includes(line.ended, item.id))
+
+  const hitRow = ({ row, ticked, totals, cId }: LineResult['rows'][number], index: number) => (
+    <div className="flex items-center gap-3" key={`${row.key}_${index}`}>
+      <CheckboxInput
+        checked={ticked}
+        onClick={(v) => onChange({ rows: { ...line.rows, [cId ? `${cId}:${row.key}` : row.key]: v } })}
+      />
+      <p className={classNames('truncate', !ticked && 'text-gray')}>
+        {row.scaling.name}
+        {row.kind !== 'hit' && ' (Super Break)'}
+      </p>
+      <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
+        {_.map(totals, (value, i) => (
+          <p key={i}>
+            <Damage value={value} />
+          </p>
+        ))}
+      </div>
+    </div>
+  )
 
   return (
     <div
@@ -203,6 +238,21 @@ const Line = ({
               small
             />
           </>
+        ) : isAha ? (
+          <>
+            <p className="font-bold shrink-0">Aha Instant</p>
+            <p className="text-xs text-gray">Punchline</p>
+            <TextInput
+              type="number"
+              value={String(result?.punchline ?? 0)}
+              onChange={(value) =>
+                onChange({ changes: { ...line.changes, [globalKey('punchline')]: Math.max(0, parseInt(value) || 0) } })
+              }
+              style="!w-16"
+              small
+            />
+            {count}
+          </>
         ) : (
           <>
             <ActorSelect
@@ -231,15 +281,7 @@ const Line = ({
               style="w-32"
               small
             />
-            <p className="text-gray">&times;</p>
-            <TextInput
-              type="number"
-              value={String(line.count)}
-              onChange={(value) => onChange({ count: _.clamp(parseInt(value) || 0, 0, 999) })}
-              max={999}
-              style="!w-14"
-              small
-            />
+            {count}
           </>
         )}
         <SelectInput
@@ -402,26 +444,24 @@ const Line = ({
       )}
       {open && (
         <div className="space-y-1 text-xs pl-14">
-          {_.map(result?.rows, ({ row, ticked, totals }, index) => (
-            <div className="flex items-center gap-3" key={`${row.key}_${index}`}>
-              <CheckboxInput checked={ticked} onClick={(v) => onChange({ rows: { ...line.rows, [row.key]: v } })} />
-              <p className={classNames('truncate', !ticked && 'text-gray')}>
-                {row.scaling.name}
-                {row.kind !== 'hit' && ' (Super Break)'}
-              </p>
-              <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
-                <p>
-                  <Damage value={totals[0]} />
-                </p>
-                <p>
-                  <Damage value={totals[1]} />
-                </p>
-                <p>
-                  <Damage value={totals[2]} />
-                </p>
-              </div>
-            </div>
-          ))}
+          {/* an Aha Instant lists everyone in it, in the order they act, with their Elation Skill's hits */}
+          {result?.members
+            ? _.map(result.members, ({ cId, total }) => (
+                <Fragment key={cId}>
+                  <div className="flex items-center gap-3 pt-1 font-bold">
+                    <p className="truncate">{findCharacter(cId)?.name}</p>
+                    <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
+                      {_.map(total, (value, i) => (
+                        <p key={i}>
+                          <Damage value={value} />
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                  {_.map(_.filter(result.rows, { cId }), hitRow)}
+                </Fragment>
+              ))
+            : _.map(result?.rows, hitRow)}
         </div>
       )}
     </div>
@@ -483,7 +523,10 @@ export const LineList = ({
       <SortableContext items={_.map(lines, 'id')} strategy={verticalListSortingStrategy}>
         <div className="space-y-2">
           {_.map(lines, (line, i) =>
-            only && line.type !== 'cast' && line.character !== only ? null : (
+            only &&
+            line.type !== 'cast' &&
+            line.character !== only &&
+            !_.find(results[i]?.members, ['cId', only]) ? null : (
               <Line
                 key={line.id}
                 line={line}
