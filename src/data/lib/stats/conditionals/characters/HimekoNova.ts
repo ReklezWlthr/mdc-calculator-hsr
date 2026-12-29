@@ -39,16 +39,6 @@ export default defineKit(
         ],
       },
       {
-        type: 'number',
-        id: 'source_energy',
-        text: `Source Energy`,
-        ...talents.ult,
-        show: true,
-        default: 3,
-        min: 0,
-        max: c >= 6 ? 6 : 3,
-      },
-      {
         type: 'toggle',
         id: 'nova_assist',
         text: `E4 Assist Skill RES PEN`,
@@ -105,7 +95,8 @@ export default defineKit(
             { scaling: percent(talents.ult, 2), hits: 3, multiplier: Stats.ATK },
             // Orbital Bounce
             {
-              scaling: percent(talents.ult, 3) + (form.source_energy >= 3 ? 0.3 : 0),
+              // Ascension 6 gives the 3 Source Energy its own bonus asks for, as the Ultimate is used
+              scaling: percent(talents.ult, 3) + (a.a6 ? 0.3 : 0),
               hits: c >= 6 ? 18 : 9,
               multiplier: Stats.ATK,
             },
