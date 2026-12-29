@@ -198,7 +198,6 @@ export default defineKit(
         options: [
           { name: 'None', value: 'none' },
           { name: 'Patron', value: 'patron' },
-          { name: 'Non-Patron', value: 'nonPatron' },
         ],
         debuffElement: Element.QUANTUM,
       },
@@ -822,10 +821,7 @@ export default defineKit(
                       const reduction = {
                         name: `Ode to Trickery`,
                         source: 'Cyrene',
-                        value:
-                          form.cyrene_cipher === 'patron'
-                            ? calcScaling(0.1, 0.02, memo_skill, 'linear')
-                            : calcScaling(0.06, 0.012, memo_skill, 'linear'),
+                        value: calcScaling(0.1, 0.02, memo_skill, 'linear'),
                       }
                       t.DEF_REDUCTION.push(reduction)
                       t.SUMMON_STATS?.DEF_REDUCTION.push(reduction)

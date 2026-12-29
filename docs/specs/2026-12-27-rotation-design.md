@@ -347,7 +347,7 @@ Those used up by the next attack in game (Saber, Hook, Yunli, March, Gallagher, 
 - On an ally, the line counts no Minuet damage. A Chrysos Heir gets their Ode; anyone else gets the non-Heir bonus. Hyacine gets neither: her Ode comes with any use (section 12).
 - Dan Heng • Permansor Terrae's Ode to Earth comes with any use, Minuet included, as the kit text reads "When Demiurge uses Memosprite Skill".
 - Whole-battle Odes (Trailblazer, Tribbie, Castorice, Cipher, Phainon, Cerydra, Evernight) stay on and are never listed under "End buff". The rest stay on until marked as ended.
-- Ode to Trickery counts the enemy as the Patron. Ode to Life and Death counts all 100% overflow. A choice made on Normal for either stands.
+- Ode to Trickery counts the enemy as the Patron. Ode to Life and Death starts at all 100% overflow. How much there is depends on timing, which is not tracked, so it is typed on the line that differs. A choice made on Normal for either stands.
 - An Ode no line picks stays as Normal has it.
 - Values that come from Cyrene's stats are taken again when she uses an Ode, on anyone, or on a buff trigger line for it. A Minuet line leaves them as they were.
 
@@ -388,15 +388,16 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 - Eidolon 1: any line that attacks in After Rain adds its heal by itself. A Talent line adds nothing.
 - Little Ica's Memosprite Skill deals its damage from the tally, then clears 50% of it (12% at Eidolon 6). Each use on a line with a count above 1 sees what the one before left. An empty tally deals nothing.
 - Ode to Sky: each use of Demiurge's Memosprite Skill, on anyone or no one, gives Hyacine 2 stacks. While she has one, what she heals counts for more; her Skill and Ultimate then use one up. Little Ica's heals are not raised.
-- Assumed: overhealing counts, and stacks add up with no cap. The kit text states neither.
+- Confirmed by the owner: overhealing counts, and stacks add up with no cap. The kit text states neither.
 
 ### 12.2 Cipher's Patron and Robin • Summeretto's E1
 
 - Each starts at 0 and takes non-True DMG from every line: hits, DoT, Break, Super Break, teammates' extra hits and Aha Instants. It is kept in Base, CRIT and Average.
-- Cipher: 12% of it, times 1.5 at 140 SPD or 2 at 170 with her Ascension 2, times 1.5 at Eidolon 1. At Eidolon 6 her follow-up attack tallies 28% instead of 12%, before those two bonuses. The enemy is taken to be the Patron, so the 8% on other enemies is not used.
+- Cipher: 12% of it, times 1.5 at 140 SPD or 2 at 170 with her Ascension 2, times 1.5 at Eidolon 1. At Eidolon 6 her follow-up attack tallies 28% instead of 12%, before those two bonuses. The enemy is always taken to be the Patron, so the 8% on other enemies is not used. Ode to Trickery offers no Non-Patron choice, as Cipher's own settings have none.
 - Cipher's Ultimate deals True DMG from the tally as the line began, then clears it, her own hit included. Eidolon 6 returns 20%.
 - Robin, from Eidolon 1: all of it. The Songbirds' Memosprite Skill deals True DMG from the tally as the line began, adds its own hit, then clears 50%.
 - A typed value replaces all three figures. It is offered on the owner's lines only, and the row shows on the line that spends it.
 - Cipher's Eidolon 4 damage no longer depends on the typed figure being above 0.
-- Assumed: overflow damage is counted as enemy HP is not tracked, the SPD and Eidolon 1 bonuses multiply, and the order within a line is as above.
+- Confirmed by the owner: the SPD and Eidolon 1 bonuses multiply. Overflow damage does not count in game; enemy HP is not tracked, so nothing is taken off.
+- Assumed: the order within a line is as above.
 
