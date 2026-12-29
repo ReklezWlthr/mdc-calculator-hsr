@@ -33,7 +33,7 @@ import { Tooltip } from '@src/presentation/components/tooltip'
 export const ImportExport = observer(() => {
   const { modalStore, settingStore, importStore, toastStore } = useStore()
 
-  const { data, updateData } = useLocalUpdater('hsr')
+  const { updateData, snapshot } = useLocalUpdater('hsr')
 
   const [selected, setSelected] = useState(0)
   const [uid, setUid] = useState('')
@@ -136,6 +136,32 @@ export const ImportExport = observer(() => {
     )
   }, [])
 
+  // hands over a chosen file's contents, and says so when they cannot be read
+  const readFile = (input: HTMLInputElement, onRead: (text: string, json: any) => void) => {
+    const file = input.files[0]
+    // emptied, so that choosing the same file again is still a change
+    input.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.addEventListener('load', (event) => {
+      const text = event.target.result.toString()
+      try {
+        onRead(text, JSON.parse(text))
+      } catch {
+        modalStore.openModal(
+          <CommonModal
+            icon="fa-solid fa-circle-xmark text-red"
+            title="Cannot Read File"
+            desc="This file is not the kind of data this button imports. Nothing has been changed."
+            onConfirm={() => modalStore.closeModal()}
+            oneButton
+          />,
+        )
+      }
+    })
+    reader.readAsText(file)
+  }
+
   const onOpenImportModal = useCallback(() => {
     modalStore.openModal(<ImportModal char={char} artifacts={equippedArtifacts} />)
   }, [char, equippedArtifacts])
@@ -152,6 +178,8 @@ export const ImportExport = observer(() => {
           const { charData, artifactData } = fromEnka(json?.data)
           importStore.setValue('characters', charData)
           importStore.setValue('artifacts', artifactData)
+          // the last account's selection may be past the end of this one
+          setSelected(0)
         }
       } else {
         refetch()
@@ -180,7 +208,7 @@ export const ImportExport = observer(() => {
               <PrimaryButton
                 title="Export to File"
                 onClick={() => {
-                  const blob = new Blob([data], { type: 'text/json;charset=utf-8' })
+                  const blob = new Blob([JSON.stringify(snapshot())], { type: 'text/json;charset=utf-8' })
                   saveFile(blob, `mdc_export.json`)
                 }}
               />
@@ -191,18 +219,17 @@ export const ImportExport = observer(() => {
               type="file"
               multiple={false}
               accept=".json"
-              onChange={(event) => {
-                const file = event.target.files[0]
-                const reader = new FileReader()
-                reader.addEventListener('load', (event) => {
-                  const data = JSON.parse(event.target.result.toString())
+              onChange={(event) =>
+                readFile(event.target, (text, data) => {
+                  if (!_.some(['team', 'characters', 'artifacts', 'builds'], (key) => _.isArray(data?.[key])))
+                    throw new Error('not calculator data')
                   onOpenConfirmModal(
-                    data?.characters?.length || 0,
-                    data?.builds?.length || 0,
-                    data?.artifacts?.length || 0,
+                    data.characters?.length || 0,
+                    data.builds?.length || 0,
+                    data.artifacts?.length || 0,
                     () => {
-                      localStorage.setItem(`hsr_local_storage`, event.target.result.toString())
-                      updateData(event.target.result.toString())
+                      localStorage.setItem(`hsr_local_storage`, text)
+                      updateData(text)
                       toastStore.openNotification({
                         title: 'Data Imported Successfully',
                         icon: 'fa-solid fa-circle-check',
@@ -211,8 +238,7 @@ export const ImportExport = observer(() => {
                     },
                   )
                 })
-                reader.readAsText(file)
-              }}
+              }
             />
           </div>
           <div className="w-4/12 space-y-2">
@@ -262,11 +288,11 @@ export const ImportExport = observer(() => {
               type="file"
               multiple={false}
               accept=".json"
-              onChange={(event) => {
-                const file = event.target.files[0]
-                const reader = new FileReader()
-                reader.addEventListener('load', (event) => {
-                  const { charData, artifactData, buildData } = fromScanner(JSON.parse(event.target.result.toString()))
+              onChange={(event) =>
+                readFile(event.target, (_text, json) => {
+                  if (!json?.metadata || !_.some([json.characters, json.relics, json.light_cones], _.isArray))
+                    throw new Error('not scanner data')
+                  const { charData, artifactData, buildData } = fromScanner(json)
                   onOpenConfirmModal(charData?.length || 0, buildData?.length || 0, artifactData?.length || 0, () => {
                     const dataString = JSON.stringify({
                       characters: charData,
@@ -284,8 +310,7 @@ export const ImportExport = observer(() => {
                     })
                   })
                 })
-                reader.readAsText(file)
-              }}
+              }
             />
           </div>
           <div className="w-4/12 space-y-2">

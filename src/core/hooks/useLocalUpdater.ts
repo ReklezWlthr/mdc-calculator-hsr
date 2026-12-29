@@ -11,7 +11,6 @@ import { buffedList } from '@src/data/lib/stats/conditionals/conditionals_base'
 export const useLocalUpdater = (game: string) => {
   const router = useRouter()
   const { teamStore, artifactStore, buildStore, charStore, settingStore, calculatorStore, setupStore } = useStore()
-  const [data, setData] = useState(null)
   const [hydrated, setHydrated] = useState(false)
 
   const key = `${game}_local_storage`
@@ -46,7 +45,6 @@ export const useLocalUpdater = (game: string) => {
       setupStore.hydrateTeams(
         _.map(json.setup, (item) => (item.rotation ? { ...item, rotation: migrate(item.rotation) } : item)),
       )
-    setData(data)
   }
 
   const updateSettings = (data: string) => {
@@ -76,52 +74,53 @@ export const useLocalUpdater = (game: string) => {
     calculatorStore.setValue('team', _.cloneDeep(teamStore?.characters))
   }, [...teamStore.characters])
 
+  /** Everything that is saved, as it stands now. Export reads this, so it works with Auto Save off. */
+  const snapshot = () => {
+    const team = _.map(teamStore.characters, (c) => {
+      if (!c?.cId) return c
+      const charData = findCharacter(c.cId)
+      const buffed = _.includes(buffedList, c.cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
+      return {
+        ...c,
+        minor_traces: formatMinorTrace(
+          buffed && settingStore.settings.buffed[c.cId]
+            ? findCharacter(c.cId)?.novaTrace || findCharacter(c.cId)?.trace
+            : findCharacter(c.cId)?.trace,
+          _.map(c.minor_traces, (v) => v?.toggled || false),
+          findCharacter(c.cId)?.overwrite,
+        ),
+      }
+    })
+    const characters = _.map(charStore.characters, (c) => {
+      const charData = findCharacter(c.cId)
+      const buffed = _.includes(buffedList, c.cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
+      return {
+        ...c,
+        minor_traces: formatMinorTrace(
+          buffed && settingStore.settings.buffed[c.cId]
+            ? findCharacter(c.cId)?.novaTrace || findCharacter(c.cId)?.trace
+            : findCharacter(c.cId)?.trace,
+          _.map(c.minor_traces, (v) => v?.toggled || false),
+          findCharacter(c.cId)?.overwrite,
+        ),
+      }
+    })
+
+    return {
+      team,
+      effectOrder: teamStore.effectOrder,
+      rotation: teamStore.rotation,
+      rotations: teamStore.rotations,
+      artifacts: artifactStore.artifacts,
+      builds: buildStore.builds,
+      characters,
+      setup: setupStore.team,
+    }
+  }
+
   useEffect(() => {
     if (hydrated && settingStore.settings.storeData) {
-      const team = _.map(teamStore.characters, (c) => {
-        if (!c?.cId) return c
-        const charData = findCharacter(c.cId)
-        const buffed = _.includes(buffedList, c.cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
-        return {
-          ...c,
-          minor_traces: formatMinorTrace(
-            buffed && settingStore.settings.buffed[c.cId]
-              ? findCharacter(c.cId)?.novaTrace || findCharacter(c.cId)?.trace
-              : findCharacter(c.cId)?.trace,
-            _.map(c.minor_traces, (v) => v?.toggled || false),
-            findCharacter(c.cId)?.overwrite,
-          ),
-        }
-      })
-      const characters = _.map(charStore.characters, (c) => {
-        const charData = findCharacter(c.cId)
-        const buffed = _.includes(buffedList, c.cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
-        return {
-          ...c,
-          minor_traces: formatMinorTrace(
-            buffed && settingStore.settings.buffed[c.cId]
-              ? findCharacter(c.cId)?.novaTrace || findCharacter(c.cId)?.trace
-              : findCharacter(c.cId)?.trace,
-            _.map(c.minor_traces, (v) => v?.toggled || false),
-            findCharacter(c.cId)?.overwrite,
-          ),
-        }
-      })
-      // teamStore.setValue('characters', team)
-      // charStore.setValue('characters', characters)
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          team,
-          effectOrder: teamStore.effectOrder,
-          rotation: teamStore.rotation,
-          rotations: teamStore.rotations,
-          artifacts: artifactStore.artifacts,
-          builds: buildStore.builds,
-          characters,
-          setup: setupStore.team,
-        }),
-      )
+      localStorage.setItem(key, JSON.stringify(snapshot()))
     }
   }, [
     ...teamStore.characters,
@@ -173,5 +172,5 @@ export const useLocalUpdater = (game: string) => {
     setHydrated(true)
   }, [router.asPath, settingStore.settings.liveOnly])
 
-  return { data, updateData, hydrated }
+  return { updateData, hydrated, snapshot }
 }
