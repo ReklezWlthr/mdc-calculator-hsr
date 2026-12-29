@@ -30,35 +30,23 @@ export const IntroModal = observer(() => {
       </Collapsible>
       <Collapsible label="Notes & Limitations">
         <BulletPoint>
-          This calculator only calculates an instance of damage at a point of time against a single target enemy which
-          may not reflect the character's or team's true potential (e.g. AoE characters or Turn/Energy manipulation).
-          This makes a really good Light Cones like <b>Multiplication</b> seems weaker than they actually are. Take it
-          with a grain of salt.
+          Damage is calculated against a single enemy, so AoE and Blast damage to other targets is not counted.
+          Tribbie's E1 <b className="true">True DMG</b> is likewise based on that one enemy.
         </BulletPoint>
         <BulletPoint>
-          The resulting stats/damage may be slightly off due to hidden decimals and some programming wizardry, but the
-          differences should be negligible. SPD subs should be confirmed or imported for an accurate decimal value. The
-          calculator will actively try to round the value to the nearest possible value.
+          The Damage Calculator shows one instance of damage. The Rotation page adds up actions in the order you list
+          them, but does not work out turn order, action value, Energy or buff durations. Light Cones like{' '}
+          <b>Multiplication</b> therefore look weaker than they are.
         </BulletPoint>
         <BulletPoint>
-          Some buffs that may take effect recursively or rely on each other (e.g. Tingyun's skill and Robin's ultimate)
-          may require ordering the character in the right order to work properly. This is because the calculator
-          calculates the characters' stats from left to right. It also does not support recursive calculation since the
-          performance will drop significantly, and it requires a complete overhaul of the infrastructure.
+          Some buffs <u>snapshot</u> or depend on each other (e.g. Tingyun's Skill and Robin's Ultimate). Use{' '}
+          <b>Buff Order</b> to set which one applies first.
         </BulletPoint>
         <BulletPoint>
-          To add to the point above, some buffs like Tingyun's or Lynx's skill <u>snapshot</u> their value while others
-          like Robin's ultimate do not. The calculator has no cast timing, so team order stands in for it. For example,
-          Tingyun's skill includes the ATK from Robin's ultimate only if Robin is in an earlier slot than Tingyun.
+          Stats and damage may be slightly off due to hidden decimals, but the difference should be negligible. Confirm
+          or import SPD substats for an accurate decimal value.
         </BulletPoint>
-        <BulletPoint>
-          It is not recommended to use this app on mobiles or vertical screens. This is partly due to most information
-          being presented in tooltips.
-        </BulletPoint>
-        <BulletPoint>
-          Tribbie's E1 <b className="true">True DMG</b> is not portrayed to its maximum potential since it calculates
-          the <b>TOTAL</b> damage dealt across all enemies which this calculator currently cannot do.
-        </BulletPoint>
+        <BulletPoint>Mobile and vertical screens are not recommended, as most information is in tooltips.</BulletPoint>
       </Collapsible>
       <div className="p-3 space-y-1 text-sm transition-all duration-200 rounded-lg bg-primary-darker text-gray">
         <p className="text-sm font-bold text-white">
@@ -127,20 +115,16 @@ export const IntroModal = observer(() => {
           </BulletPoint>
         </div>
       </div>
-      <div className="p-3 space-y-1 text-sm transition-all duration-200 rounded-lg bg-primary-darker text-gray">
-        <p className="text-sm font-bold text-white">You may also like:</p>
-        <BulletPoint color="text-desc">
-          <a className="cursor-pointer focus:outline-none text-blue" href="https://gi-mdc.vercel.app" target="_blank">
-            MDC Calculator for Genshin Impact
-          </a>
-          : Damage Calculator for <b>Genshin Impact</b>
-        </BulletPoint>
-        <BulletPoint color="text-desc">
-          <a className="cursor-pointer focus:outline-none text-blue" href="https://wuwa-mdc.vercel.app" target="_blank">
-            MDC Calculator for Wuthering Waves
-          </a>
-          : Damage Calculator for <b>Wuthering Waves</b>
-        </BulletPoint>
+      <div className="p-3 space-y-1 text-sm rounded-lg bg-primary-darker text-gray">
+        <p className="text-sm font-bold text-white">Disclaimer</p>
+        <p>
+          Unofficial fan-made tool. Not affiliated with or endorsed by HoYoverse or COGNOSPHERE. Honkai: Star Rail, its
+          characters, images and game data belong to their respective owners. © All rights reserved by miHoYo.
+        </p>
+        <p>
+          Other properties and any right, title, and interest thereof and therein (intellectual property rights
+          included) not derived from Honkai: Star Rail belong to their respective owners.
+        </p>
       </div>
     </div>
   )
