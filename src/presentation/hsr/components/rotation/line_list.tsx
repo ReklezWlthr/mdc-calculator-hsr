@@ -246,7 +246,11 @@ const Line = ({
       )}
     >
       <div className="flex items-center gap-2">
-        <CheckboxInput checked={marked} onClick={onMark} />
+        {/* the number hangs under the checkbox: beside the selectors it reads as one of the line's figures */}
+        <div className="relative flex">
+          <CheckboxInput checked={marked} onClick={onMark} />
+          <p className="absolute inset-x-0 text-xs text-center top-full mt-1.5 text-gray tabular-nums">{position}</p>
+        </div>
         <button
           type="button"
           ref={setActivatorNodeRef}
@@ -259,7 +263,6 @@ const Line = ({
         >
           <i className="fa-solid fa-grip-vertical" />
         </button>
-        <p className="w-6 text-right text-gray shrink-0">{position}</p>
         {isCast ? (
           <>
             <p className="font-bold shrink-0">Trigger</p>
