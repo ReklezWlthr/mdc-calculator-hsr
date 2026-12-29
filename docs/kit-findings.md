@@ -428,3 +428,7 @@ Checked on 2026-12-29:
 ## Found while checking the Aha Instant line (2026-12-29)
 
 - Pearl's "Aesthetic Archetype" selector defaults to `'1'` but leaves Pearl out of its options, so with Pearl in the first slot it starts blank. Read in `Pearl.ts`. Fixed.
+
+## Found while answering what Source Energy does (2026-12-29)
+
+- Himeko • Nova's "Max Main DMG" row adds the Source Energy bonus (`source_energy >= 3`) without checking Ascension 6, which grants it. The separate "A6 Enhanced Source Energy Bounce" row does check. Also, the row's bounce count stays 9 (18 at E6) whatever the setting is. Read in `HimekoNova.ts`, not tested in game. Fixed: the setting is gone and the bonus follows Ascension 6, which also gives the Source Energy it asks for as the Ultimate is used. The bounce count is unchanged.
