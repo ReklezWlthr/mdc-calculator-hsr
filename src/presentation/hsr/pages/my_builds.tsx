@@ -136,6 +136,7 @@ export const MyBuilds = observer(() => {
                   build={build}
                   onClick={setSelected}
                   selected={selected}
+                  searching={!!params.searchWord}
                 />
               )).sort((a, b) => findCharacter(a.props.owner)?.name?.localeCompare(findCharacter(b.props.owner)?.name))
             ) : (
@@ -275,7 +276,7 @@ export const MyBuilds = observer(() => {
           </div>
         ) : (
           <div className="flex items-center justify-center w-full h-full text-2xl font-bold rounded-lg bg-primary-darker text-gray">
-            Selected a Build to Preview
+            Select a Build to Preview
           </div>
         )}
       </div>

@@ -57,6 +57,11 @@ export const ArtifactInventory = observer(() => {
 
   const maxPage = _.ceil(_.size(filteredArtifacts) / params.per_page)
 
+  // deleting the last relic on the last page leaves that page behind
+  useEffect(() => {
+    if (params.page > _.max([maxPage, 1])) setParams({ page: _.max([maxPage, 1]) })
+  }, [maxPage, params.page])
+
   const onOpenModal = useCallback(() => {
     modalStore.openModal(<ArtifactModal type={4} />)
   }, [modalStore])

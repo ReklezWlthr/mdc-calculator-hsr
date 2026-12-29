@@ -1,3 +1,5 @@
+import { IBuild } from '@src/domain/constant'
+import { CommonModal } from '@src/presentation/components/common_modal'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { GhostButton } from '@src/presentation/components/ghost.button'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
@@ -51,6 +53,25 @@ export const SaveBuildModal = observer(({ index }: { index: number }) => {
     }
   }, [index, name, note, isDefault])
 
+  // an update replaces what the build had, so it is asked first
+  const onConfirmUpdate = (build: IBuild) =>
+    modalStore.openModal(
+      <CommonModal
+        icon="fa-solid fa-question-circle text-yellow"
+        title="Update Build"
+        desc={`Replace the relics and Light Cone saved in "${build.name}" with the ones equipped now?`}
+        onCancel={() => modalStore.openModal(<SaveBuildModal index={index} />)}
+        onConfirm={() => {
+          buildStore.editBuild(build.id, _.cloneDeep(char?.equipments))
+          toastStore.openNotification({
+            title: 'Update Build Successfully',
+            icon: 'fa-solid fa-circle-check',
+            color: 'green',
+          })
+        }}
+      />,
+    )
+
   return (
     <div className="space-y-4">
       <div className="px-5 py-3 space-y-3 text-white rounded-lg bg-primary-dark w-[400px]">
@@ -85,18 +106,7 @@ export const SaveBuildModal = observer(({ index }: { index: number }) => {
                 <BuildModalBlock
                   build={build}
                   button={
-                    <PrimaryButton
-                      title="Update"
-                      onClick={() => {
-                        buildStore.editBuild(build.id, char?.equipments)
-                        toastStore.openNotification({
-                          title: 'Update Build Successfully',
-                          icon: 'fa-solid fa-circle-check',
-                          color: 'green',
-                        })
-                        modalStore.closeModal()
-                      }}
-                    />
+                    <PrimaryButton title="Update" onClick={() => onConfirmUpdate(build)} />
                   }
                 />
               )

@@ -4,7 +4,7 @@ import { useStore } from '@src/data/providers/app_store_provider'
 import { IBuild, NANOKA } from '@src/domain/constant'
 import classNames from 'classnames'
 import { observer } from 'mobx-react-lite'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BuildModalBlock } from './modals/build_modal'
 import _ from 'lodash'
 
@@ -13,14 +13,17 @@ interface BuildBlockProps {
   build: IBuild[]
   onClick: (id: string) => void
   selected: string
+  /** opens the group, so that what a search matched can be seen */
+  searching?: boolean
 }
 
-export const BuildBlock = observer(({ build, owner, onClick, selected }: BuildBlockProps) => {
+export const BuildBlock = observer(({ build, owner, onClick, selected, searching }: BuildBlockProps) => {
   const { settingStore } = useStore()
 
   const char = findCharacter(owner)
 
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(searching)
+  useEffect(() => setOpen(searching), [searching])
 
   return (
     <div>

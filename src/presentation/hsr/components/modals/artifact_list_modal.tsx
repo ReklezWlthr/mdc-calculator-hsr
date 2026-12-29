@@ -30,7 +30,7 @@ export const ArtifactListModal = observer(
       main: [],
       subs: [],
       set: null,
-      level: '15',
+      level: 'all',
       type,
     })
 
@@ -40,13 +40,14 @@ export const ArtifactListModal = observer(
 
     const filteredArtifacts = useMemo(() => {
       let result = _.filter(artifactStore.artifacts, (artifact) => params.type === artifact.type)
-      result = _.filter(result, (item) => item.level === +params.level)
+      if (params.level !== 'all') result = _.filter(result, (item) => item.level === +params.level)
       if (params.set) result = _.filter(result, (artifact) => artifact.setId === params.set)
       if (params.main.length) result = _.filter(result, (artifact) => _.includes(params.main, artifact.main))
       if (params.subs.length)
         result = _.filter(result, (artifact) => isSubsetOf(params.subs, _.map(artifact.subList, 'stat')))
-      return result
-    }, [params.set, params.subs, params.main, params.level])
+      // highest first, as every level is listed by default
+      return _.orderBy(result, ['level', 'quality'], ['desc', 'desc'])
+    }, [params.set, params.subs, params.main, params.level, params.type, artifactStore.artifacts])
 
     return (
       <div className="w-[65vw] p-4 text-white rounded-xl bg-primary-darker space-y-4">
@@ -68,7 +69,10 @@ export const ArtifactListModal = observer(
             />
             <SelectInput
               value={params.level}
-              options={_.map(Array(16), (_v, i) => ({ name: `+${i}`, value: i.toString() })).reverse()}
+              options={[
+                { name: 'All', value: 'all' },
+                ..._.map(Array(16), (_v, i) => ({ name: `+${i}`, value: i.toString() })).reverse(),
+              ]}
               onChange={(level) => setParams({ level })}
               style="w-[75px] shrink-0"
             />
