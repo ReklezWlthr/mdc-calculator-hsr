@@ -1,7 +1,7 @@
 import { useParams } from '@src/core/hooks/useParams'
 import { findBaseLevel, findMaxLevel, findMaxTalentLevel, formatMinorTrace } from '@src/core/utils/data_format'
 import { findCharacter } from '@src/core/utils/finder'
-import { DefaultCharacterStore, MaxedCharacterStore } from '@src/data/stores/character_store'
+import { MaxedCharacterStore } from '@src/data/stores/character_store'
 import { AscensionOptions, EidolonOptions, ICharStore, PathType } from '@src/domain/constant'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import _ from 'lodash'
@@ -23,10 +23,17 @@ export const CharDetailModal = observer(
     const charData = findCharacter(cId)
     const buffed = _.includes(buffedList, cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
 
+    const maxedTrace = formatMinorTrace(
+      buffed && buffToggled ? charData?.novaTrace || charData?.trace : charData?.trace,
+      Array(10).fill(true),
+      charData?.overwrite,
+    )
+
+    // a character not yet owned starts maxed at E0. Cloned because the selectors edit talents in place
     const { params, setParams } = useParams(
       char
         ? {
-            ...char,
+            ..._.cloneDeep(char),
             minor_traces: formatMinorTrace(
               buffed && buffToggled ? charData?.novaTrace || charData?.trace : charData?.trace,
               _.map(char?.minor_traces, 'toggled'),
@@ -34,19 +41,10 @@ export const CharDetailModal = observer(
             ),
           }
         : {
-            ...DefaultCharacterStore,
+            ..._.cloneDeep(MaxedCharacterStore),
             cId,
-            minor_traces: formatMinorTrace(
-              buffed && buffToggled ? charData?.novaTrace || charData?.trace : charData?.trace,
-              Array(10).fill(false),
-              charData?.overwrite,
-            ),
+            minor_traces: _.cloneDeep(maxedTrace),
           },
-    )
-    const maxedTrace = formatMinorTrace(
-      buffed && buffToggled ? charData?.novaTrace || charData?.trace : charData?.trace,
-      Array(10).fill(true),
-      charData?.overwrite,
     )
 
     const levels = useMemo(
@@ -81,6 +79,24 @@ export const CharDetailModal = observer(
       name: (index + 1).toString(),
       value: (index + 1).toString(),
     })).reverse()
+
+    // as high as the current Ascension allows, the same limits as the selectors
+    const onMaxAbilities = () => {
+      const basic = params.ascension || 1
+      const max = maxTalentLevel
+      setParams({
+        talents: {
+          basic,
+          skill: max,
+          ult: max,
+          talent: max,
+          memo_skill: basic,
+          memo_talent: basic,
+          elation: max,
+          finality: max,
+        },
+      })
+    }
 
     const onDelete = useCallback(() => {
       modalStore.openModal(
@@ -121,7 +137,7 @@ export const CharDetailModal = observer(
       }
       if (pass) {
         toastStore.openNotification({
-          title: 'Data Edited Successfully',
+          title: char ? 'Data Edited Successfully' : 'Character Added Successfully',
           icon: 'fa-solid fa-circle-check',
           color: 'green',
         })
@@ -137,9 +153,11 @@ export const CharDetailModal = observer(
 
     return (
       <div className="w-[550px] p-4 text-white rounded-xl bg-primary-dark space-y-4 font-semibold">
-        <div className="flex justify-between gap-x-4">
+        <div className="space-y-3">
           <div className="space-y-1">
-            <p>Edit Account Data: {charData?.name}</p>
+            <p>
+              {char ? 'Edit Account Data' : 'Add Character'}: {charData?.name}
+            </p>
             <p className="w-full pt-3 text-sm font-semibold">Level</p>
             <div className="flex w-full gap-2">
               <SelectInput
@@ -179,20 +197,22 @@ export const CharDetailModal = observer(
               />
             </div>
           </div>
-          <div className="space-y-2 shrink-0">
-            <p className="w-full text-sm font-semibold text-center">Quick Max Setting</p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">Quick Max Setting</p>
             <div className="flex gap-2">
               <PrimaryButton
                 title="All"
                 onClick={() =>
                   setParams({
-                    ...MaxedCharacterStore,
+                    ..._.cloneDeep(MaxedCharacterStore),
+                    cons: params.cons,
                     cId,
                     minor_traces: maxedTrace,
                   })
                 }
               />
               <PrimaryButton title="Level" onClick={() => setParams({ ascension: 6, level: 80 })} />
+              <PrimaryButton title="Abilities" onClick={onMaxAbilities} />
               <PrimaryButton title="Minor Traces" onClick={() => setParams({ minor_traces: maxedTrace })} />
             </div>
           </div>
@@ -385,8 +405,8 @@ export const CharDetailModal = observer(
                   <div>
                     <p className="text-xs text-primary-lighter">Finality</p>
                     <SelectInput
-                      value={params?.talents?.elation?.toString()}
-                      onChange={(value) => setParams({ talents: { ...params.talents, elation: parseInt(value) } })}
+                      value={params?.talents?.finality?.toString()}
+                      onChange={(value) => setParams({ talents: { ...params.talents, finality: parseInt(value) } })}
                       options={talentLevels}
                       style="w-14"
                       disabled={!charData}

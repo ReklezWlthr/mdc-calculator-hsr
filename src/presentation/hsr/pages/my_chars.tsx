@@ -1,7 +1,6 @@
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '@src/data/providers/app_store_provider'
-import { useParams } from '@src/core/hooks/useParams'
 import { useMemo } from 'react'
 import { Characters } from '@src/data/db/characters'
 import { RarityGauge } from '@src/presentation/components/rarity_gauge'
@@ -11,37 +10,45 @@ import { Element, NANOKA, PathType } from '@src/domain/constant'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { getElementImage, getPathImage } from '@src/core/utils/fetcher'
 import { CharDetail } from '../components/char_detail'
+import { SelectInput } from '@src/presentation/components/inputs/select_input'
+import { CharacterSort } from '@src/data/stores/character_store'
+
+// written out in full so Tailwind can find the class names
+const SelectedColor = {
+  [Element.PHYSICAL]: 'border-hsr-physical ring-hsr-physical',
+  [Element.FIRE]: 'border-hsr-fire ring-hsr-fire',
+  [Element.ICE]: 'border-hsr-ice ring-hsr-ice',
+  [Element.LIGHTNING]: 'border-hsr-lightning ring-hsr-lightning',
+  [Element.WIND]: 'border-hsr-wind ring-hsr-wind',
+  [Element.QUANTUM]: 'border-hsr-quantum ring-hsr-quantum',
+  [Element.IMAGINARY]: 'border-hsr-imaginary ring-hsr-imaginary',
+}
 
 export const MyCharacters = observer(() => {
   const { charStore, settingStore } = useStore()
-  const { setParams, params } = useParams({
-    searchWord: '',
-    element: [],
-    path: [],
-    owned: false,
-    notOwned: false,
-  })
+  const { filters: params, setFilters: setParams } = charStore
 
   const char = settingStore.settings.liveOnly ? _.filter(Characters, (item) => !item.beta) : Characters
 
-  const filteredChar = useMemo(
-    () =>
-      _.filter(
-        char.sort((a, b) => a.name.localeCompare(b.name)),
-        (item) => {
-          const regex = new RegExp(params.searchWord, 'i')
-          const nameMatch = item.name.match(regex)
-          const elmMatch = _.size(params.element) ? _.includes(params.element, item.element) : true
-          const pathMatch = _.size(params.path) ? _.includes(params.path, item.path) : true
-          const liveMatch = !(item.beta && settingStore.settings.liveOnly)
-          const owned = !params.owned || _.some(charStore.characters, (c) => c.cId === item.id)
-          const notOwned = !params.notOwned || !_.some(charStore.characters, (c) => c.cId === item.id)
+  const filteredChar = useMemo(() => {
+    const search = params.searchWord.toLowerCase()
+    const list = _.filter(char, (item) => {
+      const nameMatch = item.name.toLowerCase().includes(search)
+      const elmMatch = _.size(params.element) ? _.includes(params.element, item.element) : true
+      const pathMatch = _.size(params.path) ? _.includes(params.path, item.path) : true
+      const liveMatch = !(item.beta && settingStore.settings.liveOnly)
+      const owned = !params.owned || _.some(charStore.characters, (c) => c.cId === item.id)
+      const notOwned = !params.notOwned || !_.some(charStore.characters, (c) => c.cId === item.id)
 
-          return nameMatch && elmMatch && pathMatch && liveMatch && owned && notOwned
-        },
-      ),
-    [params, settingStore.settings.liveOnly, charStore.characters],
-  )
+      return nameMatch && elmMatch && pathMatch && liveMatch && owned && notOwned
+    })
+    const byName = list.sort((a, b) => a.name.localeCompare(b.name))
+    if (params.sort === 'rarity') return _.orderBy(byName, ['rarity'], ['desc'])
+    // highest ID first. Trailblazer's 8xxx IDs would put every form at the top, so they go last
+    if (params.sort === 'id')
+      return _.orderBy(byName, [(item) => !item.id.startsWith('8'), (item) => Number(item.id)], ['desc', 'desc'])
+    return byName
+  }, [params, settingStore.settings.liveOnly, charStore.characters])
 
   const FilterIcon = ({ type, value }: { type: 'element' | 'path'; value: Element | PathType }) => {
     const array = type === 'element' ? params.element : params.path
@@ -77,7 +84,7 @@ export const MyCharacters = observer(() => {
                 <TextInput
                   onChange={(value) => setParams({ searchWord: value })}
                   value={params.searchWord}
-                  placeholder="Search Character Name"
+                  placeholder="Search Name"
                 />
                 <div
                   className={classNames(
@@ -101,6 +108,17 @@ export const MyCharacters = observer(() => {
                 >
                   Not Owned
                 </div>
+                <SelectInput
+                  value={params.sort}
+                  onChange={(value) => setParams({ sort: value as CharacterSort })}
+                  options={[
+                    { name: 'By ID', value: 'id' },
+                    { name: 'By Name', value: 'name' },
+                    { name: 'By Rarity', value: 'rarity' },
+                  ]}
+                  style="w-24 shrink-0 text-white"
+                  small
+                />
               </div>
             </div>
             <div className="my-1 space-y-2">
@@ -129,14 +147,15 @@ export const MyCharacters = observer(() => {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-4 pr-2 rounded-lg customScrollbar">
+          <div className="grid grid-cols-4 gap-4 p-0.5 pr-2 rounded-lg customScrollbar">
             {_.map(filteredChar, (item) => {
               const owned = _.includes(_.map(charStore.characters, 'cId'), item.id)
               return (
                 <div
                   className={classNames(
-                    'w-full text-xs text-white duration-200 border rounded-lg cursor-pointer bg-primary border-primary-border hover:scale-95',
-                    owned ? 'opacity-100' : 'opacity-30',
+                    'w-full text-xs text-white duration-200 border rounded-lg cursor-pointer bg-primary hover:scale-95',
+                    charStore.selected === item.id ? ['ring-2', SelectedColor[item.element]] : 'border-primary-border',
+                    owned ? 'opacity-100' : charStore.selected === item.id ? 'opacity-70' : 'opacity-30',
                   )}
                   onClick={() => charStore.setValue('selected', item.id)}
                   key={item.name}

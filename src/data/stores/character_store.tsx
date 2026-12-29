@@ -60,7 +60,21 @@ export const DefaultAccount = _.map(['8001', '1001', '1002'], (item) => ({
   minor_traces: formatMinorTrace(findCharacter(item)?.trace, Array(10).fill(false), findCharacter(item)?.overwrite),
 }))
 
+export type CharacterSort = 'name' | 'rarity' | 'id'
+
+/** My Characters search and filters: kept for the session, never saved. */
+export const DefaultCharacterFilters = {
+  searchWord: '',
+  element: [] as string[],
+  path: [] as string[],
+  owned: false,
+  notOwned: false,
+  sort: 'id' as CharacterSort,
+}
+
 export interface CharacterStoreType {
+  filters: typeof DefaultCharacterFilters
+  setFilters: (value: Partial<typeof DefaultCharacterFilters>) => void
   characters: ICharStore[]
   selected: string
   loading: boolean
@@ -78,6 +92,7 @@ export class CharacterStore {
   selected: string
   loading: boolean
   hydrated: boolean = false
+  filters = DefaultCharacterFilters
 
   constructor() {
     this.characters = DefaultAccount
@@ -89,6 +104,10 @@ export class CharacterStore {
 
   setValue = <k extends keyof this>(key: k, value: this[k]) => {
     this[key] = value
+  }
+
+  setFilters = (value: Partial<typeof DefaultCharacterFilters>) => {
+    this.filters = { ...this.filters, ...value }
   }
 
   addChar = (char: ICharStore) => {

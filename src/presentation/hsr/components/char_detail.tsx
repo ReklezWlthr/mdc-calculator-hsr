@@ -17,6 +17,7 @@ import _ from 'lodash'
 import ConditionalsObject from '@src/data/lib/stats/conditionals/conditionals'
 import { TalentIcon } from './tables/scaling_wrapper'
 import { Element, NANOKA, PathType, StatIcons, Stats, TalentType, YATTA } from '@src/domain/constant'
+import { MaxedCharacterStore } from '@src/data/stores/character_store'
 import { useParams } from '@src/core/hooks/useParams'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { toPercentage } from '@src/core/utils/data_format'
@@ -28,6 +29,14 @@ import OldConditionalsObject, {
 } from '@src/data/lib/stats/conditionals/conditionals_base'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
+
+const DefaultLevels = MaxedCharacterStore.talents
+
+const Sections = [
+  { id: 'char_abilities', title: 'Abilities' },
+  { id: 'char_bonus', title: 'Bonus Abilities' },
+  { id: 'char_eidolons', title: 'Eidolons' },
+]
 
 export const CharDetail = observer(() => {
   const { params, setParams } = useParams({
@@ -50,10 +59,7 @@ export const CharDetail = observer(() => {
   const buffed = _.includes(buffedList, selected) && !(settingStore.settings.liveOnly && data.novaBeta)
   const ex = _.includes(exList, selected) && !(settingStore.settings.liveOnly && data.exBeta)
   const baseKit = usesBaseKit(selected, buffToggled, settingStore.settings.liveOnly)
-  const cond = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
-    'id',
-    charStore.selected,
-  ])?.conditionals(
+  const cond = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', charStore.selected])?.conditionals(
     charUpgrade?.cons || 0,
     charUpgrade?.major_traces || { a2: false, a4: false, a6: false },
     charUpgrade?.talents || {
@@ -81,6 +87,22 @@ export const CharDetail = observer(() => {
     ex,
   )
   const talent = cond.talents
+
+  // ability descriptions start at the account's levels with Eidolon bonuses, and at max for a character not owned
+  useEffect(() => {
+    const level = (key: keyof typeof DefaultLevels) =>
+      charUpgrade?.talents?.[key] ? charUpgrade.talents[key] + ((cond.upgrade as any)?.[key] || 0) : DefaultLevels[key]
+    setParams({
+      [TalentType.BA]: level('basic'),
+      [TalentType.SKILL]: level('skill'),
+      [TalentType.ULT]: level('ult'),
+      [TalentType.TALENT]: level('talent'),
+      'Memosprite Skill': level('memo_skill'),
+      'Memosprite Talent': level('memo_talent'),
+      [TalentType.ELATION]: level('elation'),
+      [TalentType.FINALITY]: level('finality'),
+    })
+  }, [charStore.selected, charUpgrade])
 
   const eidolon = [talent.c1, talent.c2, talent.c3, talent.c4, talent.c5, talent.c6]
   if (!(settingStore.settings.liveOnly && data.exBeta) && talent.ex) eidolon.push(talent.ex)
@@ -215,45 +237,12 @@ export const CharDetail = observer(() => {
           </div>
         </div>
         <div className="w-1/3 px-3 space-y-3">
-          <div>
-            <p className="font-bold">Base Stats</p>
-            <input
-              type="range"
-              className="w-full h-2 slider bg-gradient-to-r from-primary-lighter to-gray shrink-0"
-              step={1}
-              min="0"
-              max="7"
-              value={params.asc}
-              onChange={(e) => {
-                const value = Number(e.target.value)
-                setParams({ asc: value })
-              }}
-            />
-            <div className="flex justify-between pl-2 text-xs text-gray">
-              {_.map(Array(7), (_item, index) => (
-                <p key={index}>{findBaseLevel(index)}</p>
-              ))}
-              <p>80</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 px-5 py-3 text-xs rounded-lg bg-primary-dark">
-            <p>Base HP</p>
-            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseHp, baseLevel, asc)).toLocaleString()}</p>
-            <p>Base ATK</p>
-            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseAtk, baseLevel, asc)).toLocaleString()}</p>
-            <p>Base DEF</p>
-            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseDef, baseLevel, asc)).toLocaleString()}</p>
-            <p>Base SPD</p>
-            <p className="text-center">{data?.stat?.baseSpd}</p>
-            <p>Max Energy</p>
-            <p className="text-center">{data?.stat?.energy}</p>
-          </div>
           <div className="flex items-center justify-between">
             <div>
               <p className="font-bold">Account Data</p>
               <p className="text-[10px] font-normal text-gray">Will be used as Default Data</p>
             </div>
-            <PrimaryButton title="Edit" onClick={onOpenEditModal} />
+            <PrimaryButton title={charUpgrade ? 'Edit' : 'Add'} onClick={onOpenEditModal} />
           </div>
           <div className="px-5 py-3 rounded-lg bg-primary-darker">
             {charUpgrade ? (
@@ -366,6 +355,39 @@ export const CharDetail = observer(() => {
               <p className="text-center text-gray">Not Owned</p>
             )}
           </div>
+          <div>
+            <p className="font-bold">Base Stats</p>
+            <input
+              type="range"
+              className="w-full h-2 slider bg-gradient-to-r from-primary-lighter to-gray shrink-0"
+              step={1}
+              min="0"
+              max="7"
+              value={params.asc}
+              onChange={(e) => {
+                const value = Number(e.target.value)
+                setParams({ asc: value })
+              }}
+            />
+            <div className="flex justify-between pl-2 text-xs text-gray">
+              {_.map(Array(7), (_item, index) => (
+                <p key={index}>{findBaseLevel(index)}</p>
+              ))}
+              <p>80</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 px-5 py-3 text-xs rounded-lg bg-primary-dark">
+            <p>Base HP</p>
+            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseHp, baseLevel, asc)).toLocaleString()}</p>
+            <p>Base ATK</p>
+            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseAtk, baseLevel, asc)).toLocaleString()}</p>
+            <p>Base DEF</p>
+            <p className="text-center">{_.round(getBaseStat(data?.stat?.baseDef, baseLevel, asc)).toLocaleString()}</p>
+            <p>Base SPD</p>
+            <p className="text-center">{data?.stat?.baseSpd}</p>
+            <p>Max Energy</p>
+            <p className="text-center">{data?.stat?.energy}</p>
+          </div>
           {buffed && (
             <div className="flex items-center justify-between px-3 py-2 text-white border-2 rounded-lg col-span-full bg-primary-dark border-primary-light">
               <div className="flex items-center gap-1.5">
@@ -377,7 +399,19 @@ export const CharDetail = observer(() => {
           )}
         </div>
       </div>
-      <p className="flex justify-center gap-2 mb-1 text-2xl font-bold">
+      <div className="sticky -top-2 z-20 flex justify-center gap-2 pt-5 pb-4 bg-primary-bg">
+        {_.map(Sections, (section) => (
+          <button
+            type="button"
+            className="px-3 py-1 text-sm rounded-md text-gray bg-primary-dark hover:bg-primary-light hover:text-white"
+            onClick={() => document.getElementById(section.id).scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            key={section.id}
+          >
+            {section.title}
+          </button>
+        ))}
+      </div>
+      <p id="char_abilities" className="flex justify-center gap-2 mb-1 text-2xl font-bold scroll-mt-16">
         <span className="text-desc">✦</span> Abilities <span className="text-desc">✦</span>
       </p>
       <div className="grid gap-6">
@@ -474,7 +508,7 @@ export const CharDetail = observer(() => {
             )
           },
         )}
-        <p className="flex justify-center gap-2 mb-1 text-2xl font-bold">
+        <p id="char_bonus" className="flex justify-center gap-2 mb-1 text-2xl font-bold scroll-mt-16">
           <span className="text-desc">✦</span> Bonus Abilities <span className="text-desc">✦</span>
         </p>
         <div className="flex flex-col gap-5">
@@ -498,12 +532,18 @@ export const CharDetail = observer(() => {
             </div>
           ))}
         </div>
-        <p className="flex justify-center gap-2 mb-1 text-2xl font-bold">
+        <p id="char_eidolons" className="flex justify-center gap-2 mb-1 text-2xl font-bold scroll-mt-16">
           <span className="text-desc">✦</span> Eidolons <span className="text-desc">✦</span>
         </p>
         <div className="space-y-5">
+          {/* locked Eidolons are dimmed; a character not owned shows them all plainly */}
           {_.map(eidolon, (item, i) => (
-            <div className="flex gap-x-3" key={item.trace}>
+            <div
+              className={classNames('flex gap-x-3', {
+                'opacity-40': charUpgrade && i < 6 && i >= (charUpgrade.cons || 0),
+              })}
+              key={item.trace}
+            >
               <div className="w-28 h-28 shrink-0">
                 <img
                   src={`${NANOKA}/rank/_dependencies/textures/${id}/${id}_Rank_${i + 1}.webp`}
