@@ -188,3 +188,172 @@ The design is my own analysis, informed by:
 
 - [Fribbels hsr-optimizer, advanced rotations](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/advanced-rotations.md): per-action buff activation and stack values.
 - [HoYoLAB, course of action guide (Version 1.0)](https://www.hoyolab.com/article/18362112): buff durations tick on normal turns, not extra actions. Old, and no rule here depends on it.
+
+## 10. Proposed: abilities switch buffs on
+
+Status: proposed on 2026-12-29. The owner asked for it to be written up and for the mapping to be shown before anything is built.
+
+Section 4.2 triggers held values again. It does not switch a modifier on: Tribbie's Numinosity is on for every line by default, before her Skill and after.
+
+### 10.1 Rules
+
+- A modifier in the table of 10.2 follows casts: it is off until a line uses its ability, then on for that line and all after it.
+- A modifier whose ability no line in the rotation uses stays as it is today, so a rotation listing only attacks loses nothing. (Open: the owner may prefer it off.)
+- On Normal, a state or a line, a mapped modifier reads "follows casts" unless the user switches it on or off. The user's choice wins on the lines it covers. Copy of Calculator and the default targets do not count as a choice.
+- Running out: a line can mark a buff as ended. It stays off until it is cast again. The mark is not copied to new lines, unlike a line's changes, which would otherwise block the next cast. (Open.) Turn durations are not counted.
+- One ally (†): these have no target setting today. The caster's line gets a target picker, starting on the character of the next attack line. (Open.)
+- Target or element setting (‡): the choice stays where it is set today, and the cast decides from which line it applies.
+- Passives, talents, Eidolons, counters, self modifiers, Light Cones and relics stay as they are today. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.
+
+### 10.2 Mapping
+
+From each modifier's source label in the kit. Corrections by hand: Hanya's Burden and Cerydra's Military Merit are labelled Talent but applied by their Skill; Asta's Astral Blessing shows her Talent's text but is her Ultimate (`docs/kit-findings.md`); Peerage is left out because the Skill only upgrades to it at 6 Charge. Gallagher and Firefly switch on only from the enhanced form of the ability.
+
+| Character | Line | Switches on |
+|---|---|---|
+| March 7th (Preservation) | Skill | Skill Shield Aggro & Healing † |
+| Dan Heng | Skill | CRIT Skill SPD Reduction |
+| Welt | Skill | Skill SPD Reduction |
+| Welt | Ultimate | Welt's Imprisonment |
+| Kafka | Ultimate | Kafka's Ult Shock |
+| Silver Wolf | Skill | Skill Weakness Implant ‡, Skill RES Shred |
+| Silver Wolf | Ultimate | Ult DEF Reduction |
+| Asta | Ultimate | Astral Blessing SPD Bonus |
+| Bronya | Skill | Combat Redeployment † |
+| Bronya | Ultimate | The Belobog March |
+| Serval | Skill | Skill Shock |
+| Pela | Ultimate | Exposed |
+| Sampo | Ultimate | Surprise Present DoT Vulnerability |
+| Hook | Skill | Skill Burn |
+| Lynx | Skill | Survival Response † |
+| Luka | Skill | Skill Bleed |
+| Luka | Ultimate | Ult Vulnerability |
+| Topaz and Numby | Skill | Proof of Debt |
+| Tingyun | Skill | Benediction ‡ |
+| Tingyun | Ultimate | Ult DMG Bonus † |
+| Yukong | Skill | Roaring Bowstring |
+| Yukong | Ultimate | Ultimate CRIT Bonus |
+| Fu Xuan | Skill | Knowledge |
+| Guinaifen | Skill | Skill Burn |
+| Hanya | Skill | Burden |
+| Hanya | Ultimate | Hanya's Ult Bonus † |
+| Huohuo | Ultimate | Huohuo's Ult ATK Bonus |
+| Jiaoqiu | Ultimate | Pyrograph Arcanum |
+| Lingsha | Ultimate | Befog, Ult Break Effect Bonus |
+| March 7th (The Hunt) | Skill | March's Shifu ‡ |
+| Fugue | Skill | Skill DEF Shred |
+| Gallagher | enhanced Basic ATK | Enhanced BA ATK Reduction |
+| Ruan Mei | Skill | Overtone |
+| Ruan Mei | Ultimate | Petals to Stream, Repose in Dream |
+| Aventurine | Skill | Fortified Wager |
+| Aventurine | Ultimate | Unnerved |
+| Sparkle | Skill | Dreamdiver CRIT DMG † |
+| Sparkle | Ultimate | Cipher Effect |
+| Black Swan | Skill | Skill DEF Reduction |
+| Black Swan | Ultimate | Epiphany |
+| Robin | Skill | Aria |
+| Robin | Ultimate | Concerto |
+| Firefly | enhanced Skill | Fire Weakness Implant |
+| Sunday | Skill | Benison of Paper and Rites † |
+| Sunday | Ultimate | The Beatified ‡ |
+| Jade | Skill | Debt Collector ‡ |
+| Boothill | Ultimate | Twilight Hunting Ground |
+| The Dahlia | Skill | Dahlia's Zone |
+| The Dahlia | Ultimate | Wilt |
+| Tribbie | Skill | Numinosity |
+| Tribbie | Ultimate | Guess Who Lives Here |
+| Anaxa | Ultimate | Sublimation |
+| Hyacine | Ultimate | After Rain |
+| Hysilens | Skill | Skill Vulnerability |
+| Hysilens | Ultimate | Hysilens Zone |
+| Cerydra | Skill | Military Merit ‡ |
+| Evernight | Skill | Memosprite CRIT DMG Bonus |
+| Evernight | Ultimate | Darkest Riddle |
+| Dan Heng • Permansor Terrae | Skill | Bondmate ‡ |
+| Cyrene | Skill | Cyrene Skill Zone |
+| Cyrene | Memosprite Skill | Cyrene Non-Heir DMG Bonus † |
+| Yao Guang | Skill | Yao Guang's Zone |
+| Yao Guang | Ultimate | Ultimate All-Type RES PEN |
+| Yao Guang | Elation Skill | Woe's Whisper |
+| Pearl | Ultimate | Aesthetic Archetype ‡ |
+| Pearl | Elation Skill | Pearl's Elation Add DMG |
+| Ashveil | Skill | Bait |
+| Mortenax Blade | Ultimate | Balefire Bind |
+| Rin Tohsaka | Ultimate | Ult Vulnerability |
+| Himeko • Nova | Skill | Navigator's Semaphore |
+| Ellen | Skill | Bite Mark |
+| Astra Yao | Skill | Shine for You in Every Hue |
+| Astra Yao | Ultimate | Astral Encore |
+| Hearthlorn | Skill | First Mate ‡ |
+| Hearthlorn | Ultimate | Ult All-Type RES PEN |
+| Trailblazer (Preservation) | Skill | PMC Skill Taunt |
+| Trailblazer (Harmony) | Ultimate | Backup Dancer |
+| Trailblazer (Elation) | Ultimate | EMC Ult Bonus † |
+| Trailblazer (Finality) | Skill | Doomsday Harbinger ‡ |
+
+Left out: Himeko • Nova's Companion Protocol (an Assist Skill) and Trailblazer (Remembrance)'s Mem's Support (Mem's second Skill, not its attack), since a rotation has no line for either; Sunday's E6 stacks and Hearthlorn's Course, which are counters.
+
+### 10.3 Techniques
+
+Some Techniques switch a buff on or use a Skill as the battle starts. Each character in the table gets one "Technique used" setting, (off or on by default is open; off is recommended, since on leaves today's behaviour for these buffs), which has the listed modifiers on (and held values captured) from line 1. From the Technique text:
+
+| Character | What the Technique does | On from line 1 |
+|---|---|---|
+| Tribbie | Gains Numinosity | Numinosity |
+| Ruan Mei | Uses Skill | Overtone |
+| Astra Yao | Uses Skill | Shine for You in Every Hue, and its held ATK |
+| Yao Guang | Uses Skill | Yao Guang's Zone |
+| Dan Heng • Permansor Terrae | Uses Skill on the Bondmate | Bondmate, and its held ATK |
+| Evernight | Gains the Skill's effect | Memosprite CRIT DMG Bonus, held |
+| Cerydra | Uses Skill on Military Merit | Military Merit. Peerage needs 6 Charge, so it is not switched on |
+| Hearthlorn | Uses Skill on the combat starter | First Mate |
+| Himeko • Nova | Uses Skill each wave | Navigator's Semaphore |
+| The Dahlia | Deploys the Skill's Zone | Dahlia's Zone |
+| Cyrene | Deploys the Skill's Zone | Cyrene Skill Zone |
+| Fugue | Applies the Skill's DEF Reduction | Skill DEF Shred |
+| Kafka | Applies the Ultimate's Shock | Kafka's Ult Shock |
+| Boothill | Enters the Ultimate's state | Twilight Hunting Ground |
+| Lingsha | Applies Befog | Befog |
+| Luka | Applies the Skill's Bleed | Skill Bleed |
+| Hanya | Applies Burden | Burden |
+| Fu Xuan | Activates the Skill's Matrix | Knowledge |
+| Yukong | Gains Roaring Bowstrings on attacking into battle | Roaring Bowstring |
+| Firefly | Applies a Fire Weakness each wave | Fire Weakness Implant |
+| Pearl | Gains Aesthetic Archetype | Aesthetic Archetype |
+| Welt | May Imprison on entering battle | Welt's Imprisonment |
+
+- Techniques that have their own modifier today (Himeko, Bronya, Serval, Natasha, Pela, Hook, Huohuo, Aventurine, Sunday, The Dahlia, Robin • Summeretto, Trailblazer (Harmony)) keep it as it is.
+- Only one dimension Technique can be active, and only one character starts the battle by attacking. The setting does not enforce either. The user turns off what did not happen.
+
+## 11. Proposed: Aha Instant
+
+Status: proposed on 2026-12-29, not yet agreed.
+
+Rules (owner, and the kit text): every Elation character in the team uses their Elation Skill once, in order of Participant ID (lowest first, per a fan guide, not confirmed), with Aeon ★ Aha last. Every one of them takes the same Punchline.
+
+| Participant ID | Character |
+|---|---|
+| 104 | Pearl |
+| 116 | Yao Guang |
+| 120 | Trailblazer (Elation) |
+| 144 | Sparxie |
+| 146 | Evanescia |
+| 156 | Aventurine • Waveflair |
+| 999 | Silver Wolf LV.999 |
+| none (last) | Aeon ★ Aha |
+
+Two ways to build it:
+
+| | One "Aha Instant" line | A button that adds the Elation Skill lines |
+|---|---|---|
+| Punchline | One value, always shared | Written on each line, can drift apart |
+| Aha's True DMG | Totalled by the line | Still typed by hand |
+| Modifiers per character | One set for the whole Instant | Each line its own |
+| Work | A new line type, with hit choices kept per character | Uses today's lines |
+
+Recommendation (my judgment, not from a reference): the single line, unfolding to show each Elation Skill, for the shared Punchline and the self-totalled True DMG.
+
+- A buff from one Elation Skill reaches those after it in the same Instant and not those before (Yao Guang's Woe's Whisper).
+- Elation Skill lines stay available for uses outside an Instant, such as after Trailblazer (Elation)'s Ultimate.
+- Aha's Technique reads as an extra Instant at a fixed 20 Punchline that consumes none.
+- Not included: when an Instant happens (the user places it), and the Certified Banger given out afterwards, which stays a modifier the user sets.

@@ -413,3 +413,7 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 ## Found while adding Break lines to the rotation (2026-12-29)
 
 - With two Trailblazers in one team, which the game does not allow, the light cones that match their wearer by name (`base.NAME === own?.NAME`) put their DoT on both. Kafka's and Hycilens's detonations read every unit's list, so they would count it twice. Rotation `dot` lines read the chosen character's list only. Not changed.
+
+## Found while mapping modifiers to abilities (2026-12-29)
+
+- Asta's "Astral Blessing SPD Bonus" (`asta_ult`) takes its title and text from her Talent (`...talents.talent`), so the tooltip describes Charging. The value added is the Ultimate's SPD. Not changed.
