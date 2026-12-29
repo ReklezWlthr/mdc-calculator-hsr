@@ -6,17 +6,15 @@ import { BuildBlock } from '../components/build_block'
 import { LCBlock } from '../components/lc_block'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RelicBlock } from '../components/relic_block'
-import { MiniRelicBlock } from '../components/mini_relic_block'
 import { findCharacter } from '@src/core/utils/finder'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { getSetCount } from '@src/core/utils/data_format'
 import { SetToolTip } from './team_setup'
 import { DefaultCharacter } from '@src/data/stores/team_store'
 import { CommonModal } from '@src/presentation/components/common_modal'
-import { PrimaryButton } from '@src/presentation/components/primary.button'
 import classNames from 'classnames'
 import { GhostButton } from '@src/presentation/components/ghost.button'
-import { RelicSetterT } from '../components/modals/artifact_list_modal'
+import { ArtifactListModal, RelicSetterT } from '../components/modals/artifact_list_modal'
 import { EditBuildModal } from '../components/modals/edit_build_modal'
 
 export const MyBuilds = observer(() => {
@@ -115,16 +113,19 @@ export const MyBuilds = observer(() => {
     buildStore.editBuild(selected, { artifacts: clone })
   }
 
+  const onOpenRelicModal = (type: number) =>
+    modalStore.openModal(<ArtifactListModal type={type} index={undefined} setRelic={setRelic} charData={charData} />)
+
   return (
     <div className="flex flex-col items-center w-full gap-5 p-5 max-w-[1200px] mx-auto">
       <div className="flex w-full h-full gap-x-5">
-        <div className="flex flex-col w-1/3 h-full gap-2 shrink-0">
+        <div className="flex flex-col w-[320px] h-full gap-2 shrink-0">
           <div className="flex items-center gap-6">
             <p className="text-2xl font-bold text-white shrink-0">My Builds</p>
             <TextInput
               value={params.searchWord}
               onChange={(v) => setParams({ searchWord: v })}
-              placeholder={`Search for Build's Name or Owner`}
+              placeholder="Search Build or Owner"
             />
           </div>
           <div className="flex flex-col w-full h-full gap-2 pr-1 overflow-y-auto rounded-lg customScrollbar">
@@ -147,38 +148,49 @@ export const MyBuilds = observer(() => {
           </div>
         </div>
         {selected ? (
-          <div className="grid w-full grid-cols-11 gap-5">
-            <div className="col-span-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm text-primary-lighter">{charData?.name}</p>
-                  <div className="flex items-center gap-2 mb-3">
-                    <p className="text-2xl font-bold text-white">{selectedBuild.name}</p>
-                    <i
-                      className="flex items-center justify-center w-5 h-5 text-xs rounded-md cursor-pointer text-gray bg-primary-light fa-regular fa-pen-to-square shrink-0"
-                      onClick={onOpenEditModal}
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center gap-x-2 shrink-0">
-                  <PrimaryButton
-                    icon={classNames('fa-solid fa-star text-desc', { 'opacity-30': selectedBuild.isDefault })}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      onOpenDefaultModal()
-                    }}
-                    disabled={selectedBuild.isDefault}
-                  />
-                  <PrimaryButton
-                    icon="fa-solid fa-trash"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      onOpenConfirmModal()
-                    }}
-                    style="w-11"
+          <div className="flex flex-col w-full gap-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm text-primary-lighter">{charData?.name}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-2xl font-bold text-white">{selectedBuild.name}</p>
+                  <i
+                    className="flex items-center justify-center w-5 h-5 text-xs rounded-md cursor-pointer text-gray bg-primary-light fa-regular fa-pen-to-square shrink-0"
+                    onClick={onOpenEditModal}
                   />
                 </div>
               </div>
+              <div className="flex items-center gap-x-2 shrink-0">
+                {/* filled while this is the default, an outline until then */}
+                <button
+                  className={classNames(
+                    'w-11 py-2 border rounded-lg duration-200',
+                    selectedBuild.isDefault
+                      ? 'border-yellow bg-yellow/20 text-desc cursor-default'
+                      : 'border-primary-light text-gray hover:border-yellow hover:text-desc active:scale-95',
+                  )}
+                  title={selectedBuild.isDefault ? 'Default Build' : 'Set as Default'}
+                  disabled={selectedBuild.isDefault}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onOpenDefaultModal()
+                  }}
+                >
+                  <i className={classNames('fa-star', selectedBuild.isDefault ? 'fa-solid' : 'fa-regular')} />
+                </button>
+                <button
+                  className="py-2 duration-200 border rounded-lg w-11 border-primary-light text-primary-lighter hover:border-red hover:text-red active:scale-95"
+                  title="Delete Build"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onOpenConfirmModal()
+                  }}
+                >
+                  <i className="fa-solid fa-trash" />
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
               <LCBlock
                 {...selectedBuild.weapon}
                 index={0}
@@ -188,90 +200,73 @@ export const MyBuilds = observer(() => {
                 }
                 noClear
               />
-              <div className="p-3 mt-3 space-y-1.5 text-xs rounded-lg text-gray bg-primary-darker">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-white">Note:</p>
-                  {editing ? (
-                    <div className="flex gap-1">
-                      <i
-                        className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-times text-red bg-primary"
-                        onClick={() => {
-                          setNote(selectedBuild?.note || '')
-                          setEditing(false)
-                        }}
-                      />
-                      <i
-                        className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-check text-heal bg-primary"
-                        onClick={onOpenNoteModal}
-                      />
-                    </div>
-                  ) : (
-                    <i
-                      className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-pen bg-primary"
-                      onClick={() => setEditing(true)}
-                    />
-                  )}
-                </div>
-                {editing ? (
-                  <TextInput value={note} onChange={setNote} small placeholder="Enter Build Note" />
-                ) : (
-                  <p className="px-1">{selectedBuild?.note || 'None'}</p>
-                )}
-              </div>
-            </div>
-            <div className="col-span-6 space-y-2">
-              <p className="font-bold text-center text-white">Cavern Relics</p>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-4">
-                  <MiniRelicBlock
-                    type={1}
-                    aId={selectedBuild?.artifacts?.[0]}
-                    setRelic={setRelic}
-                    charData={charData}
-                  />
-                  <MiniRelicBlock
-                    type={3}
-                    aId={selectedBuild?.artifacts?.[2]}
-                    setRelic={setRelic}
-                    charData={charData}
-                  />
-                </div>
-                <div className="space-y-4">
-                  <MiniRelicBlock
-                    type={2}
-                    aId={selectedBuild?.artifacts?.[1]}
-                    setRelic={setRelic}
-                    charData={charData}
-                  />
-                  <MiniRelicBlock
-                    type={4}
-                    aId={selectedBuild?.artifacts?.[3]}
-                    setRelic={setRelic}
-                    charData={charData}
-                  />
-                </div>
-              </div>
-              <p className="font-bold text-center text-white">Planar Ornaments</p>
-              <div className="grid grid-cols-2 gap-4">
-                <MiniRelicBlock type={5} aId={selectedBuild?.artifacts?.[4]} setRelic={setRelic} charData={charData} />
-                <MiniRelicBlock type={6} aId={selectedBuild?.artifacts?.[5]} setRelic={setRelic} charData={charData} />
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-3">
-                <div className="w-full px-3 py-2 space-y-1 rounded-lg h-fit bg-primary-dark">
+              <div className="flex flex-col gap-3">
+                <div className="w-full px-3 py-2 space-y-1 rounded-lg bg-primary-dark">
                   {_.some(set, (item, key) => item >= 2 && _.head(key) === '1') ? (
                     _.map(set, (item, key) => <SetToolTip item={item} set={key} type="relic" key={key} />)
                   ) : (
                     <p className="text-xs text-white">No Relic Set Bonus</p>
                   )}
                 </div>
-                <div className="w-full px-3 py-2 space-y-1 rounded-lg h-fit bg-primary-dark">
+                <div className="w-full px-3 py-2 space-y-1 rounded-lg bg-primary-dark">
                   {_.some(set, (item, key) => item >= 2 && _.head(key) === '3') ? (
                     _.map(set, (item, key) => <SetToolTip item={item} set={key} type="planar" key={key} />)
                   ) : (
                     <p className="text-xs text-white">No Planar Ornament Bonus</p>
                   )}
                 </div>
+                <div className="flex-1 p-3 space-y-1.5 text-xs rounded-lg text-gray bg-primary-darker">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-white">Note:</p>
+                    {editing ? (
+                      <div className="flex gap-1">
+                        <i
+                          className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-times text-red bg-primary"
+                          onClick={() => {
+                            setNote(selectedBuild?.note || '')
+                            setEditing(false)
+                          }}
+                        />
+                        <i
+                          className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-check text-heal bg-primary"
+                          onClick={onOpenNoteModal}
+                        />
+                      </div>
+                    ) : (
+                      <i
+                        className="flex items-center justify-center w-5 h-5 text-xs rounded-sm cursor-pointer fa-solid fa-pen bg-primary"
+                        onClick={() => setEditing(true)}
+                      />
+                    )}
+                  </div>
+                  {editing ? (
+                    <TextInput value={note} onChange={setNote} small placeholder="Enter Build Note" />
+                  ) : (
+                    <p className="px-1">{selectedBuild?.note || 'None'}</p>
+                  )}
+                </div>
               </div>
+            </div>
+            {/* the cards' own menus act on the team, so here a click only picks another relic for the build */}
+            <div className="grid grid-cols-3 gap-4">
+              {_.map(Array(6), (_item, i) => {
+                const aId = selectedBuild?.artifacts?.[i]
+                return (
+                  <div
+                    key={`${selected}_${i}_${aId}`}
+                    className="duration-200 rounded-lg cursor-pointer hover:scale-[98%] hover:ring-2 ring-primary-lighter"
+                    onClick={() => onOpenRelicModal(i + 1)}
+                  >
+                    <RelicBlock
+                      piece={i + 1}
+                      aId={aId}
+                      charData={charData}
+                      canEdit={false}
+                      emptyText="Choose a Relic"
+                    />
+                  </div>
+                )
+              })}
             </div>
           </div>
         ) : (

@@ -1,3 +1,4 @@
+import { ElementEdge } from '@src/core/utils/element_style'
 import { formatIdIcon } from '@src/core/utils/data_format'
 import { findCharacter } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -26,7 +27,7 @@ export const BuildBlock = observer(({ build, owner, onClick, selected, searching
   useEffect(() => setOpen(searching), [searching])
 
   return (
-    <div>
+    <div className="shrink-0">
       <div
         className="flex items-center w-full h-10 overflow-hidden text-white duration-200 rounded-lg cursor-pointer shrink-0 bg-primary-dark"
         onClick={() => setOpen((prev) => !prev)}
@@ -50,31 +51,24 @@ export const BuildBlock = observer(({ build, owner, onClick, selected, searching
           />
         </div>
       </div>
-      <div
-        className={classNames(
-          'text-white overflow-hidden duration-200 pl-2 ml-3 border-l-2 border-primary-lighter',
-          open ? 'max-h-screen' : 'max-h-0',
-        )}
-      >
-        {_.map(build, (item) => (
-          <div
-            key={item.id}
-            className="mt-2 duration-150 cursor-pointer active:scale-[98%]"
-            onClick={() => onClick(item.id)}
-          >
-            <BuildModalBlock
-              build={item}
-              button={
-                <i
-                  className={classNames(
-                    'fa-solid fa-caret-right duration-300 mr-1 text-4xl text-primary-light',
-                    selected === item.id ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5',
-                  )}
-                />
-              }
-            />
+      {/* the row's height goes from nothing to whatever the builds need, however many there are */}
+      <div className={classNames('grid transition-all duration-200', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+        <div className="overflow-hidden text-white">
+          <div className="pl-2 ml-3 border-l-2 border-primary-lighter">
+            {_.map(build, (item) => (
+              <div
+                key={item.id}
+                className={classNames(
+                  'mt-2 duration-150 border-2 rounded-[10px] cursor-pointer active:scale-[98%]',
+                  selected === item.id ? ElementEdge[char.element] : 'border-transparent',
+                )}
+                onClick={() => onClick(item.id)}
+              >
+                <BuildModalBlock build={item} highlight={selected === item.id} />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   )

@@ -15,13 +15,13 @@ import { isSubsetOf } from '@src/core/utils/finder'
 import { AsyncWrapper } from '@src/presentation/components/async_wrapper'
 
 export const ArtifactInventory = observer(() => {
-  const { params, setParams } = useParams({
+  const { params, setParams, resetParams } = useParams({
     types: [],
     set: null,
     main: [],
     subs: [],
     page: 1,
-    per_page: 10,
+    per_page: 15,
   })
 
   const { artifactStore, modalStore, settingStore } = useStore()
@@ -55,6 +55,8 @@ export const ArtifactInventory = observer(() => {
     setParams({ page: 1 })
   }, [params.set, params.types, params.subs, params.main])
 
+  const filtered = !!(params.set || params.types.length || params.main.length || params.subs.length)
+
   const maxPage = _.ceil(_.size(filteredArtifacts) / params.per_page)
 
   // deleting the last relic on the last page leaves that page behind
@@ -72,7 +74,16 @@ export const ArtifactInventory = observer(() => {
         <div className="flex items-center justify-between w-full">
           <p className="flex items-center gap-2 text-2xl font-bold text-white w-fit">
             Relic Inventory<span className="text-sm font-normal text-desc">✦</span>
-            <span className="text-sm font-normal text-gray">Total {_.size(artifactStore.artifacts)}</span>
+            <span className="text-sm font-normal text-gray">
+              {filtered
+                ? `Showing ${_.size(filteredArtifacts)} of ${_.size(artifactStore.artifacts)}`
+                : `Total ${_.size(artifactStore.artifacts)}`}
+            </span>
+            {filtered && (
+              <span className="text-sm font-normal underline cursor-pointer text-blue" onClick={resetParams}>
+                Clear filters
+              </span>
+            )}
           </p>
           <PrimaryButton title="Add New Relic" onClick={onOpenModal} />
         </div>
@@ -89,6 +100,8 @@ export const ArtifactInventory = observer(() => {
               ))}
             </div>
             <SelectTextInput
+              // it keeps what was typed, so it starts over when the choice changes
+              key={params.set || 'any'}
               value={params.set}
               options={_.map(
                 _.filter(AllRelicSets, (a) => !(a.beta && settingStore.settings.liveOnly)),

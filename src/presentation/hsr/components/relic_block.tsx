@@ -28,6 +28,8 @@ interface RelicBlockProps {
   aId: string
   showWearer?: boolean
   canEdit?: boolean
+  /** shown on an empty card that has no menu of its own */
+  emptyText?: string
   override?: IArtifactEquip[]
 }
 
@@ -301,7 +303,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-center w-full h-full">None</div>
+        <div className="flex items-center justify-center w-full h-full">{props.emptyText || 'None'}</div>
       )}
     </div>
   )

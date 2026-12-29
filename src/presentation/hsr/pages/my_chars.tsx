@@ -1,3 +1,4 @@
+import { ElementEdge } from '@src/core/utils/element_style'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -14,15 +15,6 @@ import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { CharacterSort } from '@src/data/stores/character_store'
 
 // written out in full so Tailwind can find the class names
-const SelectedColor = {
-  [Element.PHYSICAL]: 'border-hsr-physical ring-hsr-physical',
-  [Element.FIRE]: 'border-hsr-fire ring-hsr-fire',
-  [Element.ICE]: 'border-hsr-ice ring-hsr-ice',
-  [Element.LIGHTNING]: 'border-hsr-lightning ring-hsr-lightning',
-  [Element.WIND]: 'border-hsr-wind ring-hsr-wind',
-  [Element.QUANTUM]: 'border-hsr-quantum ring-hsr-quantum',
-  [Element.IMAGINARY]: 'border-hsr-imaginary ring-hsr-imaginary',
-}
 
 export const MyCharacters = observer(() => {
   const { charStore, settingStore } = useStore()
@@ -159,7 +151,7 @@ export const MyCharacters = observer(() => {
                 <div
                   className={classNames(
                     'w-full text-xs text-white duration-200 border rounded-lg cursor-pointer bg-primary hover:scale-95',
-                    charStore.selected === item.id ? ['ring-2', SelectedColor[item.element]] : 'border-primary-border',
+                    charStore.selected === item.id ? ['ring-2', ElementEdge[item.element]] : 'border-primary-border',
                     owned ? 'opacity-100' : charStore.selected === item.id ? 'opacity-70' : 'opacity-30',
                   )}
                   onClick={() => charStore.setValue('selected', item.id)}
