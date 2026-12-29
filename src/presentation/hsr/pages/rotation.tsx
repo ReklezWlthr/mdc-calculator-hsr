@@ -212,9 +212,11 @@ export const RotationPage = observer(() => {
 
   // another character keeps the ability only if they have it, and never the choice of hits
   const changeLine = (id: string, next: Partial<RotationLine>) => {
-    if (!next.character) return updateLine(id, next)
-    const groups = groupsOf[next.character]
     const item = _.find(rotation.lines, ['id', id])
+    if (!next.character) return updateLine(id, next)
+    // picking who already acts must not clear the chosen hits
+    if (next.character === item.character) return
+    const groups = groupsOf[next.character]
     updateLine(id, { ...next, group: _.includes(groups, item.group) ? item.group : groups[0], rows: {} })
   }
 
