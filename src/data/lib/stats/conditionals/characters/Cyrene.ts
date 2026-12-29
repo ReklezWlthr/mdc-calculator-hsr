@@ -847,6 +847,8 @@ export default defineKit(
                         value: calcScaling(0.12, 0.024, memo_skill, 'linear'),
                       })
                       deferRows(() => {
+                        // no Shield, no hit: a 0 base would fall back to the Bondmate's DEF
+                        if (!form.cyrene_dhpt_shield) return
                         all[_.findIndex(teamId, (item) => item === '1414')]?.TALENT_SCALING.push(
                           hit(
                             TalentType.NONE,
@@ -856,10 +858,17 @@ export default defineKit(
                                 scaling: calcScaling(0.4, 0.08, memo_skill, 'linear'),
                                 multiplier: Stats.DEF,
                                 override: form.cyrene_dhpt_shield,
+                                label: 'Shield',
                               },
                             ],
                             0,
-                            { property: TalentProperty.ADD, element: all[bondmateIndex]?.ELEMENT || t.ELEMENT, sum: true },
+                            {
+                              property: TalentProperty.ADD,
+                              element: all[bondmateIndex]?.ELEMENT || t.ELEMENT,
+                              overrideIndex: bondmateIndex,
+                              summon: true,
+                              sum: true,
+                            },
                           ),
                         )
                       })
