@@ -35,10 +35,11 @@ export interface RotationState {
 export interface RotationLine {
   id: string
   // absent for an ability, which is every line saved before the others. An `aha` line has nobody acting: every
-  // Elation character in the team does, at the Punchline in its changes
+  // Elation character in the team does, at the Punchline in its changes. A `dot` line has nobody acting either: every
+  // DoT on the enemy ticks once
   type?: 'cast' | 'dot' | 'break' | 'aha'
   effect?: string // cast lines: the snapshot it casts again
-  character?: string // who acts, by ID; a buff trigger line has nobody acting
+  character?: string // who acts, by ID; buff trigger, DoT and Aha lines have nobody acting
   memo?: boolean // a Break line: the actor's memosprite broke the enemy, not the actor
   group: TalentType
   count: number

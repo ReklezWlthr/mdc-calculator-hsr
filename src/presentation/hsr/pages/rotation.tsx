@@ -148,7 +148,7 @@ export const RotationPage = observer(() => {
 
   // buffs some earlier line or Normal has on, which a line has lost
   const off = _.map(rotation.lines, (item, i) => {
-    if (item.type === 'cast' || item.type === 'aha') return []
+    if (item.type === 'cast' || item.type === 'aha' || item.type === 'dot') return []
     // what a line further down casts was never on to begin with
     const toCome = (id: string) =>
       _.some(
@@ -241,15 +241,20 @@ export const RotationPage = observer(() => {
     }))
   }
 
-  const addInstant = () => {
+  // a line the whole team takes part in
+  const addTeamLine = (type: 'aha' | 'dot') => {
     const above = _.last(rotation.lines)
     const next: RotationLine = {
       id: newId(),
-      type: 'aha',
+      type,
       group: TalentType.NONE,
       count: 1,
       state: above?.state || null,
-      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), TALLY_KEYS),
+      changes: _.omit(_.cloneDeep(toJS(above?.changes) || {}), [
+        ...TALLY_KEYS,
+        // an Instant after an Instant keeps its Punchline
+        ...(type === 'dot' && above?.type === 'aha' ? [globalKey('punchline')] : []),
+      ]),
       rows: {},
     }
     update((prev) => ({
@@ -615,10 +620,19 @@ export const RotationPage = observer(() => {
               <i className="mr-1.5 text-xs fa-solid fa-plus" />
               Add action
             </button>
+            <button
+              type="button"
+              onClick={() => addTeamLine('dot')}
+              title="Every DoT on the enemy, ticking once"
+              className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+            >
+              <i className="mr-1.5 text-xs fa-solid fa-plus" />
+              Add DoT tick
+            </button>
             {!!result.participants.length && (
               <button
                 type="button"
-                onClick={addInstant}
+                onClick={() => addTeamLine('aha')}
                 title="Everyone's Elation Skill in turn, at one Punchline"
                 className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
               >

@@ -61,7 +61,7 @@ Custom modifiers and custom debuffs are settings like any other. Normal, a state
 
 ### 3.2 Who acts
 
-- Every `ability`, `dot` and `break` line names a character. A new line takes the character of the attack above it.
+- Every `ability` and `break` line names a character. A new line takes the character of the attack above it. `dot` and `aha` lines name none: the team takes part.
 - A line's total is the whole attack. In the per-character shares, each hit counts for whoever deals it, so an extra hit on another's line (Robin's Additional DMG) counts for its owner. A held buff is shared by all lines.
 - Rotations kept before this had one character: their lines take it, and the ones set aside for other characters are dropped.
 
@@ -90,7 +90,7 @@ Identical inputs, including held values, reuse an earlier result.
 |---|---|
 | `ability` | The chosen ability group's damage rows that are ticked for totals by default, with their Super Break rows. The line can tick or untick rows. Heals, shields and DoT ticks are left out |
 | `cast` | Nothing. It names one snapshot by effect ID and always captures it again |
-| `dot` | One tick of each DoT the character has on the enemy (their `DOT_SCALING` rows), including the Break DoT from `computeBreakDamage` with its stacks. Rows are ticked by default. Teammates' DoTs are not counted |
+| `dot` | One tick of every DoT on the enemy, the whole team's (each character's `DOT_SCALING` rows), including Break DoTs from `computeBreakDamage` with their stacks. Rows are listed by owner, ticked by default, and counted for whoever applies them |
 | `break` | The Weakness Break hit of the character, or of their memosprite if the line says so |
 
 The ability groups are Basic ATK, Skill, Ultimate, Talent, Technique, memosprite Skill and memosprite Talent. An enhanced attack is chosen through its toggle on the line.
@@ -100,6 +100,8 @@ A row is identified by ability group and `scaling.name`, with `_SB` added for Su
 Not counted: Freeze and Entanglement damage. Break debuff toggles exist only for DoT elements.
 
 A detonation belongs to the ability that triggers it. A DoT that is also listed as an ability row (Black Swan's Arcana) is counted only through `dot` lines.
+
+DoTs are dealt at the start of the afflicted target's turn ([Honkai: Star Rail Wiki](https://honkai-star-rail.fandom.com/wiki/DoT)), so with one enemy every DoT on it lands together and one line stands for that moment (owner, 2026-12-29). The user places it; it is not worked out from SPD. A rotation kept with one DoT line per character is converted on load: lines in a row that differ only in the character become one.
 
 A `dot` line uses its own settings, not those of the line that applied the debuff. Community guides say DoT does not snapshot ([Prima Games](https://primagames.com/tips/honkai-star-rail-damage-over-time-dot-explained), read from a search summary, not confirmed officially). Held snapshot buffs still apply to it while they are on.
 
@@ -145,7 +147,7 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 - A setup picker: Calculator, Main or a Sub setup.
 - State buttons, with Normal first.
 - On screen, decided by the owner on 2026-12-28: an ability line is added with "Add action" ("Add attack" until 2026-12-29, when support lines joined it), a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
-- A line becomes a `dot` or `break` line from its ability list, as "DoT tick" or "Weakness Break" (as built in step 4). A character with a memosprite also offers its Break, worked from the memosprite's stats and the owner's element (added 2026-12-29). Its Break DoT is a second toggle in the Weakness Break DoT card, and ticks on the owner's DoT lines.
+- A line becomes a `break` line from its ability list, as "Weakness Break". A `dot` line is added with "Add DoT tick". A character with a memosprite also offers its Break, worked from the memosprite's stats and the owner's element (added 2026-12-29). Its Break DoT is a second toggle in the Weakness Break DoT card, and ticks on DoT lines.
 - Each line shows who acts, and can be changed. Totals are shown for each character and the team, and the list can show one character only, without dragging while it does.
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.

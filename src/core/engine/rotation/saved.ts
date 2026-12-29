@@ -7,14 +7,43 @@ import _ from 'lodash'
 /** A rotation as it was kept before lines named who acts: one character's, with the others' set aside. */
 type Stored = Rotation & { character?: string; others?: unknown }
 
+/**
+ * A DoT line used to tick one character's DoTs, and now ticks the team's. Lines in a row that only differ in whose they
+ * were are one tick, so they become one line.
+ */
+const teamTicks = (lines: RotationLine[]): RotationLine[] => {
+  const result: RotationLine[] = []
+  let merged: string[] = [] // whose lines went into the last one
+  const settingsOf = (line: RotationLine) => [line.state, line.count, line.changes, line.ended || []]
+  _.forEach(lines, (line) => {
+    if (line.type !== 'dot' || !line.character) {
+      merged = []
+      return result.push(line)
+    }
+    const { character, ...rest } = line
+    const rows = _.mapKeys(line.rows, (_v, key) => `${character}:${key}`)
+    const last = _.last(result)
+    if (merged.length && !_.includes(merged, character) && _.isEqual(settingsOf(last), settingsOf(line))) {
+      result[result.length - 1] = { ...last, rows: { ...last.rows, ...rows } }
+      merged.push(character)
+    } else {
+      result.push({ ...rest, rows })
+      merged = [character]
+    }
+  })
+  return result
+}
+
 /** Brings a stored rotation to today's shape. The ones set aside for other characters are dropped. */
 export const migrate = (stored: Stored): Rotation => {
   if (!stored) return createDefaultRotation()
   const { character, others: _others, ...rotation } = stored
   return {
     ...rotation,
-    lines: _.map(rotation.lines, (line) =>
-      line.type === 'cast' || line.character || !character ? line : { ...line, character },
+    lines: teamTicks(
+      _.map(rotation.lines, (line) =>
+        line.type === 'cast' || line.character || !character ? line : { ...line, character },
+      ),
     ),
   }
 }

@@ -91,7 +91,7 @@ function checkTicks(input, rotation, slot, label) {
   const normal = settings.captureSettings(input.schema, values, newId)
   const character = input.team[slot].cId
   const lines = [
-    line(TalentType.BA, { character, type: 'dot' }),
+    line(TalentType.BA, { type: 'dot' }),
     line(TalentType.BA, { character, type: 'break', count: 2 }),
   ]
   const got = calculate(input, { ...rotation, normal, lines }).lines
@@ -105,16 +105,34 @@ function checkTicks(input, rotation, slot, label) {
     result.finalStats.forEach((unit, i) => {
       if (_.some(unit.DOT_SCALING, (row) => row.overrideIndex !== i)) fail('DoT on another unit', label)
     })
-  const ticks = _.filter(stats.DOT_SCALING, { overrideIndex: slot }).map((row) => {
-    const d = formula.computeStandardDamage(enemy, resolved.globalMod, row, stats, level, result.debuffs)
-    if (!d.breakDoT) return d.dmg
-    const share = d.globalMultiplier * (d.trueShare ?? 1)
-    return formula.computeBreakDamage(enemy, resolved.globalMod, d.stats, level, share, result.debuffs).finalDebuff
-  })
+  // every character's DoTs tick on the one line, each counted for whoever applies it
+  const ticksOf = (who) => {
+    const unit = result.finalStats[who]
+    return _.filter(unit?.DOT_SCALING, { overrideIndex: who }).map((row) => {
+      const d = formula.computeStandardDamage(
+        enemy,
+        resolved.globalMod,
+        row,
+        unit,
+        input.team[who].level,
+        result.debuffs,
+      )
+      if (!d.breakDoT) return d.dmg
+      const share = d.globalMultiplier * (d.trueShare ?? 1)
+      return formula.computeBreakDamage(enemy, resolved.globalMod, d.stats, input.team[who].level, share, result.debuffs)
+        .finalDebuff
+    })
+  }
+  const byMember = input.team.map((m, i) => (m.cId ? ticksOf(i) : []))
+  const ticks = _.flatten(byMember)
   const tick = _.sum(ticks)
   if (got[0].rows.length !== ticks.length || !got[0].total.every((v) => close(v, tick)))
     fail('dot line', `${label} ${got[0].total} != ${tick} over ${ticks.length} DoTs`)
-
+  byMember.forEach((mine, i) => {
+    const dealt = got[0].dealt[i]
+    if (mine.length && !(dealt && dealt.every((v) => close(v, _.sum(mine)))))
+      fail('dot share', `${label} slot ${i} ${dealt} != ${_.sum(mine)}`)
+  })
   const hit = formula.computeBreakDamage(enemy, resolved.globalMod, stats, level, undefined, result.debuffs)
   const want = hit.isContra ? [hit.final, hit.totalCrit, hit.totalAvg] : [hit.final, hit.final, hit.final]
   if (!got[1].total.every((v, i) => close(v, want[i] * 2))) fail('break line', `${label} ${got[1].total} != ${want}`)

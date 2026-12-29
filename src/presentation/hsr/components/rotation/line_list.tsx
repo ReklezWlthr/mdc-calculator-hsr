@@ -153,7 +153,8 @@ const Line = ({
   const isCast = line.type === 'cast'
   const isBreak = line.type === 'break'
   const isAha = line.type === 'aha'
-  const absent = !isCast && !isAha && !_.includes(members, line.character)
+  const isDot = line.type === 'dot'
+  const absent = !isCast && !isAha && !isDot && !_.includes(members, line.character)
   const count = (
     <>
       <p className="text-gray">&times;</p>
@@ -178,7 +179,7 @@ const Line = ({
   const canEnd = result?.casts.on || []
   const ended = _.filter(canEnd, (item) => _.includes(line.ended, item.id))
 
-  const hasNumbers = !isCast && (isBreak || !!_.size(result?.rows) || line.type === 'dot')
+  const hasNumbers = !isCast && (isBreak || isDot || !!_.size(result?.rows))
   const pickers = _.map(aimed, (item) => (
     <div className={classNames('flex items-center gap-2 text-xs', !hasNumbers && 'justify-end')} key={item.id}>
       <p className="truncate text-gray" title={item.idle ? item.text : `${item.text} on`}>
@@ -279,6 +280,11 @@ const Line = ({
             />
             {count}
           </>
+        ) : isDot ? (
+          <>
+            <p className="font-bold shrink-0">DoT tick</p>
+            {count}
+          </>
         ) : (
           <>
             <ActorSelect
@@ -294,15 +300,14 @@ const Line = ({
                   value: value as string,
                   name: groupLabel(value as TalentType, line.character),
                 })),
-                { value: 'dot', name: 'DoT tick' },
                 { value: 'break', name: 'Weakness Break' },
                 ...(SummonName[line.character] ? [{ value: 'break_memo', name: 'Memosprite Break' }] : []),
               ]}
               onChange={(value) =>
                 onChange(
-                  value === 'dot' || value === 'break' || value === 'break_memo'
+                  value === 'break' || value === 'break_memo'
                     ? {
-                        type: value === 'dot' ? 'dot' : 'break',
+                        type: 'break',
                         memo: value === 'break_memo' || undefined,
                         rows: {},
                         target: undefined,
@@ -360,8 +365,7 @@ const Line = ({
             aria-expanded={open}
             className={classNames(FOLD_BUTTON, 'mr-auto')}
           >
-            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} {line.type === 'dot' ? 'DoTs' : 'hits'}{' '}
-            counted
+            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} {isDot ? 'DoTs' : 'hits'} counted
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
@@ -495,14 +499,14 @@ const Line = ({
           No one in this team has an Elation Skill, so this line counts nothing.
         </p>
       )}
-      {!absent && line.type === 'dot' && !_.size(result?.rows) && (
+      {isDot && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">
-          This character has no DoT on the enemy here. Switch one on under Modifiers.
+          There is no DoT on the enemy here. Switch one on under Modifiers.
         </p>
       )}
       {open && (
         <div className="space-y-1 text-xs pl-14">
-          {/* an Aha Instant lists everyone in it, in the order they act, with their Elation Skill's hits */}
+          {/* a team line lists everyone in it, with their hits or DoTs */}
           {result?.members
             ? _.map(result.members, ({ cId, total }) => (
                 <Fragment key={cId}>

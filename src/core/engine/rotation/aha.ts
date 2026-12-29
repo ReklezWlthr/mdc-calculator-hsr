@@ -1,6 +1,7 @@
 /*
- * An Aha Instant is one line in a rotation and one Elation Skill per character to the engine: the line is expanded
- * before the calculation and folded back after it. See section 11 of docs/specs/2026-12-27-rotation-design.md.
+ * Lines the whole team takes part in. An Aha Instant is one line in a rotation and one Elation Skill per character to
+ * the engine; a DoT tick is one line and each character's DoTs. Both are expanded before the calculation and folded
+ * back after it. See sections 4.1 and 11 of docs/specs/2026-12-27-rotation-design.md.
  */
 import { ITeamChar, TalentProperty, TalentType } from '@src/domain/constant'
 import { RotationLine } from '@src/domain/rotation'
@@ -38,8 +39,23 @@ export interface Expanded {
   from: number[] // the line each one came from
 }
 
-export const expandInstants = (lines: RotationLine[], participants: string[]): Expanded => {
+/** The rows ticked or unticked for one character, without the character in front. */
+const rowsOf = (line: RotationLine, cId: string) =>
+  _.mapKeys(
+    _.pickBy(line.rows, (_v, key) => key.startsWith(`${cId}:`)),
+    (_v, key) => key.slice(cId.length + 1),
+  )
+
+export const expandInstants = (lines: RotationLine[], participants: string[], members: string[]): Expanded => {
   const expanded = _.map(lines, (line) => {
+    if (line.type === 'dot' && members.length)
+      return _.map(members, (cId, i): RotationLine => ({
+        ...line,
+        id: `${line.id}~${cId}`,
+        character: cId,
+        rows: rowsOf(line, cId),
+        ended: i ? undefined : line.ended,
+      }))
     if (line.type !== 'aha') return [line]
     // with no one to take part, the line stays in its place and counts nothing
     if (!participants.length) return [{ ...line, type: undefined, character: undefined, ended: undefined }]
@@ -51,10 +67,7 @@ export const expandInstants = (lines: RotationLine[], participants: string[]): E
       state: line.state,
       // Aha's True DMG is worked out for a set total here, and scaled once the Instant's total is known
       changes: cId === AHA ? { ...line.changes, [AHA_TOTAL]: UNIT } : line.changes,
-      rows: _.mapKeys(
-        _.pickBy(line.rows, (_v, key) => key.startsWith(`${cId}:`)),
-        (_v, key) => key.slice(cId.length + 1),
-      ),
+      rows: rowsOf(line, cId),
       ended: i ? undefined : line.ended,
     }))
   })
@@ -96,20 +109,25 @@ const shareOfInstant = (aha: LineResult, others: LineResult[], slot: number, cou
   }
 }
 
-/** One result for an Instant, from those of everyone in it. */
-const foldInstant = (parts: LineResult[], cIds: string[], team: ITeamChar[], count: number): LineResult => {
+/** One result for a team line, from those of everyone in it. */
+const foldParts = (parts: LineResult[], cIds: string[], team: ITeamChar[], line: RotationLine): LineResult => {
+  const isDot = line.type === 'dot'
   const last = cIds.indexOf(AHA)
-  if (last >= 0)
+  // only an Instant has Aha's True DMG to share out, and there they are last
+  if (!isDot && last >= 0)
     parts = [
       ...parts.slice(0, last),
       shareOfInstant(
         parts[last],
         parts.slice(0, last),
         _.findIndex(team, (member) => member?.cId === AHA),
-        count,
+        line.count,
       ),
     ]
   const snapshots = _.flatMap(parts, 'snapshots') as LineResult['snapshots']
+  // a DoT tick is only about those with a DoT on the enemy, so that no one else's buffs or name show on it
+  const inIt = isDot ? _.filter(parts, (part) => !!part.rows.length) : parts
+  const theirs = _.flatMap(inIt, 'snapshots') as LineResult['snapshots']
   return {
     rows: _.flatMap(parts, (part, i) => _.map(part.rows, (item) => ({ ...item, cId: cIds[i] }))),
     once: add(_.map(parts, 'once')),
@@ -126,19 +144,28 @@ const foldInstant = (parts: LineResult[], cIds: string[], team: ITeamChar[], cou
         _.flatMap(parts, (part) => part.casts.cast),
         'id',
       ),
-      on: parts[0].casts.on,
+      // a tick has no order within it, so anyone's can be marked as run out
+      on: isDot
+        ? _.uniqBy(
+            _.flatMap(parts, (part) => part.casts.on),
+            'id',
+          )
+        : parts[0].casts.on,
     },
     // before anything in the Instant is cast, which the line's own changes sit on
     normal: parts[0].normal,
     punchline: parts[0].punchline,
     // the latest of each, keeping why it was triggered if anyone in the Instant did
-    snapshots: _.map(_.groupBy(snapshots, 'id'), (items) => ({
-      ..._.last(items),
-      reason: _.find(items, 'reason')?.reason,
-      matters: _.some(items, 'matters'),
-      castHere: _.some(items, 'castHere'),
-    })),
-    members: _.map(parts, (part, i) => ({ cId: cIds[i], total: part.total })),
+    snapshots: _.map(_.groupBy(snapshots, 'id'), (items) => {
+      const shown = _.filter(theirs, { id: items[0].id })
+      return {
+        ...((isDot && _.find(shown, 'matters')) || _.last(shown) || _.last(items)),
+        reason: _.find(items, 'reason')?.reason,
+        matters: _.some(shown, 'matters'),
+        castHere: _.some(items, 'castHere'),
+      }
+    }),
+    members: _.compact(_.map(parts, (part, i) => _.includes(inIt, part) && { cId: cIds[i], total: part.total })),
   }
 }
 
@@ -156,12 +183,12 @@ export const foldInstants = (
   return _.map(original, (line, at) => {
     const indexes = _.filter(_.range(lines.length), (i) => from[i] === at)
     const parts = _.map(indexes, (i) => renumbered[i])
-    if (line.type !== 'aha' || !lines[indexes[0]].character) return parts[0]
-    return foldInstant(
+    if ((line.type !== 'aha' && line.type !== 'dot') || !lines[indexes[0]].character) return parts[0]
+    return foldParts(
       parts,
       _.map(indexes, (i) => lines[i].character),
       team,
-      line.count,
+      line,
     )
   })
 }

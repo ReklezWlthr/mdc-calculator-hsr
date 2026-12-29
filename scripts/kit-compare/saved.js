@@ -38,6 +38,17 @@ expect('nothing to migrate', migrate(team), team)
 expect('nobody was chosen', migrate({ ...old, character: null }).lines, old.lines)
 expect('nothing stored', migrate(undefined), { base: 'defaults', normal: {}, states: [], lines: [] })
 
+// a DoT line ticked one character's DoTs; it now ticks the team's, so those that made up one tick become one line
+const tick = (id, character, extra = {}) => line(id, { type: 'dot', character, ...extra })
+const ticks = (lines) => migrate({ ...team, lines }).lines
+const merged = ticks([tick('x', '1005', { rows: { 'Break Shock DMG': false } }), tick('y', '1307')])
+expect('two in a row are one tick', merged, [line('x', { type: 'dot', rows: { '1005:Break Shock DMG': false } })])
+expect('converting twice', ticks(merged), merged)
+expect('the same character twice is two ticks', ticks([tick('x', '1005'), tick('y', '1005')]).length, 2)
+expect('different settings stay apart', ticks([tick('x', '1005'), tick('y', '1307', { count: 2 })]).length, 2)
+expect('apart if not in a row', ticks([tick('x', '1005'), line('c', { character: '1005' }), tick('y', '1307')]).length, 3)
+expect('a tick takes no character', ticks([{ ...tick('x'), character: undefined }])[0].character, undefined)
+
 const saved = rotationToSave(team)
 expect('saved alone', saved, team)
 saved.lines[0].count = 9

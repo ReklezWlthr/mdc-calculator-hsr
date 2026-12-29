@@ -49,7 +49,7 @@ export const isDamageRow = (row: AbilityRow) => {
 }
 
 export interface LineResult {
-  rows: { row: AbilityRow; ticked: boolean; totals: Totals; cId?: string }[] // `cId`: whose, in an Aha Instant
+  rows: { row: AbilityRow; ticked: boolean; totals: Totals; cId?: string }[] // `cId`: whose, on a team line
   once: Totals
   total: Totals // times the line's count
   dealt: Record<string, Totals> // `total` by the team slot that deals it
@@ -61,7 +61,8 @@ export interface LineResult {
   tally?: LineTally // Little Ica's healing tally, on a line that reads or adds to it
   sky?: number // stacks of Ode to Sky this line gives Hyacine
   records?: LineRecord[] // the damage tallies this line spends
-  members?: { cId: string; total: Totals }[] // an Aha Instant: everyone in it, in the order they act
+  // an Aha Instant: everyone in it, in the order they act. A DoT tick: everyone with a DoT on the enemy
+  members?: { cId: string; total: Totals }[]
 }
 
 export interface HeldValue {
@@ -306,7 +307,8 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
 
 export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   const participants = participantsOf(input.team, input.buildConditionals())
-  const expanded = expandInstants(rotation.lines, participants)
+  const members = _.compact(_.map(input.team, (member) => member?.cId))
+  const expanded = expandInstants(rotation.lines, participants, members)
   const results = calculateLines(input, { ...rotation, lines: expanded.lines })
   const lines = foldInstants(results, expanded, rotation.lines, input.team)
 

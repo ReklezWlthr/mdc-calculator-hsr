@@ -598,6 +598,23 @@ for (const [name, list] of [
     expect(`${name} ${kit.id} not mapped`, _.map(unmapped, 'id'), [])
   }
 }
+// a DoT line ticks everyone's DoTs, and two of one name are ticked and counted apart
+{
+  const input = teamOf(['1005', '1103', '1406', '1002'])
+  const broken = { 'f|1005|0|break_Kafka': true, 'f|1103|0|break_Serval': true }
+  const tick = (extra) => line(undefined, NONE, { type: 'dot', ...extra })
+  const [all] = run(input, [tick()], broken)
+  const shocks = all.rows.filter((r) => r.row.key === 'Break Shock DMG')
+  expect('a Break Shock each', shocks.map((r) => r.cId), ['1005', '1103'])
+  const [without] = run(input, [tick({ rows: { '1103:Break Shock DMG': false } })], broken)
+  expect('only one unticked', _.round(all.total[2] - without.total[2], 3), _.round(shocks[1].totals[2], 3))
+  expect('everyone with a DoT', _.map(all.members, 'cId'), ['1005', '1103'])
+  const spent = run(input, [tick(), line('1406', ULT)], broken)[1]
+  const before = _.find(spent.records, { cId: '1406' }).before[2]
+  const single = run(input, [tick({ count: 2 }), line('1406', ULT)], broken)[1]
+  expect('tallied once per tick', _.round(_.find(single.records, { cId: '1406' }).before[2] / before, 6), 2)
+}
+
 _.forEach(TECHNIQUE, (keys, cId) =>
   expect(
     `Technique ${cId}`,
