@@ -1,44 +1,36 @@
 /*
- * Keeping rotations: one per character on a team, and named ones that can be loaded on any team.
+ * Keeping rotations: the team's current one, and named ones that can be loaded on any team.
  */
-import { Rotation, RotationBody, SettingChanges } from '@src/domain/rotation'
+import { createDefaultRotation, Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 
-const bodyOf = (rotation: Rotation): RotationBody =>
+/** A rotation as it was kept before lines named who acts: one character's, with the others' set aside. */
+type Stored = Rotation & { character?: string; others?: unknown }
+
+/** Brings a stored rotation to today's shape. The ones set aside for other characters are dropped. */
+export const migrate = (stored: Stored): Rotation => {
+  if (!stored) return createDefaultRotation()
+  const { character, others: _others, ...rotation } = stored
+  return {
+    ...rotation,
+    lines: _.map(rotation.lines, (line) =>
+      line.type === 'cast' || line.character || !character ? line : { ...line, character },
+    ),
+  }
+}
+
+export const rotationToSave = (rotation: Rotation): Rotation =>
   _.cloneDeep(_.pick(rotation, ['base', 'normal', 'states', 'lines']))
 
-/** The rotations of the team's other characters, with the current one among them unless it is `cId`'s. */
-const parkFor = (rotation: Rotation, cId: string) => {
-  const others: Record<string, RotationBody> = { ...rotation.others }
-  if (rotation.character) others[rotation.character] = bodyOf(rotation)
-  const own = others[cId]
-  delete others[cId]
-  return { own, others }
+/** `defaults` pins target selectors to the team's characters, under whatever the rotation has set. */
+export const loadRotation = (saved: Rotation, defaults: SettingChanges): Rotation => {
+  const next = rotationToSave(saved)
+  return { ...next, normal: { ...defaults, ...next.normal } }
 }
 
-/**
- * Turns to another character's rotation. One who has none yet starts with the Normal settings, states and buff triggers
- * of the last one. `defaults` pins target selectors to the team's characters, under whatever the rotation has set.
- */
-export const switchCharacter = (rotation: Rotation, cId: string, defaults: SettingChanges): Rotation => {
-  if (cId === rotation.character) return rotation
-  const { own, others } = parkFor(rotation, cId)
-  const next = own || { ...bodyOf(rotation), lines: _.filter(bodyOf(rotation).lines, { type: 'cast' as const }) }
-  return { ...next, normal: { ...defaults, ...next.normal }, character: cId, others }
-}
-
-/** What a named rotation keeps: one character's rotation, without the rest of the team's. */
-export const rotationToSave = (rotation: Rotation): Rotation => ({
-  ...bodyOf(rotation),
-  character: rotation.character,
-})
-
-/** Makes a named rotation the current one. It takes the place of the one its character had. */
-export const loadRotation = (current: Rotation, saved: Rotation, defaults: SettingChanges): Rotation => {
-  const { others } = parkFor(current, saved.character)
-  const next = bodyOf(saved)
-  return { ...next, normal: { ...defaults, ...next.normal }, character: saved.character, others }
-}
+/** Who acts in a rotation. */
+export const actorsOf = (lines: RotationLine[]): string[] =>
+  _.uniq(_.compact(_.map(lines, (line) => (line.type === 'cast' ? null : line.character))))
 
 /**
  * Teammates a rotation's lines and states rely on who are not in the team. Normal is left out: a copy of the Calculator
@@ -52,6 +44,7 @@ export const missingCharacters = (rotation: Rotation, team: string[]): string[] 
       return kind === 'c' ? value?.owner : null
     })
   const needed = [
+    ...actorsOf(rotation.lines),
     ..._.flatMap(rotation.states, (state) => fromChanges(state.changes)),
     ..._.flatMap(rotation.lines, (line) => [
       // an effect ID starts with the character whose kit it is
@@ -59,5 +52,5 @@ export const missingCharacters = (rotation: Rotation, team: string[]): string[] 
       ...fromChanges(line.changes),
     ]),
   ]
-  return _.difference(_.uniq(_.compact(needed)), team, [rotation.character])
+  return _.difference(_.uniq(_.compact(needed)), team)
 }

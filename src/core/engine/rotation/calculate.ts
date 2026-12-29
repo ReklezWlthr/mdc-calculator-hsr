@@ -9,7 +9,7 @@ import _ from 'lodash'
 import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
-import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, totalRows } from '../rowDamage'
+import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -47,6 +47,7 @@ export interface LineResult {
   rows: { row: AbilityRow; ticked: boolean; totals: Totals }[]
   once: Totals
   total: Totals // times the line's count
+  dealt: Record<string, Totals> // `total` by the team slot that deals it
   snapshots: LineSnapshot[] // the ones on for this line
 }
 
@@ -88,8 +89,10 @@ export const runSettings = (input: RotationInput, settings: ResolvedSettings, sn
   })
 }
 
+const sum = (list: Totals[]) => _.map([0, 1, 2], (i) => _.sumBy(list, (totals) => totals[i])) as Totals
+
 export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
-  const selected = _.findIndex(input.team, (member) => !!member?.cId && member.cId === rotation.character)
+  const slotOf = (cId: string) => (cId ? _.findIndex(input.team, (member) => member?.cId === cId) : -1)
   // lines with the same settings and held values share one engine run
   const runs = new Map<string, ReturnType<typeof computeTeamStats>>()
   let held: HeldSnapshots = {}
@@ -101,14 +104,14 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   const triggered = new Set<string>() // effects some earlier line has had on
 
   /** One effect as a line has it: the values held, who holds them, and since which line. */
-  const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[]) => {
+  const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[], actor: string) => {
     const groups = _.filter(_.keys(next), (key) => effectOfKey(key) === effect.id)
     const all: (HeldValue & { key: string })[] = _.flatMap(groups, (key) => {
       const [, cId, memo] = key.split('|')
       return _.map(next[key], ({ stat, item }) => ({ key, cId, memo: !!+memo, stat, value: item.value, max: item.max }))
     })
-    const own = _.filter(all, { cId: rotation.character, memo: false })
-    const summon = _.filter(all, { cId: rotation.character, memo: true })
+    const own = _.filter(all, { cId: actor, memo: false })
+    const summon = _.filter(all, { cId: actor, memo: true })
     // a teammate whose stats a hit uses, or anyone if there is none
     const first = _.find(all, (item) => _.includes(read, item.cId)) || _.first(all)
     const values = own.length ? own : summon.length ? summon : _.filter(all, { cId: first?.cId, memo: first?.memo })
@@ -117,8 +120,11 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
   }
 
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
-    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], snapshots: [] }
-    if (selected < 0) return empty
+    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], dealt: {}, snapshots: [] }
+    const cast = line.type === 'cast'
+    const selected = cast ? -1 : slotOf(line.character)
+    // a line whose character has left does nothing, not even to held buffs
+    if (!cast && selected < 0) return empty
     const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
     const recast = _.uniq([...(line.type === 'cast' ? _.compact([line.effect]) : []), ...changed])
@@ -151,8 +157,12 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     const read = _.compact(
       _.map(list, (row) => row.kind !== 'bonusSuperBreak' && input.team[row.scaling.overrideIndex]?.cId),
     )
+    // a buff trigger line shows what the next to act holds
+    const actor = cast
+      ? _.find(_.drop(rotation.lines, at + 1), (item) => item.type !== 'cast' && slotOf(item.character) >= 0)?.character
+      : line.character
     const snapshots: LineSnapshot[] = _.map(result.snapshots.on, (effect) => {
-      const { values, matters, others, keys } = describe(effect, next, read)
+      const { values, matters, others, keys } = describe(effect, next, read, actor)
       const from = _.min(_.map(keys, (key) => since[key]))
       let reason: TriggerReason
       if (from === at && !(line.type === 'cast' && line.effect === effect.id)) {
@@ -173,7 +183,10 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       selected,
       debuffs: result.debuffs,
     }
-    const once = line.type === 'break' ? breakTotals(context) : totalRows(list, context, group, line.rows)
+    // by the slot that deals it: an extra hit on this line can be a teammate's
+    const split: Record<number, Totals> =
+      line.type === 'break' ? { [selected]: breakTotals(context) } : splitRows(list, context, group, line.rows)
+    const once = sum(_.values(split))
     return {
       rows: _.map(list, (row) => ({
         row,
@@ -182,12 +195,16 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       })),
       once,
       total: _.map(once, (value) => value * line.count) as Totals,
+      dealt: _.mapValues(split, (totals) => _.map(totals, (value) => value * line.count) as Totals),
       snapshots,
     }
   })
 
-  return {
-    lines,
-    total: _.map([0, 1, 2], (i) => _.sumBy(lines, (line) => line.total[i])) as Totals,
-  }
+  const dealt = _.flatMap(lines, (line) => _.toPairs(line.dealt))
+  // what each character deals, whoever's line it lands on
+  const byCharacter = _.fromPairs(
+    _.map(_.groupBy(dealt, '0'), (items, slot) => [input.team[+slot].cId, sum(_.map(items, '1'))]),
+  )
+
+  return { lines, byCharacter, total: sum(_.map(lines, 'total')) }
 }

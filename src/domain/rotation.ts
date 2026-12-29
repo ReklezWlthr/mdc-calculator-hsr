@@ -1,5 +1,5 @@
 /*
- * A rotation: what one character does, line by line, and the settings each line has.
+ * A rotation: what the team does, line by line, and the settings each line has.
  * See docs/specs/2026-12-27-rotation-design.md.
  */
 import { StatsObjectKeysT } from '@src/data/lib/stats/baseConstant'
@@ -36,6 +36,7 @@ export interface RotationLine {
   id: string
   type?: 'cast' | 'dot' | 'break' // absent for an ability, which is every line saved before the others
   effect?: string // cast lines: the snapshot it casts again
+  character?: string // who acts, by ID; a buff trigger line has nobody acting
   group: TalentType
   count: number
   state: string | null
@@ -44,24 +45,19 @@ export interface RotationLine {
 }
 
 export interface Rotation {
-  character: string | null // the one being totalled
   base: 'defaults' | 'off'
   normal: SettingChanges
   states: RotationState[]
-  lines: RotationLine[]
-  others?: Record<string, RotationBody> // the rotations of the team's other characters, by ID
+  lines: RotationLine[] // the whole team's, in the order they happen
 }
-
-export type RotationBody = Pick<Rotation, 'base' | 'normal' | 'states' | 'lines'>
 
 export interface SavedRotation {
   id: string
   name: string
-  rotation: Rotation // never with `others`
+  rotation: Rotation
 }
 
 export const createDefaultRotation = (): Rotation => ({
-  character: null,
   base: 'defaults',
   normal: {},
   states: [],

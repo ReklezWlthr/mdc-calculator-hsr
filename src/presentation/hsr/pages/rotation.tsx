@@ -12,7 +12,7 @@ import { buildCharacterConditionals } from '@src/core/hooks/useCalculator'
 import { getTeamOutOfCombat } from '@src/core/utils/calculator'
 import { findCharacter } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
-import { Element } from '@src/domain/constant'
+import { Element, TalentType } from '@src/domain/constant'
 import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import { CommonModal } from '@src/presentation/components/common_modal'
 import { GhostButton } from '@src/presentation/components/ghost.button'
@@ -22,7 +22,7 @@ import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
 import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
-import { switchCharacter } from '@src/core/engine/rotation/saved'
+import { actorsOf } from '@src/core/engine/rotation/saved'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
 import { LineList } from '../components/rotation/line_list'
@@ -37,6 +37,9 @@ type Selection = { type: 'normal' } | { type: 'state' | 'line'; id: string }
 
 const NORMAL: Selection = { type: 'normal' }
 
+// offered to everyone, so that an action with no damage still has a place in the order
+const ALWAYS = [TalentType.BA, TalentType.SKILL, TalentType.ULT]
+
 export const RotationPage = observer(() => {
   const { teamStore, calculatorStore, artifactStore, settingStore, modalStore } = useStore()
   const team = calculatorStore.team?.[0] ? calculatorStore.team : teamStore.characters
@@ -45,6 +48,7 @@ export const RotationPage = observer(() => {
 
   const [selection, setSelection] = useState<Selection>(NORMAL)
   const [marked, setMarked] = useState<string[]>([])
+  const [filter, setFilter] = useState('')
 
   // every change makes a new rotation, so a callback held by an open modal reads the latest one
   const update = (next: (prev: Rotation) => Partial<Rotation>) => {
@@ -94,25 +98,38 @@ export const RotationPage = observer(() => {
     calculatorStore.weakness,
   ])
 
-  const character = _.find(team, (member) => !!member?.cId && member.cId === rotation.character)
+  const members = _.compact(_.map(team, 'cId'))
+  const nameOf = (cId: string) => findCharacter(cId)?.name
 
   const result = useMemo(() => calculateRotation(input, rotation), [rotation, schema, enemyKey, teamStore.effectOrder])
 
-  // the Normal stats of the chosen character, for the ability list and the enemy preview
-  const normalStats = useMemo(() => {
-    const index = _.findIndex(team, ['cId', character?.cId])
-    if (!character) return undefined
-    return runSettings(input, resolveSettings(schema, rotation.base, [rotation.normal])).finalStats[index]
-  }, [character, rotation.base, rotation.normal, schema, teamStore.effectOrder])
+  // everyone's stats under Normal, for the ability lists and the enemy preview
+  const normalStats = useMemo(
+    () => runSettings(input, resolveSettings(schema, rotation.base, [rotation.normal])).finalStats,
+    [rotation.base, rotation.normal, schema, teamStore.effectOrder],
+  )
 
-  // the abilities with something to count under Normal
-  const groups = normalStats
-    ? _.filter(ABILITY_GROUPS, (type) => _.some(abilityRows(normalStats, type), isDamageRow))
-    : []
+  const groupsOf = _.fromPairs(
+    _.map(members, (cId) => {
+      const stats = normalStats[_.findIndex(team, ['cId', cId])]
+      return [
+        cId,
+        _.filter(
+          ABILITY_GROUPS,
+          (type) => _.includes(ALWAYS, type) || (!!stats && _.some(abilityRows(stats, type), isDamageRow)),
+        ),
+      ]
+    }),
+  )
+
+  // only someone with a line can be picked out, so a filter that has nobody left shows everything
+  const actors = _.intersection(members, actorsOf(rotation.lines))
+  const only = _.includes(actors, filter) ? filter : ''
+  // those with damage of their own, which can include someone without a line
+  const dealers = _.filter(members, (cId) => result.byCharacter[cId]?.[2] > 0)
 
   // every snapshot some line or Normal has on
   const { casts, onNormal } = useMemo(() => {
-    if (!character) return { casts: [], onNormal: [] }
     const normal = resolveSettings(schema, rotation.base, [rotation.normal])
     const onNormal = runSettings(input, normal, { held: {}, recast: [] }).snapshots.on
     return { casts: _.uniqBy([...onNormal, ..._.flatMap(result.lines, 'snapshots')], 'id'), onNormal }
@@ -122,8 +139,9 @@ export const RotationPage = observer(() => {
   const off = _.map(rotation.lines, (item, i) => {
     if (item.type === 'cast') return []
     const known = _.uniqBy([...onNormal, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
-    // only those that some line shows as counting
-    const counted = _.filter(_.flatMap(result.lines, 'snapshots'), 'matters')
+    // only those that some line of the same character shows as counting
+    const own = _.filter(result.lines, (_line, at) => rotation.lines[at]?.character === item.character)
+    const counted = _.filter(_.flatMap(own, 'snapshots'), 'matters')
     return _.filter(
       _.differenceBy(known, result.lines[i]?.snapshots || [], 'id'),
       (effect) => !!_.find(counted, ['id', effect.id]),
@@ -144,32 +162,31 @@ export const RotationPage = observer(() => {
       <CommonModal icon="fa-solid fa-question-circle text-yellow" title={title} desc={desc} onConfirm={onConfirm} />,
     )
 
-  const chooseCharacter = (cId: string) => {
-    if (cId === rotation.character) return
-    update((prev) => switchCharacter(prev, cId, defaultTargets(schema)))
-    setSelection(NORMAL)
-    setMarked([])
-  }
-
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
     confirm(label, 'This replaces every Normal setting. States and lines keep their own changes.', () =>
       update(() => ({ base, normal: normal() })),
     )
 
   // a new line starts under the state and changes of the line above
-  const append = (line: Pick<RotationLine, 'group'>) => {
+  const append = () => {
     const above = _.last(rotation.lines)
+    const attack = _.findLast(rotation.lines, (item) => item.type !== 'cast' && _.includes(members, item.character))
+    const character = only || attack?.character || members[0]
+    const last = _.findLast(rotation.lines, (item) => !item.type && item.character === character)
     const next: RotationLine = {
       id: newId(),
+      character,
+      group: last?.group || groupsOf[character][0],
       count: 1,
       state: above?.state || null,
       changes: _.cloneDeep(toJS(above?.changes) || {}),
       rows: {},
-      ...line,
     }
-    update((prev) => ({ lines: [...prev.lines, next] }))
+    update((prev) => ({
+      normal: { ...defaultTargets(schema), ...prev.normal },
+      lines: [...prev.lines, next],
+    }))
   }
-  const addAttack = () => append({ group: _.findLast(rotation.lines, (item) => !item.type)?.group || groups[0] })
 
   // A buff trigger takes its settings from the nearest line above that has the buff on, so that a line which
   // switched it off is passed over. Normal stands in if there is none, or a line below if Normal has it off too.
@@ -181,13 +198,24 @@ export const RotationPage = observer(() => {
       id: newId(),
       type: 'cast',
       effect,
-      group: groups[0],
+      group: TalentType.NONE,
       count: 1,
       state: source?.state || null,
       changes: _.cloneDeep(toJS(source?.changes) || {}),
       rows: {},
     }
-    update((prev) => ({ lines: [..._.take(prev.lines, at), next, ..._.drop(prev.lines, at)] }))
+    update((prev) => ({
+      normal: { ...defaultTargets(schema), ...prev.normal },
+      lines: [..._.take(prev.lines, at), next, ..._.drop(prev.lines, at)],
+    }))
+  }
+
+  // another character keeps the ability only if they have it, and never the choice of hits
+  const changeLine = (id: string, next: Partial<RotationLine>) => {
+    if (!next.character) return updateLine(id, next)
+    const groups = groupsOf[next.character]
+    const item = _.find(rotation.lines, ['id', id])
+    updateLine(id, { ...next, group: _.includes(groups, item.group) ? item.group : groups[0], rows: {} })
   }
 
   const addState = () => {
@@ -200,6 +228,10 @@ export const RotationPage = observer(() => {
   const state = selection.type === 'state' ? _.find(rotation.states, ['id', selection.id]) : undefined
   // what was selected may have been removed
   const current: Selection = line || state ? selection : NORMAL
+
+  // whose modifiers and enemy preview to show
+  const focus =
+    (line?.type !== 'cast' && _.includes(members, line?.character) && line.character) || only || actors[0] || members[0]
 
   const onChanges = (next: (prev: SettingChanges) => SettingChanges) => {
     // a setting put back to what the layers below give is not kept as a change
@@ -220,7 +252,7 @@ export const RotationPage = observer(() => {
     update((prev) => ({ normal: next(prev.normal) }))
   }
 
-  if (!_.some(team, (member) => !!member?.cId))
+  if (!members.length)
     return (
       <div className="w-full p-5 text-white">
         <div className="flex items-center justify-center w-full text-xl rounded-lg h-[66vh] bg-primary-darker">
@@ -233,293 +265,309 @@ export const RotationPage = observer(() => {
     <div className="w-full customScrollbar">
       <div className="grid w-full grid-cols-3 gap-5 p-5 text-white max-w-[1200px] mx-auto">
         <div className="col-span-2 space-y-3">
-          <div className="flex items-center gap-3">
-            <p className="font-bold shrink-0">Total damage of</p>
-            <SelectInput
-              value={character?.cId || ''}
-              placeholder="Choose a character"
-              options={_.map(_.filter(team, 'cId'), (member) => ({
-                value: member.cId,
-                name: findCharacter(member.cId)?.name,
-              }))}
-              onChange={chooseCharacter}
-              style="w-56"
+          <div className="flex justify-end gap-2">
+            <PrimaryButton
+              onClick={() =>
+                modalStore.openModal(
+                  <SavedRotationsModal
+                    team={members}
+                    defaults={defaultTargets(schema)}
+                    onLoad={() => {
+                      setSelection(NORMAL)
+                      setMarked([])
+                      setFilter('')
+                    }}
+                  />,
+                )
+              }
+              title="Saved Rotations"
+              style="whitespace-nowrap"
             />
-            <div className="flex gap-2 ml-auto">
-              <PrimaryButton
-                onClick={() =>
-                  modalStore.openModal(
-                    <SavedRotationsModal
-                      team={_.compact(_.map(team, 'cId'))}
-                      defaults={defaultTargets(schema)}
-                      onLoad={() => {
-                        setSelection(NORMAL)
-                        setMarked([])
-                      }}
-                    />,
-                  )
-                }
-                title="Saved Rotations"
-                disabled={!character}
-                style="whitespace-nowrap"
-              />
-              <PrimaryButton
-                onClick={() => modalStore.openModal(<EnemyModal stats={normalStats} />)}
-                title="Enemy Setting"
-                style="whitespace-nowrap"
-              />
-              <PrimaryButton
-                onClick={() =>
-                  modalStore.openModal(
-                    <BuffOrderModal note="In a rotation, this order applies to buffs triggered at the same moment. A held buff counts for everything triggered after it, wherever it sits here." />,
-                  )
-                }
-                title="Buff Order"
-                style="whitespace-nowrap"
-              />
-            </div>
+            <PrimaryButton
+              onClick={() =>
+                modalStore.openModal(<EnemyModal stats={normalStats[_.findIndex(team, ['cId', focus])]} />)
+              }
+              title="Enemy Setting"
+              style="whitespace-nowrap"
+            />
+            <PrimaryButton
+              onClick={() =>
+                modalStore.openModal(
+                  <BuffOrderModal note="In a rotation, this order applies to buffs triggered at the same moment. A held buff counts for everything triggered after it, wherever it sits here." />,
+                )
+              }
+              title="Buff Order"
+              style="whitespace-nowrap"
+            />
           </div>
-          {!character ? (
-            <div className="flex items-center justify-center w-full px-6 text-center rounded-lg h-[50vh] bg-primary-darker">
-              {rotation.character
-                ? `${findCharacter(rotation.character)?.name} is no longer in this team. Put them back, or choose someone else above.`
-                : 'Choose whose damage this rotation totals.'}
+          <section aria-labelledby="rotation-states" className="p-3 space-y-3 rounded-lg bg-primary-darker">
+            <div>
+              <h2 id="rotation-states" className="font-bold">
+                States
+              </h2>
+              <p className="text-xs text-gray">
+                Every line starts from Normal. Add a state for modifiers that several lines share, such as an active
+                Ultimate, then pick it on those lines.
+              </p>
             </div>
-          ) : (
-            <>
-              <section aria-labelledby="rotation-states" className="p-3 space-y-3 rounded-lg bg-primary-darker">
-                <div>
-                  <h2 id="rotation-states" className="font-bold">
-                    States
-                  </h2>
-                  <p className="text-xs text-gray">
-                    Every line starts from Normal. Add a state for modifiers that several lines share, such as an active
-                    Ultimate, then pick it on those lines.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  {_.map([{ id: null, name: 'Normal' }, ...rotation.states], (item) => {
-                    const active = item.id
-                      ? current.type === 'state' && current.id === item.id
-                      : current.type === 'normal'
-                    return (
-                      <button
-                        type="button"
-                        key={item.id || 'normal'}
-                        aria-pressed={active}
-                        onClick={() => setSelection(item.id ? { type: 'state', id: item.id } : NORMAL)}
-                        className={classNames(
-                          'px-3 py-1 rounded-lg duration-200',
-                          active ? 'bg-primary-lighter' : 'bg-primary hover:bg-primary-light',
-                        )}
-                      >
-                        {active && <i className="mr-1.5 text-xs fa-solid fa-pen" />}
-                        {item.name || 'Unnamed state'}
-                      </button>
-                    )
-                  })}
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {_.map([{ id: null, name: 'Normal' }, ...rotation.states], (item) => {
+                const active = item.id ? current.type === 'state' && current.id === item.id : current.type === 'normal'
+                return (
                   <button
                     type="button"
-                    onClick={addState}
-                    className="px-3 py-1 border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+                    key={item.id || 'normal'}
+                    aria-pressed={active}
+                    onClick={() => setSelection(item.id ? { type: 'state', id: item.id } : NORMAL)}
+                    className={classNames(
+                      'px-3 py-1 rounded-lg duration-200',
+                      active ? 'bg-primary-lighter' : 'bg-primary hover:bg-primary-light',
+                    )}
                   >
-                    <i className="mr-1.5 text-xs fa-solid fa-plus" />
-                    New state
+                    {active && <i className="mr-1.5 text-xs fa-solid fa-pen" />}
+                    {item.name || 'Unnamed state'}
                   </button>
-                </div>
-                {!state && (
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <p className="text-gray">
-                      Normal starts from {rotation.base === 'off' ? 'everything off' : 'the defaults'}. Start over from:
-                    </p>
-                    <div className="flex gap-2 ml-auto">
-                      <GhostButton
-                        title="Reset to defaults"
-                        onClick={() => reset('Reset to Defaults', 'defaults', () => defaultTargets(schema))}
-                      />
-                      <GhostButton
-                        title="All off"
-                        onClick={() => reset('All Off', 'off', () => defaultTargets(schema))}
-                      />
-                      <GhostButton
-                        title="Copy of Calculator"
-                        tooltip="Takes the values set on the Damage Calculator now"
-                        disabled={!_.some(calculatorStore.form)}
-                        onClick={() =>
-                          reset('Copy of Calculator', 'defaults', () => ({
-                            ...defaultTargets(schema),
-                            ...captureSettings(
-                              schema,
-                              {
-                                forms: toJS(calculatorStore.form),
-                                globalMod: toJS(calculatorStore.globalMod),
-                                custom: toJS(calculatorStore.custom),
-                                customDebuff: toJS(calculatorStore.customDebuff),
-                              },
-                              newId,
-                            ),
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
-                {state && (
-                  <div className="flex items-center gap-2 text-xs">
-                    <p className="text-gray">Name</p>
-                    <TextInput
-                      value={state.name}
-                      onChange={(name) =>
-                        update((prev) => ({
-                          states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, name } : item)),
-                        }))
-                      }
-                      style="!w-56"
-                      small
-                    />
-                    <div className="ml-auto">
-                      <GhostButton
-                        title="Delete state"
-                        onClick={() =>
-                          confirm('Delete State', 'Lines using it fall back to Normal.', () => {
-                            update((prev) => ({ states: _.reject(prev.states, ['id', state.id]) }))
-                            setSelection(NORMAL)
-                          })
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
-              </section>
-              {!!marked.length && (
-                <div className="flex items-center gap-2 text-xs">
-                  <p>{marked.length} selected</p>
-                  <SelectInput
-                    placeholder="Give them a state"
-                    options={[
-                      { value: 'normal', name: 'Normal' },
-                      ..._.map(rotation.states, (item) => ({ value: item.id, name: item.name })),
-                    ]}
-                    onChange={(value) => {
-                      update((prev) => ({
-                        lines: _.map(prev.lines, (item) =>
-                          _.includes(marked, item.id) ? { ...item, state: value === 'normal' ? null : value } : item,
+                )
+              })}
+              <button
+                type="button"
+                onClick={addState}
+                className="px-3 py-1 border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+              >
+                <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                New state
+              </button>
+            </div>
+            {!state && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <p className="text-gray">
+                  Normal starts from {rotation.base === 'off' ? 'everything off' : 'the defaults'}. Start over from:
+                </p>
+                <div className="flex gap-2 ml-auto">
+                  <GhostButton
+                    title="Reset to defaults"
+                    onClick={() => reset('Reset to Defaults', 'defaults', () => defaultTargets(schema))}
+                  />
+                  <GhostButton title="All off" onClick={() => reset('All Off', 'off', () => defaultTargets(schema))} />
+                  <GhostButton
+                    title="Copy of Calculator"
+                    tooltip="Takes the values set on the Damage Calculator now"
+                    disabled={!_.some(calculatorStore.form)}
+                    onClick={() =>
+                      reset('Copy of Calculator', 'defaults', () => ({
+                        ...defaultTargets(schema),
+                        ...captureSettings(
+                          schema,
+                          {
+                            forms: toJS(calculatorStore.form),
+                            globalMod: toJS(calculatorStore.globalMod),
+                            custom: toJS(calculatorStore.custom),
+                            customDebuff: toJS(calculatorStore.customDebuff),
+                          },
+                          newId,
                         ),
                       }))
-                      setMarked([])
-                    }}
-                    style="w-44"
-                    small
+                    }
                   />
-                  <button type="button" className="text-gray hover:text-white" onClick={() => setMarked([])}>
-                    Clear
-                  </button>
-                </div>
-              )}
-              <div className="flex items-end justify-between pt-2 pr-2">
-                <h2 className="font-bold">Lines</h2>
-                <div className="grid grid-cols-3 gap-2 text-xs font-bold text-right w-72">
-                  <p>Base</p>
-                  <p>CRIT</p>
-                  <p>Average</p>
                 </div>
               </div>
-              <LineList
-                lines={rotation.lines}
-                results={result.lines}
-                states={rotation.states}
-                groups={groups}
-                casts={casts}
-                off={off}
-                describeChanges={describeChanges}
-                character={character.cId}
-                selected={current.type === 'line' ? current.id : null}
-                marked={marked}
-                onSelect={(id) =>
-                  setSelection(current.type === 'line' && current.id === id ? NORMAL : { type: 'line', id })
-                }
-                onMark={(id, value) => setMarked((prev) => (value ? [...prev, id] : _.without(prev, id)))}
-                onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
-                onChange={updateLine}
-                onTrigger={(id) => {
-                  const at = _.findIndex(rotation.lines, ['id', id])
-                  addTrigger(_.find(result.lines[at].snapshots, 'matters').id, at)
+            )}
+            {state && (
+              <div className="flex items-center gap-2 text-xs">
+                <p className="text-gray">Name</p>
+                <TextInput
+                  value={state.name}
+                  onChange={(name) =>
+                    update((prev) => ({
+                      states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, name } : item)),
+                    }))
+                  }
+                  style="!w-56"
+                  small
+                />
+                <div className="ml-auto">
+                  <GhostButton
+                    title="Delete state"
+                    onClick={() =>
+                      confirm('Delete State', 'Lines using it fall back to Normal.', () => {
+                        update((prev) => ({ states: _.reject(prev.states, ['id', state.id]) }))
+                        setSelection(NORMAL)
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+          {!!marked.length && (
+            <div className="flex items-center gap-2 text-xs">
+              <p>{marked.length} selected</p>
+              <SelectInput
+                placeholder="Give them a state"
+                options={[
+                  { value: 'normal', name: 'Normal' },
+                  ..._.map(rotation.states, (item) => ({ value: item.id, name: item.name })),
+                ]}
+                onChange={(value) => {
+                  update((prev) => ({
+                    lines: _.map(prev.lines, (item) =>
+                      _.includes(marked, item.id) ? { ...item, state: value === 'normal' ? null : value } : item,
+                    ),
+                  }))
+                  setMarked([])
                 }}
-                onDuplicate={(id) =>
-                  update((prev) => {
-                    const at = _.findIndex(prev.lines, ['id', id])
-                    const copy = { ..._.cloneDeep(prev.lines[at]), id: newId() }
-                    return { lines: [...prev.lines.slice(0, at + 1), copy, ...prev.lines.slice(at + 1)] }
-                  })
-                }
-                onRemove={(id) => {
-                  update((prev) => ({ lines: _.reject(prev.lines, ['id', id]) }))
-                  setMarked((prev) => _.without(prev, id))
-                }}
+                style="w-44"
+                small
               />
-              <div className="flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={addAttack}
-                  disabled={!groups.length}
-                  className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <i className="mr-1.5 text-xs fa-solid fa-plus" />
-                  Add attack
-                </button>
-                {!!casts.length && (
-                  <button
-                    type="button"
-                    onClick={() => addTrigger(casts[0]?.id)}
-                    title="Trigger a held buff again without dealing damage"
-                    className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
-                  >
-                    <i className="mr-1.5 text-xs fa-solid fa-plus" />
-                    Add buff trigger
-                  </button>
-                )}
-              </div>
-              <div className="flex items-center gap-6 px-3 py-3 rounded-lg bg-primary-darker tabular-nums">
-                <p className="mr-auto font-bold leading-7 whitespace-nowrap">Rotation total</p>
-                {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
-                  <p key={label} className="flex items-center gap-2 leading-7">
-                    <span className="text-xs text-gray">{label}</span>
-                    <span className={classNames(i === 2 && 'text-lg font-bold text-desc')}>
-                      <Damage value={result.total[i]} />
-                    </span>
-                  </p>
+              <button type="button" className="text-gray hover:text-white" onClick={() => setMarked([])}>
+                Clear
+              </button>
+            </div>
+          )}
+          <div className="flex items-end justify-between pt-2 pr-2">
+            <div className="flex items-center gap-3">
+              <h2 className="font-bold">Lines</h2>
+              {actors.length > 1 && (
+                <SelectInput
+                  value={only || 'all'}
+                  options={[
+                    { value: 'all', name: 'Everyone' },
+                    ..._.map(actors, (cId) => ({ value: cId, name: `Only ${nameOf(cId)}` })),
+                  ]}
+                  onChange={(value) => {
+                    setFilter(value === 'all' ? '' : value)
+                    setMarked([])
+                  }}
+                  style="w-52"
+                  small
+                />
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs font-bold text-right w-72">
+              <p>Base</p>
+              <p>CRIT</p>
+              <p>Average</p>
+            </div>
+          </div>
+          {!rotation.lines.length && (
+            <p className="py-4 text-sm text-center text-gray">
+              Add your team&apos;s actions in the order they happen. Each one can be anyone&apos;s.
+            </p>
+          )}
+          <LineList
+            lines={rotation.lines}
+            results={result.lines}
+            states={rotation.states}
+            groupsOf={groupsOf}
+            members={members}
+            only={only}
+            casts={casts}
+            off={off}
+            describeChanges={describeChanges}
+            selected={current.type === 'line' ? current.id : null}
+            marked={marked}
+            onSelect={(id) =>
+              setSelection(current.type === 'line' && current.id === id ? NORMAL : { type: 'line', id })
+            }
+            onMark={(id, value) => setMarked((prev) => (value ? [...prev, id] : _.without(prev, id)))}
+            onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
+            onChange={changeLine}
+            onTrigger={(id) => {
+              const at = _.findIndex(rotation.lines, ['id', id])
+              addTrigger(_.find(result.lines[at].snapshots, 'matters').id, at)
+            }}
+            onDuplicate={(id) =>
+              update((prev) => {
+                const at = _.findIndex(prev.lines, ['id', id])
+                const copy = { ..._.cloneDeep(prev.lines[at]), id: newId() }
+                return { lines: [...prev.lines.slice(0, at + 1), copy, ...prev.lines.slice(at + 1)] }
+              })
+            }
+            onRemove={(id) => {
+              update((prev) => ({ lines: _.reject(prev.lines, ['id', id]) }))
+              setMarked((prev) => _.without(prev, id))
+            }}
+          />
+          <div className="flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={append}
+              className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+            >
+              <i className="mr-1.5 text-xs fa-solid fa-plus" />
+              Add attack
+            </button>
+            {!!casts.length && (
+              <button
+                type="button"
+                onClick={() => addTrigger(casts[0]?.id)}
+                title="Trigger a held buff again without dealing damage"
+                className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+              >
+                <i className="mr-1.5 text-xs fa-solid fa-plus" />
+                Add buff trigger
+              </button>
+            )}
+          </div>
+          <div className="px-3 py-3 space-y-2 rounded-lg bg-primary-darker tabular-nums">
+            {dealers.length > 1 && (
+              <div className="pb-2 space-y-1 text-sm border-b border-primary-light">
+                {_.map(dealers, (cId) => (
+                  <div key={cId} className="flex items-center gap-2">
+                    <p className="truncate">{nameOf(cId)}</p>
+                    <p className="text-xs text-gray">
+                      {_.round((result.byCharacter[cId][2] / result.total[2]) * 100, 1)}%
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0">
+                      {_.map(result.byCharacter[cId], (value, i) => (
+                        <p key={i} className={classNames(i === 2 && 'font-bold text-desc')}>
+                          <Damage value={value} />
+                        </p>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
-              <p className="text-xs text-gray">
-                Freeze and Entanglement DMG are not counted. A held buff keeps the value from the line that triggered
-                it, until it is triggered again, one of its own settings or its target changes, or it is turned off and
-                on.
-              </p>
-            </>
-          )}
+            )}
+            <div className="flex items-center gap-6">
+              <p className="mr-auto font-bold leading-7 whitespace-nowrap">Team total</p>
+              {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
+                <p key={label} className="flex items-center gap-2 leading-7">
+                  <span className="text-xs text-gray">{label}</span>
+                  <span className={classNames(i === 2 && 'text-lg font-bold text-desc')}>
+                    <Damage value={result.total[i]} />
+                  </span>
+                </p>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-gray">
+            Freeze and Entanglement DMG are not counted. Each character&apos;s share is what they deal, including extra
+            hits on others&apos; lines. A held buff keeps the value from the line that triggered it, until it is
+            triggered again, one of its own settings or its target changes, or it is turned off and on.
+          </p>
         </div>
-        {character && (
-          <SettingsPanel
-            title={line ? `Line ${_.findIndex(rotation.lines, ['id', line.id]) + 1}` : state ? state.name : 'Normal'}
-            hint={
-              line
-                ? `Changes apply to this line only, on top of ${
-                    _.find(rotation.states, ['id', line.state])?.name || 'Normal'
-                  }.`
-                : state
-                  ? 'Changes apply to every line that uses this state, on top of Normal.'
-                  : 'Every line starts from these.'
-            }
-            onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}
-            rotation={rotation}
-            schema={schema}
-            team={team}
-            stateId={state?.id || line?.state || null}
-            line={line}
-            changes={line ? line.changes : state ? state.changes : rotation.normal}
-            onChanges={onChanges}
-          />
-        )}
+        <SettingsPanel
+          title={line ? `Line ${_.findIndex(rotation.lines, ['id', line.id]) + 1}` : state ? state.name : 'Normal'}
+          hint={
+            line
+              ? `Changes apply to this line only, on top of ${
+                  _.find(rotation.states, ['id', line.state])?.name || 'Normal'
+                }.`
+              : state
+                ? 'Changes apply to every line that uses this state, on top of Normal.'
+                : 'Every line starts from these.'
+          }
+          onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}
+          focus={focus}
+          rotation={rotation}
+          schema={schema}
+          team={team}
+          stateId={state?.id || line?.state || null}
+          line={line}
+          changes={line ? line.changes : state ? state.changes : rotation.normal}
+          onChanges={onChanges}
+        />
       </div>
     </div>
   )

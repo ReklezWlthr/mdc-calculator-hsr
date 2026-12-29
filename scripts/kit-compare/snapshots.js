@@ -217,6 +217,7 @@ for (const [list, kit] of [...kits.map((k) => [kits, k]), ...baseKits.map((k) =>
     // the same through a whole rotation: hold, then a cast line
     const line = (extra = {}) => ({
       id: newId(),
+      character: kit.id,
       group: TalentType.BA,
       count: 1,
       state: null,
@@ -225,7 +226,6 @@ for (const [list, kit] of [...kits.map((k) => [kits, k]), ...baseKits.map((k) =>
       ...extra,
     })
     const rotation = {
-      character: kit.id,
       base: 'defaults',
       normal: allOn(input.schema),
       states: [],
@@ -266,6 +266,7 @@ const reasons = () => {
   const to = (slot) => ({ [target]: settings.storeSetting(input.schema, 1, 'tingyun_skill', slot, false).value })
   const line = (changes = {}, extra = {}) => ({
     id: newId(),
+    character: '1102',
     group: TalentType.BA,
     count: 1,
     state: null,
@@ -275,7 +276,6 @@ const reasons = () => {
   })
   const read = (id, lines) =>
     calculateRotation(input, {
-      character: '1102',
       base: 'defaults',
       normal: { ...allOn(input.schema), ...to('1') },
       states: [],

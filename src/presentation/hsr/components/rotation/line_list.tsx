@@ -26,6 +26,7 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
+import { ActorSelect } from './actor_select'
 import { Damage } from './damage'
 import { GROUP_LABELS, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
 
@@ -34,11 +35,12 @@ interface LineProps {
   position: number
   result: LineResult
   states: RotationState[]
-  groups: TalentType[]
+  groups: TalentType[] // the abilities of who acts
+  members: string[] // the team's character IDs
+  locked: boolean // only some lines are shown, so their order cannot be changed
   casts: ActiveSnapshot[] // what a buff trigger line can name
   off: ActiveSnapshot[] // had by an earlier line or by Normal, and off here
   changed: string[] // the line's own changes, in words
-  character: string
   selected: boolean
   marked: boolean
   onSelect: () => void
@@ -88,13 +90,13 @@ const HeldBuff = ({
   named,
 }: {
   effect: LineSnapshot
-  character: string
+  character?: string // who acts; left out, the holder is always named
   position: number
   named: boolean
 }) => {
   const texts = statTexts(effect.values)
   const [holder] = effect.values
-  // only said when someone other than the chosen character has it
+  // only said when someone other than who acts has it
   const who = holder && (holder.cId !== character || holder.memo) ? `${holderName(holder)} gets ` : ''
   const full = _.map(
     _.groupBy([...effect.values, ...effect.others], holderName),
@@ -121,10 +123,11 @@ const Line = ({
   result,
   states,
   groups,
+  members,
+  locked,
   casts,
   off,
   changed,
-  character,
   selected,
   marked,
   onSelect,
@@ -138,11 +141,13 @@ const Line = ({
   const [earlier, setEarlier] = useState(false)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: line.id,
+    disabled: locked,
   })
   const name = `line ${position}`
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
   const isBreak = line.type === 'break'
+  const absent = !isCast && !_.includes(members, line.character)
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
   // a buff that only a teammate has, and no hit here reads, would only be noise
   const held = _.filter(result?.snapshots, 'matters')
@@ -167,8 +172,10 @@ const Line = ({
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
+          disabled={locked}
           aria-label={`Drag ${name}`}
-          className="px-1 cursor-grab text-gray touch-none"
+          title={locked ? 'Show everyone to reorder' : undefined}
+          className="px-1 cursor-grab text-gray touch-none disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <i className="fa-solid fa-grip-vertical" />
         </button>
@@ -193,6 +200,12 @@ const Line = ({
           </>
         ) : (
           <>
+            <ActorSelect
+              value={line.character}
+              members={members}
+              label={`Who acts on ${name}`}
+              onChange={(character) => onChange({ character })}
+            />
             <SelectInput
               value={line.type || line.group}
               options={[
@@ -210,7 +223,7 @@ const Line = ({
                     : { type: undefined, group: value as TalentType, rows: {} },
                 )
               }
-              style="w-36"
+              style="w-32"
               small
             />
             <p className="text-gray">&times;</p>
@@ -232,10 +245,11 @@ const Line = ({
             ...(lostState ? [{ value: 'lost', name: 'Deleted state' }] : []),
           ]}
           onChange={(value) => value !== 'lost' && onChange({ state: value === 'normal' ? null : value })}
-          style="w-32"
+          style="w-28"
           small
         />
-        {!isCast && (
+        {/* a line with nothing to hit, like a support's Skill, only holds its place in the order */}
+        {!isCast && (isBreak || !!_.size(result?.rows) || line.type === 'dot') && (
           <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
             <p>
               <Damage value={result?.total[0]} />
@@ -252,11 +266,11 @@ const Line = ({
       <div className="flex items-center gap-1 text-xs pl-14">
         {isCast ? (
           <div className="min-w-0 px-2 mr-auto">
-            {cast && <HeldBuff effect={cast} character={character} position={position} named={false} />}
+            {cast && <HeldBuff effect={cast} position={position} named={false} />}
           </div>
         ) : isBreak ? (
           <p className="px-2 mr-auto text-gray">One Weakness Break hit</p>
-        ) : line.type === 'dot' && !_.size(result?.rows) ? (
+        ) : !_.size(result?.rows) ? (
           <span className="mr-auto" />
         ) : (
           <button
@@ -309,7 +323,7 @@ const Line = ({
             </button>
           )}
           {_.map(earlier ? held : fresh, (effect) => (
-            <HeldBuff key={effect.id} effect={effect} character={character} position={position} named />
+            <HeldBuff key={effect.id} effect={effect} character={line.character} position={position} named />
           ))}
           {_.map(off, (effect) => (
             <p key={effect.id} className="text-gray">
@@ -323,11 +337,14 @@ const Line = ({
           This buff is not available on this line, so nothing is triggered.
         </p>
       )}
-      {!isCast && !isBreak && !_.size(result?.rows) && (
+      {absent && (
         <p className="text-xs text-orange-300 pl-14">
-          {line.type === 'dot'
-            ? 'This character has no DoT on the enemy here. Switch one on under Modifiers.'
-            : 'Nothing to count for this ability right now.'}
+          {findCharacter(line.character)?.name || 'Its character'} is not in this team, so this line counts nothing.
+        </p>
+      )}
+      {!absent && line.type === 'dot' && !_.size(result?.rows) && (
+        <p className="text-xs text-orange-300 pl-14">
+          This character has no DoT on the enemy here. Switch one on under Modifiers.
         </p>
       )}
       {open && (
@@ -362,11 +379,12 @@ export const LineList = ({
   lines,
   results,
   states,
-  groups,
+  groupsOf,
+  members,
+  only,
   casts,
   off,
   describeChanges,
-  character,
   selected,
   marked,
   onSelect,
@@ -380,11 +398,12 @@ export const LineList = ({
   lines: RotationLine[]
   results: LineResult[]
   states: RotationState[]
-  groups: TalentType[]
+  groupsOf: Record<string, TalentType[]> // by character ID
+  members: string[]
+  only: string // show this character's lines and the buff triggers, or everything
   casts: ActiveSnapshot[]
   off: ActiveSnapshot[][] // by line
   describeChanges: (line: RotationLine) => string[]
-  character: string
   selected: string
   marked: string[]
   onSelect: (id: string) => void
@@ -410,28 +429,31 @@ export const LineList = ({
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={_.map(lines, 'id')} strategy={verticalListSortingStrategy}>
         <div className="space-y-2">
-          {_.map(lines, (line, i) => (
-            <Line
-              key={line.id}
-              line={line}
-              position={i + 1}
-              result={results[i]}
-              states={states}
-              groups={groups}
-              casts={casts}
-              off={off[i]}
-              changed={describeChanges(line)}
-              character={character}
-              selected={selected === line.id}
-              marked={_.includes(marked, line.id)}
-              onSelect={() => onSelect(line.id)}
-              onMark={(value) => onMark(line.id, value)}
-              onChange={(next) => onChange(line.id, next)}
-              onTrigger={() => onTrigger(line.id)}
-              onDuplicate={() => onDuplicate(line.id)}
-              onRemove={() => onRemove(line.id)}
-            />
-          ))}
+          {_.map(lines, (line, i) =>
+            only && line.type !== 'cast' && line.character !== only ? null : (
+              <Line
+                key={line.id}
+                line={line}
+                position={i + 1}
+                result={results[i]}
+                states={states}
+                groups={groupsOf[line.character] || []}
+                members={members}
+                locked={!!only}
+                casts={casts}
+                off={off[i]}
+                changed={describeChanges(line)}
+                selected={selected === line.id}
+                marked={_.includes(marked, line.id)}
+                onSelect={() => onSelect(line.id)}
+                onMark={(value) => onMark(line.id, value)}
+                onChange={(next) => onChange(line.id, next)}
+                onTrigger={() => onTrigger(line.id)}
+                onDuplicate={() => onDuplicate(line.id)}
+                onRemove={() => onRemove(line.id)}
+              />
+            ),
+          )}
         </div>
       </SortableContext>
     </DndContext>

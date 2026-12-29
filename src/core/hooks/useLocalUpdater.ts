@@ -1,6 +1,6 @@
 import { useStore } from '@src/data/providers/app_store_provider'
 import { EnemyHpScaling } from '@src/domain/scaling'
-import { createDefaultRotation } from '@src/domain/rotation'
+import { migrate } from '@src/core/engine/rotation/saved'
 import _ from 'lodash'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
@@ -32,13 +32,20 @@ export const useLocalUpdater = (game: string) => {
     json?.team && teamStore.hydrateCharacters(json?.team)
     // data saved before buff ordering has no order, which means the default
     json?.team && teamStore.setValue('effectOrder', json?.effectOrder || [])
-    json?.team && teamStore.setValue('rotation', json?.rotation || createDefaultRotation())
+    json?.team && teamStore.setValue('rotation', migrate(json?.rotation))
     // a scanner or UID import has no saved rotations, and must not wipe them
-    json?.rotations && teamStore.setValue('rotations', json.rotations)
+    json?.rotations &&
+      teamStore.setValue(
+        'rotations',
+        _.map(json.rotations, (item) => ({ ...item, rotation: migrate(item.rotation) })),
+      )
     json?.artifacts && artifactStore.hydrateArtifacts(json?.artifacts)
     json?.builds && buildStore.hydrateBuilds(json?.builds)
     json?.characters && charStore.hydrateCharacters(json?.characters)
-    json?.setup && setupStore.hydrateTeams(json?.setup)
+    json?.setup &&
+      setupStore.hydrateTeams(
+        _.map(json.setup, (item) => (item.rotation ? { ...item, rotation: migrate(item.rotation) } : item)),
+      )
     setData(data)
   }
 

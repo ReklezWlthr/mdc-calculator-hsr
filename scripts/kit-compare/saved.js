@@ -1,10 +1,10 @@
 /*
- * Checks keeping rotations: one per character on a team, and named ones loaded on any team.
+ * Checks keeping rotations: reading ones stored before lines named who acts, and named ones loaded on any team.
  *
  *   node scripts/kit-compare/saved.js
  */
 const { _, load, cleanup } = require('./rotation-setup')
-const { switchCharacter, rotationToSave, loadRotation, missingCharacters } = load('core/engine/rotation/saved.js')
+const { migrate, rotationToSave, loadRotation, actorsOf, missingCharacters } = load('core/engine/rotation/saved.js')
 
 let failures = 0
 const expect = (name, got, want) => {
@@ -15,50 +15,42 @@ const expect = (name, got, want) => {
 }
 
 const line = (id, extra = {}) => ({ id, group: 'Skill', count: 1, state: null, changes: {}, rows: {}, ...extra })
-const seele = {
-  character: '1102',
+const team = {
   base: 'off',
   normal: { 'g|broken': true },
   states: [{ id: 's', name: 'S', changes: { 'f|1306|0|cipher': false } }],
-  lines: [line('a'), line('b', { type: 'cast', effect: '1202:kit:benediction' })],
+  lines: [
+    line('a', { character: '1102' }),
+    line('b', { type: 'cast', effect: '1202:kit:benediction' }),
+    line('c', { character: '1005' }),
+  ],
 }
 
-const kafka = switchCharacter(seele, '1005', { target: 'kept', 'g|broken': false })
-expect('a new character', [kafka.character, _.map(kafka.lines, 'id'), kafka.states], ['1005', ['b'], seele.states])
-expect('defaults under Normal', kafka.normal, { target: 'kept', 'g|broken': true })
-expect('parked', kafka.others['1102'], _.omit(seele, 'character'))
+const old = {
+  ...team,
+  character: '1102',
+  others: { 1005: { base: 'defaults', normal: {}, states: [], lines: [line('k')] } },
+  lines: [line('a'), team.lines[1]],
+}
+expect('old lines take the character', migrate(old), { ...team, lines: team.lines.slice(0, 2) })
+expect('migrating twice', migrate(migrate(old)), migrate(old))
+expect('nothing to migrate', migrate(team), team)
+expect('nobody was chosen', migrate({ ...old, character: null }).lines, old.lines)
+expect('nothing stored', migrate(undefined), { base: 'defaults', normal: {}, states: [], lines: [] })
 
-const edited = { ...kafka, base: 'defaults', lines: [line('k')] }
-const back = switchCharacter(edited, '1102', {})
-expect('back again', _.omit(back, 'others'), seele)
-expect('the other is parked', _.map(back.others['1005'].lines, 'id'), ['k'])
-expect(
-  'no nesting',
-  _.some(back.others, (body) => 'others' in body),
-  false,
-)
-expect('same character', switchCharacter(back, '1102', {}), back)
-expect('nobody chosen yet', switchCharacter({ ...seele, character: null }, '1005', {}).others, {})
-
-const saved = rotationToSave(back)
-expect('saved alone', saved, seele)
+const saved = rotationToSave(team)
+expect('saved alone', saved, team)
 saved.lines[0].count = 9
-expect('saved is a copy', back.lines[0].count, 1)
+expect('saved is a copy', team.lines[0].count, 1)
 
-const loaded = loadRotation(edited, seele, {})
-expect('loaded', [loaded.character, loaded.lines], ['1102', seele.lines])
-expect('loading keeps the one left', _.map(loaded.others['1005'].lines, 'id'), ['k'])
-expect('not parked twice', '1102' in loaded.others, false)
-const replaced = loadRotation(back, { ...seele, lines: [line('new')] }, {})
-expect('loading over its own', [_.map(replaced.lines, 'id'), _.keys(replaced.others)], [['new'], ['1005']])
+const loaded = loadRotation(team, { target: 'team', 'g|broken': false })
+expect('loaded', loaded.lines, team.lines)
+expect('defaults under Normal', loaded.normal, { target: 'team', 'g|broken': true })
 
-expect('missing teammates', missingCharacters(seele, ['1102']).sort(), ['1202', '1306'])
-expect('all there', missingCharacters(seele, ['1102', '1202', '1306']), [])
-expect(
-  'Normal is left out',
-  missingCharacters({ ...seele, states: [], lines: [], normal: { 'f|1217|0|x': 1 } }, []),
-  [],
-)
+expect('who acts', actorsOf(team.lines), ['1102', '1005'])
+expect('missing teammates', missingCharacters(team, ['1102']).sort(), ['1005', '1202', '1306'])
+expect('all there', missingCharacters(team, ['1102', '1005', '1202', '1306']), [])
+expect('Normal is left out', missingCharacters({ ...team, states: [], lines: [], normal: { 'f|1217|0|x': 1 } }, []), [])
 
 console.log(`${failures} failures`)
 cleanup()

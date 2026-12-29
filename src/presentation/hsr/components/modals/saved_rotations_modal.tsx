@@ -1,4 +1,4 @@
-import { loadRotation, missingCharacters, rotationToSave } from '@src/core/engine/rotation/saved'
+import { actorsOf, loadRotation, missingCharacters, rotationToSave } from '@src/core/engine/rotation/saved'
 import { findCharacter } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { SavedRotation, SettingChanges } from '@src/domain/rotation'
@@ -44,8 +44,7 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
   const [renaming, setRenaming] = useState<{ id: string; name: string }>(null)
 
   const { rotation } = teamStore
-  const character = findCharacter(rotation.character)?.name
-  const own = _.filter(teamStore.rotations, (item) => item.rotation.character === rotation.character)
+  const names = (cIds: string[]) => _.map(cIds, (cId) => findCharacter(cId)?.name).join(', ')
 
   const setSaved = (next: SavedRotation[]) => teamStore.setValue('rotations', next)
   const change = (id: string, value: Partial<SavedRotation>) =>
@@ -63,7 +62,7 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
 
   const run = {
     load: (item: SavedRotation) => {
-      teamStore.setValue('rotation', loadRotation(toJS(teamStore.rotation), toJS(item.rotation), defaults))
+      teamStore.setValue('rotation', loadRotation(toJS(item.rotation), defaults))
       onLoad()
       modalStore.closeModal()
     },
@@ -89,10 +88,8 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
   return (
     <div className="w-[450px] p-4 space-y-4 text-white rounded-lg bg-primary-dark">
       <div className="space-y-1">
-        <p className="font-bold">Saved Rotations: {character}</p>
-        <p className="text-xs text-gray">
-          Load one on any team with {character}. Buff Order and enemy settings are not part of it.
-        </p>
+        <p className="font-bold">Saved Rotations</p>
+        <p className="text-xs text-gray">Load one on any team. Buff Order and enemy settings are not part of it.</p>
       </div>
       <form
         className="flex items-center gap-2"
@@ -103,8 +100,8 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
         <PrimaryButton onClick={save} title="Save" disabled={!name.trim()} />
       </form>
       <div className="space-y-2 overflow-y-auto dropdownScrollbar max-h-[45vh]">
-        {!own.length && <p className="text-sm text-gray">Nothing saved for {character} yet.</p>}
-        {_.map(own, (item) => {
+        {!teamStore.rotations.length && <p className="text-sm text-gray">Nothing saved yet.</p>}
+        {_.map(teamStore.rotations, (item) => {
           const missing = missingCharacters(item.rotation, team)
           const asking = asked?.id === item.id ? asked.action : null
           return (
@@ -129,8 +126,9 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
                 <div className="flex items-center gap-1">
                   <div className="min-w-0 mr-auto">
                     <p className="text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-gray">
+                    <p className="text-xs truncate text-gray">
                       {item.rotation.lines.length} {item.rotation.lines.length === 1 ? 'line' : 'lines'}
+                      {!!actorsOf(item.rotation.lines).length && `: ${names(actorsOf(item.rotation.lines))}`}
                     </p>
                   </div>
                   <PrimaryButton small onClick={() => ask(item, 'load')} title="Load" />
@@ -149,8 +147,7 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
               )}
               {!!missing.length && (
                 <p className="text-xs text-orange-300">
-                  Not in this team: {_.map(missing, (cId) => findCharacter(cId)?.name).join(', ')}. What depends on them
-                  is skipped.
+                  Not in this team: {names(missing)}. What depends on them is skipped.
                 </p>
               )}
               {asking && (

@@ -23,13 +23,14 @@ import { WeaponConditionalBlock } from '../conditionals/weapon_conditional_block
 import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { newId } from './labels'
 
 interface SettingsPanelProps {
   title: string
   hint: string
   onBack?: () => void // absent while Normal is being edited
+  focus: string // whose modifiers to show
   rotation: Rotation
   schema: SettingSchema
   team: ITeamChar[]
@@ -76,10 +77,17 @@ export const describe = (
 }
 
 export const SettingsPanel = observer(
-  ({ title, hint, onBack, rotation, schema, team, stateId, line, changes, onChanges }: SettingsPanelProps) => {
+  ({ title, hint, onBack, focus, rotation, schema, team, stateId, line, changes, onChanges }: SettingsPanelProps) => {
     const { calculatorStore } = useStore()
-    const [slot, setSlot] = useState(() => _.max([_.findIndex(team, ['cId', rotation.character]), 0]))
+    const [slot, setSlot] = useState(() => _.max([_.findIndex(team, ['cId', focus]), 0]))
     const [memoTab, setMemoTab] = useState(false)
+    // selecting another character's line brings their modifiers up
+    useEffect(() => {
+      const index = _.findIndex(team, ['cId', focus])
+      if (index < 0 || index === slot) return
+      setSlot(index)
+      setMemoTab(false)
+    }, [focus])
     const memo = memoTab && hasMemosprite(team[slot])
     const isNormal = !stateId && !line
 

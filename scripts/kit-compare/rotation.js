@@ -66,7 +66,11 @@ function checkTicks(input, rotation, slot, label) {
     }),
   )
   const normal = settings.captureSettings(input.schema, values, newId)
-  const lines = [line(TalentType.BA, { type: 'dot' }), line(TalentType.BA, { type: 'break', count: 2 })]
+  const character = input.team[slot].cId
+  const lines = [
+    line(TalentType.BA, { character, type: 'dot' }),
+    line(TalentType.BA, { character, type: 'break', count: 2 }),
+  ]
   const got = calculateRotation(input, { ...rotation, normal, lines }).lines
 
   const resolved = settings.resolveSettings(input.schema, 'defaults', [normal])
@@ -95,12 +99,55 @@ function checkTicks(input, rotation, slot, label) {
   counts.break += want[0] > 0 ? 1 : 0
 }
 
+/*
+ * Everyone's lines interleaved: each must total what the Calculator totals for its own character, the characters must
+ * add up to the team, and a line of someone who is not there must count nothing and change nothing.
+ */
+function checkMixed(input, values, rotation, label) {
+  const slots = input.team.map((m, i) => (m.cId ? i : null)).filter((i) => i !== null)
+  const lines = ABILITY_GROUPS.flatMap((g) => slots.map((s) => line(g, { character: input.team[s].cId })))
+  const result = calculateRotation(input, { ...rotation, lines })
+  slots.forEach((s, n) => {
+    const got = result.lines.filter((_l, i) => i % slots.length === n)
+    if (
+      !same(
+        got.map((l) => l.once),
+        calculatorTotals(input, values, s),
+      )
+    )
+      fail('mixed', `${label} slot ${s}`)
+    // a share is what that slot deals on any line: each counted row by its owner, the later of two with one key
+    const share = [0, 1, 2].map((k) =>
+      _.sum(
+        result.lines.map((l, i) => {
+          const actor = input.team.findIndex((m) => m.cId === lines[i].character)
+          const byKey = {}
+          l.rows.forEach(({ row, ticked, totals }) => {
+            const owner = row.kind === 'bonusSuperBreak' ? actor : (row.scaling.overrideIndex ?? actor)
+            if (totals[k]) byKey[row.key] = { value: ticked ? totals[k] : 0, owner }
+          })
+          return _.sumBy(_.values(byKey), (item) => (item.owner === s ? item.value * lines[i].count : 0))
+        }),
+      ),
+    )
+    if (!same([result.byCharacter[input.team[s].cId] || [0, 0, 0]], [share])) fail('share', `${label} slot ${s}`)
+    counts.borrowed += got.some((l) => _.some(l.dealt, (totals, owner) => +owner !== s && totals[0] > 0)) ? 1 : 0
+  })
+  if (!same([result.total], [[0, 1, 2].map((k) => _.sumBy(_.values(result.byCharacter), k))])) fail('team total', label)
+
+  const absent = line(TalentType.SKILL, { character: '9999' })
+  const withAbsent = calculateRotation(input, { ...rotation, lines: [absent, ...lines] })
+  if (withAbsent.lines[0].total.some((v) => v) || !_.isEqual(withAbsent.total, result.total))
+    fail('absent character', label)
+  counts.mixed++
+}
+
 let failures = 0
 let nonZero = 0
 const fail = (name, detail) => {
   if (failures++ < 8) console.log('FAIL', name, detail)
 }
-const counts = { copy: 0, state: 0, line: 0, reordered: 0, dot: 0, break: 0 }
+const counts = { copy: 0, state: 0, line: 0, reordered: 0, dot: 0, break: 0, mixed: 0, borrowed: 0 }
 
 for (let run = 0; run < RUNS; run++) {
   const { team, artifacts } = makeTeam()
@@ -109,11 +156,10 @@ for (let run = 0; run < RUNS; run++) {
   const slot = pick(team.map((m, i) => (m.cId ? i : null)).filter((i) => i !== null))
   const values = calculatorSettings(input.schema)
   const rotation = {
-    character: team[slot].cId,
     base: 'defaults',
     normal: settings.captureSettings(input.schema, values, newId),
     states: [],
-    lines: ABILITY_GROUPS.map((g) => line(g)),
+    lines: ABILITY_GROUPS.map((g) => line(g, { character: team[slot].cId })),
   }
   const label = `run ${run}, ${team.map((m) => m.cId)} slot ${slot}`
   const got = calculateRotation(input, rotation).lines.map((l) => l.once)
@@ -142,8 +188,8 @@ for (let run = 0; run < RUNS; run++) {
       ...rotation,
       states: [{ id: 's', name: 'S', changes: { [stateChange.key]: stateChange.value } }],
       lines: ABILITY_GROUPS.flatMap((g) => [
-        line(g, { state: 's' }),
-        line(g, { state: 's', changes: { [lineChange.key]: lineChange.value }, count: 3 }),
+        line(g, { character: team[slot].cId, state: 's' }),
+        line(g, { character: team[slot].cId, state: 's', changes: { [lineChange.key]: lineChange.value }, count: 3 }),
       ]),
     }
     // later lines would keep the first line's snapshots, so a cast line goes ahead of each one for all that any
@@ -186,6 +232,8 @@ for (let run = 0; run < RUNS; run++) {
     }
   }
 
+  checkMixed(input, values, rotation, label)
+
   // the same rotation on the same team in another order
   const order = _.sortBy([0, 1, 2, 3], () => rand())
   const moved = inputFor(
@@ -205,11 +253,10 @@ console.log(`${failures} failures (a reordered team may differ where the engine 
 const { team, artifacts } = makeTeam()
 const input = inputFor(team, artifacts, [])
 const rotation = {
-  character: team[0].cId,
   base: 'defaults',
   normal: {},
   states: [],
-  lines: _.range(30).map((i) => line(TalentType.SKILL, { changes: { 'g|punchline': i } })),
+  lines: _.range(30).map((i) => line(TalentType.SKILL, { character: team[i % 4].cId, changes: { 'g|punchline': i } })),
 }
 const started = process.hrtime.bigint()
 calculateRotation(input, rotation)

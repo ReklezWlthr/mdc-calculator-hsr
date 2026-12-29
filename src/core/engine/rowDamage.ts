@@ -115,6 +115,10 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
 
 const NOTHING: Totals = [0, 0, 0]
 
+/** Whose stats a row is worked out from. A bonus Super Break row belongs to the unit whose abilities are listed. */
+const ownerOf = (row: AbilityRow, selected: number): number =>
+  row.kind === 'bonusSuperBreak' ? selected : (row.scaling.overrideIndex ?? selected)
+
 /** One tick of every DoT the selected character has on the enemy, Break DoT included. */
 export const dotRows = (team: StatsObject[], selected: number): AbilityRow[] => {
   // their own list only: a Light Cone tells its wearer by name, which two Trailblazers would share
@@ -137,8 +141,7 @@ export const breakTotals = ({ enemy, globalMod, team, levels, selected, debuffs 
 /** What one row is worth to each total. */
 export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType): Totals => {
   const { enemy, globalMod, team, levels, selected, debuffs } = context
-  // a bonus Super Break row always belongs to the unit whose abilities are listed
-  const index = row.kind === 'bonusSuperBreak' ? selected : (row.scaling.overrideIndex ?? selected)
+  const index = ownerOf(row, selected)
   const level = levels[index]
   if (!team[index] || !level) return NOTHING
   const at = atBattleStart(type, team[index], row.scaling.property, debuffs)
@@ -161,20 +164,41 @@ export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType
 }
 
 /**
- * An ability's totals. Rows sharing a key count once, the later one, and a row worth nothing leaves an earlier one
- * with its key standing. `ticked` overrides which rows are counted, by key.
+ * An ability's totals, split by the slot that deals the damage. Rows sharing a key count once, the later one, and a
+ * row worth nothing leaves an earlier one with its key standing. `ticked` overrides which rows are counted, by key.
  */
+export const splitRows = (
+  rows: AbilityRow[],
+  context: RowContext,
+  type: TalentType,
+  ticked: Record<string, boolean> = {},
+): Record<number, Totals> => {
+  const byKey: Record<string, { value: number; owner: number }>[] = [{}, {}, {}]
+  _.forEach(rows, (row) =>
+    _.forEach(rowTotals(row, context, type), (value, i) => {
+      if (value)
+        byKey[i][row.key] = {
+          value: (ticked[row.key] ?? row.sum) ? value : 0,
+          owner: ownerOf(row, context.selected),
+        }
+    }),
+  )
+  const split: Record<number, Totals> = {}
+  _.forEach(byKey, (values, i) =>
+    _.forEach(values, ({ value, owner }) => {
+      split[owner] ||= [0, 0, 0]
+      split[owner][i] += value
+    }),
+  )
+  return split
+}
+
 export const totalRows = (
   rows: AbilityRow[],
   context: RowContext,
   type: TalentType,
   ticked: Record<string, boolean> = {},
 ): Totals => {
-  const byKey: Record<string, number>[] = [{}, {}, {}]
-  _.forEach(rows, (row) =>
-    _.forEach(rowTotals(row, context, type), (value, i) => {
-      if (value) byKey[i][row.key] = (ticked[row.key] ?? row.sum) ? value : 0
-    }),
-  )
-  return _.map(byKey, (values) => _.sum(_.values(values))) as Totals
+  const split = _.values(splitRows(rows, context, type, ticked))
+  return _.map([0, 1, 2], (i) => _.sumBy(split, (totals) => totals[i])) as Totals
 }

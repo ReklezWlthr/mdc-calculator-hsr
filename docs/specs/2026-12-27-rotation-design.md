@@ -14,7 +14,7 @@ The calculator shows damage per hit. A damage row can only be counted once or le
 
 ## 2. Goal
 
-The user writes an ordered list of actions, each with its own buffs, and gets one damage total for one character. Compare shows that total for each setup.
+The user writes the team's actions in the order they happen, each with its own buffs, and gets a damage total for the team and for each character in it. Compare shows these for each setup. (One character at first; team rotation decided by the owner on 2026-12-29.)
 
 Success means:
 
@@ -23,20 +23,20 @@ Success means:
 - A line with no changes, under the same buffs as the Calculator, gives the same damage as the Calculator.
 - The current Calculator and Compare numbers do not change.
 
-Not included: turn order, action value, energy, automatic buff durations, whole-team totals, and multiple enemies. A turn timeline is a later phase with its own spec. Multiple enemies are left for later; the first step would be identical enemies, with a target count applied to AoE and Blast rows.
+Not included: computed turn order, action value, energy, automatic buff durations, and multiple enemies. The order of lines is the user's own and is not checked against SPD. Later stages, each needing the owner's go-ahead: an action value column, then buff duration warnings, then full simulation. Multiple enemies are left for later; the first step would be identical enemies, with a target count applied to AoE and Blast rows.
 
 ## 3. Rotation data
 
-Each setup has one rotation per character (decided by the owner on 2026-12-29): the one shown, plus those of its other characters under `others`. The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
+Each setup has one rotation, holding the whole team's lines in order (decided by the owner on 2026-12-29). The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
 
-A rotation can also be saved by name. The list is kept apart from teams, and a saved rotation can be loaded on any team that has its character, replacing that character's rotation. Lines and changes that need an absent teammate are kept and skipped, and the list says who is missing. Buff Order and enemy settings are not saved with it.
+A rotation can also be saved by name. The list is kept apart from teams, and a saved rotation can be loaded on any team, replacing the current one. Lines and changes that need an absent character are kept and skipped, and the list says who is missing. Buff Order and enemy settings are not saved with it. There are no default rotations (dropped by the owner on 2026-12-29).
 
 | Part | Holds |
 |---|---|
-| Rotation | The character being totalled, Normal, named states, ordered lines |
+| Rotation | Normal, named states, ordered lines |
 | Normal | A starting point (`defaults` or `off`) and the settings changed from it |
 | Named state | A name and the settings that differ from Normal |
-| Line | Type, count, optional state, its own changes, row choices |
+| Line | Type, who acts (none on a `cast` line), count, optional state, its own changes, row choices |
 
 Line types are `ability`, `cast` (a teammate's buff), `dot` and `break`.
 
@@ -59,11 +59,11 @@ Normal never changes the Calculator, and later Calculator toggle changes do not 
 
 Custom modifiers and custom debuffs are settings like any other. Normal, a state or a line can add an entry, change the value of an inherited one, or switch it off. The rotation gives each entry its own ID so that a change can point to it. Modifiers are stored by character ID and memosprite flag. `defaults` and `off` start with none, and Copy of Calculator brings the setup's entries across.
 
-### 3.2 The totalled character
+### 3.2 Who acts
 
-- On the Calculator and on saved teams, the user picks it in the rotation.
-- Changing it sets the rotation aside and brings back the one the new character had. A character with none yet starts with the current Normal, states and `cast` lines.
-- Compare always totals the character being compared (`mainChar`), with that character's rotation, whether it is the one shown or one set aside. Without one it shows "no rotation for this character".
+- Every `ability`, `dot` and `break` line names a character. A new line takes the character of the attack above it.
+- A line's total is the whole attack. In the per-character shares, each hit counts for whoever deals it, so an extra hit on another's line (Robin's Additional DMG) counts for its owner. A held buff is shared by all lines.
+- Rotations kept before this had one character: their lines take it, and the ones set aside for other characters are dropped.
 
 ### 3.3 What still comes from the setup
 
@@ -105,7 +105,7 @@ A `dot` line uses its own settings, not those of the line that applied the debuf
 
 The chance to apply a debuff is not factored in, matching current totals.
 
-Results are non-CRIT, CRIT and average, per line and in total.
+Results are non-CRIT, CRIT and average, per line, per character and for the team.
 
 ### 4.2 Snapshots
 
@@ -134,7 +134,7 @@ A snapshot is an effect with `kind: 'snapshot'`. Today these come from character
 |---|---|
 | A line's ability or row no longer exists | The line stays, counts 0 for it and shows a warning |
 | A state is deleted | Its lines fall back to Normal and are flagged |
-| A character leaves the team | Lines and changes that need them are kept and ignored |
+| A character leaves the team | Lines and changes that need them are kept and ignored. Their lines count nothing and leave held buffs alone |
 | A change refers to a toggle that is gone | Kept and ignored |
 
 ## 5. Screen
@@ -145,9 +145,10 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 - State buttons, with Normal first.
 - On screen, decided by the owner on 2026-12-28: an ability line is added with "Add attack", a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
 - A line becomes a `dot` or `break` line from its ability list, as "DoT tick" or "Weakness Break" (as built in step 4).
+- Each line shows who acts, and can be changed. Totals are shown for each character and the team, and the list can show one character only, without dragging while it does.
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.
-- Recast boxes on lines where a snapshot is on.
+- A line with nothing to hit, such as a support's Skill, shows no numbers and holds its place in the order. It does not trigger a buff by itself: that is a `cast` line.
 - Enemy settings and Buff Order buttons.
 
 The editor is one self-contained component that takes a setup as input, so it can move into a pop-up later without changes to the data or calculation.
@@ -157,7 +158,7 @@ The editor is one self-contained component that takes a setup as input, so it ca
 - Each setup has its own rotation, copied from Main when the Sub setup is added, including when the Sub setup comes from a saved team. The saved team's own rotation is not changed. "Duplicate Main Setup" copies it again. Later edits to Main do not carry over otherwise.
 - "Set As Main" swaps the rotations along with the setups.
 - Loading a saved team as Main brings its saved rotation, or starts an empty one.
-- Each setup shows its rotation total and the difference from Main.
+- Each setup shows the team total, each character's share, and the difference from Main.
 - "Edit rotation" opens the Rotation page with that setup picked. "Back to Compare" returns to the same session.
 
 ## 7. Build order and checks
