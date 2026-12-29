@@ -1,3 +1,4 @@
+import { splitParts } from '@src/core/utils/split_parts'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling } from '@src/domain/conditional'
@@ -32,7 +33,7 @@ export default defineKit(
         type: 'toggle',
         id: 'kings_burden',
         text: `King's Burden`,
-        ...talents.talent,
+        ...splitParts(talents.talent)[0],
         show: true,
         default: true,
         duration: 3,
@@ -41,7 +42,7 @@ export default defineKit(
         type: 'number',
         id: 'interest_spd',
         text: `Interest SPD Stacks`,
-        ...talents.talent,
+        ...splitParts(talents.talent)[0],
         show: true,
         default: 5,
         min: 0,

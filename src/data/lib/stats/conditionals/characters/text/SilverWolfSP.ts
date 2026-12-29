@@ -59,6 +59,15 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
       tag: AbilityTag.BOUNCE,
       energy: 0,
       image: 'SkillIcon_1506_Elation.png',
+      parts: [
+        { title: 'Pro-Gamer Move', tag: AbilityTag.ENHANCE },
+        {
+          title: 'Honkai-DMG Demo',
+          tag: AbilityTag.BOUNCE,
+          trace: 'Enhanced Elation Skill',
+          image: 'SkillIcon_1506_Elation02.png',
+        },
+      ],
     },
     ult: {
       trace: 'Ultimate',

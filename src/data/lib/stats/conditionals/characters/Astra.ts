@@ -1,3 +1,4 @@
+import { splitParts } from '@src/core/utils/split_parts'
 import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import _, { add } from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
@@ -43,7 +44,7 @@ export default defineKit(
         type: 'number',
         id: 'syncopation',
         text: `Syncopation`,
-        ...talents.talent,
+        ...splitParts(talents.talent)[0],
         show: true,
         default: 10,
         min: 0,

@@ -64,6 +64,7 @@ export const rinText = (level: ITalentLevel): ITalent => {
       level: talent,
       tag: AbilityTag.ENHANCE,
       image: 'SkillIcon_1508_Passive.png',
+      parts: [{ title: 'Freeform Tohsaka Style', tag: AbilityTag.AOE }],
     },
     technique: {
       trace: 'Technique',

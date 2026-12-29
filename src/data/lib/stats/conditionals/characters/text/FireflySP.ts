@@ -55,7 +55,7 @@ export const fireflySPText = (level: ITalentLevel): ITalent => {
       tag: AbilityTag.ENHANCE,
     },
     talent_alt: {
-      trace: 'Talent - Joint',
+      trace: 'Talent',
       title: `A Vow That Never Fades`,
       content: `When Firefly • Afterflare or Trailblazer: Finality uses their Ultimate, Firefly • Afterflare gains <span class="text-desc">1</span> <b class="text-orange-500">Starwish</b>.
       <br /><b class="text-violet-400">Finality: Contra-Break</b>: When <b class="text-orange-500">Starwish</b> reaches <span class="text-desc">2</span> point(s), Firefly • Afterflare and Trailblazer: Finality launch a <u>Joint Follow-Up ATK</u>, consuming <span class="text-desc">2</span> <b class="text-orange-500">Starwish</b> to deal Firefly • Afterflare's {{0}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> and Trailblazer: Finality's {{1}}% <b class="text-hsr-wind">Wind</b> <b class="text-violet-400">Contra-Break DMG</b> to all enemies.`,

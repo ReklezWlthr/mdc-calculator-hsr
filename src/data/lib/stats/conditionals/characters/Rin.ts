@@ -1,3 +1,4 @@
+import { splitParts } from '@src/core/utils/split_parts'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { IScaling } from '@src/domain/conditional'
@@ -56,7 +57,7 @@ export default defineKit(
           type: 'toggle',
           id: 'rin_talent',
           text: `Talent CRIT DMG`,
-          ...talents.talent,
+          ...splitParts(talents.talent)[0],
           show: c < 4,
           default: true,
           duration: 2,
@@ -65,7 +66,7 @@ export default defineKit(
           type: 'number',
           id: 'rin_talent',
           text: `Talent CRIT DMG`,
-          ...talents.talent,
+          ...splitParts(talents.talent)[0],
           show: c >= 4,
           default: 2,
           min: 0,
@@ -88,7 +89,7 @@ export default defineKit(
           type: 'toggle',
           id: 'rin_talent_ally',
           text: `Rin's Talent CRIT DMG`,
-          ...talents.talent,
+          ...splitParts(talents.talent)[0],
           show: true,
           default: true,
           duration: 2,

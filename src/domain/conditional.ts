@@ -161,6 +161,13 @@ export interface ITalentDisplay {
   tag?: string
   sp?: number
   participantId?: number
+  /** My Characters shows a picture once per heading; this repeats it */
+  repeatIcon?: boolean
+  /**
+   * Abilities written into this one's text that are listed on their own, each starting at its title in bold.
+   * My Characters and the calculator's ability column do this; Team Setup shows the whole text.
+   */
+  parts?: { title: string; tag: string; image?: string; trace?: string }[]
 }
 
 export interface ITalent {

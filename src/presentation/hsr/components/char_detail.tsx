@@ -7,6 +7,7 @@ import {
   getBaseStat,
 } from '@src/core/utils/data_format'
 import { findCharacter } from '@src/core/utils/finder'
+import { splitParts } from '@src/core/utils/split_parts'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { observer } from 'mobx-react-lite'
 import { getElementImage, getPathImage } from '../../../core/utils/fetcher'
@@ -52,6 +53,15 @@ const AhaCheck = {
   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Cpath d='M7 0L14 10L7 20L0 10z' fill='%23843142'/%3E%3C/svg%3E")`,
   backgroundPosition: '-3.5px 5px',
 }
+
+// the level an ability goes by, which is also the heading it is listed under
+const getBaseType = (trace: string) =>
+  trace === 'Assist Skill'
+    ? 'Talent'
+    : trace
+        .replace(/Enhanced|Alternate|Exclusive|- Joint|- Finality|\[\d\]$/g, '')
+        .replace('Memo.', 'Memosprite')
+        .trim()
 
 export const CharDetail = observer(() => {
   const { params, setParams } = useParams({
@@ -429,40 +439,70 @@ export const CharDetail = observer(() => {
       <p id="char_abilities" className="flex justify-center gap-2 mb-1 text-2xl font-bold scroll-mt-16">
         <span className="text-desc">✦</span> Abilities <span className="text-desc">✦</span>
       </p>
-      <div className="grid gap-6">
+      <div className="grid gap-6 mt-5">
         {_.map(
-          _.omit(talent, 'a2', 'a4', 'a6', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'ex', nihilux ? '' : 'innate'),
-          (item) => {
-            console.log(nihilux)
-            const baseType =
-              item?.trace === 'Assist Skill'
-                ? 'Talent'
-                : item?.trace
-                    ?.replaceAll('Enhanced', '')
-                    ?.replaceAll('Alternate', '')
-                    ?.replaceAll('Exclusive', '')
-                    ?.replaceAll('Memo.', 'Memosprite')
-                    .replaceAll(/\[\d\]$/g, '')
-                    .replaceAll('- Joint', '')
-                    .replaceAll('- Finality', '')
-                    .trim()
-
-            const level = item.trace === 'Innate Trace' ? (nihilux?.cons >= 2 ? 2 : 1) : params[baseType]
+          _.groupBy(
+            _.flatMap(
+              _.compact(
+                _.values(
+                  _.omit(talent, 'a2', 'a4', 'a6', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'ex', nihilux ? '' : 'innate'),
+                ),
+              ),
+              splitParts,
+            ),
+            (item) => getBaseType(item.trace),
+          ),
+          (items, baseType) => {
+            // passives such as the Technique have no level to show
+            const level = params[baseType]
+            const max = baseType === TalentType.BA || _.includes(baseType, 'Memo') ? 7 : 12
+            const icons = _.map(
+              items,
+              (item) =>
+                `SkillIcon_${_.includes(item.trace, 'Memo') ? '1' : ''}${selected}_${skillIcon[item.trace]}.png`,
+            )
+            // what TalentIcon will ask for, to show a picture only the first time it comes up under a heading
+            const pictures = _.map(items, (item, i) => _.head((item.image || icons[i]).split('.')))
             return (
-              item && (
-                <div className="flex gap-x-3" key={item.trace}>
-                  <TalentIcon
-                    element={item.trace === 'Innate Trace' ? Element.NONE : data.element}
-                    talent={item}
-                    icon={`SkillIcon_${_.includes(item.trace, 'Memo') ? '1' : ''}${selected}_${
-                      skillIcon[item.trace]
-                    }.png`}
-                    size="w-10 h-10 mt-1"
-                    hideTip
-                  />
-                  <div className="w-full">
-                    <div className="flex items-center justify-between">
-                      <div>
+              <div className="space-y-4" key={baseType}>
+                <div className="flex items-center justify-between pb-1 border-b border-primary-border">
+                  <p className="font-bold text-white">{baseType}</p>
+                  {level !== undefined && (
+                    <div className="flex items-center justify-end w-1/3 gap-2 pr-4">
+                      <p className="text-xs">
+                        Level: <span className="text-desc">{level}</span>
+                      </p>
+                      <input
+                        type="range"
+                        className="slider h-[8px] bg-gradient-to-r from-primary-lighter to-gray shrink-0"
+                        step={1}
+                        min="1"
+                        max={max}
+                        value={level}
+                        onChange={(e) => setParams({ [baseType]: Number(e.target.value) })}
+                      />
+                    </div>
+                  )}
+                </div>
+                {_.map(items, (item, i) => {
+                  // the number only tells same-named abilities apart, so it is not shown
+                  const label = item.trace.replace(/ \[\d\]$/, '')
+                  const innate = item.trace === 'Innate Trace'
+                  const itemLevel = innate ? (nihilux?.cons >= 2 ? 2 : 1) : level
+                  return (
+                    <div className="flex gap-x-3" key={`${item.trace} ${item.title}`}>
+                      {item.repeatIcon || _.indexOf(pictures, pictures[i]) === i ? (
+                        <TalentIcon
+                          element={innate ? Element.NONE : data.element}
+                          talent={item}
+                          icon={icons[i]}
+                          size="w-10 h-10 mt-1"
+                          hideTip
+                        />
+                      ) : (
+                        <div className="w-10 shrink-0" />
+                      )}
+                      <div className="w-full">
                         {_.startsWith(item.trace, 'Exclusive') ? (
                           <p
                             className={classNames(
@@ -471,10 +511,10 @@ export const CharDetail = observer(() => {
                             )}
                             style={selected === '1511' ? AhaCheck : undefined}
                           >
-                            {item.trace}
+                            {label}
                           </p>
                         ) : (
-                          <p className="text-sm font-normal text-primary-lighter">{item.trace}</p>
+                          label !== baseType && <p className="text-sm font-normal text-primary-lighter">{label}</p>
                         )}
                         <p className="font-semibold">{item.title}</p>
                         <div className="flex items-center gap-1 text-xs">
@@ -496,36 +536,15 @@ export const CharDetail = observer(() => {
                             </div>
                           )}
                         </div>
+                        <p
+                          className="pt-1.5 text-sm font-normal text-gray"
+                          dangerouslySetInnerHTML={{ __html: formatScaleString(item, itemLevel) }}
+                        />
                       </div>
-                      {!_.includes([TalentType.TECH, 'Aeonic Authority'], item.trace) && (
-                        <div className="flex items-center justify-end w-1/3 gap-2 pr-4">
-                          <p className="text-xs">
-                            Level: <span className="text-desc">{level}</span>
-                          </p>
-                          {item.trace !== 'Innate Trace' && (
-                            <input
-                              type="range"
-                              className="slider h-[8px] bg-gradient-to-r from-primary-lighter to-gray shrink-0"
-                              step={1}
-                              min="1"
-                              max={_.includes(item.trace, TalentType.BA) || _.includes(item.trace, 'Memo') ? 7 : 12}
-                              value={params[baseType]}
-                              onChange={(e) => {
-                                const value = Number(e.target.value)
-                                setParams({ [baseType]: value })
-                              }}
-                            />
-                          )}
-                        </div>
-                      )}
                     </div>
-                    <p
-                      className="pt-1.5 text-sm font-normal text-gray"
-                      dangerouslySetInnerHTML={{ __html: formatScaleString(item, level) }}
-                    />
-                  </div>
-                </div>
-              )
+                  )
+                })}
+              </div>
             )
           },
         )}

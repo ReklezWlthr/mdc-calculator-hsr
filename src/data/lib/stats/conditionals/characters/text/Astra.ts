@@ -31,6 +31,7 @@ export const astraText = (level: ITalentLevel): ITalent => {
       energy: 10,
       trace: 'Enhanced Basic ATK [2]',
       title: `Minuet Pianissimo`,
+      repeatIcon: true,
       content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Astra Yao's ATK to one designated enemy, and <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Astra Yao's ATK to adjacent targets.`,
       value: [
         { base: 90, growth: 18, style: 'linear' },
@@ -83,6 +84,7 @@ export const astraText = (level: ITalentLevel): ITalent => {
       level: talent,
       tag: AbilityTag.ENHANCE,
       image: 'SkillIcon_1515_Passive.png',
+      parts: [{ title: 'Zoned In on Zero', tag: AbilityTag.ENHANCE }],
     },
     technique: {
       trace: 'Technique',

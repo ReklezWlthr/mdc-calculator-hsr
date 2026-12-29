@@ -41,6 +41,10 @@ export const castoriceText = (level: ITalentLevel): ITalent => {
     summon_skill: {
       trace: 'Memosprite Skill',
       title: 'Claw Splits the Veil / Breath Scorches the Shadow',
+      parts: [
+        { title: 'Claw Splits the Veil', tag: AbilityTag.AOE },
+        { title: 'Breath Scorches the Shadow', tag: AbilityTag.AOE, image: 'SkillIcon_11407_Servant02.png' },
+      ],
       content: `<b>Claw Splits the Veil</b>
       <br />Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Castorice's Max HP to all enemies.
       <br />
@@ -86,6 +90,7 @@ export const castoriceText = (level: ITalentLevel): ITalent => {
     summon_talent: {
       trace: 'Memosprite Talent [1]',
       title: `Wings Sweep the Ruins`,
+      image: 'SkillIcon_11407_Servant04.png',
       content: `When the <b>Netherwing</b> disappears, deals <span class="text-desc">6</span> instance(s) of DMG, with each instance dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Castorice's Max HP to one random enemy. At the same time, restores HP by an amount equal to <span class="text-desc">6%</span> of Castorice's Max HP plus <span class="text-desc">800</span> for all allies.`,
       value: [{ base: 20, growth: 4, style: 'linear' }],
       level: memo_talent,

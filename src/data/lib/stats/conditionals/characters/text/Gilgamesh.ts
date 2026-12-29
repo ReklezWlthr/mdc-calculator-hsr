@@ -62,6 +62,7 @@ export const gilgameshText = (level: ITalentLevel): ITalent => {
       level: talent,
       tag: AbilityTag.ENHANCE,
       image: 'SkillIcon_1509_Passive.png',
+      parts: [{ title: '"I Grant You Permission To Strike"', tag: AbilityTag.AOE }],
     },
     technique: {
       trace: 'Technique',

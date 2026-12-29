@@ -1,5 +1,6 @@
 import { calcScaling } from '@src/core/utils/calculator'
 import { formatScaleString } from '@src/core/utils/data_format'
+import { splitParts } from '@src/core/utils/split_parts'
 import { ITalentDisplay, TalentScalingStyle } from '@src/domain/conditional'
 import { Element, NANOKA, YATTA } from '@src/domain/constant'
 import { Tooltip } from '@src/presentation/components/tooltip'
@@ -158,19 +159,17 @@ export const TalentIcon = observer(
 )
 
 export const ScalingWrapper = observer(({ children, icon, talent, element, level, upgraded }: ScalingWrapperProps) => {
+  // abilities written into one text: the one named like the whole (or the first) leads, the rest are listed underneath
+  const split = talent ? splitParts(talent) : []
+  const main = _.find(split, (item) => item.title === talent.title) || _.head(split)
+  const others = _.without(split, main)
+
   return (
     <div className="flex w-full">
       <div className="flex flex-col items-center justify-center w-1/5 px-2 py-5 min-h-[132px]">
-        <TalentIcon
-          talent={talent}
-          icon={icon}
-          element={element}
-          level={level}
-          upgraded={upgraded}
-          type={talent?.trace}
-        />
-        <p className="w-full mt-2 text-xs text-center text-primary-lighter">{talent?.trace}</p>
-        <p className="w-full font-bold text-center min-h-5">{talent?.title}</p>
+        <TalentIcon talent={main} icon={icon} element={element} level={level} upgraded={upgraded} type={main?.trace} />
+        <p className="w-full mt-2 text-xs text-center text-primary-lighter">{main?.trace}</p>
+        <p className="w-full font-bold text-center min-h-5">{main?.title}</p>
         {level && (
           <p className="text-xs text-gray">
             Level <span className={upgraded ? 'text-blue font-bold' : 'text-gray'}>{level + upgraded}</span>
@@ -180,6 +179,34 @@ export const ScalingWrapper = observer(({ children, icon, talent, element, level
           <p className="text-xs font-normal text-gray opacity-80">
             &lt; Participant ID: <span className="text-desc">{talent.participantId}</span> &gt;
           </p>
+        )}
+        {_.map(others, (part) =>
+          // its own picture if it has one, otherwise just the name, so the same picture isn't shown twice
+          part.image !== main.image ? (
+            <div className="flex flex-col items-center mt-3" key={part.title}>
+              <TalentIcon
+                talent={part}
+                icon={icon}
+                element={element}
+                level={level}
+                upgraded={upgraded}
+                type={part.trace}
+                size="w-9 h-9"
+              />
+              <p className="w-full mt-2 text-xs font-bold text-center">{part.title}</p>
+            </div>
+          ) : (
+            <Tooltip
+              key={part.title}
+              title={part.title}
+              body={<p dangerouslySetInnerHTML={{ __html: formatScaleString(part, level + (upgraded || 0)) }} />}
+              style="w-[35vw]"
+            >
+              <p className="mt-2 text-xs font-bold text-center underline decoration-dotted underline-offset-4">
+                {part.title}
+              </p>
+            </Tooltip>
+          ),
         )}
       </div>
       <div className="w-4/5 space-y-0.5">{children}</div>

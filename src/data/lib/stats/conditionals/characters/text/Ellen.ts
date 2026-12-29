@@ -79,6 +79,7 @@ export const ellenText = (level: ITalentLevel): ITalent => {
       level: talent,
       tag: AbilityTag.ST,
       image: 'SkillIcon_1514_Passive.png',
+      parts: [{ title: 'Zoned In on Zero', tag: AbilityTag.ENHANCE }],
     },
     technique: {
       trace: 'Technique',

@@ -1,3 +1,4 @@
+import { splitParts } from '@src/core/utils/split_parts'
 import { output } from '@src/domain/stats'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
@@ -47,7 +48,7 @@ export default defineKit(
           type: 'number',
           id: 'castorice_breath',
           text: `Netherwing Breath Count`,
-          ...talents.summon_skill,
+          ...splitParts(talents.summon_skill)[1],
           show: true,
           default: 4,
           min: 0,
