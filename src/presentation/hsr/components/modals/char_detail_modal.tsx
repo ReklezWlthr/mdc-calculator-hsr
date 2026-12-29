@@ -394,7 +394,7 @@ export const CharDetailModal = observer(
                   <TalentIcon
                     talent={talent?.talents?.summon_skill}
                     element={charData?.element}
-                    icon={`SkillIcon_1${charData?.id}_Finality.png`}
+                    icon={`SkillIcon_${charData?.id}_Finality.png`}
                     size="w-9 h-9"
                     upgraded={(talent?.upgrade as any)?.finality}
                     level={char?.talents?.finality}
