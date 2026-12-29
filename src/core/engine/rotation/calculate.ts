@@ -32,6 +32,7 @@ export const ABILITY_GROUPS = [
   TalentType.SKILL,
   TalentType.ULT,
   TalentType.TALENT,
+  TalentType.ASSIST,
   TalentType.TECH,
   TalentType.SERVANT,
   TalentType.SERVANT_T,

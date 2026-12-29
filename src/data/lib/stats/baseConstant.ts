@@ -209,6 +209,7 @@ export const baseStatsObject: BaseStatsType = {
   MEMO_TALENT_SCALING: [],
   ULT_SCALING: [],
   TALENT_SCALING: [],
+  ASSIST_SCALING: [],
   TECHNIQUE_SCALING: [],
 
   ADD_DEBUFF: [],
@@ -319,6 +320,8 @@ export const TalentTypeMap = {
   [TalentType.SKILL]: 'SKILL',
   [TalentType.ULT]: 'ULT',
   [TalentType.TALENT]: 'TALENT',
+  // an Assist Skill counts as Skill
+  [TalentType.ASSIST]: 'SKILL',
   [TalentType.TECH]: 'TECHNIQUE',
   [TalentType.SERVANT]: 'SUMMON_SKILL',
   [TalentType.SERVANT_T]: 'SUMMON_TALENT',

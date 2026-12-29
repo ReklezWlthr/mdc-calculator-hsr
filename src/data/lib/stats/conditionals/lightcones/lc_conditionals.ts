@@ -2034,7 +2034,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
             debuffElement: Element.LIGHTNING,
           }
           _.forEach(
-            [base.BASIC_SCALING, base.SKILL_SCALING, base.ULT_SCALING, base.TALENT_SCALING, base.TECHNIQUE_SCALING],
+            [base.BASIC_SCALING, base.SKILL_SCALING, base.ULT_SCALING, base.TALENT_SCALING, base.ASSIST_SCALING, base.TECHNIQUE_SCALING],
             (s) => {
               if (
                 _.some(s, (item) =>

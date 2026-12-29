@@ -44,6 +44,7 @@ export const createDefaultTotal = (): TotalT => ({
   [TalentType.SKILL]: {},
   [TalentType.ULT]: {},
   [TalentType.TALENT]: {},
+  [TalentType.ASSIST]: {},
   [TalentType.TECH]: {},
   [TalentType.SERVANT]: {},
   [TalentType.SERVANT_T]: {},
@@ -66,6 +67,7 @@ export type TotalT = {
   [TalentType.SKILL]: Record<string, number>
   [TalentType.ULT]: Record<string, number>
   [TalentType.TALENT]: Record<string, number>
+  [TalentType.ASSIST]: Record<string, number>
   [TalentType.TECH]: Record<string, number>
   [TalentType.SERVANT]: Record<string, number>
   [TalentType.SERVANT_T]: Record<string, number>

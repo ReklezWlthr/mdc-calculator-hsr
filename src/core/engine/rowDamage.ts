@@ -44,6 +44,7 @@ const ABILITY_LISTS: Partial<Record<TalentType, string>> = {
   [TalentType.SKILL]: 'SKILL_SCALING',
   [TalentType.ULT]: 'ULT_SCALING',
   [TalentType.TALENT]: 'TALENT_SCALING',
+  [TalentType.ASSIST]: 'ASSIST_SCALING',
   [TalentType.TECH]: 'TECHNIQUE_SCALING',
   [TalentType.SERVANT]: 'MEMO_SKILL_SCALING',
   [TalentType.SERVANT_T]: 'MEMO_TALENT_SCALING',

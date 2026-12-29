@@ -57,6 +57,7 @@ export const calculateRelic = (base: StatsObject, form: Record<string, any>) => 
           x.SKILL_SCALING,
           x.ULT_SCALING,
           x.TALENT_SCALING,
+          x.ASSIST_SCALING,
           x.MEMO_SKILL_SCALING,
           x.MEMO_TALENT_SCALING,
           x.TECHNIQUE_SCALING,

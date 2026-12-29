@@ -127,6 +127,22 @@ export const AbilityBlock = observer(({ char, onChange, upgrade, talents, disabl
           />
         </div>
       </div>
+      {talents?.summon_skill?.trace === 'Assist Skill' && (
+        <div className="flex items-center gap-3">
+          <TalentIcon
+            talent={talents.summon_skill}
+            element={charData?.element}
+            icon={`SkillIcon_${charData?.id}_AssisSkill01.png`}
+            size="w-9 h-9"
+            upgraded={upgrade?.talent}
+            level={char?.talents?.talent}
+            showUpgrade
+            type={talents.summon_skill.trace}
+          />
+          {/* no level of its own: it follows the Talent's */}
+          <p className="text-xs text-primary-lighter">Assist Skill</p>
+        </div>
+      )}
       {charData?.path === PathType.REMEMBRANCE && (
         <>
           <div className="flex items-center gap-3">

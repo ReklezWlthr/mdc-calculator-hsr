@@ -56,20 +56,10 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
       title: `Of Fire and Far Faring`,
       content: `While Himeko • Nova is on the field, immediately deploys the Territory <b>Starblazer Visioscape</b>, summoning a <b class="text-orange-500">Starblazer</b> to the field and granting all ally characters <span class="text-desc">1</span> <u>Assist Skill</u> use. Ally characters can use the <u>Assist Skill</u> to call upon <b class="text-orange-500">Starblazer</b> to attack enemies.
       <br />Using <u>Assist Skill</u> is considered as Himeko • Nova using her Skill. Himeko • Nova gains {{0}}% increased <b>All-Type RES PEN</b> and {{1}}% increased CRIT DMG. When attacking, can ignore Weakness Types to reduce enemy Toughness. When breaking Weakness, triggers the <b class="text-hsr-fire">Fire</b> Weakness Break effect.
-      <br />When ally characters other than Himeko • Nova use their <u>Assist Skill</u>, regenerates <span class="text-desc">4</span> Energy for them.
-      <br />
-      <br /><span class="text-primary-lighter text-xs">Assist Skill</span>
-      <br /><b>Trailblaze, By Your Side</b>
-      <br />Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{2}}% of Himeko • Nova's ATK to all enemies, and additionally deals <span class="text-desc">3</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{3}}% of Himeko • Nova's ATK to one random enemy. When used by Himeko • Nova, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{4}}% of Himeko • Nova's ATK to all enemies, and deals <span class="text-desc">4</span> extra instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{5}}% of Himeko • Nova's ATK to one random enemy.
-      <br />If the user is a <u>Trailblaze Companions</u> character other than Himeko • Nova, then depending on the user, Himeko • Nova additionally gains <span class="text-desc">1</span> of the <u>Special Effects</u>.
-      <br />The extra <u>Assist Skill</u> via all <b>Special Effects</b> can be launched up to <span class="text-desc">2</span> time(s) per battle, and this count is reset after Himeko • Nova uses her Ultimate.`,
+      <br />When ally characters other than Himeko • Nova use their <u>Assist Skill</u>, regenerates <span class="text-desc">4</span> Energy for them.`,
       value: [
         { base: 10, growth: 1, style: 'curved' },
         { base: 40, growth: 4, style: 'curved' },
-        { base: 80, growth: 8, style: 'curved' },
-        { base: 12, growth: 1.2, style: 'curved' },
-        { base: 100, growth: 10, style: 'curved' },
-        { base: 18, growth: 1.4, style: 'curved' },
       ],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -78,14 +68,24 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     summon_skill: {
       trace: 'Assist Skill',
       title: 'Trailblaze, By Your Side',
-      content: `<b>Companion Protocol: Verdict</b>
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Himeko • Nova's ATK to all enemies, and additionally deals <span class="text-desc">3</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{2}}% of Himeko • Nova's ATK to one random enemy. When used by Himeko • Nova, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{3}}% of Himeko • Nova's ATK to all enemies, and deals <span class="text-desc">4</span> extra instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{4}}% of Himeko • Nova's ATK to one random enemy.
+      <br />If the user is a <u>Trailblaze Companions</u> character other than Himeko • Nova, then depending on the user, Himeko • Nova additionally gains <span class="text-desc">1</span> of the <u>Special Effects</u>.
+      <br />The extra <u>Assist Skill</u> via all <b>Special Effects</b> can be launched up to <span class="text-desc">2</span> time(s) per battle, and this count is reset after Himeko • Nova uses her Ultimate.
+      <br />
+      <br /><b>Companion Protocol: Verdict</b>
       <br />Enters the <b>Companion Protocol: Verdict</b> state. Increases DMG dealt by Himeko • Nova by {{0}}%, and additionally increases her Ultimate DMG dealt by {{0}}%. After Himeko • Nova's teammates actively use their Ultimate <span class="text-desc">2</span> time(s), Himeko • Nova immediately launches <span class="text-desc">1</span> <u>Assist Skill</u> against enemies at no cost.
       <br /><i class="text-desc">Applicable Characters: Trailblazer, Dan Heng, Sunday</i>
       <br />
       <br /><b>Companion Protocol: Decimation</b>
       <br />Enters the <b>Companion Protocol: Decimation</b> state. Increases all allies' CRIT DMG by {{0}}%, and additionally increases the CRIT DMG dealt by Skill by {{0}}%. For every <span class="text-desc">1</span> enemy target hit by allies, gains <span class="text-desc">1</span> <b>Charge</b>. When <b>Charge</b> reaches <span class="text-desc">9</span> points, consumes all <b>Charge</b>, and Himeko • Nova immediately launches <span class="text-desc">1</span> <u>Assist Skill</u> against enemies at no cost. This instance of <u>Assist Skill</u> cannot grant <b>Charge</b>.
-      <br /><i class="text-desc">Applicable Characters: March 7th, Welt, Himeko</i>`,
-      value: [{ base: 50, growth: 5, style: 'curved' }],
+      <br /><i class="text-desc">Applicable Characters: March 7th, Welt, Himeko, Heartlorn</i>`,
+      value: [
+        { base: 50, growth: 5, style: 'curved' },
+        { base: 80, growth: 8, style: 'curved' },
+        { base: 12, growth: 1.2, style: 'curved' },
+        { base: 100, growth: 10, style: 'curved' },
+        { base: 18, growth: 1.4, style: 'curved' },
+      ],
       level: talent,
       tag: AbilityTag.AOE,
       energy: 18,

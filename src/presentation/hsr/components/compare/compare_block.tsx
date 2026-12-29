@@ -379,6 +379,23 @@ export const CompareBlock = observer(() => {
                 <CompareTotalRows type={TalentType.TALENT} />
               </div>
             </ScalingWrapper>
+            {!!_.size(mainComputed?.ASSIST_SCALING) && (
+              <>
+                <div className="w-full my-2 border-t-2 border-primary-border" />
+                <ScalingWrapper
+                  talent={main?.talents?.summon_skill}
+                  icon={`SkillIcon_${charData.id}_AssisSkill01.png`}
+                  element={charData.element}
+                  level={char.talents?.talent}
+                  upgraded={main?.upgrade?.talent}
+                >
+                  <div className="flex flex-col justify-between h-full gap-4">
+                    {renderRow(StatsObjectKeys.ASSIST_SCALING, TalentType.ASSIST)}
+                    <CompareTotalRows type={TalentType.ASSIST} />
+                  </div>
+                </ScalingWrapper>
+              </>
+            )}
             {!!_.size(mainComputed?.MEMO_TALENT_SCALING) && (
               <>
                 <div className="w-full my-2 border-t-2 border-primary-border" />

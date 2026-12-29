@@ -10,6 +10,7 @@ const GROUP_LABELS: Partial<Record<TalentType, string>> = {
   [TalentType.SKILL]: 'Skill',
   [TalentType.ULT]: 'Ultimate',
   [TalentType.TALENT]: 'Talent',
+  [TalentType.ASSIST]: 'Assist Skill',
   [TalentType.TECH]: 'Technique',
   [TalentType.SERVANT_T]: 'Memosprite Talent',
 }

@@ -68,31 +68,31 @@ export default defineKit(
     teammate: ['nova_skill', 'companion_protocol', 'nova_assist'],
     hits: (form) => ({
       BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
-      TALENT_SCALING: [
-        hit(
-          TalentType.SKILL,
-          'Total Single Target DMG',
-          [
-            { scaling: percent(talents.talent, 2), multiplier: Stats.ATK },
-            { scaling: percent(talents.talent, 3), hits: 3, multiplier: Stats.ATK },
-          ],
-          25,
-          { assist: true },
-        ),
-        hit(TalentType.SKILL, 'AoE', percent(talents.talent, 2), 10, { assist: true }),
-        hit(TalentType.SKILL, 'DMG per Bounce', percent(talents.talent, 3), 5, { assist: true }),
+      ASSIST_SCALING: [
         hit(
           TalentType.SKILL,
           'Himeko - Total Single Target DMG',
           [
-            { scaling: percent(talents.talent, 4), multiplier: Stats.ATK },
-            { scaling: percent(talents.talent, 5), hits: c >= 1 ? 5 : 4, multiplier: Stats.ATK },
+            { scaling: percent(talents.summon_skill, 3), multiplier: Stats.ATK },
+            { scaling: percent(talents.summon_skill, 4), hits: c >= 1 ? 5 : 4, multiplier: Stats.ATK },
           ],
           30,
           { sum: true, assist: true },
         ),
-        hit(TalentType.SKILL, 'Himeko - AoE', percent(talents.talent, 4), 10, { assist: true }),
-        hit(TalentType.SKILL, 'Himeko - DMG per Bounce', percent(talents.talent, 5), 5, { assist: true }),
+        hit(TalentType.SKILL, 'Himeko - AoE', percent(talents.summon_skill, 3), 10, { assist: true }),
+        hit(TalentType.SKILL, 'Himeko - DMG per Bounce', percent(talents.summon_skill, 4), 5, { assist: true }),
+        hit(
+          TalentType.SKILL,
+          'Ally - Total Single Target DMG',
+          [
+            { scaling: percent(talents.summon_skill, 1), multiplier: Stats.ATK },
+            { scaling: percent(talents.summon_skill, 2), hits: 3, multiplier: Stats.ATK },
+          ],
+          25,
+          { assist: true },
+        ),
+        hit(TalentType.SKILL, 'Ally - AoE', percent(talents.summon_skill, 1), 10, { assist: true }),
+        hit(TalentType.SKILL, 'Ally - DMG per Bounce', percent(talents.summon_skill, 2), 5, { assist: true }),
       ],
       ULT_SCALING: [
         hit(

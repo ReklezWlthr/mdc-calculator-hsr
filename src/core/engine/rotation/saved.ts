@@ -1,6 +1,7 @@
 /*
  * Keeping rotations: the team's current one, and named ones that can be loaded on any team.
  */
+import { TalentType } from '@src/domain/constant'
 import { createDefaultRotation, Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 
@@ -34,16 +35,28 @@ const teamTicks = (lines: RotationLine[]): RotationLine[] => {
   return result
 }
 
+/** Himeko • Nova's hits were listed under her Talent, the allies' without a name for who casts. */
+const assistSkill = (line: RotationLine): RotationLine => {
+  if (line.type || line.character !== '1510' || line.group !== TalentType.TALENT) return line
+  const rows = _.mapKeys(line.rows, (_v, key) =>
+    key.replace(/^(?=(Total Single Target DMG|AoE|DMG per Bounce)(_SB)?$)/, 'Ally - '),
+  )
+  return { ...line, group: TalentType.ASSIST, rows }
+}
+
 /** Brings a stored rotation to today's shape. The ones set aside for other characters are dropped. */
 export const migrate = (stored: Stored): Rotation => {
   if (!stored) return createDefaultRotation()
   const { character, others: _others, ...rotation } = stored
   return {
     ...rotation,
-    lines: teamTicks(
-      _.map(rotation.lines, (line) =>
-        line.type === 'cast' || line.character || !character ? line : { ...line, character },
+    lines: _.map(
+      teamTicks(
+        _.map(rotation.lines, (line) =>
+          line.type === 'cast' || line.character || !character ? line : { ...line, character },
+        ),
       ),
+      assistSkill,
     ),
   }
 }

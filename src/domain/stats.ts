@@ -197,6 +197,7 @@ export interface RawBaseStatType {
   MEMO_TALENT_SCALING: IScaling[]
   ULT_SCALING: IScaling[]
   TALENT_SCALING: IScaling[]
+  ASSIST_SCALING: IScaling[]
   TECHNIQUE_SCALING: IScaling[]
 
   ADD_DEBUFF: Omit<StatsArray, 'value'>[]
