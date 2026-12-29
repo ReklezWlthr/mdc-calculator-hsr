@@ -187,6 +187,67 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   expect('only Heirs', _.map([...heirs.casts.cast, ...heirs.casts.on], 'id').includes('1415:cyrene_non_ch'), false)
 }
 
+// a character's own states start with the cast too, and an enhanced ability is read as casts have it
+{
+  const input = teamOf(['1301', '1310', '1102', '1202'])
+  const gall = run(input, [line('1301', BA), line('1301', ULT), line('1301', BA)])
+  expect('Gallagher enhanced', on(gall, '1301', 'gall_ba'), [false, true, true])
+  expect('no debuff before the Ultimate', _.map(gall[0].casts.cast, 'id'), [])
+  expect('the debuff after it', _.map(gall[2].casts.cast, 'id'), ['1301:gall_ba_debuff'])
+
+  const fly = run(input, [line('1310', SKILL), line('1102', BA), line('1310', ULT), line('1310', SKILL)])
+  expect('Firefly enhanced', on(fly, '1310', 'complete_combustion'), [false, false, true, true])
+  expect('lower before her Ultimate', fly[0].total[0] < fly[3].total[0], true)
+  expect(
+    'listed to end on her own lines only',
+    [1, 3].map((i) => _.map(fly[i].casts.on, 'id').includes('1310:complete_combustion')),
+    [false, true],
+  )
+  expect('no Ultimate, as Normal has it', on(run(input, [line('1310', SKILL)]), '1310', 'complete_combustion'), [
+    undefined,
+  ])
+}
+
+// a counter that switches a buff, as Seele's SPD is from Eidolon 2, is at zero until cast
+{
+  const input = teamOf(['1102', '1301', '1005', '1202'])
+  input.team[0].cons = 2
+  const e2 = inputFor(input.team, input.artifacts, [])
+  const result = run(e2, [line('1102', BA), line('1102', SKILL), line('1102', BA)])
+  expect(
+    'a number',
+    on(result, '1102', 'seele_spd').map((v) => v > 0),
+    [false, true, true],
+  )
+}
+
+// some are on as the battle starts
+{
+  const input = teamOf(['1307', '1410', '1304', '1407'])
+  const result = run(input, [line('1307', SKILL), line('1410', ULT), line('1304', SKILL), line('1407', ULT)])
+  expect('Black Swan A4', on(result, '1307', 'bs_skill')[0], true)
+  expect('Hysilens A2', on(result, '1410', 'hycilens_ult')[0], true)
+  expect('Aventurine A4', result[0].normal['f|1410|0|wager'], true)
+  expect('Castorice Technique', on(result, '1407', 'lost_netherland')[0], true)
+  input.team[0].major_traces = { a2: true, a4: false, a6: true }
+  const without = inputFor(input.team, input.artifacts, [])
+  expect('not without the trace', on(run(without, [line('1307', SKILL)]), '1307', 'bs_skill')[0], true)
+  const later = run(without, [line('1410', BA), line('1307', SKILL)])
+  expect('not without the trace, until cast', on(later, '1307', 'bs_skill'), [false, true])
+}
+
+// a pre-buff kit casts only what it has
+{
+  const input = teamOf(['1005', '1222', '1307', '1205'])
+  const before = inputFor(input.team, input.artifacts, [], baseKits)
+  const result = run(before, [line('1222', ULT), line('1307', SKILL), line('1205', SKILL)])
+  expect(
+    'nothing by its raw key',
+    _.flatMap(result, (l) => _.filter(l.casts.cast, (c) => c.text === c.id.split(':')[1])),
+    [],
+  )
+}
+
 // every Technique is in one place, whether it starts a buff or has a switch of its own
 {
   const input = teamOf(['1310', '1304', '1313', '1101'])

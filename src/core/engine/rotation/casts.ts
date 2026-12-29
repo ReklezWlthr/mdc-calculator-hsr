@@ -17,6 +17,7 @@ export interface Modifier {
   target?: boolean // a selector of who has it
   needs?: string // the caster's form key for the enhanced ability that casts it
   not?: string[] // who it can never go to
+  self?: boolean // the caster's own, listed as running out only on their lines
 }
 
 const { BA, SKILL, ULT, SERVANT } = TalentType
@@ -48,7 +49,39 @@ const CHRYSOS_HEIRS = [
   '8007',
 ]
 
+/** The caster's own states and buffs that an ability turns on. */
+const own = (cId: string, group: TalentType, ...keys: string[]): Modifier[] =>
+  _.map(on(cId, group, ...keys), (m) => ({ ...m, self: true }))
+
 export const MODIFIERS: Modifier[] = _.flatten([
+  own('1014', ULT, 'saber_eba'),
+  own('1102', SKILL, 'seele_spd'),
+  own('1107', ULT, 'clara_ult'),
+  own('1109', ULT, 'hook_enhanced_skill'),
+  own('1112', ULT, 'windfall'),
+  own('1205', SKILL, 'hellscape'),
+  own('1206', ULT, 'dawn_herald'),
+  own('1209', ULT, 'yanqing_ult'),
+  own('1221', ULT, 'yunli_block'),
+  own('1224', ULT, 'h_march_ult'),
+  own('1301', ULT, 'gall_ba'),
+  own('1310', ULT, 'complete_combustion'),
+  own('1314', ULT, 'jade_ult'),
+  own('1315', SKILL, 'standoff'),
+  own('1317', ULT, 'sealform'),
+  own('1401', ULT, 'the_herta_skill', 'the_herta_ult'),
+  own('1402', ULT, 'supreme_stance'),
+  own('1406', SKILL, 'cipher_skill_weaken', 'cipher_skill_atk'),
+  own('1407', ULT, 'dead_dragon'),
+  on('1407', ULT, 'lost_netherland'),
+  own('1408', ULT, 'phainon_transform'),
+  on('1415', ULT, 'cyrene_ult'),
+  on('1506', ULT, 'invincible_player'),
+  own('1507', ULT, 'mblade_ult'),
+  own('1509', SKILL, 'kings_acknowledgement'),
+  [aimed('1511', SKILL, 'emanator_elation')],
+  own('1513', ULT, 'aven_sp_skill'),
+  own('8003', SKILL, 'pmc_skill'),
   [one('1001', SKILL, 'march_aggro')],
   on('1002', SKILL, 'dh_slow'),
   on('1004', SKILL, 'welt_skill'),
@@ -143,6 +176,7 @@ export const TECHNIQUE: Record<string, string[]> = {
   '1315': ['boothill_implant'],
   '1321': ['dahlia_zone'],
   '1403': ['numinosity'],
+  '1407': ['dead_dragon', 'lost_netherland'],
   '1412': ['military_merit'],
   '1413': ['evernight_skill'],
   '1414': ['bondmate'],
@@ -153,6 +187,13 @@ export const TECHNIQUE: Record<string, string[]> = {
   '1515': ['astra_skill'],
   '1602': ['first_mate'],
 }
+
+/** What a trace has on as the battle starts, Technique or not. */
+export const START: (Pick<Modifier, 'cId' | 'key'> & { trace: 'a2' | 'a4' })[] = [
+  { cId: '1304', key: 'wager', trace: 'a4' },
+  { cId: '1307', key: 'bs_skill', trace: 'a4' },
+  { cId: '1410', key: 'hycilens_ult', trace: 'a2' },
+]
 
 /** Kept in Normal; only a Technique that was not used is written down. */
 export const techniqueKey = (cId: string) => `t|${cId}`
@@ -229,8 +270,8 @@ export const castLayers = (
     const holder = to === 'team' ? slot : _.findIndex(schema.contents, (contents, i) => i !== slot && !!contents[key])
     return schema.contents[holder]?.[key]?.text || key
   }
-  const resolved = (line: RotationLine) =>
-    resolveSettings(schema, rotation.base, layers(rotation, line.state, line)).forms
+  const resolved = (line: RotationLine, cast: SettingChanges) =>
+    resolveSettings(schema, rotation.base, layers({ ...rotation, normal: cast }, line.state, line)).forms
 
   /** Who a buff can go to: a selector lists its own choices. */
   const targetsOf = (m: Modifier) => {
@@ -238,21 +279,31 @@ export const castLayers = (
     const options = schema.contents[slotOf(m.cId)]?.[m.key]?.options
     return _.filter(members, (cId) => _.some(options, { value: String(slotOf(cId) + 1) }))
   }
+  /** Whether the team can take it: a pre-buff kit, or a lower Eidolon, may not have the setting at all. */
+  const exists = (m: Modifier) =>
+    m.to === 'team'
+      ? m.key in (schema.forms[slotOf(m.cId)] || {})
+      : _.some(schema.forms, (form, i) => i !== slotOf(m.cId) && m.key in form)
   /** The buffs a line's ability casts, if the line is one that uses an ability. */
-  const abilityCasts = (line: RotationLine) => {
+  const usedBy = (line: RotationLine) => {
     if (line.type || !(line.count > 0) || !_.includes(members, line.character)) return []
-    const forms = _.some(MODIFIERS, (m) => m.cId === line.character && m.group === line.group && m.needs)
-      ? resolved(line)
-      : null
     return _.filter(
       MODIFIERS,
       (m) =>
         m.cId === line.character &&
         m.group === line.group &&
-        (!m.needs || !!forms[slotOf(m.cId)]?.[m.needs as string]) &&
+        exists(m) &&
         // a buff on one ally that no one here can take is not cast
         (m.to !== 'one' || !!targetsOf(m).length),
     )
+  }
+  const everUsed = _.flatMap(rotation.lines, usedBy)
+  /** `needs` is the state an enhanced ability is used from: it has to be on, as casts have it by that line. */
+  const abilityCasts = (line: RotationLine, cast: SettingChanges) => {
+    const list = usedBy(line)
+    if (!_.some(list, 'needs')) return list
+    const forms = resolved(line, cast)
+    return _.filter(list, (m) => !m.needs || !!forms[slotOf(m.cId)]?.[m.needs])
   }
   const normalTarget = (m: Modifier): string => {
     const stored = rotation.normal[formKey(m.cId, false, m.key)]
@@ -260,14 +311,57 @@ export const castLayers = (
     const value = +schema.forms[slotOf(m.cId)]?.[m.key]
     return schema.team[value - 1]?.cId || null
   }
-  const governed: Modifier[] = _.uniqBy<Modifier>(_.flatMap(rotation.lines, abilityCasts), modifierId)
+  // a line that cannot yet tell whether its enhanced ability is on counts if anything in the rotation turns it on
+  const governed: Modifier[] = _.uniqBy<Modifier>(
+    _.flatMap(rotation.lines, (line) =>
+      _.filter(usedBy(line), (m) => {
+        if (!m.needs || _.some(everUsed, { cId: m.cId, key: m.needs })) return true
+        return !!resolved(line, rotation.normal)[slotOf(m.cId)]?.[m.needs]
+      }),
+    ),
+    modifierId,
+  )
 
   // who has each buff that is on: nobody named for one that reaches everyone or keeps the target set for it
   const active = new Map<string, string[]>()
   _.forEach(governed, (m) => {
     const used = rotation.normal[techniqueKey(m.cId)] !== false
-    if (used && _.includes(TECHNIQUE[m.cId], m.key)) active.set(modifierId(m), [])
+    const trace = _.find(START, { cId: m.cId, key: m.key })?.trace
+    const traced = !!trace && !!schema.team[slotOf(m.cId)]?.major_traces?.[trace]
+    if (traced || (used && _.includes(TECHNIQUE[m.cId], m.key))) active.set(modifierId(m), [])
   })
+
+  /** The settings as the buffs on right now have them. */
+  const layerOf = () => {
+    const layer: SettingChanges = {}
+    _.forEach(governed, (m) => {
+      const holders = active.get(modifierId(m))
+      const caster = slotOf(m.cId)
+      const write = (slot: number, value: any) => {
+        const cId = schema.team[slot].cId
+        if (m.key in (schema.forms[slot] || {})) layer[formKey(cId, false, m.key)] = value
+        if (m.key in (schema.forms[slot]?.memo || {})) layer[formKey(cId, true, m.key)] = value
+      }
+      if (m.to !== 'team')
+        return _.forEach(schema.team, (member, slot) => {
+          if (!member?.cId || slot === caster) return
+          write(slot, !!holders && (m.to === 'all' || _.includes(holders, member.cId)))
+        })
+      const content = schema.contents[caster]?.[m.key]
+      if (content?.type === 'toggle') return write(caster, !!holders)
+      // a counter is at its lowest while off, and back at what Normal or the kit has while on
+      if (content?.type === 'number') {
+        const min = content.min || 0
+        const set = +rotation.normal[formKey(m.cId, false, m.key)]
+        const kit = +schema.forms[caster][m.key]
+        return write(caster, !holders ? min : set > min ? set : kit > min ? kit : min + 1)
+      }
+      // on, a selector or an element keeps its choice unless a line has picked one
+      if (!holders) write(caster, m.key === 'sw_implant' ? '' : '0')
+      else if (holders.length) write(caster, { target: holders[0], memo: false })
+    })
+    return layer
+  }
 
   return _.map(rotation.lines, (line, at) => {
     const ended = _.filter(line.ended, (id) => active.has(id))
@@ -278,7 +372,7 @@ export const castLayers = (
     const effect = line.type === 'cast' ? line.effect?.split(':')[0] : null
     const lineCasts = effect
       ? _.filter(governed, (m) => m.cId === effect && _.includes(CAST_BY[line.effect], m.group))
-      : abilityCasts(line)
+      : abilityCasts(line, { ...rotation.normal, ...layerOf() })
     const actor = effect || line.character
     // who attacks next, passing over a support's line that does no damage
     const next = _.find(
@@ -307,33 +401,14 @@ export const castLayers = (
       return { id, text: textOf(m), to: m.to, target: shown, targets: options, fresh }
     })
 
-    const layer: SettingChanges = {}
-    _.forEach(governed, (m) => {
-      const holders = active.get(modifierId(m))
-      const caster = slotOf(m.cId)
-      const write = (slot: number, value: any) => {
-        const cId = schema.team[slot].cId
-        if (m.key in (schema.forms[slot] || {})) layer[formKey(cId, false, m.key)] = value
-        if (m.key in (schema.forms[slot]?.memo || {})) layer[formKey(cId, true, m.key)] = value
-      }
-      if (m.to !== 'team')
-        return _.forEach(schema.team, (member, slot) => {
-          if (!member?.cId || slot === caster) return
-          write(slot, !!holders && (m.to === 'all' || _.includes(holders, member.cId)))
-        })
-      const content = schema.contents[caster]?.[m.key]
-      // on, a selector or an element keeps its choice unless a line has picked one
-      if (content?.type === 'toggle') write(caster, !!holders)
-      else if (!holders) write(caster, m.key === 'sw_implant' ? '' : '0')
-      else if (holders.length) write(caster, { target: holders[0], memo: false })
-    })
+    const layer = layerOf()
 
     return {
       layer,
       cast,
       // what was on as the line began, which is all it can mark as ended
       on: _.map(
-        _.filter(governed, (m) => before.has(modifierId(m))),
+        _.filter(governed, (m) => before.has(modifierId(m)) && (!m.self || m.cId === line.character)),
         (m) => ({ id: modifierId(m), text: textOf(m) }),
       ),
     }

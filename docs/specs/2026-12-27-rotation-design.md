@@ -206,7 +206,10 @@ Section 4.2 triggers held values again. This section decides whether a modifier 
 - One ally (†): the caster's line has a target picker. It starts on the next line by someone else whose ability deals damage, so a support's Skill in between is passed over, and on nobody if that character cannot take it. An ally who received it keeps it until it is ended.
 - Target setting (‡): the line has the same picker. Left alone, the choice made on Normal stays.
 - Cyrene's Memosprite Skill never gives the non-Heir bonus to a Chrysos Heir. The Heirs' Odes are not in the table and stay as Normal has them (open).
-- Passives, talents, Eidolons, counters, self modifiers, Light Cones and relics are unchanged. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.
+- A character's own states and buffs from a Skill or Ultimate follow casts the same way (table 10.4, added 2026-12-29). "End buff" lists them on that character's own lines, unless they reach the team.
+- Some are on as the battle starts without a Technique: Fortified Wager and Black Swan's Skill DEF Reduction (Ascension 4), Hysilens Zone (Ascension 2). Castorice's Technique has Netherwing and the Netherland.
+- A line with an enhanced ability (Gallagher, Firefly) reads the state as casts have it by that line.
+- Passives, talents, Eidolons, counters, Light Cones and relics are unchanged. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.
 
 ### 10.2 Mapping
 
@@ -327,6 +330,15 @@ Some Techniques switch a buff on or use a Skill as the battle starts. Each chara
 
 - A Technique that has its own modifier (Bronya's, Robin • Summeretto's, and others) is in the same row, which turns that modifier on or off, self-only ones included. Sunday's goes to one ally, so it stays under that ally's modifiers.
 - Only one dimension Technique can be active, and only one character starts the battle by attacking. The setting does not enforce either. The user turns off what did not happen.
+
+### 10.4 Own states and buffs
+
+| Line | Switches on |
+|---|---|
+| Skill | Seele (Skill SPD Boost), Blade (Hellscape), Boothill (Standoff), Cipher (Skill Weaken, Skill ATK Bonus), Gilgamesh (King's Acknowledgement), Trailblazer Preservation (Skill DMG Reduction), Aha (Emanator of Elation, with a picker) |
+| Ultimate | Saber (Enhanced Basic ATK), Clara, Hook (Enhanced Skill), Topaz, Sushang, Yanqing, Yunli (Parry), March 7th The Hunt (Enhanced Basic ATK), Gallagher (Enhanced Basic ATK), Firefly, Jade, Rappa, The Herta (ATK and Enhanced Skill), Aglaea, Castorice (Netherwing and Netherland), Phainon, Cyrene, Silver Wolf LV.999, Mortenax Blade, Aventurine Waveflair |
+
+Those used up by the next attack in game (Saber, Hook, Yunli, March, Gallagher, Jade) stay on until "End buff". Counters, Herta's HP condition and Cerydra's Peerage are not in the table.
 
 ## 11. Aha Instant
 
