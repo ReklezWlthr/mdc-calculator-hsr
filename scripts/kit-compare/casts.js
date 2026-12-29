@@ -423,6 +423,43 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   expect('listed apart from counters', _.map(first.counters, 'key').includes('ica_tally'), false)
 }
 
+// only a memosprite the lines have on the field is healed
+{
+  const input = teamOf(['1409', '1413', '1407', '1415'])
+  const sprites = (lines, normal) => _.map(_.filter(run(input, lines, normal), 'tally.own'), (l) => l.tally.sprites)
+  const skill = () => line('1409', SKILL)
+  const noTechnique = { 't|1407': false }
+  expect('Evey from the start, Netherwing by Technique', sprites([skill()])[0], ['1413', '1407', '1415'])
+  expect('Netherwing not without it', sprites([skill()], noTechnique)[0], ['1413', '1415'])
+  const evey = [
+    skill(),
+    line('1413', SERVANT, { changes: { 'f|1413|0|memoria': 16, 'f|1413|1|memoria': 16 } }),
+    skill(),
+    line('1413', SKILL),
+    skill(),
+  ]
+  expect(
+    'Evey spent, then back',
+    sprites(evey, noTechnique).map((s) => s.includes('1413')),
+    [true, false, true],
+  )
+  const wing = [skill(), line('1407', ULT), skill(), line('1407', TalentType.SERVANT_T), skill()]
+  expect(
+    'Netherwing detonated',
+    sprites(wing, noTechnique).map((s) => s.includes('1407')),
+    [false, true, false],
+  )
+  const late = [skill(), line('1415', ULT), skill()]
+  expect(
+    'Demiurge once summoned',
+    sprites(late, noTechnique).map((s) => s.includes('1415')),
+    [false, true],
+  )
+  const [with3] = run(input, [skill()])
+  const [with2] = run(input, [skill()], noTechnique)
+  expect('one more healed', with3.tally.healed > with2.tally.healed, true)
+}
+
 // every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose
 const LEFT_OUT = [
   'sunday_e6',

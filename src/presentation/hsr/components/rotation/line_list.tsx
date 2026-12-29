@@ -20,7 +20,7 @@ import { globalKey } from '@src/core/engine/rotation/settings'
 import { TALLY_KEY } from '@src/core/engine/rotation/tally'
 import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
-import { TalentType } from '@src/domain/constant'
+import { SummonName, TalentType } from '@src/domain/constant'
 import { RotationLine, RotationState } from '@src/domain/rotation'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
@@ -131,7 +131,7 @@ const Rule = ({ title, children }: { title: string; children: string }) => (
 const ODE_RULE =
   "Demiurge attacks with Minuet unless you pick an ally. A lone Chrysos Heir with a one-time Ode gets it unasked. A whole-battle Ode needs one line on that Heir, or its switch in Normal. One-time Odes stay on until End buff. Dan Heng's and Hyacine's Odes come with any use."
 const TALLY_RULE =
-  "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears half (12% at Eidolon 6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on."
+  "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears half (12% at Eidolon 6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on. A memosprite is healed only while the lines have it on the field: Evey leaves after an enhanced Memosprite Skill, Netherwing after its Talent line."
 
 const Line = ({
   line,
@@ -446,7 +446,13 @@ const Line = ({
                 {!!tally.healed && (
                   <>
                     heals <span className="text-desc">+{Math.round(tally.healed).toLocaleString()}</span>
-                    {tally.boosted && ' with Ode to Sky'},{' '}
+                    {!!tally.sprites.length && (
+                      <span title={_.map(tally.sprites, (cId) => SummonName[cId]).join(', ')}>
+                        {' '}
+                        with {tally.sprites.length} {tally.sprites.length === 1 ? 'memosprite' : 'memosprites'}
+                      </span>
+                    )}
+                    {tally.boosted && ' and Ode to Sky'},{' '}
                   </>
                 )}
                 leaves <span className="text-white">{Math.round(tally.after).toLocaleString()}</span>

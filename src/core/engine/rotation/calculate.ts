@@ -14,7 +14,17 @@ import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
 import { castLayers, isOdeLine, LineCasts, odeTarget } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
-import { healedBy, isTallyHit, LineTally, SKY_STACKS, TALLY_KEY, TALLY_KEYS, tallyRules, withTally } from './tally'
+import {
+  healedBy,
+  isTallyHit,
+  LineTally,
+  SKY_STACKS,
+  spriteField,
+  TALLY_KEY,
+  TALLY_KEYS,
+  tallyRules,
+  withTally,
+} from './tally'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
 export interface RotationInput {
@@ -144,6 +154,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
   // the tally starts from nothing: only the healing on these lines is in it
   let tally = 0
   let sky = 0
+  const field = spriteField(input.team, rotation)
   /** The stacks and other numbers a character's kit assumes, as a line has them. */
   const countersOf = (slot: number, forms: Record<string, any>[]) =>
     _.map(
@@ -160,6 +171,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     const selected = cast ? -1 : slotOf(line.character)
     const given = ica?.cyrene && isOdeLine(line) && (cast || line.count > 0) ? SKY_STACKS * (line.count || 1) : 0
     sky += given
+    field.enter(line)
     // Hyacine's own line, or Little Ica's
     const hers = !!ica && !line.type && selected === ica.slot
     // casts sit above Normal, so a state or the line itself still has the last word
@@ -270,6 +282,9 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     if (ica && !line.type && line.count > 0 && (hers || e1)) {
       const attacks = hers && line.group === TalentType.SERVANT
       const before = tally
+      // everyone healed by a heal on all allies, Little Ica apart
+      const sprites = field.present()
+      const allies = ica.members + sprites.length
       let healed = 0
       let boosted = false
       const parts: { slot: string; totals: Totals }[] = []
@@ -295,7 +310,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
         }
         let heal = e1 ? boost(healedBy(hyacine, TalentType.TALENT, 1, afterRain)) : 0
         if (hers && !attacks && line.group !== TalentType.TALENT) {
-          const amount = healedBy(hyacine, line.group, ica.allies, afterRain)
+          const amount = healedBy(hyacine, line.group, allies, afterRain)
           heal += line.group === TalentType.SERVANT_T ? amount : boost(amount)
           if (sky && (line.group === TalentType.SKILL || line.group === TalentType.ULT)) sky--
         }
@@ -306,8 +321,10 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
         dealt = _.mapValues(_.groupBy(parts, 'slot'), (items) => sum(_.map(items, 'totals')))
         total = sum(_.values(dealt))
       }
-      if (hers || healed) tallied = { before, healed, boosted, after: tally, own: hers }
+      if (hers || healed) tallied = { before, healed, boosted, after: tally, own: hers, sprites }
     }
+
+    field.leave(line, settings.forms[selected])
 
     return {
       casts: empty.casts,

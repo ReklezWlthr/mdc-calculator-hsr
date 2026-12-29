@@ -380,7 +380,8 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 
 - The tally starts at 0. Only the healing on the rotation's lines is in it, "Total Healing Tally" is offered on a line only, and Normal's is not used.
 - A value typed on a line replaces the running one from that line. New, duplicated and trigger lines do not copy a typed value.
-- Skill and Ultimate: the ally heal for each teammate and memosprite except Little Ica, plus Little Ica's own. Technique: the same allies.
+- Skill and Ultimate: the ally heal for each teammate and memosprite on the field except Little Ica, plus Little Ica's own. Technique: the same allies.
+- Only memosprites on the field are healed, followed line by line. Evey: from battle start, gone after an enhanced Memosprite Skill, back with Evernight's Skill or Ultimate. Netherwing: Castorice's Ultimate or Technique, gone after her Memosprite Talent line (most players detonate at once). Garmentmaker: Aglaea's Skill, Ultimate or Technique, gone when Supreme Stance is ended. Mem, Demiurge and the Songbirds: from the ability that summons them. One the rotation never summons is taken to be there, Netherwing apart. A memosprite acting on a line is there.
 - Memosprite Talent: one heal, or in After Rain one on the hurt ally and one on everyone, Little Ica included. These are lines the user adds.
 - Eidolon 1: any line that attacks in After Rain adds its heal by itself. A Talent line adds nothing.
 - Little Ica's Memosprite Skill deals its damage from the tally, then clears 50% of it (12% at Eidolon 6). Each use on a line with a count above 1 sees what the one before left. An empty tally deals nothing.
