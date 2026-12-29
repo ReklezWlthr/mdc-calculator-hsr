@@ -3,6 +3,7 @@
     "version": "1.2-4",
     "date": "Dec 28th, 2026",
     "desc": [
+      "Updated: stacks that start lower than what a character has on their first turn now start higher: <span class=\"text-hsr-ice\">The Herta</span>'s <b>Interpretation</b> on the main target (26), <span class=\"text-hsr-wind\">Black Swan</span>'s <b>Arcana</b> at Eidolon 2 (30) and <span class=\"text-hsr-quantum\">Jade</span>'s <b>Pawned Asset</b> (3)",
       "Added: a badge in the team row showing who the Finality Leader is",
       "Added: a <span class=\"text-desc\">Rotation</span> page that totals your team's actions in the order you arrange them, with named buff states and per-line modifiers. Buffs that are calculated once, such as Tingyun's Benediction, keep their value until the ability that casts them is used again, you add a buff trigger, or you change their stacks or options. Using an ability also switches on the team buffs it gives, such as Robin's Concerto, from that line on, and a line can mark one as ended. An <span class=\"text-aha\">Aha Instant</span> is one line that uses every Elation Skill in turn at one Punchline. DoT ticks and Weakness Break DMG have their own lines. Totals are shown for each character and the team, and rotations can be saved by name and loaded on other teams",
       "Added: Low, Medium and High roll buttons for relic substats",

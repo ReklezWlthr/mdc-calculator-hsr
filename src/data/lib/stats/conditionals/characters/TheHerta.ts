@@ -46,7 +46,7 @@ export default defineKit(
           text: `Interpretation (Main)`,
           ...talents.talent,
           show: true,
-          default: 1,
+          default: 26, // 1 from each enemy entering, 25 more at the start of a wave
           min: 1,
           max: 42,
         },

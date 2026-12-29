@@ -30,7 +30,7 @@ export default defineKit(
           text: `Arcana Stacks`,
           ...talents.talent,
           show: true,
-          default: 1,
+          default: c >= 2 ? 30 : 1,
           min: 0,
           max: c >= 6 ? 80 : 50,
           chance: { base: percent(talents.talent), fixed: false },

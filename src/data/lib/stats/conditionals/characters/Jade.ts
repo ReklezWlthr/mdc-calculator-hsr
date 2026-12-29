@@ -27,7 +27,7 @@ export default defineKit(
         text: `Pawned Asset`,
         ...talents.talent,
         show: true,
-        default: 0,
+        default: 3, // 1 for each enemy entering, of the 3 assumed
         min: 0,
         max: 50,
         unique: true,
