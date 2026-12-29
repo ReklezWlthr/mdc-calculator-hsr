@@ -200,23 +200,64 @@ const RotationContent = observer(() => {
       changes: { ..._.omit(toJS(item.changes), _.keys(written)), ...real },
     })
   }
-  const describeChanges = (item: RotationLine) =>
+  // a change in words: the name and the value apart, as the line colors the value
+  const inWords = (key: string, value: any, verb: string) => {
+    const { who, what, value: shown } = describe(schema, key, value)
+    const name = `${who}: ${what}`
+    if (key.startsWith('c|'))
+      return { key, name, value: value.toggled ? `+${shown}`.replace('+-', '-') : 'off', raw: value }
+    if (_.isBoolean(value))
+      return { key, name: verb ? `${name} ${verb}` : name, value: shown.toLowerCase(), raw: value }
+    // a number or a choice is a setting, so it must not read as an amount of damage or stats
+    return { key, name: `${name} ${verb || 'set to'}`, value: String(shown), raw: value }
+  }
+  const changesOf = (item: RotationLine) =>
     _.map(
       // an Aha Instant shows its Punchline on the line itself
       _.omit(
         realChanges(schema, rotation.base, below(item.state, item.id), item.changes),
         item.type === 'aha' ? [globalKey('punchline')] : [],
       ) as SettingChanges,
-      (value, key) => {
-        const { who, what, value: shown } = describe(schema, key, value)
-        // the name and the value apart, as the line colors the value
-        if (key.startsWith('c|'))
-          return { name: `${who}: ${what}`, value: value.toggled ? `+${shown}`.replace('+-', '-') : 'off' }
-        // a number or a choice is a setting, so it must not read as an amount of damage or stats
-        if (_.isBoolean(value)) return { name: `${who}: ${what}`, value: shown.toLowerCase() }
-        return { name: `${who}: ${what} set to`, value: String(shown) }
-      },
+      (value, key) => inWords(key, value, ''),
     )
+  /** What a line has from the layers under its own changes. */
+  const inEffect = (item: RotationLine, key: string) => {
+    if (key in item.changes) return item.changes[key]
+    const layers = below(item.state, item.id)
+    const stored = Object.assign({}, ...layers)
+    if (key in stored) return stored[key]
+    const under = resolveSettings(schema, rotation.base, layers)
+    const [kind, cId, memo, form] = key.split('|')
+    if (kind === 'g') return under.globalMod[cId]
+    // a modifier that no layer under this line has is not there at all
+    if (kind === 'c') return undefined
+    const slot = _.findIndex(team, ['cId', cId])
+    return (+memo ? under.forms[slot]?.memo : under.forms[slot])?.[form]
+  }
+  /**
+   * A line's changes, with those the line above already had set apart. One that the line above had and this line has
+   * dropped is a change of its own, or it would look as if it still held.
+   */
+  const describeChanges = (item: RotationLine) => {
+    const at = _.findIndex(rotation.lines, ['id', item.id])
+    const own = changesOf(item)
+    const above = at > 0 ? changesOf(rotation.lines[at - 1]) : []
+    const [repeated, changed] = _.partition(own, (change) =>
+      _.some(above, (other) => other.key === change.key && _.isEqual(other.raw, change.raw)),
+    )
+    const dropped = _.compact(
+      _.map(above, ({ key, raw }) => {
+        // a tally is worked out on each line, not carried down
+        if (_.some(own, ['key', key]) || _.includes(TALLY_KEYS, key)) return null
+        const value = inEffect(item, key)
+        if (key.startsWith('c|'))
+          return _.isEqual(value, raw) ? null : inWords(key, value || { ...raw, toggled: false }, '')
+        if (value === undefined || String(value) === String(raw)) return null
+        return inWords(key, value, 'back to')
+      }),
+    )
+    return { changed: [...changed, ...dropped], repeated }
+  }
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>
     modalStore.openModal(

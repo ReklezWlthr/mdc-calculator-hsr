@@ -32,6 +32,12 @@ import { CharacterRows, OdeRule } from './character_rows'
 import { Damage } from './damage'
 import { groupLabel, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
 
+/** A line's changes in words: what is new on it, and what the line above had too. */
+export interface LineChanges {
+  changed: { name: string; value: string }[]
+  repeated: { name: string; value: string }[]
+}
+
 interface LineProps {
   line: RotationLine
   position: number
@@ -42,7 +48,7 @@ interface LineProps {
   locked: boolean // only some lines are shown, so their order cannot be changed
   casts: ActiveSnapshot[] // what a buff trigger line can name
   off: ActiveSnapshot[] // had by an earlier line or by Normal, and off here
-  changed: { name: string; value: string }[] // the line's own changes, in words
+  changes: LineChanges
   selected: boolean
   marked: boolean
   onSelect: () => void
@@ -130,7 +136,7 @@ const Line = ({
   locked,
   casts,
   off,
-  changed,
+  changes,
   selected,
   marked,
   onSelect,
@@ -173,7 +179,14 @@ const Line = ({
   const held = _.filter(result?.snapshots, (effect) => effect.matters || effect.castHere)
   // buffs carried over from a line above are folded away until asked for
   const fresh = _.filter(held, (effect) => effect.since === position - 1)
-  const older = _.size(held) - _.size(fresh)
+  const older = isCast ? 0 : _.size(held) - _.size(fresh)
+  const { changed, repeated } = changes
+  const counted = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const folded = [
+    !!older && `${counted(older, 'buff')} held`,
+    !!repeated.length && counted(repeated.length, 'change'),
+  ].filter(Boolean)
+  const foldLabel = `${folded.join(', ')} from ${repeated.length ? 'above' : 'earlier'}`
   const aimed = _.filter(result?.casts.cast, (item) => !!item.targets.length)
   const switched = _.filter(result?.casts.cast, (item) => !item.targets.length && item.fresh)
   const canEnd = result?.casts.on || []
@@ -470,27 +483,39 @@ const Line = ({
         </p>
       )}
       {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
-      {!isCast && !(_.isEmpty(held) && _.isEmpty(off)) && (
-        <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs">
-          {!!older && (
+      {(!!repeated.length || (!isCast && !(_.isEmpty(held) && _.isEmpty(off)))) && (
+        <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs and repeated changes">
+          {!!folded.length && (
             <button
               type="button"
               aria-expanded={earlier}
               onClick={() => setEarlier((prev) => !prev)}
               className={classNames(FOLD_BUTTON, 'block w-fit -ml-2')}
             >
-              {older} {older === 1 ? 'buff' : 'buffs'} held from earlier
+              {foldLabel}
               <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', earlier && '-rotate-180')} />
             </button>
           )}
-          {_.map(earlier ? held : fresh, (effect) => (
-            <HeldBuff key={effect.id} effect={effect} character={line.character} position={position} named />
-          ))}
-          {_.map(off, (effect) => (
-            <p key={effect.id} className="text-gray">
-              {snapshotName(effect)} <span className="italic">off</span>
-            </p>
-          ))}
+          {!isCast &&
+            _.map(earlier ? held : fresh, (effect) => (
+              <HeldBuff key={effect.id} effect={effect} character={line.character} position={position} named />
+            ))}
+          {!isCast &&
+            _.map(off, (effect) => (
+              <p key={effect.id} className="text-gray">
+                {snapshotName(effect)} <span className="italic">off</span>
+              </p>
+            ))}
+          {earlier && !!repeated.length && (
+            <div className="pt-1">
+              <p className="text-gray">Same changes as above</p>
+              {_.map(repeated, (item, i) => (
+                <p key={i} className="truncate">
+                  {item.name} <span className="text-desc">{item.value}</span>
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {isCast && line.effect && !cast && (
@@ -568,7 +593,7 @@ export const LineList = ({
   only: string // show this character's lines and the buff triggers, or everything
   casts: ActiveSnapshot[]
   off: ActiveSnapshot[][] // by line
-  describeChanges: (line: RotationLine) => { name: string; value: string }[]
+  describeChanges: (line: RotationLine) => LineChanges
   selected: string
   marked: string[]
   onSelect: (id: string) => void
@@ -611,7 +636,7 @@ export const LineList = ({
                 locked={!!only}
                 casts={casts}
                 off={off[i]}
-                changed={describeChanges(line)}
+                changes={describeChanges(line)}
                 selected={selected === line.id}
                 marked={_.includes(marked, line.id)}
                 onSelect={() => onSelect(line.id)}
