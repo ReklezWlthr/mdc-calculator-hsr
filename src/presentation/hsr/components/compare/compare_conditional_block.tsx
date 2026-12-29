@@ -71,7 +71,7 @@ export const CompareConditionalBlock = observer(({ team, stats, content }: Compa
       />
       {!!content.break.length && (
         <ConditionalBlock
-          title="Weakness Break DoT"
+          title="Weakness Break Debuffs"
           hint={breakHint(content.break)}
           contents={content.break}
           formOverride={setupStore.forms[setupIndex]}

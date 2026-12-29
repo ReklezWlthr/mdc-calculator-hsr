@@ -78,15 +78,21 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
   }
 }
 
-/** Each slot's Break DoT toggles: the character's, and their memosprite's, which breaks with its own stats. */
+/** Each slot's Weakness Break debuff toggles: the character's, and their memosprite's, which breaks with its own stats. */
 export const buildBreakContents = (baseStats: StatsObject[]): IContent[][] =>
   _.map(baseStats, (item) => {
-    if (!checkIsDoT(item.ELEMENT)) return []
+    // Imprisonment only delays and slows, so it has nothing to count
+    if (item.ELEMENT === Element.IMAGINARY) return []
+    const isDoT = checkIsDoT(item.ELEMENT)
     const color = ElementColor[item.ELEMENT]
     const type = BreakDebuffType[item.ELEMENT]
-    const windShear = item.ELEMENT === Element.WIND
+    // Wind Shear and Entanglement stack
+    const stacks = item.ELEMENT === Element.WIND || item.ELEMENT === Element.QUANTUM
+    const effect = isDoT
+      ? `dealing <b class="${color}">${item.ELEMENT} DoT</b>`
+      : `dealing <b class="${color}">${item.ELEMENT} DMG</b> on the enemy's turn. It is not a DoT`
     const toggle = (id: string, name: string, byMemo?: boolean): IContent => ({
-      type: windShear ? 'number' : 'toggle',
+      type: stacks ? 'number' : 'toggle',
       id,
       title: `${name}'s Break ${type}`,
       text: `${name} Break ${type}`,
@@ -94,14 +100,14 @@ export const buildBreakContents = (baseStats: StatsObject[]): IContent[][] =>
       short: name,
       sub: `Break ${type}`,
       trace: 'Weakness Break',
-      content: `Using <b class="${color}">${item.ELEMENT}</b> attacks to trigger Weakness Break will deal <b class="${color}">${item.ELEMENT} DMG</b> and apply the <b class="${color}">${type}</b> Effect, dealing <b class="${color}">${item.ELEMENT} DoT</b>.`,
+      content: `Using <b class="${color}">${item.ELEMENT}</b> attacks to trigger Weakness Break will deal <b class="${color}">${item.ELEMENT} DMG</b> and apply the <b class="${color}">${type}</b> Effect, ${effect}.`,
       show: true,
-      default: windShear ? 0 : false,
+      default: stacks ? 0 : false,
       min: 0,
-      max: windShear ? 5 : 3,
+      max: stacks ? 5 : 3,
       debuff: true,
       chance: { base: 1.5, fixed: false },
-      duration: 2,
+      duration: isDoT ? 2 : 1,
       debuffElement: item.ELEMENT,
       byMemo,
     })

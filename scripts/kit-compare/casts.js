@@ -615,6 +615,21 @@ for (const [name, list] of [
   expect('tallied once per tick', _.round(_.find(single.records, { cId: '1406' }).before[2] / before, 6), 2)
 }
 
+// Break Freeze and Entanglement tick on the enemy's turn but are not DoTs
+{
+  // Hysilens has Eidolon 1, which raises DoT DMG
+  const input = teamOf(['1001', '1306', '1410', '1005'])
+  const on = { 'f|1001|0|break_March 7th': true, 'f|1410|0|break_Hysilens': true }
+  const tick = () => line(undefined, NONE, { type: 'dot' })
+  const freeze = (cons) => {
+    input.team[2].cons = cons
+    const [all] = run(inputFor(input.team, input.artifacts, []), [tick()], on)
+    return _.find(all.rows, (r) => r.row.key === 'Break Frozen DMG')?.totals[2]
+  }
+  expect('March freezes', freeze(0) > 0, true)
+  expect('no DoT multiplier on it', freeze(1), freeze(0))
+}
+
 _.forEach(TECHNIQUE, (keys, cId) =>
   expect(
     `Technique ${cId}`,

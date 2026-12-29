@@ -622,11 +622,11 @@ export const RotationPage = observer(() => {
             <button
               type="button"
               onClick={() => addTeamLine('dot')}
-              title="Every DoT on the enemy, ticking once"
+              title="Every DoT, Freeze and Entanglement on the enemy, once"
               className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
             >
               <i className="mr-1.5 text-xs fa-solid fa-plus" />
-              Add DoT tick
+              Add enemy turn
             </button>
             {!!result.participants.length && (
               <button
@@ -684,9 +684,9 @@ export const RotationPage = observer(() => {
             </div>
           </div>
           <p className="text-xs text-gray">
-            Freeze and Entanglement DMG are not counted. Each character&apos;s share is what they deal, including extra
-            hits on others&apos; lines. A held buff keeps the value from the line that triggered it, until it is
-            triggered again, one of its own settings or its target changes, or it is turned off and on.
+            Each character&apos;s share is what they deal, including extra hits on others&apos; lines. A held buff keeps
+            the value from the line that triggered it, until it is triggered again, one of its own settings or its
+            target changes, or it is turned off and on.
           </p>
         </div>
         <SettingsPanel

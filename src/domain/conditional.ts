@@ -29,6 +29,7 @@ export interface IScaling {
   overrideCd?: number
   res_pen?: number
   def_pen?: number
+  notDoT?: boolean // a Break tick that no DoT multiplier applies to
   on_turn_def_pen?: number // DEF ignore that a detonated DoT does not get
   break?: number
   // for a row that adds hits together: the toughness its total multiplier applies to, weighted by each hit's multiplier

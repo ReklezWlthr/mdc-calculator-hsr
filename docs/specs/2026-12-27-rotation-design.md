@@ -90,14 +90,14 @@ Identical inputs, including held values, reuse an earlier result.
 |---|---|
 | `ability` | The chosen ability group's damage rows that are ticked for totals by default, with their Super Break rows. The line can tick or untick rows. Heals, shields and DoT ticks are left out |
 | `cast` | Nothing. It names one snapshot by effect ID and always captures it again |
-| `dot` | One tick of every DoT on the enemy, the whole team's (each character's `DOT_SCALING` rows), including Break DoTs from `computeBreakDamage` with their stacks. Rows are listed by owner, ticked by default, and counted for whoever applies them |
+| `dot` ("Enemy turn") | One tick of everything on the enemy that deals DMG on its turn, the whole team's: DoTs (`DOT_SCALING` rows, Break DoTs included) and Break Freeze and Entanglement (`BREAK_TICKS` rows), with their stacks. Rows are listed by owner, ticked by default, and counted for whoever applies them |
 | `break` | The Weakness Break hit of the character, or of their memosprite if the line says so |
 
 The ability groups are Basic ATK, Skill, Ultimate, Talent, Technique, memosprite Skill and memosprite Talent. An enhanced attack is chosen through its toggle on the line.
 
 A row is identified by ability group and `scaling.name`, with `_SB` added for Super Break. Rows that share a key overwrite each other in today's totals. The shared function keeps that rule, so numbers do not change. Any real clash found in step 1 is logged in `docs/kit-findings.md` for the owner to decide.
 
-Not counted: Freeze and Entanglement damage. Break debuff toggles exist only for DoT elements.
+Break Freeze and Entanglement are not DoTs (added 2026-12-29): they are kept in their own list, so no detonation reads them and no DoT multiplier or bonus reaches them. Entanglement has 1 to 5 stacks. Imprisonment deals no DMG. Freeze DMG from an ability stays a row of that ability, worked out with the stats of the line that casts it, although in game it lands on the enemy's turn.
 
 A detonation belongs to the ability that triggers it. A DoT that is also listed as an ability row (Black Swan's Arcana) is counted only through `dot` lines.
 
@@ -147,7 +147,7 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 - A setup picker: Calculator, Main or a Sub setup.
 - State buttons, with Normal first.
 - On screen, decided by the owner on 2026-12-28: an ability line is added with "Add action" ("Add attack" until 2026-12-29, when support lines joined it), a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
-- A line becomes a `break` line from its ability list, as "Weakness Break". A `dot` line is added with "Add DoT tick". A character with a memosprite also offers its Break, worked from the memosprite's stats and the owner's element (added 2026-12-29). Its Break DoT is a second toggle in the Weakness Break DoT card, and ticks on DoT lines.
+- A line becomes a `break` line from its ability list, as "Weakness Break". A `dot` line is added with "Add enemy turn". A character with a memosprite also offers its Break, worked from the memosprite's stats and the owner's element (added 2026-12-29). Its Break debuff is a second toggle in the Weakness Break Debuffs card, and ticks on enemy turns.
 - Each line shows who acts, and can be changed. Totals are shown for each character and the team, and the list can show one character only, without dragging while it does.
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.

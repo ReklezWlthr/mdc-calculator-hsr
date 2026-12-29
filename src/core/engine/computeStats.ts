@@ -25,7 +25,7 @@ import { attachBattleStart, battleStartForms, lateOpener } from './battleStart'
 import { buildQueue, EffectList, runQueue } from './effectQueue'
 import { SnapshotInput, SnapshotResult } from './snapshots'
 import { getSetCount } from '../utils/data_format'
-import { addDebuff, findArtifactSet, findCharacter, findFinalityLeader } from '../utils/finder'
+import { addDebuff, findArtifactSet, findCharacter, findFinalityLeader, checkIsDoT, countDebuff } from '../utils/finder'
 
 export interface CustomStatEntry {
   name: StatsObjectKeysT
@@ -113,7 +113,7 @@ const runSelfConditionals = (
       x.MAX_SP += elationCount
     }
 
-    // a memosprite that breaks the enemy leaves a DoT of its own, worked from its stats
+    // a memosprite that breaks the enemy leaves a debuff of its own, worked from its stats
     const summon = x.SUMMON_STATS && SummonName[team[index]?.cId]
     const breaks = [
       { id: `break_${x.NAME}`, name: `Break ${BreakDebuffType[x.ELEMENT]} DMG` },
@@ -125,7 +125,10 @@ const runSelfConditionals = (
     ]
     _.forEach(_.compact(breaks), ({ id, name, byMemo }: { id: string; name: string; byMemo?: boolean }) => {
       if (!forms[index]?.[id]) return
-      x.DOT_SCALING.push({
+      // Freeze and Entanglement tick like a DoT but are not one, so nothing that reads DoTs may find them
+      const isDoT = checkIsDoT(x.ELEMENT)
+      const list = isDoT ? x.DOT_SCALING : x.BREAK_TICKS
+      list.push({
         name,
         value: [],
         element: x.ELEMENT,
@@ -135,8 +138,11 @@ const runSelfConditionals = (
         dotType: BreakDebuffType[x.ELEMENT],
         multiplier: forms[index][id],
         byMemo,
+        notDoT: !isDoT,
       })
-      addDebuff(debuffs, BreakDebuffType[x.ELEMENT])
+      // the Frozen setting may have counted it already
+      const debuff = BreakDebuffType[x.ELEMENT]
+      if (debuff !== DebuffTypes.FROZEN || !countDebuff(debuffs, debuff)) addDebuff(debuffs, debuff)
     })
     return x
   })

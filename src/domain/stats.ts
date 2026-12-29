@@ -202,6 +202,7 @@ export interface RawBaseStatType {
   ADD_DEBUFF: Omit<StatsArray, 'value'>[]
 
   DOT_SCALING: IScaling[]
+  BREAK_TICKS: IScaling[] // Break Freeze and Entanglement, which tick without being DoTs
   WIND_SHEAR_STACK: number
 
   DOT_MULT: StatsArray[]

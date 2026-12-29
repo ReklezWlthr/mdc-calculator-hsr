@@ -61,7 +61,7 @@ export interface LineResult {
   tally?: LineTally // Little Ica's healing tally, on a line that reads or adds to it
   sky?: number // stacks of Ode to Sky this line gives Hyacine
   records?: LineRecord[] // the damage tallies this line spends
-  // an Aha Instant: everyone in it, in the order they act. A DoT tick: everyone with a DoT on the enemy
+  // an Aha Instant: everyone in it, in the order they act. An enemy turn: everyone with something ticking
   members?: { cId: string; total: Totals }[]
 }
 

@@ -119,10 +119,13 @@ const NOTHING: Totals = [0, 0, 0]
 const ownerOf = (row: AbilityRow, selected: number): number =>
   row.kind === 'bonusSuperBreak' ? selected : (row.scaling.overrideIndex ?? selected)
 
-/** One tick of every DoT the selected character has on the enemy, Break DoT included. */
+/** One tick of all the selected character has on the enemy that deals DMG on its turn: DoTs and Break debuffs. */
 export const dotRows = (team: StatsObject[], selected: number): AbilityRow[] => {
   // their own list only: a Light Cone tells its wearer by name, which two Trailblazers would share
-  const own: IScaling[] = _.filter(team[selected]?.DOT_SCALING, { overrideIndex: selected })
+  const unit = team[selected]
+  const own: IScaling[] = _.filter([...(unit?.DOT_SCALING || []), ...(unit?.BREAK_TICKS || [])], {
+    overrideIndex: selected,
+  })
   const seen: Record<string, number> = {}
   return _.map(own, (scaling): AbilityRow => {
     // two sources can give a DoT the same name, and both tick

@@ -214,6 +214,7 @@ export const baseStatsObject: BaseStatsType = {
   ADD_DEBUFF: [],
 
   DOT_SCALING: [],
+  BREAK_TICKS: [],
   WIND_SHEAR_STACK: 0,
 
   DOT_MULT: [],

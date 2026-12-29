@@ -94,7 +94,7 @@ export const countOwnDebuffs = (own: typeof baseStatsObject, index: number) => {
       (item) => item.source === 'Self'
     )
   )
-  const dot = _.size(_.filter(own.DOT_SCALING, (item) => item.overrideIndex === index))
+  const dot = _.size(_.filter([...own.DOT_SCALING, ...own.BREAK_TICKS], (item) => item.overrideIndex === index))
 
   return base + dot
 }

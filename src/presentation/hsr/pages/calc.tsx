@@ -378,7 +378,7 @@ export const Calculator = observer(({}: {}) => {
               <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
               {!!contents.break.length && (
                 <ConditionalBlock
-                  title="Weakness Break DoT"
+                  title="Weakness Break Debuffs"
                   hint={breakHint(contents.break)}
                   contents={contents.break}
                   selected={selected}

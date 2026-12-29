@@ -1,6 +1,6 @@
 /*
  * Lines the whole team takes part in. An Aha Instant is one line in a rotation and one Elation Skill per character to
- * the engine; a DoT tick is one line and each character's DoTs. Both are expanded before the calculation and folded
+ * the engine; an enemy turn is one line and each character's ticks. Both are expanded before the calculation and folded
  * back after it. See sections 4.1 and 11 of docs/specs/2026-12-27-rotation-design.md.
  */
 import { ITeamChar, TalentProperty, TalentType } from '@src/domain/constant'
@@ -125,7 +125,7 @@ const foldParts = (parts: LineResult[], cIds: string[], team: ITeamChar[], line:
       ),
     ]
   const snapshots = _.flatMap(parts, 'snapshots') as LineResult['snapshots']
-  // a DoT tick is only about those with a DoT on the enemy, so that no one else's buffs or name show on it
+  // an enemy turn is only about those with something ticking on the enemy, so that no one else's buffs or name show on it
   const inIt = isDot ? _.filter(parts, (part) => !!part.rows.length) : parts
   const theirs = _.flatMap(inIt, 'snapshots') as LineResult['snapshots']
   return {

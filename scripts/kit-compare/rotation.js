@@ -108,7 +108,7 @@ function checkTicks(input, rotation, slot, label) {
   // every character's DoTs tick on the one line, each counted for whoever applies it
   const ticksOf = (who) => {
     const unit = result.finalStats[who]
-    return _.filter(unit?.DOT_SCALING, { overrideIndex: who }).map((row) => {
+    return _.filter([...(unit?.DOT_SCALING || []), ...(unit?.BREAK_TICKS || [])], { overrideIndex: who }).map((row) => {
       const d = formula.computeStandardDamage(
         enemy,
         resolved.globalMod,

@@ -282,7 +282,7 @@ const Line = ({
           </>
         ) : isDot ? (
           <>
-            <p className="font-bold shrink-0">DoT tick</p>
+            <p className="font-bold shrink-0">Enemy turn</p>
             {count}
           </>
         ) : (
@@ -365,7 +365,7 @@ const Line = ({
             aria-expanded={open}
             className={classNames(FOLD_BUTTON, 'mr-auto')}
           >
-            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} {isDot ? 'DoTs' : 'hits'} counted
+            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} {isDot ? 'ticks' : 'hits'} counted
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
@@ -501,12 +501,12 @@ const Line = ({
       )}
       {isDot && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">
-          There is no DoT on the enemy here. Switch one on under Modifiers.
+          Nothing on the enemy deals DMG on its turn here. Switch on a DoT or Break debuff under Modifiers.
         </p>
       )}
       {open && (
         <div className="space-y-1 text-xs pl-14">
-          {/* a team line lists everyone in it, with their hits or DoTs */}
+          {/* a team line lists everyone in it, with their hits or ticks */}
           {result?.members
             ? _.map(result.members, ({ cId, total }) => (
                 <Fragment key={cId}>

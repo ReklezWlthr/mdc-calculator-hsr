@@ -156,7 +156,7 @@ export const computeStandardDamage = (
     (rawStats.CONTRA_BREAK_OVERRIDE && breakScale)
 
   const multKeys = _.compact([
-    `${TalentPropertyMap[scaling.property]}_MULT`,
+    !scaling.notDoT && `${TalentPropertyMap[scaling.property]}_MULT`,
     `${TalentTypeMap[scaling.type]}_MULT`,
     scaling.assist && StatsObjectKeys.ASSIST_MULT,
   ])
