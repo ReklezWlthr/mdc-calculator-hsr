@@ -117,7 +117,8 @@ const NOTHING: Totals = [0, 0, 0]
 
 /** One tick of every DoT the selected character has on the enemy, Break DoT included. */
 export const dotRows = (team: StatsObject[], selected: number): AbilityRow[] => {
-  const own: IScaling[] = _.filter(_.flatMap(team, 'DOT_SCALING'), { overrideIndex: selected })
+  // their own list only: a Light Cone tells its wearer by name, which two Trailblazers would share
+  const own: IScaling[] = _.filter(team[selected]?.DOT_SCALING, { overrideIndex: selected })
   const seen: Record<string, number> = {}
   return _.map(own, (scaling): AbilityRow => {
     // two sources can give a DoT the same name, and both tick

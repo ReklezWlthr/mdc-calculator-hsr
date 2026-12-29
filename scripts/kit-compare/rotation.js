@@ -73,7 +73,12 @@ function checkTicks(input, rotation, slot, label) {
   const result = runSettings(input, resolved)
   const stats = result.finalStats[slot]
   const level = input.team[slot].level
-  const ticks = _.filter(_.flatMap(result.finalStats, 'DOT_SCALING'), { overrideIndex: slot }).map((row) => {
+  // a DoT sits on the unit that applies it, so counting one list misses none
+  if (input.team.filter((m) => m.cId?.startsWith('80')).length < 2)
+    result.finalStats.forEach((unit, i) => {
+      if (_.some(unit.DOT_SCALING, (row) => row.overrideIndex !== i)) fail('DoT on another unit', label)
+    })
+  const ticks = _.filter(stats.DOT_SCALING, { overrideIndex: slot }).map((row) => {
     const d = formula.computeStandardDamage(enemy, resolved.globalMod, row, stats, level, result.debuffs)
     if (!d.breakDoT) return d.dmg
     const share = d.globalMultiplier * (d.trueShare ?? 1)
