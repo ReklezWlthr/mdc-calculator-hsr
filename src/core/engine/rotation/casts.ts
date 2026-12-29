@@ -6,101 +6,11 @@ import { TalentType } from '@src/domain/constant'
 import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 import { CAST_BY } from './castBy'
+import { CYRENE, isOdeLine, ODE_MODIFIERS, odePicker, odeTarget } from './characters/cyrene'
+import { all, aimed, Modifier, on, one, own, techniqueKey } from './modifiers'
 import { formKey, isTechniqueSetting, layers, resolveSettings, SettingSchema, storeSetting } from './settings'
 
-const CYRENE = '1415'
-
-export interface Modifier {
-  cId: string // who casts it
-  key: string // its form key
-  group: TalentType
-  /** `team`: the caster's form holds it. `one` and `all`: each ally's form does, and it goes to one of them or all. */
-  to: 'team' | 'one' | 'all'
-  target?: boolean // a selector of who has it
-  needs?: string // the caster's form key for the enhanced ability that casts it
-  not?: string[] // who it can never go to
-  self?: boolean // the caster's own, listed as running out only on their lines
-  heir?: string // an Ode: cast only when the Memosprite Skill is used on this ally
-  lasting?: boolean // for the entire battle, so never listed as running out
-  ally?: string // cast only with this character in the team
-  full?: number // what a counter is at while on, if nothing else says
-  element?: { off: string; on: string } // an element setting's values
-}
-
 const { BA, SKILL, ULT, SERVANT } = TalentType
-const on = (cId: string, group: TalentType, ...keys: string[]): Modifier[] =>
-  _.map(keys, (key) => ({ cId, key, group, to: 'team' }))
-const one = (cId: string, group: TalentType, key: string): Modifier => ({ cId, key, group, to: 'one' })
-const all = (cId: string, group: TalentType, key: string): Modifier => ({ cId, key, group, to: 'all' })
-const aimed = (cId: string, group: TalentType, key: string): Modifier => ({
-  cId,
-  key,
-  group,
-  to: 'team',
-  target: true,
-})
-
-const CHRYSOS_HEIRS = [
-  '1402',
-  '1403',
-  '1404',
-  '1405',
-  '1406',
-  '1407',
-  '1408',
-  '1409',
-  '1410',
-  '1412',
-  '1413',
-  '1414',
-  '8007',
-]
-
-/** Cyrene's Ode to one of the Chrysos Heirs, from her teammate settings. */
-const ode = (heir: string, key: string, more?: Partial<Modifier>): Modifier => ({
-  ...on(CYRENE, SERVANT, key)[0],
-  heir,
-  ...more,
-})
-const lasting = { lasting: true }
-const ODES = [
-  ode('8007', 'cyrene_tb', lasting),
-  ode('1402', 'cyrene_aglaea'),
-  ode('1403', 'cyrene_tribbie', lasting),
-  ode('1404', 'cyrene_mydei'),
-  ode('1405', 'cyrene_anaxa'),
-  ode('1406', 'cyrene_cipher', { ...lasting, element: { off: 'none', on: 'patron' } }),
-  ode('1407', 'cyrene_cas', { ...lasting, full: 100 }), // all the overflow it can hold
-  ode('1408', 'cyrene_phainon', lasting),
-  ode('1410', 'cyrene_hysilens'),
-  ode('1412', 'cyrene_cerydra', lasting),
-  ode('1413', 'cyrene_evernight', lasting),
-]
-/** Heirs whose Ode runs out after one use. */
-const ONE_TIME = _.map(_.reject(ODES, 'lasting'), 'heir')
-
-/** A line that uses Demiurge's Memosprite Skill, itself or as a buff trigger. */
-export const isOdeLine = (line: RotationLine) =>
-  line.type === 'cast'
-    ? line.effect === `${CYRENE}:kit:ode`
-    : !line.type && line.character === CYRENE && line.group === SERVANT
-
-/**
- * The ally such a line uses it on, or null for Minuet of Blooms and Plumes, the attack. A line that has not chosen
- * goes to the team's only Heir with a one-time Ode, if there is exactly one.
- */
-export const odeTarget = (line: RotationLine, members: string[]): string | null => {
-  if (!isOdeLine(line) || !_.includes(members, CYRENE)) return null
-  const allies = _.without(members, CYRENE)
-  if (line.target !== undefined && line.target !== null) return _.includes(allies, line.target) ? line.target : null
-  const once = _.intersection(allies, ONE_TIME)
-  return once.length === 1 ? once[0] : null
-}
-
-/** The caster's own states and buffs that an ability turns on. */
-const own = (cId: string, group: TalentType, ...keys: string[]): Modifier[] =>
-  _.map(on(cId, group, ...keys), (m) => ({ ...m, self: true }))
-
 export const MODIFIERS: Modifier[] = _.flatten([
   own('1014', ULT, 'saber_eba'),
   own('1102', SKILL, 'seele_spd'),
@@ -188,11 +98,7 @@ export const MODIFIERS: Modifier[] = _.flatten([
   on('1413', ULT, 'darkest_riddle'),
   [aimed('1414', SKILL, 'bondmate')],
   on('1415', SKILL, 'cyrene_skill'),
-  // used on an ally who is not a Chrysos Heir; an Heir gets their own Ode
-  [{ ...one('1415', SERVANT, 'cyrene_non_ch'), not: CHRYSOS_HEIRS }],
-  ODES,
-  // the kit grants this one whenever Demiurge uses the Memosprite Skill, on anyone or no one
-  [{ ...on('1415', SERVANT, 'cyrene_dhpt')[0], ally: '1414' }],
+  ODE_MODIFIERS,
   on('1502', SKILL, 'yao_skill'),
   on('1502', ULT, 'yao_ult'),
   on('1502', SERVANT, 'woe_whisper'),
@@ -246,8 +152,8 @@ export const START: (Pick<Modifier, 'cId' | 'key'> & { trace: 'a2' | 'a4' })[] =
   { cId: '1410', key: 'hycilens_ult', trace: 'a2' },
 ]
 
-/** Kept in Normal; only a Technique that was not used is written down. */
-export const techniqueKey = (cId: string) => `t|${cId}`
+export { techniqueKey }
+export type { Modifier }
 
 export const modifierId = ({ cId, key }: Pick<Modifier, 'cId' | 'key'>) => `${cId}:${key}`
 
@@ -471,17 +377,8 @@ export const castLayers = (
       // whom the Memosprite Skill is used on is picked once, for all it gives
       return { id, text: textOf(m), to: m.to, target: shown, targets: isOde ? [] : options, fresh }
     })
-    const allies = _.without(members, CYRENE)
-    if (isOde && _.includes(members, CYRENE) && allies.length)
-      cast.push({
-        id: `${CYRENE}:ode`,
-        text: 'Memosprite Skill',
-        to: 'one',
-        target: picked,
-        targets: allies,
-        fresh: false,
-        idle: line.type === 'cast' ? 'Nobody' : 'Minuet (no target)',
-      })
+    const picker = odePicker(line, members)
+    if (picker) cast.push(picker)
 
     const layer = layerOf()
 

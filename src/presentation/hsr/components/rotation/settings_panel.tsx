@@ -10,7 +10,7 @@ import {
   SettingSchema,
   storeSetting,
 } from '@src/core/engine/rotation/settings'
-import { TALLY_OWNERS } from '@src/core/engine/rotation/tally'
+import { TALLY_OWNERS } from '@src/core/engine/rotation/characters/tallyFields'
 import { findCharacter } from '@src/core/utils/finder'
 import { GlobalContents } from '@src/core/utils/global_contents'
 import { useStore } from '@src/data/providers/app_store_provider'

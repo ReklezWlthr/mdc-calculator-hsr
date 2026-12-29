@@ -1,6 +1,6 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
-import { TALLY_KEYS } from '@src/core/engine/rotation/tally'
+import { TALLY_KEYS } from '@src/core/engine/rotation/characters/tallyFields'
 import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
