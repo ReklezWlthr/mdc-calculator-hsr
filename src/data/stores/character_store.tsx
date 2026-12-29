@@ -2,7 +2,6 @@ import { ICharStore } from '@src/domain/constant'
 import _ from 'lodash'
 import { makeAutoObservable } from 'mobx'
 import { enableStaticRendering } from 'mobx-react-lite'
-import { Characters } from '../db/characters'
 import { formatMinorTrace } from '../../core/utils/data_format'
 import { findCharacter } from '@src/core/utils/finder'
 
@@ -96,7 +95,8 @@ export class CharacterStore {
 
   constructor() {
     this.characters = DefaultAccount
-    this.selected = _.head(_.orderBy(Characters, ['name'])).id
+    // set by My Characters to the first in its list, which depends on the sort and on settings
+    this.selected = null
     this.loading = true
 
     makeAutoObservable(this)

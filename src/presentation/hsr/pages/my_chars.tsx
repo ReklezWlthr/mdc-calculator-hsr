@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useStore } from '@src/data/providers/app_store_provider'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Characters } from '@src/data/db/characters'
 import { RarityGauge } from '@src/presentation/components/rarity_gauge'
 import classNames from 'classnames'
@@ -49,6 +49,11 @@ export const MyCharacters = observer(() => {
       return _.orderBy(byName, [(item) => !item.id.startsWith('8'), (item) => Number(item.id)], ['desc', 'desc'])
     return byName
   }, [params, settingStore.settings.liveOnly, charStore.characters])
+
+  // opens on the first in the list, then keeps whichever was picked
+  useEffect(() => {
+    if (!charStore.selected) charStore.setValue('selected', _.head(filteredChar)?.id)
+  }, [filteredChar])
 
   const FilterIcon = ({ type, value }: { type: 'element' | 'path'; value: Element | PathType }) => {
     const array = type === 'element' ? params.element : params.path
@@ -192,7 +197,7 @@ export const MyCharacters = observer(() => {
             })}
           </div>
         </div>
-        <CharDetail />
+        {!!charStore.selected && <CharDetail />}
       </div>
     </div>
   )
