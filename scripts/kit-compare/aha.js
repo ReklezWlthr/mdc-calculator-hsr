@@ -127,12 +127,18 @@ for (let i = 0; i < 40; i++) {
 {
   const input = teamOf(['1503', '1502', '1506', '1102'])
   const [whole] = run(input, [instant({ changes: punch(40) })]).lines
-  const without = run(input, [instant({ changes: punch(40), state: null })], {
-    'f|1502|0|woe_whisper': false,
-  }).lines[0]
+  const key = 'f|1502|0|woe_whisper'
+  const without = run(input, [instant({ changes: { ...punch(40), [key]: false } })]).lines[0]
+  expect('not on before the Instant', whole.normal[key], false)
   expect('cast in the Instant', whole.casts.cast.map((c) => c.id).includes('1502:woe_whisper'), true)
   const member = (l, cId) => _.find(l.members, ['cId', cId]).total[0]
-  expect('not those before', member(whole, '1503') <= member(without, '1503') + 1e-6, true)
+  expect('reaches those after', member(whole, '1506') > member(without, '1506'), true)
+  expect('nothing to end that the Instant casts itself', _.map(whole.casts.on, 'id'), [])
+
+  // ended on an Instant runs out before the first of them, and they cast it again
+  const [, second] = run(input, [instant(), instant({ ended: ['1502:woe_whisper'] })]).lines
+  expect('listed as on', _.map(second.casts.on, 'id').includes('1502:woe_whisper'), true)
+  expect('ended before the first', second.normal[key], false)
 
   // unticking one member's hit leaves the others
   const [first] = whole.rows.filter((r) => r.ticked && r.totals[0] > 0)
@@ -157,7 +163,8 @@ for (let i = 0; i < 40; i++) {
 
   // with no one to take part the line counts nothing
   const none = teamOf(['1102', '1005', '1309', '1403'])
-  expect('nobody', run(none, [instant()]).total, [0, 0, 0])
+  const empty = run(none, [instant({ changes: punch(33) })])
+  expect('nobody', [empty.total, empty.lines[0].punchline], [[0, 0, 0], 33])
 }
 
 console.log(`${checks} checks, ${failures} failures`)

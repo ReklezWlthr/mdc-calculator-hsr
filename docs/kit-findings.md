@@ -417,3 +417,7 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 ## Found while mapping modifiers to abilities (2026-12-29)
 
 - Asta's "Astral Blessing SPD Bonus" (`asta_ult`) takes its title and text from her Talent (`...talents.talent`), so the tooltip describes Charging. The value added is the Ultimate's SPD. Not changed.
+
+## Found while checking the Aha Instant line (2026-12-29)
+
+- Pearl's "Aesthetic Archetype" selector defaults to `'1'` but leaves Pearl out of its options, so with Pearl in the first slot it starts blank. Read in `Pearl.ts`; not changed.

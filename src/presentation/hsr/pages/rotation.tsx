@@ -248,7 +248,7 @@ export const RotationPage = observer(() => {
       group: TalentType.NONE,
       count: 1,
       state: source?.state || null,
-      changes: _.cloneDeep(toJS(source?.changes) || {}),
+      changes: _.omit(_.cloneDeep(toJS(source?.changes) || {}), source?.type === 'aha' ? [globalKey('punchline')] : []),
       rows: {},
     }
     update((prev) => ({

@@ -148,6 +148,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       snapshots: [],
       casts: { cast: casts, on },
       normal,
+      punchline: line.changes['g|punchline'],
     }
     const cast = line.type === 'cast'
     const selected = cast ? -1 : slotOf(line.character)

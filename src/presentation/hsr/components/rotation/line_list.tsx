@@ -437,6 +437,11 @@ const Line = ({
           {findCharacter(line.character)?.name || 'Its character'} is not in this team, so this line counts nothing.
         </p>
       )}
+      {isAha && !result?.members && (
+        <p className="text-xs text-orange-300 pl-14">
+          No one in this team has an Elation Skill, so this line counts nothing.
+        </p>
+      )}
       {!absent && line.type === 'dot' && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">
           This character has no DoT on the enemy here. Switch one on under Modifiers.

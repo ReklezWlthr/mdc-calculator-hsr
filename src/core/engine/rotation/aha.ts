@@ -126,10 +126,7 @@ const foldInstant = (parts: LineResult[], cIds: string[], team: ITeamChar[], cou
         _.flatMap(parts, (part) => part.casts.cast),
         'id',
       ),
-      on: _.uniqBy(
-        _.flatMap(parts, (part) => part.casts.on),
-        'id',
-      ),
+      on: parts[0].casts.on,
     },
     // before anything in the Instant is cast, which the line's own changes sit on
     normal: parts[0].normal,

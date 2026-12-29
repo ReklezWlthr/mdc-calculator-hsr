@@ -289,8 +289,9 @@ export const castLayers = (
     return {
       layer,
       cast,
+      // what was on as the line began, which is all it can mark as ended
       on: _.map(
-        _.filter(governed, (m) => active.has(modifierId(m)) || _.includes(ended, modifierId(m))),
+        _.filter(governed, (m) => before.has(modifierId(m))),
         (m) => ({ id: modifierId(m), text: textOf(m) }),
       ),
     }
