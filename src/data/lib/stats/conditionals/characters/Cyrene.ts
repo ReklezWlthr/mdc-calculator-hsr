@@ -847,7 +847,7 @@ export default defineKit(
                         value: calcScaling(0.12, 0.024, memo_skill, 'linear'),
                       })
                       deferRows(() => {
-                        all[_.findIndex(teamId, (item) => item === '1414')]?.ULT_SCALING.push(
+                        all[_.findIndex(teamId, (item) => item === '1414')]?.TALENT_SCALING.push(
                           hit(
                             TalentType.NONE,
                             `Ode - Bondmate Additional DMG`,
@@ -859,13 +859,14 @@ export default defineKit(
                               },
                             ],
                             0,
-                            { property: TalentProperty.ADD, element: t.ELEMENT, sum: true },
+                            { property: TalentProperty.ADD, element: all[bondmateIndex]?.ELEMENT || t.ELEMENT, sum: true },
                           ),
                         )
                       })
                       deferRows(() => {
                         t.TALENT_SCALING.push(
-                          ..._.map(t.TALENT_SCALING, (item) => ({
+                          // only the Shields: Souldragon's DMG is listed here too
+                          ..._.map(_.filter(t.TALENT_SCALING, { property: TalentProperty.SHIELD }), (item) => ({
                             ...item,
                             name: `Ode - ${item.name}`,
                             multiplier: 1.5,

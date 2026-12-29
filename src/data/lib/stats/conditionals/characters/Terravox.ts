@@ -57,13 +57,15 @@ export default defineKit(
             flat: flat(talents.ult, 2),
             multiplier: c >= 2 ? 2 : 1,
           }),
+        ],
+        TALENT_SCALING: [
+          // Souldragon acts under the Talent, but the Ultimate's text gives its DMG: `talents.ult` here is intended
           hit(TalentType.NONE, `Souldragon Follow-up ATK`, percent(talents.ult, 3), 0, {
             property: TalentProperty.FUA,
             hitSplit: [0.25, 0.25, 0.25, 0.25],
             summon: true,
+            sum: true,
           }),
-        ],
-        TALENT_SCALING: [
           shield('Souldragon Shield', [{ scaling: percent(talents.talent), multiplier: Stats.ATK }], {
             flat: flat(talents.talent, 1),
           }),
@@ -108,25 +110,27 @@ export default defineKit(
                 if (+form.bondmate - 1 === i && x?.ID) {
                   x.X_ATK.push({ ...xATK, source: index === i ? 'Self' : 'Dan Heng • Permansor Terrae' })
                   deferRows(() => {
-                    base.ULT_SCALING.push(
+                    base.TALENT_SCALING.push(
                       hit(TalentType.NONE, `Souldragon Additional DMG (${x.NAME})`, percent(talents.ult, 3), 0, {
                         element: x.ELEMENT,
                         property: TalentProperty.ADD,
                         ofOriginal: c >= 2 ? 2 : 1,
                         overrideIndex: i,
                         summon: true,
+                        sum: true,
                       }),
                     )
                   })
                   deferRows(() => {
                     if (a.a6) {
-                      base.ULT_SCALING.push(
+                      base.TALENT_SCALING.push(
                         hit(TalentType.NONE, `A6 Souldragon Additional DMG (${x.NAME})`, 0.4, 0, {
                           element: x.ELEMENT,
                           property: TalentProperty.ADD,
                           ofOriginal: c >= 2 ? 2 : 1,
                           overrideIndex: i,
                           summon: true,
+                          sum: true,
                         }),
                       )
                     }
@@ -155,7 +159,7 @@ export default defineKit(
                   deferRows(() => {
                     if (c >= 6) {
                       x.ULT_SCALING.push(
-                        hit(TalentType.NONE, `E6 Souldragon Additional DMG (${x.NAME})`, 3.3, 0, {
+                        hit(TalentType.NONE, `E6 Additional DMG (${x.NAME})`, 3.3, 0, {
                           element: x.ELEMENT,
                           property: TalentProperty.ADD,
                           overrideIndex: i,

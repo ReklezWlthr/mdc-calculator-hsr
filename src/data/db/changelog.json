@@ -7,6 +7,8 @@
       "Added: memosprite <b>Weakness Break</b>, and a separate <b>Break DoT</b> card",
       "Added: relic roll buttons, who uses each relic, a new relic edit form and a Finality Leader badge",
       "Updated: <span class=\"text-hsr-fire\">Himeko • Nova</span>'s hits have their own <span class=\"text-desc\">Assist Skill</span> box, with her casts and her allies' labelled, and <b>Heartlorn</b> is listed under Decimation",
+      "Updated: <b class=\"text-hsr-physical\">Souldragon</b>'s DMG hits are now under <span class=\"text-hsr-physical\">Dan Heng • Permansor Terrae</span>'s <span class=\"text-desc\">Talent</span> and counted in its total",
+      "Fixed: <span class=\"text-hsr-ice\">Cyrene</span>'s <span class=\"text-desc\">Ode to Earth</span> extra hit now deals the Bondmate's element",
       "Updated: <span class=\"text-desc\">Technique DMG</span> only counts buffs active when the battle starts",
       "Updated: higher starting stacks for <span class=\"text-hsr-ice\">The Herta</span>, <span class=\"text-hsr-wind\">Black Swan</span> and <span class=\"text-hsr-quantum\">Jade</span>",
       "Fixed: <b class=\"true\">True DMG</b> copies, including <b class=\"text-hsr-ice\">Mem's Support</b>, now follow the original hit",
