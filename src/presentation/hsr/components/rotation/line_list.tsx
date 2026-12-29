@@ -28,7 +28,7 @@ import _ from 'lodash'
 import { useState } from 'react'
 import { ActorSelect } from './actor_select'
 import { Damage } from './damage'
-import { GROUP_LABELS, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
+import { groupLabel, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
 
 interface LineProps {
   line: RotationLine
@@ -211,7 +211,7 @@ const Line = ({
               options={[
                 ..._.map(_.uniq(line.type ? groups : [...groups, line.group]), (value) => ({
                   value: value as string,
-                  name: GROUP_LABELS[value],
+                  name: groupLabel(value as TalentType, line.character),
                 })),
                 { value: 'dot', name: 'DoT tick' },
                 { value: 'break', name: 'Weakness Break' },

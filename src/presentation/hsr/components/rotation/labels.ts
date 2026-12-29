@@ -2,17 +2,27 @@ import { HeldValue, TriggerReason } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { toPercentage } from '@src/core/utils/data_format'
 import { findCharacter } from '@src/core/utils/finder'
-import { CustomConditionalMap, isFlatStat, Stats, SummonName, TalentType } from '@src/domain/constant'
+import { CustomConditionalMap, isFlatStat, Stats, SummonName, TalentType, PathType } from '@src/domain/constant'
 import _ from 'lodash'
 
-export const GROUP_LABELS: Partial<Record<TalentType, string>> = {
+const GROUP_LABELS: Partial<Record<TalentType, string>> = {
   [TalentType.BA]: 'Basic ATK',
   [TalentType.SKILL]: 'Skill',
   [TalentType.ULT]: 'Ultimate',
   [TalentType.TALENT]: 'Talent',
   [TalentType.TECH]: 'Technique',
-  [TalentType.SERVANT]: 'Memosprite Skill',
   [TalentType.SERVANT_T]: 'Memosprite Talent',
+}
+
+/**
+ * An ability list's name on a character. `SERVANT` holds a memosprite's Skill for Remembrance, the Elation Skill for
+ * Elation, and an enhanced Skill for anyone else, such as Mydei and Phainon.
+ */
+export const groupLabel = (group: TalentType, cId: string) => {
+  if (group !== TalentType.SERVANT) return GROUP_LABELS[group]
+  const path = findCharacter(cId)?.path
+  if (path === PathType.REMEMBRANCE) return 'Memosprite Skill'
+  return path === PathType.ELATION ? 'Elation Skill' : 'Enhanced Skill'
 }
 
 /** Who casts a snapshot, and with what. */
