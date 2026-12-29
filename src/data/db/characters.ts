@@ -1893,5 +1893,6 @@ export const Characters = [
     path: PathType.FINALITY,
     element: Element.WIND,
     beta: true,
+    signature: '23070',
   },
 ]

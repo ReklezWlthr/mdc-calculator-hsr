@@ -180,11 +180,6 @@ export const LCModal = observer(({ index, setWeapon, pathOverride, charId }: LCM
                   <div className="absolute bg-primary-darker py-0.5 px-1.5 rounded-full right-1 bottom-0.5">
                     <RarityGauge rarity={item.rarity} />
                   </div>
-                  {item.id === signature && (
-                    <div className="absolute flex items-center justify-center rounded-full w-7 h-7 top-2 right-2 bg-primary">
-                      <i className="text-sm fa-solid fa-crown text-yellow" />
-                    </div>
-                  )}
                   {item.beta && (
                     <div className="absolute right-0 px-1.5 py-0.5 bottom-6 bg-rose-600 rounded-l-md">Beta</div>
                   )}
