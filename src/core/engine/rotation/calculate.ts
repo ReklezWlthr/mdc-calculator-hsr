@@ -10,6 +10,7 @@ import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
+import { castBy } from './castBy'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -67,6 +68,7 @@ export interface LineSnapshot extends ActiveSnapshot {
   reason?: TriggerReason // set on the line that triggered it
   values: HeldValue[] // what the chosen character holds, else their memosprite, else a teammate
   matters: boolean // whether those in `values` count towards this line's total
+  castHere: boolean // triggered by this line's own ability
   others: HeldValue[] // what the rest of the team holds
 }
 
@@ -127,7 +129,9 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     if (!cast && selected < 0) return empty
     const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
-    const recast = _.uniq([...(line.type === 'cast' ? _.compact([line.effect]) : []), ...changed])
+    // a support using the ability that casts a buff triggers it again, without a trigger line
+    const triggers = !line.type && line.count > 0 ? castBy(line.character, line.group) : []
+    const recast = _.uniq([...(line.type === 'cast' ? _.compact([line.effect]) : []), ...triggers, ...changed])
     const id = JSON.stringify([settings, held, recast])
     if (!runs.has(id)) runs.set(id, runSettings(input, settings, { held, recast }))
     const result = runs.get(id)
@@ -165,12 +169,14 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       const { values, matters, others, keys } = describe(effect, next, read, actor)
       const from = _.min(_.map(keys, (key) => since[key]))
       let reason: TriggerReason
-      if (from === at && !(line.type === 'cast' && line.effect === effect.id)) {
+      const castHere = from === at && _.includes(triggers, effect.id)
+      // the line that casts it says why already, as a trigger line does
+      if (from === at && !castHere && !(line.type === 'cast' && line.effect === effect.id)) {
         if (_.includes(changed, effect.id)) reason = 'setting'
         else if (_.some(_.keys(before), (key) => effectOfKey(key) === effect.id)) reason = 'target'
         else reason = triggered.has(effect.id) ? 'again' : 'first'
       }
-      return { ...effect, since: from, reason, values, matters, others }
+      return { ...effect, since: from, reason, castHere, values, matters, others }
     })
     _.forEach(snapshots, ({ id }) => triggered.add(id))
     if (line.type === 'cast') return { ...empty, snapshots }

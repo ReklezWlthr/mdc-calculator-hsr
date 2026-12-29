@@ -107,9 +107,12 @@ function checkMixed(input, values, rotation, label) {
   const slots = input.team.map((m, i) => (m.cId ? i : null)).filter((i) => i !== null)
   const lines = ABILITY_GROUPS.flatMap((g) => slots.map((s) => line(g, { character: input.team[s].cId })))
   const result = calculateRotation(input, { ...rotation, lines })
+  // a support's line triggers its buff again, and with another one held that reads the other's value
+  const severalHeld = _.uniq(_.map(_.flatMap(result.lines, 'snapshots'), 'id')).length > 1
   slots.forEach((s, n) => {
     const got = result.lines.filter((_l, i) => i % slots.length === n)
     if (
+      !severalHeld &&
       !same(
         got.map((l) => l.once),
         calculatorTotals(input, values, s),

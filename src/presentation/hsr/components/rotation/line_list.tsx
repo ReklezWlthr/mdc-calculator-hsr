@@ -149,8 +149,8 @@ const Line = ({
   const isBreak = line.type === 'break'
   const absent = !isCast && !_.includes(members, line.character)
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
-  // a buff that only a teammate has, and no hit here reads, would only be noise
-  const held = _.filter(result?.snapshots, 'matters')
+  // a buff that only a teammate has, and no hit here reads, would only be noise, unless this line triggers it
+  const held = _.filter(result?.snapshots, (effect) => effect.matters || effect.castHere)
   // buffs carried over from a line above are folded away until asked for
   const fresh = _.filter(held, (effect) => effect.since === position - 1)
   const older = _.size(held) - _.size(fresh)
@@ -284,7 +284,7 @@ const Line = ({
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
-        {!isCast && !_.isEmpty(held) && (
+        {!isCast && _.some(held, 'matters') && (
           <ActionButton
             icon="fa-solid fa-bolt"
             text="Trigger above"

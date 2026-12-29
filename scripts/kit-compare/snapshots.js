@@ -12,6 +12,7 @@ const {
   RUNS,
   cleanup,
   calculateRotation,
+  load,
   runSettings,
   settings,
   Stats,
@@ -23,6 +24,8 @@ const {
   kits,
   baseKits,
 } = require('./rotation-setup')
+
+const { CAST_BY } = load('core/engine/rotation/castBy.js')
 
 const per = process.argv.includes('--runs') ? RUNS : 40
 
@@ -330,6 +333,69 @@ const reasons = () => {
   counts.reasons = 1
 }
 reasons()
+
+/** A line using the ability that casts a buff triggers it, and no other line does. */
+const casting = () => {
+  const { team, artifacts } = makeTeam()
+  team[0].cId = '1102'
+  team[1].cId = '1202'
+  team[2].cId = '1005'
+  team[3].cId = '1217'
+  team.forEach((member) => (member.equipments.weapon = null))
+  const input = inputFor(team, artifacts, [])
+  const tingyun = '1202:kit:benediction'
+  const toTarget = settings.storeSetting(input.schema, 1, 'tingyun_skill', '1', false)
+  const toggle = `f|1202|0|tingyun_skill`
+  const boost = { 'c|x': { owner: '1202', memo: false, name: Stats.P_ATK, value: 80, toggled: true, debuff: false } }
+  const line = (character, group, extra = {}) => ({
+    id: newId(),
+    character,
+    group,
+    count: 1,
+    state: null,
+    changes: {},
+    rows: {},
+    ...extra,
+  })
+  const read = (lines) =>
+    calculateRotation(input, {
+      base: 'defaults',
+      normal: { [toTarget.key]: toTarget.value },
+      states: [],
+      lines,
+    }).lines
+  const seele = line('1102', TalentType.SKILL, { changes: boost })
+  const held = (result) => _.find(result.snapshots, ['id', tingyun])
+  const atk = (result) => _.round(_.sumBy(held(result)?.values, 'value'), 3)
+  const after = (second) => read([line('1102', TalentType.SKILL), second, seele])[2]
+
+  const skill = after(line('1202', TalentType.SKILL, { changes: boost }))
+  const trigger = after(line(null, TalentType.NONE, { type: 'cast', effect: tingyun, changes: boost }))
+  if (atk(skill) !== atk(trigger) || !_.isEqual(skill.total, trigger.total))
+    fail('cast by a line', `${atk(skill)} ${skill.total} != ${atk(trigger)} ${trigger.total}`)
+  const before = atk(after(line('1202', TalentType.ULT, { changes: boost })))
+  if (!(atk(skill) > before)) fail('cast by a line', `not raised: ${before} to ${atk(skill)}`)
+  for (const other of [
+    line('1202', TalentType.BA, { changes: boost }),
+    line('1202', TalentType.SKILL, { changes: boost, type: 'dot' }),
+    line('1202', TalentType.SKILL, { changes: boost, type: 'break' }),
+    line('1202', TalentType.SKILL, { changes: boost, count: 0 }),
+    line('1102', TalentType.SKILL, { changes: boost }),
+  ])
+    if (atk(after(other)) !== before) fail('cast by another line', `${other.character} ${other.group} ${other.type}`)
+
+  const [, own] = read([line('1102', TalentType.SKILL), line('1202', TalentType.SKILL)])
+  if (!held(own)?.castHere || held(own).reason) fail('cast by a line', `shown as ${held(own)?.reason}`)
+  const [off] = read([line('1202', TalentType.SKILL, { changes: { [toggle]: false, [toTarget.key]: false } })])
+  if (held(off)) fail('cast while off', JSON.stringify(held(off).values))
+  counts.casting = 1
+}
+casting()
+
+// every held buff must say which ability casts it, even if none does
+const unlisted = _.difference([...effects.keys()], _.keys(CAST_BY))
+const unseen = _.difference(_.keys(CAST_BY), [...effects.keys()])
+if (unlisted.length || unseen.length) fail('CAST_BY', `unlisted ${unlisted}; never seen ${unseen}`)
 
 console.log(counts)
 console.log('effects and how often the owner buff changed their value:', Object.fromEntries(effects))

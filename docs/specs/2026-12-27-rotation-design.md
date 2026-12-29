@@ -113,7 +113,8 @@ A snapshot is an effect with `kind: 'snapshot'`. Today these come from character
 
 - It is captured on the first line where it is on, or by a `cast` line.
 - Its value is held until a `cast` line casts it again, a setting that changes its amount changes (stack counts and options such as Vibes, decided by the owner on 2026-12-28), its target changes, or it is turned off and on again.
-- Only a `cast` line casts it again (decided by the owner on 2026-12-28: a recast mark on other lines did the same job and confused). Fugue's Ascension 6 is triggered by a Weakness Break, and Jingliu_B's ATK follows the HP she consumes.
+- It is cast again by a `cast` line, or by a line of its caster using the ability that casts it (decided by the owner on 2026-12-29). That needs the line to be an `ability` line with a count above 0, and the buff to be on. `core/engine/rotation/castBy.ts` names the ability for each buff, from the kit's text. The line shows what it triggered.
+- No ability casts some buffs: Fugue's Ascension 6 and Rappa_B's follow a Weakness Break, The Dahlia's follows entering combat, healing or a shield, and Robin • Summeretto's follows an ally attacking, healing or shielding. Only a `cast` line triggers these again. There is no separate recast mark on lines (decided by the owner on 2026-12-28).
 - Line order decides what was cast first. Buff Order only decides between snapshots captured on the same line.
 
 `runQueue` records added stat entries for auras and skips snapshots, so recording has to be extended to them. To hold a value, the callback still runs so that its damage rows are built, what it added is taken back, and the held entries are inserted. Held entries go in before new captures, so a new capture counts them. They are stored by effect ID, recipient (character ID and memosprite flag) and entry name, because unit objects are rebuilt on every run. Entry name, not stat name, as built in step 3: Robin • Summeretto picks ATK or CRIT DMG by a comparison, and that choice is held too. Each recipient is captured separately, so a buff that reaches allies on different lines holds a value for each.
@@ -148,7 +149,8 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 - Each line shows who acts, and can be changed. Totals are shown for each character and the team, and the list can show one character only, without dragging while it does.
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.
-- A line with nothing to hit, such as a support's Skill, shows no numbers and holds its place in the order. It does not trigger a buff by itself: that is a `cast` line.
+- A line with nothing to hit, such as a support's Skill, shows no numbers. It holds its place in the order and triggers the buffs that ability casts.
+- The ability list reads by the character's path: "Memosprite Skill" for Remembrance, "Elation Skill" for Elation, and "Enhanced Skill" for anyone else (owner, 2026-12-29).
 - Enemy settings and Buff Order buttons.
 
 The editor is one self-contained component that takes a setup as input, so it can move into a pop-up later without changes to the data or calculation.
