@@ -88,7 +88,7 @@ Identical inputs, including held values, reuse an earlier result.
 |---|---|
 | `ability` | The chosen ability group's damage rows that are ticked for totals by default, with their Super Break rows. The line can tick or untick rows. Heals, shields and DoT ticks are left out |
 | `cast` | Nothing. It names one snapshot by effect ID and always captures it again |
-| `dot` | The chosen DoT rows, including the Break DoT from `computeBreakDamage` with its stacks |
+| `dot` | One tick of each DoT the character has on the enemy (their `DOT_SCALING` rows), including the Break DoT from `computeBreakDamage` with its stacks. Rows are ticked by default. Teammates' DoTs are not counted |
 | `break` | The character's Weakness Break hit |
 
 The ability groups are Basic ATK, Skill, Ultimate, Talent, Technique, memosprite Skill and memosprite Talent. An enhanced attack is chosen through its toggle on the line.
@@ -142,6 +142,7 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 - A setup picker: Calculator, Main or a Sub setup.
 - State buttons, with Normal first.
 - On screen, decided by the owner on 2026-12-28: an ability line is added with "Add attack", a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
+- A line becomes a `dot` or `break` line from its ability list, as "DoT tick" or "Weakness Break" (as built in step 4).
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
 - A panel on the right for the selected line or state, using the same controls as the Modifiers tab. A setting changed here is marked and can be reset.
 - Recast boxes on lines where a snapshot is on.

@@ -56,6 +56,7 @@ const { Characters } = load('data/db/characters.js')
 const relics = load('data/db/artifacts.js')
 const { Stats, Element, TalentType } = load('domain/constant.js')
 const math = load('core/engine/enemyMath.js')
+const formula = load('core/engine/damageFormula.js')
 
 const enemy = {
   enemy: '',
@@ -175,6 +176,7 @@ function calculatorSettings(schema) {
 const cleanup = () => fs.rmSync(tmp, { recursive: true, force: true })
 
 module.exports = {
+  formula,
   _,
   RUNS,
   cleanup,

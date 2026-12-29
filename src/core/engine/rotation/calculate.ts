@@ -9,7 +9,7 @@ import _ from 'lodash'
 import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
-import { AbilityRow, abilityRows, rowTotals, Totals, totalRows } from '../rowDamage'
+import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, totalRows } from '../rowDamage'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -138,8 +138,15 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
         { reads, values: settingsRead(reads, settings.forms) },
       ]),
     )
-    // a buff trigger line has no hits of its own
-    const list = line.type === 'cast' ? [] : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
+    // a buff trigger line has no hits of its own, and a Weakness Break is one hit without rows
+    const list =
+      line.type === 'dot'
+        ? dotRows(result.finalStats as StatsObject[], selected)
+        : line.type
+          ? []
+          : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
+    // a DoT belongs to no ability
+    const group = line.type === 'dot' ? TalentType.NONE : line.group
     // teammates whose stats one of the hits is worked out from
     const read = _.compact(
       _.map(list, (row) => row.kind !== 'bonusSuperBreak' && input.team[row.scaling.overrideIndex]?.cId),
@@ -166,12 +173,12 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       selected,
       debuffs: result.debuffs,
     }
-    const once = totalRows(list, context, line.group, line.rows)
+    const once = line.type === 'break' ? breakTotals(context) : totalRows(list, context, group, line.rows)
     return {
       rows: _.map(list, (row) => ({
         row,
         ticked: line.rows[row.key] ?? row.sum,
-        totals: rowTotals(row, context, line.group),
+        totals: rowTotals(row, context, group),
       })),
       once,
       total: _.map(once, (value) => value * line.count) as Totals,

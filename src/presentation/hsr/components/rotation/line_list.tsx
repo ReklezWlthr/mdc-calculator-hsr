@@ -141,6 +141,7 @@ const Line = ({
   const name = `line ${position}`
   const lostState = !!line.state && !_.find(states, ['id', line.state])
   const isCast = line.type === 'cast'
+  const isBreak = line.type === 'break'
   const cast = isCast ? _.find(result?.snapshots, ['id', line.effect]) : undefined
   // a buff that only a teammate has, and no hit here reads, would only be noise
   const held = _.filter(result?.snapshots, 'matters')
@@ -186,9 +187,22 @@ const Line = ({
         ) : (
           <>
             <SelectInput
-              value={line.group}
-              options={_.map(_.uniq([...groups, line.group]), (value) => ({ value, name: GROUP_LABELS[value] }))}
-              onChange={(value) => onChange({ group: value as TalentType, rows: {} })}
+              value={line.type || line.group}
+              options={[
+                ..._.map(_.uniq(line.type ? groups : [...groups, line.group]), (value) => ({
+                  value: value as string,
+                  name: GROUP_LABELS[value],
+                })),
+                { value: 'dot', name: 'DoT tick' },
+                { value: 'break', name: 'Weakness Break' },
+              ]}
+              onChange={(value) =>
+                onChange(
+                  value === 'dot' || value === 'break'
+                    ? { type: value, rows: {} }
+                    : { type: undefined, group: value as TalentType, rows: {} },
+                )
+              }
               style="w-36"
               small
             />
@@ -233,6 +247,10 @@ const Line = ({
           <div className="min-w-0 px-2 mr-auto">
             {cast && <HeldBuff effect={cast} character={character} position={position} named={false} />}
           </div>
+        ) : isBreak ? (
+          <p className="px-2 mr-auto text-gray">One Weakness Break hit</p>
+        ) : line.type === 'dot' && !_.size(result?.rows) ? (
+          <span className="mr-auto" />
         ) : (
           <button
             type="button"
@@ -240,7 +258,8 @@ const Line = ({
             aria-expanded={open}
             className={classNames(FOLD_BUTTON, 'mr-auto')}
           >
-            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} hits counted
+            {_.filter(result?.rows, 'ticked').length} of {_.size(result?.rows)} {line.type === 'dot' ? 'DoTs' : 'hits'}{' '}
+            counted
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
@@ -295,8 +314,12 @@ const Line = ({
       {isCast && line.effect && !cast && (
         <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is triggered.</p>
       )}
-      {!isCast && !_.size(result?.rows) && (
-        <p className="text-xs text-orange-300 pl-14">Nothing to count for this ability right now.</p>
+      {!isCast && !isBreak && !_.size(result?.rows) && (
+        <p className="text-xs text-orange-300 pl-14">
+          {line.type === 'dot'
+            ? 'This character has no DoT on the enemy here. Switch one on under Modifiers.'
+            : 'Nothing to count for this ability right now.'}
+        </p>
       )}
       {open && (
         <div className="space-y-1 text-xs pl-14">

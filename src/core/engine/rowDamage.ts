@@ -115,6 +115,24 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
 
 const NOTHING: Totals = [0, 0, 0]
 
+/** One tick of every DoT the selected character has on the enemy, Break DoT included. */
+export const dotRows = (team: StatsObject[], selected: number): AbilityRow[] => {
+  const own: IScaling[] = _.filter(_.flatMap(team, 'DOT_SCALING'), { overrideIndex: selected })
+  const seen: Record<string, number> = {}
+  return _.map(own, (scaling): AbilityRow => {
+    // two sources can give a DoT the same name, and both tick
+    const nth = (seen[scaling.name] = (seen[scaling.name] || 0) + 1)
+    return { kind: 'hit', key: nth > 1 ? `${scaling.name} ${nth}` : scaling.name, sum: true, scaling }
+  })
+}
+
+/** The Weakness Break hit of the selected character. Only Contra-Break CRITs. */
+export const breakTotals = ({ enemy, globalMod, team, levels, selected, debuffs }: RowContext): Totals => {
+  if (!team[selected] || !levels[selected]) return NOTHING
+  const d = computeBreakDamage(enemy, globalMod, team[selected], levels[selected], undefined, debuffs)
+  return toTotals({ dmg: d.final, totalCrit: d.totalCrit, totalAvg: d.totalAvg }, !d.isContra)
+}
+
 /** What one row is worth to each total. */
 export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType): Totals => {
   const { enemy, globalMod, team, levels, selected, debuffs } = context

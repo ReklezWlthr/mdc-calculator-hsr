@@ -29,6 +29,7 @@ const {
   makeTeam,
   inputFor,
   calculatorSettings,
+  formula,
 } = require('./rotation-setup')
 
 /** The Calculator's totals for one character: the rows ticked by default. */
@@ -51,12 +52,50 @@ const line = (group, extra = {}) => ({ id: newId(), group, count: 1, state: null
 const close = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b))
 const same = (a, b) => a.every((totals, i) => totals.every((v, k) => close(v, b[i][k])))
 
+/*
+ * A `dot` and a `break` line against the damage formulas the Calculator shows them with. Every toggle is on and Break
+ * DoT stacks are at their most, so that there are ticks to count.
+ */
+function checkTicks(input, rotation, slot, label) {
+  const values = calculatorSettings(input.schema)
+  values.forms.forEach((form, s) =>
+    _.forEach(form, (_current, key) => {
+      const content = input.schema.contents[s][key]
+      if (content?.type === 'toggle') form[key] = true
+      if (key.startsWith('break_') && content?.type === 'number') form[key] = content.max
+    }),
+  )
+  const normal = settings.captureSettings(input.schema, values, newId)
+  const lines = [line(TalentType.BA, { type: 'dot' }), line(TalentType.BA, { type: 'break', count: 2 })]
+  const got = calculateRotation(input, { ...rotation, normal, lines }).lines
+
+  const resolved = settings.resolveSettings(input.schema, 'defaults', [normal])
+  const result = runSettings(input, resolved)
+  const stats = result.finalStats[slot]
+  const level = input.team[slot].level
+  const ticks = _.filter(_.flatMap(result.finalStats, 'DOT_SCALING'), { overrideIndex: slot }).map((row) => {
+    const d = formula.computeStandardDamage(enemy, resolved.globalMod, row, stats, level, result.debuffs)
+    if (!d.breakDoT) return d.dmg
+    const share = d.globalMultiplier * (d.trueShare ?? 1)
+    return formula.computeBreakDamage(enemy, resolved.globalMod, d.stats, level, share, result.debuffs).finalDebuff
+  })
+  const tick = _.sum(ticks)
+  if (got[0].rows.length !== ticks.length || !got[0].total.every((v) => close(v, tick)))
+    fail('dot line', `${label} ${got[0].total} != ${tick} over ${ticks.length} DoTs`)
+
+  const hit = formula.computeBreakDamage(enemy, resolved.globalMod, stats, level, undefined, result.debuffs)
+  const want = hit.isContra ? [hit.final, hit.totalCrit, hit.totalAvg] : [hit.final, hit.final, hit.final]
+  if (!got[1].total.every((v, i) => close(v, want[i] * 2))) fail('break line', `${label} ${got[1].total} != ${want}`)
+  counts.dot += tick > 0 ? 1 : 0
+  counts.break += want[0] > 0 ? 1 : 0
+}
+
 let failures = 0
 let nonZero = 0
 const fail = (name, detail) => {
   if (failures++ < 8) console.log('FAIL', name, detail)
 }
-const counts = { copy: 0, state: 0, line: 0, reordered: 0 }
+const counts = { copy: 0, state: 0, line: 0, reordered: 0, dot: 0, break: 0 }
 
 for (let run = 0; run < RUNS; run++) {
   const { team, artifacts } = makeTeam()
@@ -76,6 +115,7 @@ for (let run = 0; run < RUNS; run++) {
   const want = calculatorTotals(input, values, slot)
   counts.copy++
   nonZero += want.some((t) => t[0] > 0) ? 1 : 0
+  checkTicks(input, rotation, slot, label)
   if (!same(got, want)) fail('copy of the Calculator', `${label} ${JSON.stringify(got)} != ${JSON.stringify(want)}`)
 
   // one change on a state, another on a line, against the same changes made in the Calculator

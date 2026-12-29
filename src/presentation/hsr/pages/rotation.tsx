@@ -118,7 +118,7 @@ export const RotationPage = observer(() => {
 
   // buffs some earlier line or Normal has on, which a line has lost
   const off = _.map(rotation.lines, (item, i) => {
-    if (item.type) return []
+    if (item.type === 'cast') return []
     const known = _.uniqBy([...onNormal, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
     // only those that some line shows as counting
     const counted = _.filter(_.flatMap(result.lines, 'snapshots'), 'matters')
@@ -154,7 +154,7 @@ export const RotationPage = observer(() => {
       setMarked([])
     }
     if (_.every(rotation.lines, { type: 'cast' })) return apply()
-    confirm('Change Character', 'This removes every attack line. States and buff triggers stay.', apply)
+    confirm('Change Character', 'This removes every damage line. States and buff triggers stay.', apply)
   }
 
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
@@ -480,9 +480,9 @@ export const RotationPage = observer(() => {
                 ))}
               </div>
               <p className="text-xs text-gray">
-                DoT ticks and Weakness Break DMG are not counted yet. A held buff keeps the value from the line that
-                triggered it, until it is triggered again, one of its own settings or its target changes, or it is
-                turned off and on.
+                Freeze and Entanglement DMG are not counted. A held buff keeps the value from the line that triggered
+                it, until it is triggered again, one of its own settings or its target changes, or it is turned off and
+                on.
               </p>
             </>
           )}

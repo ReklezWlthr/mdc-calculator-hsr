@@ -409,3 +409,7 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 | Cyrene | Ode to Law with Cerydra's `military_merit` set to None, and Ode to Earth with Terravox's `bondmate` set to None | The engine read slot -1 and threw, so the Calculator broke. Found by the rotation check | Fixed: no one gets the buff |
 | Silver Wolf, both versions | `sw_implant` options when a team slot is empty | The list held a blank option, which turned the implant off on the Calculator but not on the Rotation page | Fixed: no blank option |
 | Engine | Slot order | The same team and settings in another slot order can total slightly differently (10 of 400 random teams in the rotation check). Cause not traced | |
+
+## Found while adding Break lines to the rotation (2026-12-29)
+
+- The Damage Calculator's Break DMG block passes no debuffs to `computeBreakDamage` (`break_block.tsx`), so Absolute Weakness does not lower RES there. Rotation `break` lines do apply it, like every other damage row, so the two differ in that case. Not changed.
