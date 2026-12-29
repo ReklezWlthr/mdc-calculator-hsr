@@ -4,7 +4,7 @@
     "date": "Dec 28th, 2026",
     "desc": [
       "Added: a badge in the team row showing who the Finality Leader is",
-      "Added: a <span class=\"text-desc\">Rotation</span> page that totals a list of abilities for one character, with named buff states and per-line modifiers. Buffs that are calculated once, such as Tingyun's Benediction, keep their value until you add a buff trigger or change their stacks or options. DoT ticks and Weakness Break DMG have their own lines",
+      "Added: a <span class=\"text-desc\">Rotation</span> page that totals a list of abilities for one character, with named buff states and per-line modifiers. Buffs that are calculated once, such as Tingyun's Benediction, keep their value until you add a buff trigger or change their stacks or options. DoT ticks and Weakness Break DMG have their own lines. Each character on a team keeps their own rotation, and rotations can be saved by name and loaded on other teams",
       "Added: Low, Medium and High roll buttons for relic substats",
       "Added: relics now show which characters use them, in the inventory, relic picker and edit form",
       "Updated: a new layout for the relic edit form",

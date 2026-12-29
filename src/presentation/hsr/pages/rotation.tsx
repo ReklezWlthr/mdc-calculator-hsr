@@ -21,6 +21,8 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
+import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
+import { switchCharacter } from '@src/core/engine/rotation/saved'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
 import { LineList } from '../components/rotation/line_list'
@@ -144,17 +146,9 @@ export const RotationPage = observer(() => {
 
   const chooseCharacter = (cId: string) => {
     if (cId === rotation.character) return
-    const apply = () => {
-      update((prev) => ({
-        character: cId,
-        lines: _.filter(prev.lines, { type: 'cast' }),
-        normal: { ...defaultTargets(schema), ...prev.normal },
-      }))
-      setSelection(NORMAL)
-      setMarked([])
-    }
-    if (_.every(rotation.lines, { type: 'cast' })) return apply()
-    confirm('Change Character', 'This removes every damage line. States and buff triggers stay.', apply)
+    update((prev) => switchCharacter(prev, cId, defaultTargets(schema)))
+    setSelection(NORMAL)
+    setMarked([])
   }
 
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
@@ -252,6 +246,23 @@ export const RotationPage = observer(() => {
               style="w-56"
             />
             <div className="flex gap-2 ml-auto">
+              <PrimaryButton
+                onClick={() =>
+                  modalStore.openModal(
+                    <SavedRotationsModal
+                      team={_.compact(_.map(team, 'cId'))}
+                      defaults={defaultTargets(schema)}
+                      onLoad={() => {
+                        setSelection(NORMAL)
+                        setMarked([])
+                      }}
+                    />,
+                  )
+                }
+                title="Saved Rotations"
+                disabled={!character}
+                style="whitespace-nowrap"
+              />
               <PrimaryButton
                 onClick={() => modalStore.openModal(<EnemyModal stats={normalStats} />)}
                 title="Enemy Setting"

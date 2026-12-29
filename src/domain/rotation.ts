@@ -49,6 +49,15 @@ export interface Rotation {
   normal: SettingChanges
   states: RotationState[]
   lines: RotationLine[]
+  others?: Record<string, RotationBody> // the rotations of the team's other characters, by ID
+}
+
+export type RotationBody = Pick<Rotation, 'base' | 'normal' | 'states' | 'lines'>
+
+export interface SavedRotation {
+  id: string
+  name: string
+  rotation: Rotation // never with `others`
 }
 
 export const createDefaultRotation = (): Rotation => ({

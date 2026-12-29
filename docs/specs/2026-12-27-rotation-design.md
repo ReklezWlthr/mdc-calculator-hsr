@@ -27,7 +27,9 @@ Not included: turn order, action value, energy, automatic buff durations, whole-
 
 ## 3. Rotation data
 
-Each setup has one rotation. The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
+Each setup has one rotation per character (decided by the owner on 2026-12-29): the one shown, plus those of its other characters under `others`. The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
+
+A rotation can also be saved by name. The list is kept apart from teams, and a saved rotation can be loaded on any team that has its character, replacing that character's rotation. Lines and changes that need an absent teammate are kept and skipped, and the list says who is missing. Buff Order and enemy settings are not saved with it.
 
 | Part | Holds |
 |---|---|
@@ -60,8 +62,8 @@ Custom modifiers and custom debuffs are settings like any other. Normal, a state
 ### 3.2 The totalled character
 
 - On the Calculator and on saved teams, the user picks it in the rotation.
-- Changing it asks for confirmation, then removes `ability`, `dot` and `break` lines. States and `cast` lines stay.
-- Compare always totals the character being compared (`mainChar`). A rotation for another character shows "no rotation for this character".
+- Changing it sets the rotation aside and brings back the one the new character had. A character with none yet starts with the current Normal, states and `cast` lines.
+- Compare always totals the character being compared (`mainChar`), with that character's rotation, whether it is the one shown or one set aside. Without one it shows "no rotation for this character".
 
 ### 3.3 What still comes from the setup
 

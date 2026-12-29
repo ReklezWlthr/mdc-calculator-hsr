@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { findCharacter } from '@src/core/utils/finder'
 import { LineResult, LineSnapshot } from '@src/core/engine/rotation/calculate'
 import { ActiveSnapshot } from '@src/core/engine/snapshots'
 import { TalentType } from '@src/domain/constant'
@@ -178,7 +179,13 @@ const Line = ({
             <SelectInput
               value={line.effect || ''}
               placeholder="Choose a buff"
-              options={_.map(casts, (effect) => ({ value: effect.id, name: snapshotName(effect) }))}
+              options={[
+                ..._.map(casts, (effect) => ({ value: effect.id, name: snapshotName(effect) })),
+                // a rotation from another team can name a buff that nobody here gives
+                ...(line.effect && !_.find(casts, ['id', line.effect])
+                  ? [{ value: line.effect, name: `${findCharacter(line.effect.split(':')[0])?.name}: not available` }]
+                  : []),
+              ]}
               onChange={(effect) => onChange({ effect })}
               style="w-60"
               small
@@ -312,7 +319,9 @@ const Line = ({
         </div>
       )}
       {isCast && line.effect && !cast && (
-        <p className="text-xs text-orange-300 pl-14">This buff is off on this line, so nothing is triggered.</p>
+        <p className="text-xs text-orange-300 pl-14">
+          This buff is not available on this line, so nothing is triggered.
+        </p>
       )}
       {!isCast && !isBreak && !_.size(result?.rows) && (
         <p className="text-xs text-orange-300 pl-14">

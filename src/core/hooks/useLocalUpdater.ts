@@ -33,6 +33,8 @@ export const useLocalUpdater = (game: string) => {
     // data saved before buff ordering has no order, which means the default
     json?.team && teamStore.setValue('effectOrder', json?.effectOrder || [])
     json?.team && teamStore.setValue('rotation', json?.rotation || createDefaultRotation())
+    // a scanner or UID import has no saved rotations, and must not wipe them
+    json?.rotations && teamStore.setValue('rotations', json.rotations)
     json?.artifacts && artifactStore.hydrateArtifacts(json?.artifacts)
     json?.builds && buildStore.hydrateBuilds(json?.builds)
     json?.characters && charStore.hydrateCharacters(json?.characters)
@@ -106,6 +108,7 @@ export const useLocalUpdater = (game: string) => {
           team,
           effectOrder: teamStore.effectOrder,
           rotation: teamStore.rotation,
+          rotations: teamStore.rotations,
           artifacts: artifactStore.artifacts,
           builds: buildStore.builds,
           characters,
@@ -117,6 +120,7 @@ export const useLocalUpdater = (game: string) => {
     ...teamStore.characters,
     teamStore.effectOrder,
     teamStore.rotation,
+    teamStore.rotations,
     artifactStore.artifacts,
     buildStore.builds,
     charStore.characters,
