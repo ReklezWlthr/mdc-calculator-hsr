@@ -38,6 +38,21 @@ const Sections = [
   { id: 'char_eidolons', title: 'Eidolons' },
 ]
 
+// the colours of each character's [Exclusive] label in game
+const ExclusiveGradient = {
+  '1407': 'from-[#5071d8] via-[#8d7cea] to-[#b785ce]', // Castorice
+  '1415': 'from-[#b063ba] via-[#8c59c0] to-[#694fc6]', // Cyrene
+  '1506': 'from-[#7779ed] via-[#56a3e7] to-[#36c8df]', // Silver Wolf LV.999
+  '1510': 'from-[#faae61] via-[#ef8b62] to-[#e46a62]', // Himeko • Nova
+}
+
+// Aha's is a diamond check instead: one diamond per tile, and the background shows through as the other colour
+const AhaCheck = {
+  backgroundColor: '#692c3c',
+  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Cpath d='M7 0L14 10L7 20L0 10z' fill='%23843142'/%3E%3C/svg%3E")`,
+  backgroundPosition: '-3.5px 5px',
+}
+
 export const CharDetail = observer(() => {
   const { params, setParams } = useParams({
     asc: 7,
@@ -449,7 +464,13 @@ export const CharDetail = observer(() => {
                     <div className="flex items-center justify-between">
                       <div>
                         {_.startsWith(item.trace, 'Exclusive') ? (
-                          <p className="px-2 text-sm font-normal text-white rounded-md bg-gradient-to-r from-unique-start to-unique-end w-fit">
+                          <p
+                            className={classNames(
+                              'px-2 text-sm font-normal text-white rounded-md bg-gradient-to-r w-fit',
+                              ExclusiveGradient[selected] || 'from-unique-start to-unique-end',
+                            )}
+                            style={selected === '1511' ? AhaCheck : undefined}
+                          >
                             {item.trace}
                           </p>
                         ) : (
@@ -476,7 +497,7 @@ export const CharDetail = observer(() => {
                           )}
                         </div>
                       </div>
-                      {!_.includes([TalentType.TECH, 'Additional Talent'], item.trace) && (
+                      {!_.includes([TalentType.TECH, 'Aeonic Authority'], item.trace) && (
                         <div className="flex items-center justify-end w-1/3 gap-2 pr-4">
                           <p className="text-xs">
                             Level: <span className="text-desc">{level}</span>

@@ -60,7 +60,7 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
     },
     unique_talent: {
       trace: `Exclusive Talent`,
-      title: `Aha Instant in`,
+      title: `Aha Instant Incoming`,
       content: `Effect obtained after acquiring Aeon ★ Aha or when Aeon ★ Aha is in the current team: In combat, Aeon ★ Aha will personally lead the <b class="text-aha">Aha Instant</b> and can fast-forward the Elation Skill being used. The base SPD of <b class="text-aha">Aha Instant</b> increases from <span class="text-desc">80</span> to Aeon ★ Aha's base SPD.`,
       value: [{ base: 12, growth: 1.2, style: 'curved' }],
       level: talent,
@@ -68,7 +68,7 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
       image: 'SkillIcon_1511_Passive.png',
     },
     talent_2: {
-      trace: `Additional Talent`,
+      trace: `Aeonic Authority`,
       title: `The True Story of Aha`,
       content: `When Aeon ★ Aha or a teammate deals DMG, additionally applies the <b class="text-red">Elation Debt</b> effect onto the enemy target, equal to <span class="text-desc">25%</span> of their HP loss. <b class="text-red">Elation Debt</b> persists through the enemy target's phase transition, capped at <span class="text-desc">10%</span> of the target's Max HP.`,
       value: [{ base: 12, growth: 1.2, style: 'curved' }],
