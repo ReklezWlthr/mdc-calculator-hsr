@@ -42,6 +42,8 @@ export interface RotationLine {
   state: string | null
   changes: SettingChanges
   rows: Record<string, boolean> // row key to ticked, where it differs from the default
+  target?: string // whom the line's buff goes to, by character ID, when it goes to one
+  ended?: string[] // buffs that have run out as of this line, as `<caster ID>:<form key>`
 }
 
 export interface Rotation {

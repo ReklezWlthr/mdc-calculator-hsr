@@ -4,13 +4,14 @@
  */
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { IArtifactEquip, ITeamChar, Element, TalentProperty, TalentType } from '@src/domain/constant'
-import { Rotation, RotationLine } from '@src/domain/rotation'
+import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 import { computeTeamStats } from '../computeStats'
 import { buildWeaponConditionals } from '../conditionalSetup'
 import { EnemyFormulaInput } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
 import { castBy } from './castBy'
+import { castLayers, LineCasts } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -49,6 +50,8 @@ export interface LineResult {
   once: Totals
   total: Totals // times the line's count
   dealt: Record<string, Totals> // `total` by the team slot that deals it
+  casts: Pick<LineCasts, 'cast' | 'on'>
+  normal: SettingChanges // Normal as this line has it, with what has been cast
   snapshots: LineSnapshot[] // the ones on for this line
 }
 
@@ -121,13 +124,33 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
     return { values, matters, others: _.difference(all, values), keys: _.uniq(_.map(values, 'key')) }
   }
 
+  let plain: ReturnType<typeof computeTeamStats>
+  /** Whether a character's ability has a hit, as Normal has them. */
+  const deals = (cId: string, group: TalentType) => {
+    plain ??= runSettings(input, resolveSettings(input.schema, rotation.base, [rotation.normal]))
+    return _.some(abilityRows(plain.finalStats[slotOf(cId)], group), isDamageRow)
+  }
+  const casting = castLayers(input.schema, rotation, deals)
+
   const lines: LineResult[] = _.map(rotation.lines, (line: RotationLine, at: number) => {
-    const empty: LineResult = { rows: [], once: [0, 0, 0], total: [0, 0, 0], dealt: {}, snapshots: [] }
+    const { cast: casts, on, layer } = casting[at]
+    // casts sit above Normal, so a state or the line itself still has the last word
+    const normal = { ...rotation.normal, ...layer }
+    const empty: LineResult = {
+      rows: [],
+      once: [0, 0, 0],
+      total: [0, 0, 0],
+      dealt: {},
+      snapshots: [],
+      casts: { cast: casts, on },
+      normal,
+    }
     const cast = line.type === 'cast'
     const selected = cast ? -1 : slotOf(line.character)
     // a line whose character has left does nothing, not even to held buffs
     if (!cast && selected < 0) return empty
-    const settings = resolveSettings(input.schema, rotation.base, layers(rotation, line.state, line))
+    const above = layers(rotation, line.state, line).slice(1)
+    const settings = resolveSettings(input.schema, rotation.base, [normal, ...above])
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
     // a support using the ability that casts a buff triggers it again, without a trigger line
     const triggers = !line.type && line.count > 0 ? castBy(line.character, line.group) : []
@@ -194,6 +217,8 @@ export const calculateRotation = (input: RotationInput, rotation: Rotation) => {
       line.type === 'break' ? { [selected]: breakTotals(context) } : splitRows(list, context, group, line.rows)
     const once = sum(_.values(split))
     return {
+      casts: empty.casts,
+      normal,
       rows: _.map(list, (row) => ({
         row,
         ticked: line.rows[row.key] ?? row.sum,

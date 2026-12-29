@@ -1,0 +1,220 @@
+/*
+ * Checks which buffs a rotation's casts switch on, on which lines and for whom (spec section 10).
+ *
+ *   node scripts/kit-compare/casts.js
+ */
+const {
+  _,
+  cleanup,
+  calculateRotation,
+  load,
+  settings,
+  TalentType,
+  newId,
+  makeTeam,
+  inputFor,
+  kits,
+  baseKits,
+} = require('./rotation-setup')
+
+const { MODIFIERS, TECHNIQUE, techniqueKey } = load('core/engine/rotation/casts.js')
+const { missingCharacters } = load('core/engine/rotation/saved.js')
+
+let failures = 0
+let checks = 0
+const expect = (name, got, want) => {
+  checks++
+  if (_.isEqual(got, want)) return
+  failures++
+  console.log('FAIL', name, `${JSON.stringify(got)} != ${JSON.stringify(want)}`)
+}
+
+const teamOf = (ids) => {
+  const { team, artifacts } = makeTeam()
+  ids.forEach((cId, i) =>
+    Object.assign(team[i], {
+      cId,
+      cons: 0,
+      major_traces: { a2: true, a4: true, a6: true },
+      equipments: { weapon: null, artifacts: team[i].equipments.artifacts },
+    }),
+  )
+  return inputFor(team, artifacts, [])
+}
+const line = (character, group, extra = {}) => ({
+  id: newId(),
+  character,
+  group,
+  count: 1,
+  state: null,
+  changes: {},
+  rows: {},
+  ...extra,
+})
+const { BA, SKILL, ULT, SERVANT, NONE } = TalentType
+const run = (input, lines, normal = {}) =>
+  calculateRotation(input, { base: 'defaults', normal, states: [], lines }).lines
+/** What each line's settings above Normal make of one setting. */
+const on = (result, cId, key) => result.map((l) => l.normal[`f|${cId}|0|${key}`])
+const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
+
+// a buff is off before its caster's line and on from it
+{
+  const input = teamOf(['1102', '1309', '1403', '1306'])
+  const lines = [line('1102', BA), line('1309', ULT), line('1102', BA)]
+  const result = run(input, lines)
+  expect('from the cast', on(result, '1309', 'concerto'), [false, true, true])
+  expect('raises the next line', result[2].total[0] > result[0].total[0], true)
+
+  // a buff no line casts keeps what Normal has
+  expect('not cast', on(run(input, [line('1102', BA)]), '1309', 'concerto'), [undefined])
+
+  const ended = run(input, [
+    line('1102', BA),
+    line('1309', ULT),
+    line('1102', BA, { ended: ['1309:concerto'] }),
+    line('1102', BA),
+    line('1309', ULT),
+    line('1102', BA),
+  ])
+  expect('ended until cast again', on(ended, '1309', 'concerto'), [false, true, false, false, true, true])
+  expect('ended is listed where it ran out', _.map(ended[2].casts.on, 'id'), ['1309:concerto'])
+  expect('and not after', _.map(ended[3].casts.on, 'id'), [])
+  expect(
+    'fresh only when it was off',
+    ended.map((l) => _.map(l.casts.cast, 'fresh')),
+    [[], [true], [], [], [true], []],
+  )
+
+  // a state or the line itself has the last word
+  const key = 'f|1309|0|concerto'
+  const forced = run(input, [line('1102', BA, { changes: { [key]: true } }), line('1309', ULT), line('1102', BA)])
+  expect('a line forces it on', forced[0].total, forced[2].total)
+
+  // Techniques start a buff, unless one was not used
+  const skill = [line('1102', BA), line('1403', SKILL), line('1102', BA)]
+  expect('Technique', on(run(input, skill), '1403', 'numinosity'), [true, true, true])
+  expect('no Technique', on(run(input, skill, { [techniqueKey('1403')]: false }), '1403', 'numinosity'), [
+    false,
+    true,
+    true,
+  ])
+
+  // the team order does not matter
+  const moved = teamOf(['1306', '1403', '1309', '1102'])
+  moved.team.forEach((m) => Object.assign(m, _.find(input.team, ['cId', m.cId])))
+  const again = inputFor(moved.team, input.artifacts, [])
+  expect(
+    'reordered',
+    run(again, lines).map((l) => on([l], '1309', 'concerto')[0]),
+    on(result, '1309', 'concerto'),
+  )
+}
+
+// a buff on one ally goes to whoever attacks next, or to whom the line says, and they keep it
+{
+  const input = teamOf(['1102', '1306', '1005', '1202'])
+  const lines = [
+    line('1306', SKILL),
+    line('1005', BA),
+    line('1102', BA),
+    line('1306', SKILL, { target: '1102' }),
+    line('1102', BA),
+  ]
+  const result = run(input, lines)
+  expect('one ally', given(result), [['1005'], [], [], ['1102'], []])
+  expect('the first keeps it', on(result, '1005', 'sparkle_skill'), [true, true, true, true, true])
+  expect('the second from their cast', on(result, '1102', 'sparkle_skill'), [false, false, false, true, true])
+  expect('never the caster', _.includes(result[0].casts.cast[0].targets, '1306'), false)
+
+  const benediction = run(input, [
+    line('1202', SKILL, { target: '1005' }),
+    line('1102', BA),
+    line('1202', SKILL, { target: '1102' }),
+  ])
+  expect('aimed', on(benediction, '1202', 'tingyun_skill'), [
+    { target: '1005', memo: false },
+    { target: '1005', memo: false },
+    { target: '1102', memo: false },
+  ])
+  expect('not aimed keeps Normal', on(run(input, [line('1202', SKILL)]), '1202', 'tingyun_skill'), [undefined])
+
+  // a buff trigger line switches on what the ability behind it casts
+  const trigger = run(input, [
+    line('1102', BA),
+    line(null, NONE, { type: 'cast', effect: '1202:kit:benediction', target: '1102' }),
+    line('1202', SKILL),
+  ])
+  expect('trigger line', trigger[1].casts.cast.length > 0, true)
+
+  expect(
+    'a missing target is reported',
+    missingCharacters({ base: 'defaults', normal: {}, states: [], lines: [line('1306', SKILL, { target: '1102' })] }, [
+      '1306',
+    ]),
+    ['1102'],
+  )
+}
+
+// a support's line with no damage is passed over when picking who gets it
+{
+  const input = teamOf(['1102', '1306', '1202', '1005'])
+  const result = run(input, [line('1306', SKILL), line('1202', SKILL), line('1102', BA)])
+  expect('the next to deal damage', given(result)[0], ['1102'])
+}
+
+// a Chrysos Heir gets an Ode, not the non-Heir bonus, and Foxian Prayer can be aimed
+{
+  const input = teamOf(['1415', '1403', '1005', '1225'])
+  const [first] = run(input, [line('1415', SERVANT), line('1403', BA), line('1005', BA)])
+  const bonus = _.find(first.casts.cast, ['id', '1415:cyrene_non_ch'])
+  expect('non-Heirs only', [bonus.targets.includes('1403'), bonus.target], [false, '1005'])
+
+  const prayer = run(input, [line('1225', SKILL, { target: '1005' })])
+  expect('Foxian Prayer', on(prayer, '1225', 'foxian_prayer'), [{ target: '1005', memo: false }])
+}
+
+// every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose
+const LEFT_OUT = [
+  'sunday_e6',
+  'peerage',
+  'companion_protocol',
+  'course',
+  'mem_support',
+  'true_knowledge',
+  'phainon_excess_coreflame',
+]
+// Cyrene's Odes are still open
+const isOde = (id) => id.startsWith('cyrene_') && !_.some(MODIFIERS, { key: id })
+const talents = _.fromPairs(
+  ['basic', 'skill', 'ult', 'talent', 'memo_skill', 'memo_talent', 'elation', 'finality'].map((k) => [k, 6]),
+)
+for (const [name, list] of [
+  ['kits', kits],
+  ['pre-buff', baseKits],
+]) {
+  for (const kit of list) {
+    const team = [kit.id, '1102', '1001', '1002'].map((cId) => ({ cId }))
+    const content = kit.conditionals(6, { a2: true, a4: true, a6: true }, talents, team, false)
+    const shared = _.compact([..._.compact(content.teammateContent || []), ..._.compact(content.allyContent || [])])
+    const all = [..._.compact(content.content || []), ...shared]
+    const mapped = _.filter(MODIFIERS, { cId: kit.id })
+    const absent = mapped.filter((m) => !_.some(all, { id: m.key })).map((m) => m.key)
+    expect(`${name} ${kit.id} mapped but absent`, absent, kit.id === '1222' && absent.length ? ['lingsha_ult'] : [])
+    const unmapped = shared
+      .filter((c) => /skill|ult|servant/i.test(c.trace || ''))
+      .filter((c) => !_.some(mapped, { key: c.id }) && !_.includes(LEFT_OUT, c.id) && !isOde(c.id))
+    expect(`${name} ${kit.id} not mapped`, _.map(unmapped, 'id'), [])
+  }
+}
+_.forEach(TECHNIQUE, (keys, cId) =>
+  expect(
+    `Technique ${cId}`,
+    keys.filter((key) => !_.some(MODIFIERS, { cId, key })),
+    [],
+  ),
+)
+
+console.log(`${checks} checks, ${failures} failures`)
+cleanup()
+process.exit(failures ? 1 : 0)

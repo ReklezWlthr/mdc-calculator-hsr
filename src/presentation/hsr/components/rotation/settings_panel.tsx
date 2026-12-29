@@ -31,6 +31,7 @@ interface SettingsPanelProps {
   hint: string
   onBack?: () => void // absent while Normal is being edited
   focus: string // whose modifiers to show
+  normal: SettingChanges // Normal as this view has it, with what has been cast by then
   rotation: Rotation
   schema: SettingSchema
   team: ITeamChar[]
@@ -77,7 +78,20 @@ export const describe = (
 }
 
 export const SettingsPanel = observer(
-  ({ title, hint, onBack, focus, rotation, schema, team, stateId, line, changes, onChanges }: SettingsPanelProps) => {
+  ({
+    title,
+    hint,
+    onBack,
+    focus,
+    normal,
+    rotation,
+    schema,
+    team,
+    stateId,
+    line,
+    changes,
+    onChanges,
+  }: SettingsPanelProps) => {
     const { calculatorStore } = useStore()
     const [slot, setSlot] = useState(() => _.max([_.findIndex(team, ['cId', focus]), 0]))
     const [memoTab, setMemoTab] = useState(false)
@@ -92,8 +106,9 @@ export const SettingsPanel = observer(
     const isNormal = !stateId && !line
 
     const resolved = useMemo(
-      () => resolveSettings(schema, rotation.base, isNormal ? [rotation.normal] : layers(rotation, stateId, line)),
-      [schema, rotation, stateId, line, isNormal],
+      () =>
+        resolveSettings(schema, rotation.base, [normal, ...(isNormal ? [] : _.drop(layers(rotation, stateId, line)))]),
+      [schema, rotation, normal, stateId, line, isNormal],
     )
 
     const { contents, finalStats } = useCalculator({

@@ -139,6 +139,7 @@ const Line = ({
 }: LineProps) => {
   const [open, setOpen] = useState(false)
   const [earlier, setEarlier] = useState(false)
+  const [ending, setEnding] = useState(false)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: line.id,
     disabled: locked,
@@ -154,6 +155,10 @@ const Line = ({
   // buffs carried over from a line above are folded away until asked for
   const fresh = _.filter(held, (effect) => effect.since === position - 1)
   const older = _.size(held) - _.size(fresh)
+  const aimed = _.filter(result?.casts.cast, (item) => !!item.targets.length)
+  const switched = _.filter(result?.casts.cast, (item) => !item.targets.length && item.fresh)
+  const canEnd = result?.casts.on || []
+  const ended = _.filter(canEnd, (item) => _.includes(line.ended, item.id))
 
   return (
     <div
@@ -219,8 +224,8 @@ const Line = ({
               onChange={(value) =>
                 onChange(
                   value === 'dot' || value === 'break'
-                    ? { type: value, rows: {} }
-                    : { type: undefined, group: value as TalentType, rows: {} },
+                    ? { type: value, rows: {}, target: undefined }
+                    : { type: undefined, group: value as TalentType, rows: {}, target: undefined },
                 )
               }
               style="w-32"
@@ -292,6 +297,15 @@ const Line = ({
             onClick={onTrigger}
           />
         )}
+        {!!canEnd.length && (
+          <ActionButton
+            icon="fa-solid fa-hourglass-end"
+            text="End buff"
+            label={`Mark a buff as run out at ${name}`}
+            active={ending}
+            onClick={() => setEnding((prev) => !prev)}
+          />
+        )}
         <ActionButton
           icon={selected ? 'fa-solid fa-check' : 'fa-solid fa-sliders'}
           text={selected ? 'Done' : 'Modifiers'}
@@ -302,6 +316,45 @@ const Line = ({
         <ActionButton icon="fa-solid fa-copy" text="Duplicate" label={`Duplicate ${name}`} onClick={onDuplicate} />
         <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
       </div>
+      {ending && !!canEnd.length && (
+        <div className="space-y-1 text-xs pl-14">
+          <p className="text-gray">Ran out as of this line, until it is cast again:</p>
+          {_.map(canEnd, (item) => (
+            <div className="flex items-center gap-3" key={item.id}>
+              <CheckboxInput
+                checked={_.includes(line.ended, item.id)}
+                onClick={(value) =>
+                  onChange({ ended: value ? [...(line.ended || []), item.id] : _.without(line.ended, item.id) })
+                }
+              />
+              <p>
+                {findCharacter(item.id.split(':')[0])?.name}: {item.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+      {!ending && !!ended.length && (
+        <p className="text-xs truncate text-gray pl-16">Ran out here: {_.map(ended, 'text').join(', ')}</p>
+      )}
+      {!!switched.length && (
+        <p className="text-xs truncate text-gray pl-16" title={_.map(switched, 'text').join('\n')}>
+          Switches on: <span className="text-white">{_.map(switched, 'text').join(', ')}</span>
+        </p>
+      )}
+      {_.map(aimed, (item) => (
+        <div className="flex items-center gap-2 text-xs pl-16" key={item.id}>
+          <p className="text-gray">{item.text} on</p>
+          <SelectInput
+            value={item.target || ''}
+            placeholder="Nobody"
+            options={_.map(item.targets, (cId) => ({ value: cId, name: findCharacter(cId)?.name }))}
+            onChange={(target) => onChange({ target })}
+            style="w-44"
+            small
+          />
+        </div>
+      ))}
       {!!changed.length && (
         <p className="text-xs truncate text-gray pl-16" title={changed.join('\n')}>
           Changed: <span className="text-white">{_.take(changed, 2).join(', ')}</span>

@@ -189,21 +189,24 @@ The design is my own analysis, informed by:
 - [Fribbels hsr-optimizer, advanced rotations](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/advanced-rotations.md): per-action buff activation and stack values.
 - [HoYoLAB, course of action guide (Version 1.0)](https://www.hoyolab.com/article/18362112): buff durations tick on normal turns, not extra actions. Old, and no rule here depends on it.
 
-## 10. Proposed: abilities switch buffs on
+## 10. Abilities switch buffs on
 
-Status: proposed on 2026-12-29. The owner asked for it to be written up and for the mapping to be shown before anything is built.
+Status: agreed and built on 2026-12-29.
 
-Section 4.2 triggers held values again. It does not switch a modifier on: Tribbie's Numinosity is on for every line by default, before her Skill and after.
+Section 4.2 triggers held values again. This section decides whether a modifier is on at all.
 
 ### 10.1 Rules
 
-- A modifier in the table of 10.2 follows casts: it is off until a line uses its ability, then on for that line and all after it.
-- A modifier whose ability no line in the rotation uses stays as it is today, so a rotation listing only attacks loses nothing. (Open: the owner may prefer it off.)
-- On Normal, a state or a line, a mapped modifier reads "follows casts" unless the user switches it on or off. The user's choice wins on the lines it covers. Copy of Calculator and the default targets do not count as a choice.
-- Running out: a line can mark a buff as ended. It stays off until it is cast again. The mark is not copied to new lines, unlike a line's changes, which would otherwise block the next cast. (Open.) Turn durations are not counted.
-- One ally (†): these have no target setting today. The caster's line gets a target picker, starting on the character of the next attack line. (Open.)
-- Target or element setting (‡): the choice stays where it is set today, and the cast decides from which line it applies.
-- Passives, talents, Eidolons, counters, self modifiers, Light Cones and relics stay as they are today. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.
+- A modifier in the table of 10.2 follows casts once some line in the rotation uses its ability: off until that line, then on for it and all after it. A line with a count of 0, a DoT line or a Break line casts nothing.
+- A modifier no line casts stays as Normal has it, so a rotation listing only attacks loses nothing.
+- A cast wins over Normal for the modifiers it governs, because a choice made on Normal cannot be told apart from a copy of the Calculator or a default. A state or a line wins over a cast.
+- Normal's panel shows what Normal holds. A line's Modifiers panel shows what that line has, casts included.
+- A buff trigger line switches on what the ability behind its buff casts.
+- Running out: a line can mark a buff as ended. It stays off until it is cast again. The mark is not copied to new or duplicated lines. Turn durations are not counted.
+- One ally (†): the caster's line has a target picker. It starts on the next line by someone else whose ability deals damage, so a support's Skill in between is passed over. An ally who received it keeps it until it is ended.
+- Target setting (‡): the line has the same picker. Left alone, the choice made on Normal stays.
+- Cyrene's Memosprite Skill never gives the non-Heir bonus to a Chrysos Heir. The Heirs' Odes are not in the table and stay as Normal has them (open).
+- Passives, talents, Eidolons, counters, self modifiers, Light Cones and relics are unchanged. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.
 
 ### 10.2 Mapping
 
@@ -241,7 +244,7 @@ From each modifier's source label in the kit. Corrections by hand: Hanya's Burde
 | Jiaoqiu | Ultimate | Pyrograph Arcanum |
 | Lingsha | Ultimate | Befog, Ult Break Effect Bonus |
 | March 7th (The Hunt) | Skill | March's Shifu ‡ |
-| Fugue | Skill | Skill DEF Shred |
+| Fugue | Skill | Foxian Prayer ‡, Skill DEF Shred |
 | Gallagher | enhanced Basic ATK | Enhanced BA ATK Reduction |
 | Ruan Mei | Skill | Overtone |
 | Ruan Mei | Ultimate | Petals to Stream, Repose in Dream |
@@ -295,7 +298,7 @@ Left out: Himeko • Nova's Companion Protocol (an Assist Skill) and Trailblazer
 
 ### 10.3 Techniques
 
-Some Techniques switch a buff on or use a Skill as the battle starts. Each character in the table gets one "Technique used" setting, (off or on by default is open; off is recommended, since on leaves today's behaviour for these buffs), which has the listed modifiers on (and held values captured) from line 1. From the Technique text:
+Some Techniques switch a buff on or use a Skill as the battle starts. Each character in the table gets a "Technique used" setting, on by default (owner: most players use every Technique), which has the listed modifiers on, and held values captured, from line 1. It only affects modifiers that some line casts; the others already follow Normal. A buff its Technique started stays on until a line marks it ended. From the Technique text:
 
 | Character | What the Technique does | On from line 1 |
 |---|---|---|

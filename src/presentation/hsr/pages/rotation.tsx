@@ -1,3 +1,5 @@
+import { CAST_BY } from '@src/core/engine/rotation/castBy'
+import { TECHNIQUE, techniqueKey } from '@src/core/engine/rotation/casts'
 import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
@@ -138,7 +140,14 @@ export const RotationPage = observer(() => {
   // buffs some earlier line or Normal has on, which a line has lost
   const off = _.map(rotation.lines, (item, i) => {
     if (item.type === 'cast') return []
-    const known = _.uniqBy([...onNormal, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
+    // what a line further down casts was never on to begin with
+    const toCome = (id: string) =>
+      _.some(
+        rotation.lines,
+        (other) => !other.type && other.character === id.split(':')[0] && _.includes(CAST_BY[id], other.group),
+      )
+    const had = _.reject(onNormal, (effect) => toCome(effect.id))
+    const known = _.uniqBy([...had, ..._.flatMap(_.take(result.lines, i), 'snapshots')], 'id')
     // only those that some line of the same character shows as counting
     const own = _.filter(result.lines, (_line, at) => rotation.lines[at]?.character === item.character)
     const counted = _.filter(_.flatMap(own, 'snapshots'), 'matters')
@@ -148,9 +157,14 @@ export const RotationPage = observer(() => {
     )
   })
   // the layers under a line's own changes, or under a state's
-  const below = (stateId?: string | null) => [rotation.normal, _.find(rotation.states, ['id', stateId])?.changes || {}]
+  // a line's Normal includes what has been cast by then
+  const normalFor = (id?: string) => result.lines[_.findIndex(rotation.lines, ['id', id])]?.normal || rotation.normal
+  const below = (stateId?: string | null, lineId?: string) => [
+    normalFor(lineId),
+    _.find(rotation.states, ['id', stateId])?.changes || {},
+  ]
   const describeChanges = (item: RotationLine) =>
-    _.map(realChanges(schema, rotation.base, below(item.state), item.changes), (value, key) => {
+    _.map(realChanges(schema, rotation.base, below(item.state, item.id), item.changes), (value, key) => {
       const { who, what, value: shown } = describe(schema, key, value)
       if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
       // a number or a choice is a setting, so it must not read as an amount of damage or stats
@@ -217,7 +231,8 @@ export const RotationPage = observer(() => {
     // picking who already acts must not clear the chosen hits
     if (next.character === item.character) return
     const groups = groupsOf[next.character]
-    updateLine(id, { ...next, group: _.includes(groups, item.group) ? item.group : groups[0], rows: {} })
+    const group = _.includes(groups, item.group) ? item.group : groups[0]
+    updateLine(id, { ...next, group, rows: {}, target: undefined })
   }
 
   const addState = () => {
@@ -237,15 +252,20 @@ export const RotationPage = observer(() => {
 
   const onChanges = (next: (prev: SettingChanges) => SettingChanges) => {
     // a setting put back to what the layers below give is not kept as a change
-    const tidy = (prev: SettingChanges, stateId?: string) => {
+    const tidy = (prev: SettingChanges, stateId?: string, lineId?: string) => {
       const result = next(prev)
       const written = _.pickBy(result, (value, key) => value !== prev[key])
-      const real = realChanges(schema, rotation.base, stateId ? below(stateId) : [rotation.normal], written)
+      const real = realChanges(
+        schema,
+        rotation.base,
+        stateId || lineId ? below(stateId, lineId) : [rotation.normal],
+        written,
+      )
       return _.omit(result, _.difference(_.keys(written), _.keys(real)))
     }
     if (line)
       return updateLine(line.id, {
-        changes: tidy(toJS(_.find(teamStore.rotation.lines, ['id', line.id]).changes), line.state),
+        changes: tidy(toJS(_.find(teamStore.rotation.lines, ['id', line.id]).changes), line.state, line.id),
       })
     if (state)
       return update((prev) => ({
@@ -350,7 +370,16 @@ export const RotationPage = observer(() => {
                     title="Reset to defaults"
                     onClick={() => reset('Reset to Defaults', 'defaults', () => defaultTargets(schema))}
                   />
-                  <GhostButton title="All off" onClick={() => reset('All Off', 'off', () => defaultTargets(schema))} />
+                  <GhostButton
+                    title="All off"
+                    onClick={() =>
+                      reset('All Off', 'off', () => ({
+                        ...defaultTargets(schema),
+                        // nor any Technique
+                        ..._.fromPairs(_.map(members, (cId) => [techniqueKey(cId), false])),
+                      }))
+                    }
+                  />
                   <GhostButton
                     title="Copy of Calculator"
                     tooltip="Takes the values set on the Damage Calculator now"
@@ -372,6 +401,43 @@ export const RotationPage = observer(() => {
                     }
                   />
                 </div>
+              </div>
+            )}
+            {!state && _.some(members, (cId) => !!TECHNIQUE[cId]) && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <p
+                  className="text-gray"
+                  title="Has their buff on from the first line, for those a later line casts. Without a cast line it follows Normal."
+                >
+                  Techniques used:
+                </p>
+                {_.map(
+                  _.filter(members, (cId) => !!TECHNIQUE[cId]),
+                  (cId) => {
+                    const used = rotation.normal[techniqueKey(cId)] !== false
+                    return (
+                      <button
+                        type="button"
+                        key={cId}
+                        aria-pressed={used}
+                        onClick={() =>
+                          update((prev) => ({
+                            normal: used
+                              ? { ...prev.normal, [techniqueKey(cId)]: false }
+                              : _.omit(prev.normal, techniqueKey(cId)),
+                          }))
+                        }
+                        className={classNames(
+                          'px-2 py-0.5 rounded-md duration-200',
+                          used ? 'bg-primary-lighter' : 'bg-primary text-gray hover:bg-primary-light',
+                        )}
+                      >
+                        <i className={classNames('mr-1.5 fa-solid', used ? 'fa-check' : 'fa-minus')} />
+                        {nameOf(cId)}
+                      </button>
+                    )
+                  },
+                )}
               </div>
             )}
             {state && (
@@ -481,7 +547,7 @@ export const RotationPage = observer(() => {
             onDuplicate={(id) =>
               update((prev) => {
                 const at = _.findIndex(prev.lines, ['id', id])
-                const copy = { ..._.cloneDeep(prev.lines[at]), id: newId() }
+                const copy = { ..._.omit(_.cloneDeep(prev.lines[at]), 'ended'), id: newId() }
                 return { lines: [...prev.lines.slice(0, at + 1), copy, ...prev.lines.slice(at + 1)] }
               })
             }
@@ -562,6 +628,7 @@ export const RotationPage = observer(() => {
           }
           onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}
           focus={focus}
+          normal={line ? normalFor(line.id) : rotation.normal}
           rotation={rotation}
           schema={schema}
           team={team}

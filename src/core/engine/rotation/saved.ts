@@ -49,6 +49,7 @@ export const missingCharacters = (rotation: Rotation, team: string[]): string[] 
     ..._.flatMap(rotation.lines, (line) => [
       // an effect ID starts with the character whose kit it is
       line.type === 'cast' ? line.effect?.split(':')[0] : null,
+      line.target,
       ...fromChanges(line.changes),
     ]),
   ]

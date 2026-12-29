@@ -53,6 +53,19 @@ const close = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.
 const same = (a, b) => a.every((totals, i) => totals.every((v, k) => close(v, b[i][k])))
 
 /*
+ * A cast switches buffs on above Normal. These checks compare against the Calculator, so what Normal holds is put on
+ * a state as well, which a cast cannot change. casts.js checks the casting itself.
+ */
+function calculate(input, rotation) {
+  const states = rotation.states.map((s) => ({ ...s, changes: { ...rotation.normal, ...s.changes } }))
+  return calculateRotation(input, {
+    ...rotation,
+    states: [...states, { id: 'pin', name: 'Pin', changes: rotation.normal }],
+    lines: rotation.lines.map((l) => ({ ...l, state: l.state || 'pin' })),
+  })
+}
+
+/*
  * A `dot` and a `break` line against the damage formulas the Calculator shows them with. Every toggle is on and Break
  * DoT stacks are at their most, so that there are ticks to count.
  */
@@ -71,7 +84,7 @@ function checkTicks(input, rotation, slot, label) {
     line(TalentType.BA, { character, type: 'dot' }),
     line(TalentType.BA, { character, type: 'break', count: 2 }),
   ]
-  const got = calculateRotation(input, { ...rotation, normal, lines }).lines
+  const got = calculate(input, { ...rotation, normal, lines }).lines
 
   const resolved = settings.resolveSettings(input.schema, 'defaults', [normal])
   const result = runSettings(input, resolved)
@@ -106,7 +119,7 @@ function checkTicks(input, rotation, slot, label) {
 function checkMixed(input, values, rotation, label) {
   const slots = input.team.map((m, i) => (m.cId ? i : null)).filter((i) => i !== null)
   const lines = ABILITY_GROUPS.flatMap((g) => slots.map((s) => line(g, { character: input.team[s].cId })))
-  const result = calculateRotation(input, { ...rotation, lines })
+  const result = calculate(input, { ...rotation, lines })
   // a support's line triggers its buff again, and with another one held that reads the other's value
   const severalHeld = _.uniq(_.map(_.flatMap(result.lines, 'snapshots'), 'id')).length > 1
   slots.forEach((s, n) => {
@@ -139,7 +152,7 @@ function checkMixed(input, values, rotation, label) {
   if (!same([result.total], [[0, 1, 2].map((k) => _.sumBy(_.values(result.byCharacter), k))])) fail('team total', label)
 
   const absent = line(TalentType.SKILL, { character: '9999' })
-  const withAbsent = calculateRotation(input, { ...rotation, lines: [absent, ...lines] })
+  const withAbsent = calculate(input, { ...rotation, lines: [absent, ...lines] })
   if (withAbsent.lines[0].total.some((v) => v) || !_.isEqual(withAbsent.total, result.total))
     fail('absent character', label)
   counts.mixed++
@@ -165,7 +178,7 @@ for (let run = 0; run < RUNS; run++) {
     lines: ABILITY_GROUPS.map((g) => line(g, { character: team[slot].cId })),
   }
   const label = `run ${run}, ${team.map((m) => m.cId)} slot ${slot}`
-  const got = calculateRotation(input, rotation).lines.map((l) => l.once)
+  const got = calculate(input, rotation).lines.map((l) => l.once)
   const want = calculatorTotals(input, values, slot)
   counts.copy++
   nonZero += want.some((t) => t[0] > 0) ? 1 : 0
@@ -197,10 +210,10 @@ for (let run = 0; run < RUNS; run++) {
     }
     // later lines would keep the first line's snapshots, so a cast line goes ahead of each one for all that any
     // line has on
-    const every = _.uniq(_.map(_.flatMap(calculateRotation(input, changed).lines, 'snapshots'), 'id'))
+    const every = _.uniq(_.map(_.flatMap(calculate(input, changed).lines, 'snapshots'), 'id'))
     const casts = (l) => every.map((effect) => ({ ...l, id: `${l.id}-${effect}`, type: 'cast', effect }))
     changed.lines = changed.lines.flatMap((l) => [...casts(l), l])
-    const result = calculateRotation(input, changed).lines.filter((_l, i) => !changed.lines[i].type)
+    const result = calculate(input, changed).lines.filter((_l, i) => !changed.lines[i].type)
     // Two held buffs can read each other, and a cast line takes one of them again while the other is still held,
     // so only a rotation holding one buff at most must match the Calculator
     if (every.length > 1) counts.severalHeld = (counts.severalHeld || 0) + 1
@@ -245,7 +258,7 @@ for (let run = 0; run < RUNS; run++) {
     weakness,
   )
   counts.reordered++
-  const after = calculateRotation(moved, rotation).lines.map((l) => l.once)
+  const after = calculate(moved, rotation).lines.map((l) => l.once)
   if (!same(after, got)) counts.moved = (counts.moved || 0) + 1
 }
 
