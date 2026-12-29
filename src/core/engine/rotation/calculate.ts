@@ -12,7 +12,7 @@ import { EnemyFormulaInput } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
 import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
-import { castLayers, LineCasts } from './casts'
+import { castLayers, LineCasts, odeTarget } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -170,7 +170,12 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     empty.punchline = settings.globalMod.punchline
     const changed = _.keys(_.pickBy(used, ({ reads, values }) => settingsRead(reads, settings.forms) !== values))
     // a support using the ability that casts a buff triggers it again, without a trigger line
-    const triggers = !line.type && line.count > 0 ? castBy(line.character, line.group) : []
+    const usedOn = odeTarget(line, _.compact(_.map(input.team, 'cId')))
+    // Demiurge's Minuet grants no Ode, so it leaves the values of those already given as they were
+    const triggers =
+      !line.type && line.count > 0
+        ? _.filter(castBy(line.character, line.group), (effect) => effect !== '1415:kit:ode' || !!usedOn)
+        : []
     const recast = _.uniq([...(line.type === 'cast' ? _.compact([line.effect]) : []), ...triggers, ...changed])
     const id = JSON.stringify([settings, held, recast])
     if (!runs.has(id)) runs.set(id, runSettings(input, settings, { held, recast }))
@@ -192,7 +197,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     const list =
       line.type === 'dot'
         ? dotRows(result.finalStats as StatsObject[], selected)
-        : line.type
+        : line.type || usedOn // used on an ally, Demiurge does not attack
           ? []
           : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
     // a DoT belongs to no ability

@@ -235,7 +235,8 @@ for (const [list, kit] of [...kits.map((k) => [kits, k]), ...baseKits.map((k) =>
       lines: [
         line(),
         line({ changes: boost }),
-        line({ type: 'cast', effect: owned[0].id, changes: boost }),
+        // Demiurge's trigger line names nobody, so that no Ode waits for it
+        line({ type: 'cast', effect: owned[0].id, changes: boost, target: '' }),
         line({ changes: boost }),
       ],
     }

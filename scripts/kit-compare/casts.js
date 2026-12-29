@@ -163,15 +163,9 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   expect('the next to deal damage', given(result)[0], ['1102'])
 }
 
-// a Chrysos Heir gets an Ode, not the non-Heir bonus, and Foxian Prayer can be aimed
+// Foxian Prayer can be aimed
 {
   const input = teamOf(['1415', '1403', '1005', '1225'])
-  const bonus = (result) => _.find(result[0].casts.cast, ['id', '1415:cyrene_non_ch'])
-  const next = bonus(run(input, [line('1415', SERVANT), line('1005', BA)]))
-  expect('non-Heirs only', [next.targets.includes('1403'), next.target], [false, '1005'])
-  // nobody stands in for an Heir who attacks next
-  expect('Heir next', bonus(run(input, [line('1415', SERVANT), line('1403', BA), line('1005', BA)])).target, null)
-
   const prayer = run(input, [line('1225', SKILL, { target: '1005' })])
   expect('Foxian Prayer', on(prayer, '1225', 'foxian_prayer'), [{ target: '1005', memo: false }])
 
@@ -182,9 +176,101 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   const cast = _.find(toggle.casts.cast, ['id', '1225:foxian_prayer'])
   expect('Foxian Prayer at E6 has no one to pick', [cast.targets, cast.target], [[], null])
   expect('and is on', toggle.normal['f|1225|0|foxian_prayer'], true)
+}
 
-  const [heirs] = run(teamOf(['1415', '1403', '1404', '1407']), [line('1415', SERVANT)])
-  expect('only Heirs', _.map([...heirs.casts.cast, ...heirs.casts.on], 'id').includes('1415:cyrene_non_ch'), false)
+// Demiurge's Memosprite Skill is Minuet, or an Ode on one ally
+{
+  const picker = (result) => _.find(result.casts.cast, ['id', '1415:ode'])
+  const ids = (result) => _.map(result.casts.cast, 'id')
+
+  // no one-time Ode in the team: Minuet unless told otherwise
+  const input = teamOf(['1415', '1403', '1005', '1225'])
+  const [minuet, bonus, heir] = run(input, [
+    line('1415', SERVANT),
+    line('1415', SERVANT, { target: '1005' }),
+    line('1415', SERVANT, { target: '1403' }),
+  ])
+  expect('Minuet by default', [picker(minuet).target, picker(minuet).idle], [null, 'Minuet (no target)'])
+  expect('Minuet gives no bonus', ids(minuet), ['1415:ode'])
+  expect('Minuet deals damage', minuet.total[0] > 0, true)
+  expect('an ally to pick', picker(minuet).targets, ['1403', '1005', '1225'])
+  expect('a non-Heir gets the bonus', ids(bonus), ['1415:cyrene_non_ch', '1415:ode'])
+  expect('and there is no attack', [bonus.rows.length, bonus.total], [0, [0, 0, 0]])
+  expect('only the one picked', on([bonus], '1005', 'cyrene_non_ch').concat(on([bonus], '1403', 'cyrene_non_ch')), [
+    true,
+    false,
+  ])
+  expect('an Heir gets their Ode', ids(heir), ['1415:cyrene_tribbie', '1415:ode'])
+  expect('which is on', heir.normal['f|1415|0|cyrene_tribbie'], true)
+
+  // exactly one Heir with a one-time Ode: it goes to them
+  const once = teamOf(['1415', '1402', '1005', '1403'])
+  const [auto, chosen] = run(once, [line('1415', SERVANT), line('1415', SERVANT, { target: '' })])
+  expect('the only one-time Heir', [picker(auto).target, auto.normal['f|1415|0|cyrene_aglaea']], ['1402', true])
+  expect('Minuet can still be chosen', [picker(chosen).target, chosen.total[0] > 0], [null, true])
+
+  // two of them: the line says which, and a one-time Ode can be marked as ended
+  const two = teamOf(['1415', '1402', '1404', '1005'])
+  const result = run(two, [
+    line('1415', SERVANT),
+    line('1415', SERVANT, { target: '1402' }),
+    line('1415', SERVANT, { target: '1404' }),
+    line('1402', BA, { ended: ['1415:cyrene_aglaea'] }),
+  ])
+  expect('nobody until picked', picker(result[0]).target, null)
+  expect('each on from its cast', on(result, '1415', 'cyrene_aglaea'), [false, true, true, false])
+  expect('the other stays', on(result, '1415', 'cyrene_mydei'), [false, false, true, true])
+
+  // the element and the counter have their own off values
+  const values = teamOf(['1415', '1406', '1407', '1005'])
+  const pair = run(values, [
+    line('1005', BA),
+    line('1415', SERVANT, { target: '1406' }),
+    line('1415', SERVANT, { target: '1407' }),
+    line('1005', BA),
+  ])
+  expect('Ode to Trickery', on(pair, '1415', 'cyrene_cipher'), ['none', 'patron', 'patron', 'patron'])
+  expect('Ode to Life and Death', on(pair, '1415', 'cyrene_cas'), [0, 0, 100, 100])
+  expect(
+    'whole-battle Odes are never listed as ending',
+    _.filter(_.map(pair[3].casts.on, 'id'), (id) => id.startsWith('1415:')),
+    [],
+  )
+
+  // Ode to Earth comes with any use
+  const earth = teamOf(['1415', '1414', '1005', '1102'])
+  expect('Ode to Earth on Minuet', on(run(earth, [line('1415', SERVANT)]), '1415', 'cyrene_dhpt'), [true])
+  expect('not without Dan Heng', on(run(input, [line('1415', SERVANT)]), '1415', 'cyrene_dhpt'), [undefined])
+
+  // an Ode is no attack: a buff on one ally passes it over
+  const sparkle = teamOf(['1415', '1306', '1005', '1403'])
+  const passed = run(sparkle, [line('1306', SKILL), line('1415', SERVANT, { target: '1005' }), line('1005', BA)])
+  expect('Sparkle skips the Ode line', _.find(passed[0].casts.cast, ['id', '1306:sparkle_skill']).target, '1005')
+
+  // a buff trigger line can be the Ode too
+  const trigger = run(input, [line(null, NONE, { type: 'cast', effect: '1415:kit:ode', target: '1403' })])
+  expect('trigger line', on(trigger, '1415', 'cyrene_tribbie'), [true])
+
+  // Minuet leaves the values of an Ode already given as they were; another Ode takes them afresh
+  const tb = teamOf(['1415', '8007', '1005', '1102'])
+  const held = (last) => {
+    const lines = [
+      line('1415', SKILL),
+      line('1415', SERVANT, { target: '8007' }),
+      line('1415', ULT),
+      line('1415', SERVANT, last),
+    ]
+    const results = run(tb, lines)
+    const value = (result) => {
+      const ode = _.find(result.snapshots, ['id', '1415:kit:ode'])
+      return _.find([...(ode?.values || []), ...(ode?.others || [])], ['stat', 'CRIT Rate'])?.value
+    }
+    return [value(results[1]), value(results[3])]
+  }
+  const [before, after] = held({ target: '' })
+  expect('held through Minuet', [before > 0, after], [true, before])
+  const [first, again] = held({ target: '8007' })
+  expect('taken again by an Ode', again > first, true)
 }
 
 // a character's own states start with the cast too, and an enhanced ability is read as casts have it
@@ -276,9 +362,11 @@ const LEFT_OUT = [
   'mem_support',
   'true_knowledge',
   'phainon_excess_coreflame',
+  // hidden in the kit
+  'cyrene_hyacine',
+  // how strong the Bondmate's Shield is, not a buff
+  'cyrene_dhpt_shield',
 ]
-// Cyrene's Odes are still open
-const isOde = (id) => id.startsWith('cyrene_') && !_.some(MODIFIERS, { key: id })
 const talents = _.fromPairs(
   ['basic', 'skill', 'ult', 'talent', 'memo_skill', 'memo_talent', 'elation', 'finality'].map((k) => [k, 6]),
 )
@@ -296,7 +384,7 @@ for (const [name, list] of [
     expect(`${name} ${kit.id} mapped but absent`, absent, kit.id === '1222' && absent.length ? ['lingsha_ult'] : [])
     const unmapped = shared
       .filter((c) => /skill|ult|servant/i.test(c.trace || ''))
-      .filter((c) => !_.some(mapped, { key: c.id }) && !_.includes(LEFT_OUT, c.id) && !isOde(c.id))
+      .filter((c) => !_.some(mapped, { key: c.id }) && !_.includes(LEFT_OUT, c.id))
     expect(`${name} ${kit.id} not mapped`, _.map(unmapped, 'id'), [])
   }
 }

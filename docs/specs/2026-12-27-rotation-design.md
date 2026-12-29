@@ -205,7 +205,7 @@ Section 4.2 triggers held values again. This section decides whether a modifier 
 - Running out: a line can mark a buff as ended. It stays off until it is cast again. The mark is not copied to new or duplicated lines. Turn durations are not counted.
 - One ally (†): the caster's line has a target picker. It starts on the next line by someone else whose ability deals damage, so a support's Skill in between is passed over, and on nobody if that character cannot take it. An ally who received it keeps it until it is ended.
 - Target setting (‡): the line has the same picker. Left alone, the choice made on Normal stays.
-- Cyrene's Memosprite Skill never gives the non-Heir bonus to a Chrysos Heir. The Heirs' Odes are not in the table and stay as Normal has them (open).
+- Cyrene's Memosprite Skill is either Minuet or an Ode on one ally (rules in 10.5).
 - A character's own states and buffs from a Skill or Ultimate follow casts the same way (table 10.4, added 2026-12-29). "End buff" lists them on that character's own lines, unless they reach the team.
 - Some are on as the battle starts without a Technique: Fortified Wager and Black Swan's Skill DEF Reduction (Ascension 4), Hysilens Zone (Ascension 2). Castorice's Technique has Netherwing and the Netherland.
 - A line with an enhanced ability (Gallagher, Firefly) reads the state as casts have it by that line.
@@ -277,7 +277,7 @@ From each modifier's source label in the kit. Corrections by hand: Hanya's Burde
 | Evernight | Ultimate | Darkest Riddle |
 | Dan Heng • Permansor Terrae | Skill | Bondmate ‡ |
 | Cyrene | Skill | Cyrene Skill Zone |
-| Cyrene | Memosprite Skill | Cyrene Non-Heir DMG Bonus † |
+| Cyrene | Memosprite Skill | Cyrene Non-Heir DMG Bonus or an Heir's Ode, on the ally picked (10.5) |
 | Yao Guang | Skill | Yao Guang's Zone |
 | Yao Guang | Ultimate | Ultimate All-Type RES PEN |
 | Yao Guang | Elation Skill | Woe's Whisper |
@@ -339,6 +339,17 @@ Some Techniques switch a buff on or use a Skill as the battle starts. Each chara
 | Ultimate | Saber (Enhanced Basic ATK), Clara, Hook (Enhanced Skill), Topaz, Sushang, Yanqing, Yunli (Parry), March 7th The Hunt (Enhanced Basic ATK), Gallagher (Enhanced Basic ATK), Firefly, Jade, Rappa, The Herta (ATK and Enhanced Skill), Aglaea, Castorice (Netherwing and Netherland), Phainon, Cyrene, Silver Wolf LV.999, Mortenax Blade, Aventurine Waveflair |
 
 Those used up by the next attack in game (Saber, Hook, Yunli, March, Gallagher, Jade) stay on until "End buff". Counters, Herta's HP condition and Cerydra's Peerage are not in the table.
+
+### 10.5 Cyrene's Odes (added 2026-12-29)
+
+- A line with Demiurge's Memosprite Skill, or a buff trigger line for it, picks Minuet of Blooms and Plumes (no target) or one ally.
+- Left alone, it is Minuet. With exactly one Heir in the team whose Ode runs out (Aglaea, Mydei, Anaxa, Hysilens), it goes to that Heir.
+- On an ally, the line counts no Minuet damage. A Chrysos Heir gets their Ode; anyone else gets the non-Heir bonus. Hyacine's Ode adds nothing, as the kit hides it.
+- Dan Heng • Permansor Terrae's Ode to Earth comes with any use, Minuet included, as the kit text reads "When Demiurge uses Memosprite Skill".
+- Whole-battle Odes (Trailblazer, Tribbie, Castorice, Cipher, Phainon, Cerydra, Evernight) stay on and are never listed under "End buff". The rest stay on until marked as ended.
+- Ode to Trickery counts the enemy as the Patron. Ode to Life and Death counts all 100% overflow. A choice made on Normal for either stands.
+- An Ode no line picks stays as Normal has it.
+- Values that come from Cyrene's stats are taken again when she uses an Ode, on anyone, or on a buff trigger line for it. A Minuet line leaves them as they were.
 
 ## 11. Aha Instant
 

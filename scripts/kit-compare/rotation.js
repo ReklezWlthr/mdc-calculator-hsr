@@ -48,7 +48,17 @@ function calculatorTotals(input, values, slot) {
   )
 }
 
-const line = (group, extra = {}) => ({ id: newId(), group, count: 1, state: null, changes: {}, rows: {}, ...extra })
+// `target: ''` has Demiurge attack with Minuet, as the Calculator shows it, rather than use an Ode on someone
+const line = (group, extra = {}) => ({
+  id: newId(),
+  group,
+  count: 1,
+  state: null,
+  changes: {},
+  rows: {},
+  target: '',
+  ...extra,
+})
 const close = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b))
 const same = (a, b) => a.every((totals, i) => totals.every((v, k) => close(v, b[i][k])))
 

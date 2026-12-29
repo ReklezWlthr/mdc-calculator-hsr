@@ -180,16 +180,19 @@ const Line = ({
   const hasNumbers = !isCast && (isBreak || !!_.size(result?.rows) || line.type === 'dot')
   const pickers = _.map(aimed, (item) => (
     <div className={classNames('flex items-center gap-2 text-xs', !hasNumbers && 'justify-end')} key={item.id}>
-      <p className="truncate text-gray" title={`${item.text} on`}>
-        {item.text} on
+      <p className="truncate text-gray" title={item.idle ? item.text : `${item.text} on`}>
+        {item.idle ? item.text : `${item.text} on`}
       </p>
       <div className="shrink-0">
         <SelectInput
           value={item.target || ''}
-          placeholder="Nobody"
-          options={_.map(item.targets, (cId) => ({ value: cId, name: findCharacter(cId)?.name }))}
+          placeholder={item.idle || 'Nobody'}
+          options={[
+            ...(item.idle ? [{ value: '', name: item.idle }] : []),
+            ..._.map(item.targets, (cId) => ({ value: cId, name: findCharacter(cId)?.name })),
+          ]}
           onChange={(target) => onChange({ target })}
-          style="w-32"
+          style={item.idle ? 'w-40' : 'w-32'}
           small
         />
       </div>
