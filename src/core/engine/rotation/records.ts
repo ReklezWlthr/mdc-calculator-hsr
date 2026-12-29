@@ -52,7 +52,8 @@ export const damageRecords = (team: ITeamChar[]): Record_[] => {
         const fast = !major_traces?.a2 || spd < 140 ? 1 : spd < 170 ? 1.5 : 2
         // Eidolon 6 tallies more of her follow-up attack
         const extra = cons >= 6 && line.character === '1406' && line.group === TalentType.TALENT ? 0.16 : 0
-        return 0.12 * fast * (cons >= 1 ? 1.5 : 1) + extra
+        // what raises the tally she gains is taken to raise that too
+        return (0.12 + extra) * fast * (cons >= 1 ? 1.5 : 1)
       },
       left: (tally, gain) => (cons >= 6 ? (tally + gain) * 0.2 : 0),
     })

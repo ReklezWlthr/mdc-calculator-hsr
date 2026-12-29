@@ -275,8 +275,8 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       debuffs: result.debuffs,
     }
     // a hit taken from a tally is worked out from the running figure instead of the engine's
-    const spent = line.type || !(line.count > 0) ? null : _.find(mine, { spends: line.group })
-    const icaHit = hers && line.group === TalentType.SERVANT && line.count > 0
+    const spent = line.type ? null : _.find(mine, { spends: line.group })
+    const icaHit = hers && line.group === TalentType.SERVANT
     /** One use's rows, as Base, CRIT or Average has the tally they are taken from. */
     const rowsFor = (column: number) =>
       spent
@@ -294,12 +294,16 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     }
     const split = splitUse()
     const once = sum(_.values(split))
-    const counted = _.map([0, 1, 2], rowsFor)
-    const rows = _.map(list, (row, index) => ({
+    // each row from itself: two can share a name
+    const rows = _.map(list, (row) => ({
       row,
       ticked: line.rows[row.key] ?? row.sum,
       totals: _.map([0, 1, 2], (i) => {
-        const used = _.find(counted[i], { key: row.key, kind: row.kind })
+        const [used] = spent
+          ? withFigure([row], spent.hits, figures[spent.cId][i])
+          : icaHit
+            ? withFigure([row], ICA_HITS, tally)
+            : [row]
         return used ? rowTotals(used, context, group)[i] : 0
       }) as Totals,
     }))

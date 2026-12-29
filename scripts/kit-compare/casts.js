@@ -506,10 +506,20 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
   const kept = record(six, '1406')
   expect('Eidolon 6 returns 20%', kept.after[2] > kept.before[2] * 0.2, true)
   const follow = run(e6, [line('1406', TalentType.TALENT), thief()])
-  near(
-    'and tallies 16% more of the follow-up',
-    record(follow[1], '1406').before[2] / follow[0].total[2],
-    record(six, '1406').before[2] / run(e6, [kafka()])[0].total[2] + 0.16,
+  // the same SPD on both lines, so only the follow-up's 16% sets their shares apart
+  const shareOf = (by) => record(run(e6, [by, thief()])[1], '1406').before[2] / run(e6, [by])[0].total[2]
+  near('and tallies 28 to 12 of the follow-up', shareOf(line('1406', TalentType.TALENT)) / shareOf(kafka()), 28 / 12)
+  // under 140 SPD only the Eidolon 1 bonus is left
+  const slow = { 'c|1': { owner: '1406', memo: false, name: 'SPD', value: -200, toggled: true, debuff: false } }
+  const held = run(e6, [line('1406', TalentType.TALENT, { changes: slow }), thief({ changes: slow })])
+  near('no SPD bonus when slow', record(held[1], '1406').before[2] / held[0].total[2], 0.28 * 1.5)
+
+  // a line that is not used shows nothing worked out from the engine's stand-in figure
+  const unused = run(input, [thief({ count: 0 }), birds({ count: 0 })])
+  expect(
+    'nothing at a count of 0',
+    _.every(unused, (result) => _.every(result.rows, (r) => r.totals[2] < 1e5)),
+    true,
   )
 
   const e4 = team(4)

@@ -393,7 +393,7 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 ### 12.2 Cipher's Patron and Robin • Summeretto's E1
 
 - Each starts at 0 and takes non-True DMG from every line: hits, DoT, Break, Super Break, teammates' extra hits and Aha Instants. It is kept in Base, CRIT and Average.
-- Cipher: 12% of it, times 1.5 at 140 SPD or 2 at 170 with her Ascension 2, times 1.5 at Eidolon 1. At Eidolon 6 her follow-up attack tallies 16% more. The enemy is taken to be the Patron, so the 8% on other enemies is not used.
+- Cipher: 12% of it, times 1.5 at 140 SPD or 2 at 170 with her Ascension 2, times 1.5 at Eidolon 1. At Eidolon 6 her follow-up attack tallies 28% instead of 12%, before those two bonuses. The enemy is taken to be the Patron, so the 8% on other enemies is not used.
 - Cipher's Ultimate deals True DMG from the tally as the line began, then clears it, her own hit included. Eidolon 6 returns 20%.
 - Robin, from Eidolon 1: all of it. The Songbirds' Memosprite Skill deals True DMG from the tally as the line began, adds its own hit, then clears 50%.
 - A typed value replaces all three figures. It is offered on the owner's lines only, and the row shows on the line that spends it.
