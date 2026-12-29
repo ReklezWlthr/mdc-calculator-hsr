@@ -144,7 +144,7 @@ A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage
 
 - A setup picker: Calculator, Main or a Sub setup.
 - State buttons, with Normal first.
-- On screen, decided by the owner on 2026-12-28: an ability line is added with "Add attack", a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
+- On screen, decided by the owner on 2026-12-28: an ability line is added with "Add action" ("Add attack" until 2026-12-29, when support lines joined it), a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
 - A line becomes a `dot` or `break` line from its ability list, as "DoT tick" or "Weakness Break" (as built in step 4).
 - Each line shows who acts, and can be changed. Totals are shown for each character and the team, and the list can show one character only, without dragging while it does.
 - A list of lines on the left, with drag to reorder, add, duplicate and remove. A new line copies the state and changes of the line above. Selected lines can be given a state together.
@@ -325,7 +325,7 @@ Some Techniques switch a buff on or use a Skill as the battle starts. Each chara
 | Pearl | Gains Aesthetic Archetype | Aesthetic Archetype |
 | Welt | May Imprison on entering battle | Welt's Imprisonment |
 
-- Techniques that have their own modifier today (Himeko, Bronya, Serval, Natasha, Pela, Hook, Huohuo, Aventurine, Sunday, The Dahlia, Robin • Summeretto, Trailblazer (Harmony)) keep it as it is.
+- A Technique that has its own modifier (Bronya's, Robin • Summeretto's, and others) is in the same row, which turns that modifier on or off, self-only ones included. Sunday's goes to one ally, so it stays under that ally's modifiers.
 - Only one dimension Technique can be active, and only one character starts the battle by attacking. The setting does not enforce either. The user turns off what did not happen.
 
 ## 11. Aha Instant

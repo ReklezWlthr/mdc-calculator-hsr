@@ -1,5 +1,5 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
-import { TECHNIQUE, techniqueKey } from '@src/core/engine/rotation/casts'
+import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
 import { ABILITY_GROUPS, calculateRotation, isDamageRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
@@ -124,6 +124,8 @@ export const RotationPage = observer(() => {
       ]
     }),
   )
+
+  const used = techniques(schema, rotation.base, toJS(rotation.normal))
 
   // only someone with a line can be picked out, so a filter that has nobody left shows everything
   const actors = _.intersection(members, [
@@ -436,41 +438,29 @@ export const RotationPage = observer(() => {
                 </div>
               </div>
             )}
-            {!state && _.some(members, (cId) => !!TECHNIQUE[cId]) && (
+            {!state && !!used.length && (
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <p
                   className="text-gray"
-                  title="Has their buff on from the first line, for those a later line casts. Without a cast line it follows Normal."
+                  title="Used before the battle. A buff that an ability also gives follows this once a line uses that ability."
                 >
                   Techniques used:
                 </p>
-                {_.map(
-                  _.filter(members, (cId) => !!TECHNIQUE[cId]),
-                  (cId) => {
-                    const used = rotation.normal[techniqueKey(cId)] !== false
-                    return (
-                      <button
-                        type="button"
-                        key={cId}
-                        aria-pressed={used}
-                        onClick={() =>
-                          update((prev) => ({
-                            normal: used
-                              ? { ...prev.normal, [techniqueKey(cId)]: false }
-                              : _.omit(prev.normal, techniqueKey(cId)),
-                          }))
-                        }
-                        className={classNames(
-                          'px-2 py-0.5 rounded-md duration-200',
-                          used ? 'bg-primary-lighter' : 'bg-primary text-gray hover:bg-primary-light',
-                        )}
-                      >
-                        <i className={classNames('mr-1.5 fa-solid', used ? 'fa-check' : 'fa-minus')} />
-                        {nameOf(cId)}
-                      </button>
-                    )
-                  },
-                )}
+                {_.map(used, (item) => (
+                  <button
+                    type="button"
+                    key={item.cId}
+                    aria-pressed={item.used}
+                    onClick={() => update(() => ({ normal: item.flipped() }))}
+                    className={classNames(
+                      'px-2 py-0.5 rounded-md duration-200',
+                      item.used ? 'bg-primary-lighter' : 'bg-primary text-gray hover:bg-primary-light',
+                    )}
+                  >
+                    <i className={classNames('mr-1.5 fa-solid', item.used ? 'fa-check' : 'fa-minus')} />
+                    {nameOf(item.cId)}
+                  </button>
+                ))}
               </div>
             )}
             {state && (
@@ -596,7 +586,7 @@ export const RotationPage = observer(() => {
               className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
             >
               <i className="mr-1.5 text-xs fa-solid fa-plus" />
-              Add attack
+              Add action
             </button>
             {!!result.participants.length && (
               <button

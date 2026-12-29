@@ -112,7 +112,7 @@ export default defineKit(
           hit(TalentType.ULT, 'Adjacent', percent(talents.ult, 1), 20, { sum: false }),
           ...(form.recorded_dmg
             ? [
-                hit(TalentType.NONE, 'Main Targe - True DMG', [], 0, {
+                hit(TalentType.NONE, 'Main Target - True DMG', [], 0, {
                   flat: form.recorded_dmg,
                   multiplier: 0.25 + mainMulti,
                   element: Element.NONE,

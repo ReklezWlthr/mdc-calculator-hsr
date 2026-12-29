@@ -100,7 +100,7 @@ for (let i = 0; i < 40; i++) {
 
   // Aha's True DMG, against the total typed in by hand: one run for each of Base, CRIT and Average
   const once = run(input, [instant({ changes })], normal).lines[0]
-  const trueRow = (l) => _.find(l.rows, (r) => r.row.key === 'Main Targe - True DMG')
+  const trueRow = (l) => _.find(l.rows, (r) => r.row.key === 'Main Target - True DMG')
   const notTrue = (l) => {
     const byKey = [{}, {}, {}]
     l.rows.forEach(({ row, ticked, totals, cId }) =>

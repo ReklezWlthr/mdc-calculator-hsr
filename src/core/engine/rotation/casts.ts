@@ -6,7 +6,7 @@ import { TalentType } from '@src/domain/constant'
 import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 import { CAST_BY } from './castBy'
-import { formKey, layers, resolveSettings, SettingSchema } from './settings'
+import { formKey, isTechniqueSetting, layers, resolveSettings, SettingSchema, storeSetting } from './settings'
 
 export interface Modifier {
   cId: string // who casts it
@@ -158,6 +158,48 @@ export const TECHNIQUE: Record<string, string[]> = {
 export const techniqueKey = (cId: string) => `t|${cId}`
 
 export const modifierId = ({ cId, key }: Pick<Modifier, 'cId' | 'key'>) => `${cId}:${key}`
+
+/**
+ * Everyone with a Technique that changes something, whether it counts as used, and Normal with that turned around.
+ * A Technique that goes to one ally, Sunday's, is left to the modifiers of whoever got it.
+ */
+export const techniques = (schema: SettingSchema, base: Rotation['base'], normal: SettingChanges) => {
+  const { forms } = resolveSettings(schema, base, [normal])
+  const given = _.flatMap(schema.contents, (contents) =>
+    _.map(
+      _.filter(contents, (content) => content.owner !== undefined),
+      'id',
+    ),
+  )
+  return _.compact(
+    _.map(schema.team, (member, slot) => {
+      if (!member?.cId) return null
+      const own = _.filter(
+        _.keys(schema.forms[slot]),
+        (key) => isTechniqueSetting(schema.contents[slot]?.[key]) && !_.includes(given, key),
+      )
+      const starts = !!TECHNIQUE[member.cId]
+      if (!starts && !own.length) return null
+      const flag = techniqueKey(member.cId)
+      const used =
+        normal[flag] !== false && (!own.length || _.some(own, (key) => !!forms[slot][key] && forms[slot][key] !== '0'))
+      const flipped = () => {
+        const next = used && starts ? { ...normal, [flag]: false } : _.omit(normal, flag)
+        _.forEach(own, (key) => {
+          const toggle = schema.contents[slot][key].type === 'toggle'
+          const value = toggle ? !used : used ? '0' : schema.forms[slot][key]
+          _.forEach([false, true], (memo) => {
+            if (memo && !(key in (schema.forms[slot].memo || {}))) return
+            const stored = storeSetting(schema, slot, key, value, memo)
+            next[stored.key] = stored.value
+          })
+        })
+        return next
+      }
+      return { cId: member.cId, used, flipped }
+    }),
+  )
+}
 
 /** A buff a line casts, and on whom when it goes to one ally or has a target. */
 export interface Cast {

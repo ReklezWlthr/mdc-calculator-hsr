@@ -145,7 +145,7 @@ export default defineKit(
             break: 10,
           },
           {
-            name: 'Main Targe - True DMG',
+            name: 'Main Target - True DMG',
             value: [],
             flat: (c >= 4 ? 0.2 * 1.25 : 0.2) * form.aha_elation_total,
             multiplier: 1 / globalMod.enemy_count,

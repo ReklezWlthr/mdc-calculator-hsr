@@ -17,7 +17,7 @@ const {
   baseKits,
 } = require('./rotation-setup')
 
-const { MODIFIERS, TECHNIQUE, techniqueKey } = load('core/engine/rotation/casts.js')
+const { MODIFIERS, TECHNIQUE, techniqueKey, techniques } = load('core/engine/rotation/casts.js')
 const { missingCharacters } = load('core/engine/rotation/saved.js')
 
 let failures = 0
@@ -185,6 +185,25 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
 
   const [heirs] = run(teamOf(['1415', '1403', '1404', '1407']), [line('1415', SERVANT)])
   expect('only Heirs', _.map([...heirs.casts.cast, ...heirs.casts.on], 'id').includes('1415:cyrene_non_ch'), false)
+}
+
+// every Technique is in one place, whether it starts a buff or has a switch of its own
+{
+  const input = teamOf(['1310', '1304', '1313', '1101'])
+  const list = (normal, base = 'defaults') => techniques(input.schema, base, normal)
+  expect('who has one, without Sunday', _.map(list({}), 'cId'), ['1310', '1304', '1101'])
+  for (const [n, item] of list({}).entries()) {
+    const off = item.flipped()
+    expect(
+      `off and on ${item.cId}`,
+      [item.used, list(off)[n].used, list(list(off)[n].flipped())[n].used],
+      [true, false, true],
+    )
+    const form = settings.resolveSettings(input.schema, 'defaults', [off]).forms
+    if (item.cId === '1304') expect('an element goes to None', form[1].aven_tech, '0')
+    if (item.cId === '1101') expect('a switch goes off', form[3].bronya_tech, false)
+  }
+  expect('turned on under All off', list(list({}, 'off')[2].flipped(), 'off')[2].used, true)
 }
 
 // every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose

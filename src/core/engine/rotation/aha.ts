@@ -12,7 +12,7 @@ export const AHA = '1511'
 const AHA_TOTAL = formKey(AHA, false, 'aha_elation_total')
 // a large figure to work from, as the formula does not keep very small DMG in proportion
 const UNIT = 1e6
-const AHA_TRUE_ROW = 'Main Targe - True DMG' // as the kit spells it
+const AHA_TRUE_ROW = 'Main Target - True DMG'
 
 type Totals = LineResult['once']
 const add = (list: Totals[]) => _.map([0, 1, 2], (i) => _.sumBy(list, (totals) => totals[i])) as Totals

@@ -175,6 +175,25 @@ const Line = ({
   const canEnd = result?.casts.on || []
   const ended = _.filter(canEnd, (item) => _.includes(line.ended, item.id))
 
+  const hasNumbers = !isCast && (isBreak || !!_.size(result?.rows) || line.type === 'dot')
+  const pickers = _.map(aimed, (item) => (
+    <div className={classNames('flex items-center gap-2 text-xs', !hasNumbers && 'justify-end')} key={item.id}>
+      <p className="truncate text-gray" title={`${item.text} on`}>
+        {item.text} on
+      </p>
+      <div className="shrink-0">
+        <SelectInput
+          value={item.target || ''}
+          placeholder="Nobody"
+          options={_.map(item.targets, (cId) => ({ value: cId, name: findCharacter(cId)?.name }))}
+          onChange={(target) => onChange({ target })}
+          style="w-32"
+          small
+        />
+      </div>
+    </div>
+  ))
+
   const hitRow = ({ row, ticked, totals, cId }: LineResult['rows'][number], index: number) => (
     <div className="flex items-center gap-3" key={`${row.key}_${index}`}>
       <CheckboxInput
@@ -296,7 +315,9 @@ const Line = ({
           small
         />
         {/* a line with nothing to hit, like a support's Skill, only holds its place in the order */}
-        {!isCast && (isBreak || !!_.size(result?.rows) || line.type === 'dot') && (
+        {/* one with no damage has that space free for whom its buff goes to */}
+        {!hasNumbers && !!aimed.length && <div className="min-w-0 ml-auto w-72">{pickers}</div>}
+        {hasNumbers && (
           <div className="grid grid-cols-3 gap-2 ml-auto text-sm text-right w-72 shrink-0 tabular-nums">
             <p>
               <Damage value={result?.total[0]} />
@@ -384,19 +405,7 @@ const Line = ({
           Switches on: <span className="text-white">{_.map(switched, 'text').join(', ')}</span>
         </p>
       )}
-      {_.map(aimed, (item) => (
-        <div className="flex items-center gap-2 text-xs pl-16" key={item.id}>
-          <p className="text-gray">{item.text} on</p>
-          <SelectInput
-            value={item.target || ''}
-            placeholder="Nobody"
-            options={_.map(item.targets, (cId) => ({ value: cId, name: findCharacter(cId)?.name }))}
-            onChange={(target) => onChange({ target })}
-            style="w-44"
-            small
-          />
-        </div>
-      ))}
+      {hasNumbers && <div className="pl-16">{pickers}</div>}
       {!!changed.length && (
         <p className="text-xs truncate text-gray pl-16" title={changed.join('\n')}>
           Changed: <span className="text-white">{_.take(changed, 2).join(', ')}</span>
