@@ -23,7 +23,6 @@ import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import { CommonModal } from '@src/presentation/components/common_modal'
 import { GhostButton } from '@src/presentation/components/ghost.button'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
-import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
@@ -31,6 +30,7 @@ import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
 import { actorsOf } from '@src/core/engine/rotation/saved'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
+import { NameInput } from '../components/rotation/name_input'
 import { LineList } from '../components/rotation/line_list'
 import { describe, SettingsPanel } from '../components/rotation/settings_panel'
 import classNames from 'classnames'
@@ -495,15 +495,14 @@ export const RotationPage = observer(() => {
             {state && (
               <div className="flex items-center gap-2 text-xs">
                 <p className="text-gray">Name</p>
-                <TextInput
+                <NameInput
+                  key={state.id}
                   value={state.name}
-                  onChange={(name) =>
+                  onCommit={(name) =>
                     update((prev) => ({
                       states: _.map(prev.states, (item) => (item.id === state.id ? { ...item, name } : item)),
                     }))
                   }
-                  style="!w-56"
-                  small
                 />
                 <div className="ml-auto">
                   <GhostButton
