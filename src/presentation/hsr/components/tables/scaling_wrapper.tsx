@@ -3,10 +3,10 @@ import { formatScaleString } from '@src/core/utils/data_format'
 import { ITalentDisplay, TalentScalingStyle } from '@src/domain/conditional'
 import { Element, NANOKA, YATTA } from '@src/domain/constant'
 import { Tooltip } from '@src/presentation/components/tooltip'
+import { FallbackImage } from '@src/presentation/components/fallback_image'
 import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
-import { useEffect, useState } from 'react'
 
 interface ScalingWrapperProps {
   children: React.ReactNode | React.ReactNode[]
@@ -62,15 +62,11 @@ export const TalentIcon = observer(
 
     const formattedString = formatScaleString(talent, level + (upgraded || 0))
 
-    // Use Yatta, fallback to Nanoka
+    // Use Yatta, fallback to Nanoka. A name ending in "undefined" is an ability with no icon, so nothing is asked for
     const baseName = _.split(talent?.image || icon, '.')[0]
-    const primarySrc = `${YATTA}/skill/${baseName}.png`
-    const fallbackSrc = `${NANOKA}/skillicons/${baseName}.webp`
-
-    const [imgSrc, setImgSrc] = useState(primarySrc)
-    useEffect(() => {
-      setImgSrc(primarySrc)
-    }, [talent])
+    const sources = _.endsWith(baseName, '_undefined')
+      ? []
+      : [`${YATTA}/skill/${baseName}.png`, `${NANOKA}/skillicons/${baseName}.webp`]
 
     if (!talent)
       return (
@@ -82,8 +78,8 @@ export const TalentIcon = observer(
         />
       )
 
-    const id = icon.split('_')[1].slice(-4)
-    const IconComp = () => (
+    // an element, not a component declared in here: that would rebuild the image on every render
+    const iconElement = (
       <div className="relative">
         <div
           className={classNames(
@@ -93,15 +89,7 @@ export const TalentIcon = observer(
             { 'group-hover:ring-offset-4': !hideTip },
           )}
         >
-          <img
-            src={imgSrc}
-            onError={(e) => {
-              if (imgSrc !== fallbackSrc) {
-                setImgSrc(fallbackSrc)
-              }
-            }}
-          />
-          <div className="hidden">?</div>
+          <FallbackImage sources={sources} className="text-2xl" />
         </div>
         {hideTip && showUpgrade && !!upgraded && (
           <div className="absolute flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full -bottom-2 -right-2 bg-cyan-600 text-white">
@@ -111,7 +99,7 @@ export const TalentIcon = observer(
       </div>
     )
 
-    if (hideTip) return <IconComp />
+    if (hideTip) return iconElement
 
     return (
       <Tooltip
@@ -147,7 +135,7 @@ export const TalentIcon = observer(
         style={tooltipSize || 'w-[35vw]'}
       >
         <div className="relative group">
-          <IconComp />
+          {iconElement}
           {!!level && showLevel && (
             <div
               className={classNames(

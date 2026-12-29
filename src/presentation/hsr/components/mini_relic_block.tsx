@@ -8,6 +8,8 @@ import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { useCallback, useMemo } from 'react'
 import { ArtifactListModal, RelicSetterT } from '@src/presentation/hsr/components/modals/artifact_list_modal'
+import { FallbackImage } from '@src/presentation/components/fallback_image'
+import { getStatIconSources } from '@src/core/utils/fetcher'
 import classNames from 'classnames'
 
 export const MiniRelicBlock = observer(
@@ -61,11 +63,7 @@ export const MiniRelicBlock = observer(
               <img src={`${NANOKA}/relicfigures/IconRelic_${setData?.id}_${relic?.type}.webp`} className="w-11 h-11" />
               <RarityGauge rarity={relic?.quality} textSize="text-xs" />
               <div className="flex items-center justify-between w-full gap-2 text-xs">
-                <img
-                  className="w-3.5"
-                  src={`${YATTA}/status/${StatIcons[relic?.main]}`}
-                  onError={(e) => (e.currentTarget.src = `${YATTA}/status/${StatIcons[relic?.main]}`)}
-                />
+                <FallbackImage className="w-3.5" sources={getStatIconSources(relic?.main)} />
                 <p className="font-bold text-gray">
                   {_.includes([Stats.HP, Stats.ATK, Stats.SPD], relic?.main)
                     ? _.round(mainStat).toLocaleString()

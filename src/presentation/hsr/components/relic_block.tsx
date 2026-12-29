@@ -12,6 +12,8 @@ import { getMainStat, getNearestSpd, getRolls } from '@src/core/utils/data_forma
 import { toPercentage } from '@src/core/utils/data_format'
 import { StatIcons } from '../../../domain/constant'
 import { findArtifactSet, findCharacter } from '@src/core/utils/finder'
+import { FallbackImage } from '@src/presentation/components/fallback_image'
+import { getStatIconSources } from '@src/core/utils/fetcher'
 import classNames from 'classnames'
 import { CommonModal } from '@src/presentation/components/common_modal'
 import { ArtifactListModal } from '@src/presentation/hsr/components/modals/artifact_list_modal'
@@ -207,11 +209,7 @@ export const RelicBlock = observer(({ canEdit = true, ...props }: RelicBlockProp
             </div>
             <div className="flex items-center gap-2 text-xs">
               <div className="flex items-center gap-1.5 shrink-0">
-                <img
-                  className="w-3.5"
-                  src={`${YATTA}/status/${StatIcons[artifact?.main]}`}
-                  onError={(e) => (e.currentTarget.src = `${NANOKA}/skillicons/${StatIcons[artifact?.main]}`)}
-                />
+                <FallbackImage className="w-3.5" sources={getStatIconSources(artifact?.main)} />
                 {artifact?.main}
               </div>
               <hr className="w-full border border-primary-border" />
