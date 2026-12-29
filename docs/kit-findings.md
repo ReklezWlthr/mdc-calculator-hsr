@@ -412,5 +412,4 @@ Checked over 3000 random RMC teams with gear: all 39487 hit copies and 2163 Supe
 
 ## Found while adding Break lines to the rotation (2026-12-29)
 
-- The Damage Calculator's Break DMG block passes no debuffs to `computeBreakDamage` (`break_block.tsx`), so Absolute Weakness does not lower RES there. Rotation `break` lines do apply it, like every other damage row, so the two differ in that case. Not changed.
 - With two Trailblazers in one team, which the game does not allow, the light cones that match their wearer by name (`base.NAME === own?.NAME`) put their DoT on both. Kafka's and Hycilens's detonations read every unit's list, so they would count it twice. Rotation `dot` lines read the chosen character's list only. Not changed.
