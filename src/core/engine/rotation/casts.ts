@@ -190,6 +190,12 @@ export const castLayers = (
   const resolved = (line: RotationLine) =>
     resolveSettings(schema, rotation.base, layers(rotation, line.state, line)).forms
 
+  /** Who a buff can go to: a selector lists its own choices. */
+  const targetsOf = (m: Modifier) => {
+    if (m.to === 'one') return _.without(members, m.cId, ...(m.not || []))
+    const options = schema.contents[slotOf(m.cId)]?.[m.key]?.options
+    return _.filter(members, (cId) => _.some(options, { value: String(slotOf(cId) + 1) }))
+  }
   /** The buffs a line's ability casts, if the line is one that uses an ability. */
   const abilityCasts = (line: RotationLine) => {
     if (line.type || !(line.count > 0) || !_.includes(members, line.character)) return []
@@ -199,14 +205,12 @@ export const castLayers = (
     return _.filter(
       MODIFIERS,
       (m) =>
-        m.cId === line.character && m.group === line.group && (!m.needs || !!forms[slotOf(m.cId)]?.[m.needs as string]),
+        m.cId === line.character &&
+        m.group === line.group &&
+        (!m.needs || !!forms[slotOf(m.cId)]?.[m.needs as string]) &&
+        // a buff on one ally that no one here can take is not cast
+        (m.to !== 'one' || !!targetsOf(m).length),
     )
-  }
-  /** Who a buff can go to: a selector lists its own choices. */
-  const targetsOf = (m: Modifier) => {
-    if (m.to === 'one') return _.without(members, m.cId, ...(m.not || []))
-    const options = schema.contents[slotOf(m.cId)]?.[m.key]?.options
-    return _.filter(members, (cId) => _.some(options, { value: String(slotOf(cId) + 1) }))
   }
   const normalTarget = (m: Modifier): string => {
     const stored = rotation.normal[formKey(m.cId, false, m.key)]
@@ -246,11 +250,12 @@ export const castLayers = (
 
     const cast: Cast[] = _.map(lineCasts, (m) => {
       const id = modifierId(m)
-      const aim = m.to === 'one' || !!m.target
-      const options = aim ? targetsOf(m) : []
+      // a selector can also be a plain toggle, as Foxian Prayer is at E6, with no one to pick
+      const options = m.to === 'one' || m.target ? targetsOf(m) : []
+      const aim = !!options.length
       const chosen = line.target && _.includes(options, line.target) ? line.target : null
-      // a buff on one ally goes to whoever attacks next, unless the line says otherwise
-      const attacker = next && _.includes(options, next) ? next : options[0] || null
+      // a buff on one ally goes to whoever attacks next, and to nobody if they cannot take it
+      const attacker = next ? (_.includes(options, next) ? next : null) : options[0]
       const target = !aim ? null : chosen || (m.to === 'one' ? attacker : null)
       // a selector the line has not aimed still shows where Normal points it
       const shown = target || (aim ? normalTarget(m) : null)

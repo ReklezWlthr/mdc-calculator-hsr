@@ -203,7 +203,7 @@ Section 4.2 triggers held values again. This section decides whether a modifier 
 - Normal's panel shows what Normal holds. A line's Modifiers panel shows what that line has, casts included.
 - A buff trigger line switches on what the ability behind its buff casts.
 - Running out: a line can mark a buff as ended. It stays off until it is cast again. The mark is not copied to new or duplicated lines. Turn durations are not counted.
-- One ally (†): the caster's line has a target picker. It starts on the next line by someone else whose ability deals damage, so a support's Skill in between is passed over. An ally who received it keeps it until it is ended.
+- One ally (†): the caster's line has a target picker. It starts on the next line by someone else whose ability deals damage, so a support's Skill in between is passed over, and on nobody if that character cannot take it. An ally who received it keeps it until it is ended.
 - Target setting (‡): the line has the same picker. Left alone, the choice made on Normal stays.
 - Cyrene's Memosprite Skill never gives the non-Heir bonus to a Chrysos Heir. The Heirs' Odes are not in the table and stay as Normal has them (open).
 - Passives, talents, Eidolons, counters, self modifiers, Light Cones and relics are unchanged. Pre-buff kits add no modifiers to the table; the pre-buff Lingsha lacks Ult Break Effect Bonus.

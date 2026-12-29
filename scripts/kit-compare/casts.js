@@ -166,12 +166,25 @@ const given = (result) => result.map((l) => l.casts.cast.map((c) => c.target))
 // a Chrysos Heir gets an Ode, not the non-Heir bonus, and Foxian Prayer can be aimed
 {
   const input = teamOf(['1415', '1403', '1005', '1225'])
-  const [first] = run(input, [line('1415', SERVANT), line('1403', BA), line('1005', BA)])
-  const bonus = _.find(first.casts.cast, ['id', '1415:cyrene_non_ch'])
-  expect('non-Heirs only', [bonus.targets.includes('1403'), bonus.target], [false, '1005'])
+  const bonus = (result) => _.find(result[0].casts.cast, ['id', '1415:cyrene_non_ch'])
+  const next = bonus(run(input, [line('1415', SERVANT), line('1005', BA)]))
+  expect('non-Heirs only', [next.targets.includes('1403'), next.target], [false, '1005'])
+  // nobody stands in for an Heir who attacks next
+  expect('Heir next', bonus(run(input, [line('1415', SERVANT), line('1403', BA), line('1005', BA)])).target, null)
 
   const prayer = run(input, [line('1225', SKILL, { target: '1005' })])
   expect('Foxian Prayer', on(prayer, '1225', 'foxian_prayer'), [{ target: '1005', memo: false }])
+
+  const e6 = teamOf(['1225', '1102', '1005', '1202'])
+  e6.team[0].cons = 6
+  const full = inputFor(e6.team, e6.artifacts, [])
+  const [toggle] = run(full, [line('1225', SKILL), line('1102', BA)])
+  const cast = _.find(toggle.casts.cast, ['id', '1225:foxian_prayer'])
+  expect('Foxian Prayer at E6 has no one to pick', [cast.targets, cast.target], [[], null])
+  expect('and is on', toggle.normal['f|1225|0|foxian_prayer'], true)
+
+  const [heirs] = run(teamOf(['1415', '1403', '1404', '1407']), [line('1415', SERVANT)])
+  expect('only Heirs', _.map([...heirs.casts.cast, ...heirs.casts.on], 'id').includes('1415:cyrene_non_ch'), false)
 }
 
 // every mapped buff is in its kit, and every buff a kit takes from an ability is mapped or left out on purpose
