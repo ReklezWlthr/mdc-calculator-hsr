@@ -42,7 +42,7 @@ interface LineProps {
   locked: boolean // only some lines are shown, so their order cannot be changed
   casts: ActiveSnapshot[] // what a buff trigger line can name
   off: ActiveSnapshot[] // had by an earlier line or by Normal, and off here
-  changed: string[] // the line's own changes, in words
+  changed: { name: string; value: string }[] // the line's own changes, in words
   selected: boolean
   marked: boolean
   onSelect: () => void
@@ -214,7 +214,7 @@ const Line = ({
       </p>
       <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
         {_.map(totals, (value, i) => (
-          <p key={i}>
+          <p key={i} className={classNames(i === 2 && ticked && 'text-red')}>
             <Damage value={value} />
           </p>
         ))}
@@ -343,7 +343,7 @@ const Line = ({
             <p>
               <Damage value={result?.total[1]} />
             </p>
-            <p className="font-bold text-desc">
+            <p className="font-bold text-red">
               <Damage value={result?.total[2]} />
             </p>
           </div>
@@ -455,8 +455,17 @@ const Line = ({
       )}
       {hasNumbers && <div className="pl-16">{pickers}</div>}
       {!!changed.length && (
-        <p className="text-xs truncate text-gray pl-16" title={changed.join('\n')}>
-          Changed: <span className="text-white">{_.take(changed, 2).join(', ')}</span>
+        <p
+          className="text-xs truncate text-gray pl-16"
+          title={_.map(changed, (item) => `${item.name} ${item.value}`).join('\n')}
+        >
+          Changed:{' '}
+          {_.map(_.take(changed, 2), (item, i) => (
+            <span key={i} className="text-white">
+              {i > 0 && ', '}
+              {item.name} <span className="text-desc">{item.value}</span>
+            </span>
+          ))}
           {changed.length > 2 && ` +${changed.length - 2} more`}
         </p>
       )}
@@ -514,7 +523,7 @@ const Line = ({
                     <p className="truncate">{findCharacter(cId)?.name}</p>
                     <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0 tabular-nums">
                       {_.map(total, (value, i) => (
-                        <p key={i}>
+                        <p key={i} className={classNames(i === 2 && 'text-red')}>
                           <Damage value={value} />
                         </p>
                       ))}
@@ -559,7 +568,7 @@ export const LineList = ({
   only: string // show this character's lines and the buff triggers, or everything
   casts: ActiveSnapshot[]
   off: ActiveSnapshot[][] // by line
-  describeChanges: (line: RotationLine) => string[]
+  describeChanges: (line: RotationLine) => { name: string; value: string }[]
   selected: string
   marked: string[]
   onSelect: (id: string) => void

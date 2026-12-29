@@ -209,9 +209,12 @@ export const RotationPage = observer(() => {
       ) as SettingChanges,
       (value, key) => {
         const { who, what, value: shown } = describe(schema, key, value)
-        if (key.startsWith('c|')) return `${who}: ${what} ${value.toggled ? `+${shown}`.replace('+-', '-') : 'off'}`
+        // the name and the value apart, as the line colors the value
+        if (key.startsWith('c|'))
+          return { name: `${who}: ${what}`, value: value.toggled ? `+${shown}`.replace('+-', '-') : 'off' }
         // a number or a choice is a setting, so it must not read as an amount of damage or stats
-        return `${who}: ${what} ${_.isBoolean(value) ? shown.toLowerCase() : `set to ${shown}`}`
+        if (_.isBoolean(value)) return { name: `${who}: ${what}`, value: shown.toLowerCase() }
+        return { name: `${who}: ${what} set to`, value: String(shown) }
       },
     )
 
@@ -671,7 +674,7 @@ export const RotationPage = observer(() => {
                     </p>
                     <div className="grid grid-cols-3 gap-2 ml-auto text-right w-72 shrink-0">
                       {_.map(result.byCharacter[cId], (value, i) => (
-                        <p key={i} className={classNames(i === 2 && 'font-bold text-desc')}>
+                        <p key={i} className={classNames(i === 2 && 'font-bold text-red')}>
                           <Damage value={value} />
                         </p>
                       ))}
@@ -685,7 +688,7 @@ export const RotationPage = observer(() => {
               {_.map(['Base', 'CRIT', 'Average'], (label, i) => (
                 <p key={label} className="flex items-center gap-2 leading-7">
                   <span className="text-xs text-gray">{label}</span>
-                  <span className={classNames(i === 2 && 'text-lg font-bold text-desc')}>
+                  <span className={classNames(i === 2 && 'text-lg font-bold text-red')}>
                     <Damage value={result.total[i]} />
                   </span>
                 </p>

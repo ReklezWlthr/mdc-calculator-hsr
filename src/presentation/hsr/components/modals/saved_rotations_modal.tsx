@@ -25,13 +25,23 @@ const QUESTIONS: Record<Asked['action'], string> = {
   delete: 'Delete it?',
 }
 
-const IconButton = ({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) => (
+const IconButton = ({
+  icon,
+  label,
+  color = 'text-gray hover:text-white',
+  onClick,
+}: {
+  icon: string
+  label: string
+  color?: string
+  onClick: () => void
+}) => (
   <button
     type="button"
     aria-label={label}
     title={label}
     onClick={onClick}
-    className="w-7 h-7 rounded-md text-gray hover:bg-primary-light hover:text-white"
+    className={classNames('w-7 h-7 rounded-md hover:bg-primary-light', color)}
   >
     <i className={icon} />
   </button>
@@ -119,8 +129,13 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
                     value={renaming.name}
                     onChange={(value) => setRenaming({ id: item.id, name: value })}
                   />
-                  <IconButton icon="fa-solid fa-check" label="Keep the new name" onClick={rename} />
-                  <IconButton icon="fa-solid fa-times" label="Keep the old name" onClick={() => setRenaming(null)} />
+                  <IconButton icon="fa-solid fa-check" label="Keep the new name" color="text-heal" onClick={rename} />
+                  <IconButton
+                    icon="fa-solid fa-times"
+                    label="Keep the old name"
+                    color="text-red"
+                    onClick={() => setRenaming(null)}
+                  />
                 </form>
               ) : (
                 <div className="flex items-center gap-1">
