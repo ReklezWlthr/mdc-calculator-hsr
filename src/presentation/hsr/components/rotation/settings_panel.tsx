@@ -297,8 +297,8 @@ export const SettingsPanel = observer(
             <GlobalConditionalBlock formOverride={resolved.globalMod} teamOverride={team} setForm={setGlobal} />
             <ConditionalBlock
               title="Self Modifiers"
-              // the lines' own healing makes Little Ica's tally, so Normal has nothing to say about it
-              contents={offered(_.filter(contents.main, (item) => item.show && !(isNormal && item.id === TALLY_KEY)))}
+              // the lines' own healing makes Little Ica's tally, so it is only ever typed on a line
+              contents={offered(_.filter(contents.main, (item) => item.show && (line || item.id !== TALLY_KEY)))}
               {...props}
             />
             <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />

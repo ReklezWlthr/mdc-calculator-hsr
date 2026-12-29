@@ -378,8 +378,8 @@ Rules (owner, and the kit text): every Elation character in the team uses their 
 
 ## 12. Little Ica's healing tally (agreed and built 2026-12-29)
 
-- The tally starts at 0. Only the healing on the rotation's lines is in it, and Normal's "Total Healing Tally" is not used (nor offered there).
-- A value typed on a line, or held by its state, replaces the running one on that line. New, duplicated and trigger lines do not copy a typed value.
+- The tally starts at 0. Only the healing on the rotation's lines is in it, "Total Healing Tally" is offered on a line only, and Normal's is not used.
+- A value typed on a line replaces the running one from that line. New, duplicated and trigger lines do not copy a typed value.
 - Skill and Ultimate: the ally heal for each teammate and memosprite except Little Ica, plus Little Ica's own. Technique: the same allies.
 - Memosprite Talent: one heal, or in After Rain one on the hurt ally and one on everyone, Little Ica included. These are lines the user adds.
 - Eidolon 1: any line that attacks in After Rain adds its heal by itself. A Talent line adds nothing.

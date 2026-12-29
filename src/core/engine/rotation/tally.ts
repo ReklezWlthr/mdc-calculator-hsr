@@ -48,6 +48,15 @@ export const tallyRules = (team: ITeamChar[], kits: any[]) => {
 export const isTallyHit = (row: AbilityRow) =>
   row.kind === 'hit' && (row.scaling.trueOf?.hit || row.scaling).name === 'AoE'
 
+/** A line's rows as another tally has them. */
+export const withTally = (rows: AbilityRow[], tally: number): AbilityRow[] =>
+  _.map(rows, (row) => {
+    if (row.kind !== 'hit' || !isTallyHit(row)) return row
+    const { trueOf } = row.scaling
+    const copy = trueOf && { trueOf: { ...trueOf, hit: { ...trueOf.hit, flat: tally } } }
+    return { ...row, scaling: { ...row.scaling, flat: tally, ...copy } }
+  })
+
 const isHeal = (row: AbilityRow) => row.kind === 'hit' && row.scaling.property === TalentProperty.HEAL
 
 /** What one use of one of Hyacine's abilities heals in all. `context.selected` is her slot. */

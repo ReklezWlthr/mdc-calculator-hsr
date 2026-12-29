@@ -14,7 +14,7 @@ import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
 import { castLayers, isOdeLine, LineCasts, odeTarget } from './casts'
 import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
-import { healedBy, isTallyHit, LineTally, SKY_STACKS, TALLY_KEY, TALLY_KEYS, tallyRules } from './tally'
+import { healedBy, isTallyHit, LineTally, SKY_STACKS, TALLY_KEY, TALLY_KEYS, tallyRules, withTally } from './tally'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
 export interface RotationInput {
@@ -276,29 +276,17 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       // one use at a time: each attack leaves less behind, and Ode to Sky's stacks run out
       for (let left = line.count; left > 0; left--) {
         const share = Math.min(left, 1)
-        let now = result
-        if (attacks && left < line.count) {
-          const forms = _.cloneDeep(settings.forms)
-          forms[ica.slot][TALLY_KEY] = tally
-          if (forms[ica.slot].memo) forms[ica.slot].memo[TALLY_KEY] = tally
-          now = runSettings(input, { ...settings, forms }, { held, recast: [] })
-        }
-        const stats = now.finalStats as StatsObject[]
+        // later uses differ only in the figure Little Ica's hit is worked out from, so the engine is not run again
         const each =
-          now === result
+          !attacks || left === line.count
             ? split
-            : splitRows(
-                dealing(_.filter(abilityRows(stats[selected], line.group), isDamageRow), tally),
-                { ...context, team: stats },
-                group,
-                line.rows,
-              )
+            : splitRows(dealing(withTally(list, tally), tally), context, group, line.rows)
         _.forEach(each, (totals, slot) =>
           parts.push({ slot, totals: _.map(totals, (value) => value * share) as Totals }),
         )
         if (attacks) tally *= 1 - (1 - ica.keep) * share
 
-        const hyacine = { ...context, team: stats, selected: ica.slot }
+        const hyacine = { ...context, selected: ica.slot }
         // Ode to Sky adds to what Hyacine heals, not Little Ica
         const boost = (amount: number) => {
           if (!sky || !amount) return amount
