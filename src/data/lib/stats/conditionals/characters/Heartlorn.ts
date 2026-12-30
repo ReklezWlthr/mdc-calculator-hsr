@@ -76,7 +76,7 @@ export default defineKit(
           short: talents.talent.title,
           sub: 'Contra-Time DMG+',
           ...talents.talent,
-          show: true,
+          show: filmset === 'finality',
           default: true,
           duration: 3,
         },
@@ -227,7 +227,7 @@ export default defineKit(
               })
             }
           }
-          if (form.heartlorn_talent) {
+          if (form.heartlorn_talent && filmset === 'finality') {
             base.CONTRA_TIME_BOOST.push({
               name: 'Finality Overture',
               source: 'Self',
@@ -261,7 +261,7 @@ export default defineKit(
               source: 'Heartlorn',
               value: percent(talents.skill) + percent(talents.skill, 1) * form.course,
             })
-            if (form.heartlorn_talent) {
+            if (form.heartlorn_talent && filmset === 'finality') {
               base.CONTRA_TIME_BOOST.push({
                 name: 'Finality Overture',
                 source: 'Heartlorn',
