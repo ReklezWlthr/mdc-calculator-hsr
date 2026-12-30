@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.2-5",
+    "date": "Dec 30th, 2026",
+    "desc": [
+      "Added: <span class=\"text-desc\">export and import</span> for a single saved rotation, as a file or copied text"
+    ]
+  },
+  {
     "version": "1.2-4",
     "date": "Dec 28th, 2026",
     "desc": [

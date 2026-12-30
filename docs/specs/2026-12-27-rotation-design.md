@@ -29,7 +29,7 @@ Not included: computed turn order, action value, energy, automatic buff duration
 
 Each setup has one rotation, holding the whole team's lines in order (decided by the owner on 2026-12-29). The current team keeps it next to `effectOrder`, saved teams keep it on `TSetup`, and Compare setups keep their own.
 
-A rotation can also be saved by name. The list is kept apart from teams, and a saved rotation can be loaded on any team, replacing the current one. Lines and changes that need an absent character are kept and skipped, and the list says who is missing. Buff Order and enemy settings are not saved with it. There are no default rotations (dropped by the owner on 2026-12-29).
+A rotation can also be saved by name. The list is kept apart from teams, and a saved rotation can be loaded on any team, replacing the current one. Lines and changes that need an absent character are kept and skipped, and the list says who is missing. Buff Order and enemy settings are not saved with it. One saved rotation can be exported to a file or copied as text, and imported elsewhere; importing adds to the list and replaces nothing. There are no default rotations (dropped by the owner on 2026-12-29).
 
 | Part | Holds |
 |---|---|

@@ -1,5 +1,6 @@
 import classNames from 'classnames'
 import _ from 'lodash'
+import { readJsonFile, saveFile } from '@src/core/utils/file'
 import { useLocalUpdater } from '@src/core/hooks/useLocalUpdater'
 import { fromEnka, fromScanner } from '@src/core/utils/converter'
 import { useGetData } from '@src/data/api/hsr'
@@ -110,21 +111,6 @@ export const ImportExport = observer(() => {
   const stats = calculateFinal(raw)
   const set = getSetCount(equippedArtifacts)
 
-  const saveFile = async (blob: Blob, suggestedName: string) => {
-    const blobURL = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = blobURL
-    a.download = suggestedName
-    a.style.display = 'none'
-    document.body.append(a)
-    a.click()
-    // Revoke the blob URL and remove the element.
-    setTimeout(() => {
-      URL.revokeObjectURL(blobURL)
-      a.remove()
-    }, 1000)
-  }
-
   const onOpenConfirmModal = useCallback((char: number, build: number, artifact: number, onConfirm: () => void) => {
     modalStore.openModal(
       <CommonModal
@@ -136,31 +122,18 @@ export const ImportExport = observer(() => {
     )
   }, [])
 
-  // hands over a chosen file's contents, and says so when they cannot be read
-  const readFile = (input: HTMLInputElement, onRead: (text: string, json: any) => void) => {
-    const file = input.files[0]
-    // emptied, so that choosing the same file again is still a change
-    input.value = ''
-    if (!file) return
-    const reader = new FileReader()
-    reader.addEventListener('load', (event) => {
-      const text = event.target.result.toString()
-      try {
-        onRead(text, JSON.parse(text))
-      } catch {
-        modalStore.openModal(
-          <CommonModal
-            icon="fa-solid fa-circle-xmark text-red"
-            title="Cannot Read File"
-            desc="This file is not the kind of data this button imports. Nothing has been changed."
-            onConfirm={() => modalStore.closeModal()}
-            oneButton
-          />,
-        )
-      }
-    })
-    reader.readAsText(file)
-  }
+  const readFile = (input: HTMLInputElement, onRead: (text: string, json: any) => void) =>
+    readJsonFile(input, onRead, () =>
+      modalStore.openModal(
+        <CommonModal
+          icon="fa-solid fa-circle-xmark text-red"
+          title="Cannot Read File"
+          desc="This file is not the kind of data this button imports. Nothing has been changed."
+          onConfirm={() => modalStore.closeModal()}
+          oneButton
+        />,
+      ),
+    )
 
   const onOpenImportModal = useCallback(() => {
     modalStore.openModal(<ImportModal char={char} artifacts={equippedArtifacts} />)

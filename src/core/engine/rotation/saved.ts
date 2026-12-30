@@ -2,7 +2,7 @@
  * Keeping rotations: the team's current one, and named ones that can be loaded on any team.
  */
 import { TalentType } from '@src/domain/constant'
-import { createDefaultRotation, Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
+import { createDefaultRotation, Rotation, RotationLine, SavedRotation, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
 
 /** A rotation as it was kept before lines named who acts: one character's, with the others' set aside. */
@@ -68,6 +68,51 @@ export const rotationToSave = (rotation: Rotation): Rotation =>
 export const loadRotation = (saved: Rotation, defaults: SettingChanges): Rotation => {
   const next = rotationToSave(saved)
   return { ...next, normal: { ...defaults, ...next.normal } }
+}
+
+const FILE_TYPE = 'mdc-rotation'
+const FILE_VERSION = 1
+
+/** One saved rotation on its own, to move or share. A full backup is a different shape, and each refuses the other. */
+export const toRotationFile = (item: SavedRotation) => ({
+  type: FILE_TYPE,
+  version: FILE_VERSION,
+  name: item.name,
+  rotation: rotationToSave(item.rotation),
+})
+
+// absent and null both mean unset: JSON keeps a null
+const isText = (value: unknown) => value == null || typeof value === 'string'
+
+const isState = (state: any) =>
+  _.isPlainObject(state) && _.every([state.id, state.name], _.isString) && _.isPlainObject(state.changes)
+
+const isLine = (line: any) =>
+  _.isPlainObject(line) &&
+  typeof line.id === 'string' &&
+  _.isFinite(line.count) &&
+  _.isPlainObject(line.changes) &&
+  _.isPlainObject(line.rows) &&
+  _.every([line.character, line.effect, line.target, line.state], isText) &&
+  (line.ended == null || (_.isArray(line.ended) && _.every(line.ended, _.isString)))
+
+/**
+ * The name and rotation in a file, or null if it is not a rotation file. A file can come from anyone, and what is read
+ * from it is kept, so what the app relies on is checked here.
+ */
+export const readRotationFile = (file: any): Omit<SavedRotation, 'id'> | null => {
+  if (file?.type !== FILE_TYPE || file.version !== FILE_VERSION) return null
+  const name = typeof file.name === 'string' ? file.name.trim() : ''
+  const { rotation } = file
+  const valid =
+    !!name &&
+    _.includes(['defaults', 'off'], rotation?.base) &&
+    _.isPlainObject(rotation.normal) &&
+    _.isArray(rotation.states) &&
+    _.every(rotation.states, isState) &&
+    _.isArray(rotation.lines) &&
+    _.every(rotation.lines, isLine)
+  return valid ? { name, rotation: rotationToSave(migrate(rotation)) } : null
 }
 
 /** Who acts in a rotation. */
