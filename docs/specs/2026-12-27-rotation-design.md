@@ -8,6 +8,8 @@ Decision (owner, 2026-12-28): step 2 starts the same way. Plan: `docs/plans/2026
 
 Decision (owner, 2026-12-28): step 3 starts the same way. Plan: `docs/plans/2026-12-28-rotation-step-3.md`.
 
+Decision (owner, 2026-12-30): step 5 (Compare) starts the same way. Built the same day.
+
 ## 1. Problem
 
 The calculator shows damage per hit. A damage row can only be counted once or left out, and totals stop at each ability group (`sub_total_row.tsx`, `compare_total_row.tsx`). The Compare tooltip says per-hit numbers "may be inaccurate to live rotation".
@@ -144,7 +146,7 @@ A snapshot is an effect with `kind: 'snapshot'`. Today these come from character
 
 A separate Rotation page, replacing the unused Cycle page (`cycle.tsx`, `HsrPage.CYCLE`).
 
-- A setup picker: Calculator, Main or a Sub setup.
+- The page is for the Calculator team. A Compare setup's rotation is edited on the Compare page (section 6).
 - State buttons, with Normal first.
 - On screen, decided by the owner on 2026-12-28: an ability line is added with "Add action" ("Add attack" until 2026-12-29, when support lines joined it), a `cast` line with "Add buff trigger" or "Trigger above" on an attack line, and it reads "Trigger". A new `cast` line copies the state and changes of the nearest line above that has its buff on.
 - A line becomes a `break` line from its ability list, as "Weakness Break". A `dot` line is added with "Add enemy turn". A character with a memosprite also offers its Break, worked from the memosprite's stats and the owner's element (added 2026-12-29). Its Break debuff is a second toggle in the Weakness Break Debuffs card, and ticks on enemy turns.
@@ -162,8 +164,10 @@ The editor is one self-contained component that takes a setup as input, so it ca
 - Each setup has its own rotation, copied from Main when the Sub setup is added, including when the Sub setup comes from a saved team. The saved team's own rotation is not changed. "Duplicate Main Setup" copies it again. Later edits to Main do not carry over otherwise.
 - "Set As Main" swaps the rotations along with the setups.
 - Loading a saved team as Main brings its saved rotation, or starts an empty one.
-- Each setup shows the team total, each character's share, and the difference from Main.
-- "Edit rotation" opens the Rotation page with that setup picked. "Back to Compare" returns to the same session.
+- Compare has two tabs under the setup cards, Per Hit and Rotation. The Rotation tab has a card for each setup with its team total and the difference from Main; each character's share shows on hover.
+- Picking a card puts that setup's rotation editor under the cards, with no change of page (owner, 2026-12-30: opening the Rotation page from Compare was confusing).
+- Added while building (2026-12-30, for the owner to confirm): a Sub setup has "Copy from Main", which copies the rotation alone. Without it, a Sub added before Main's rotation was written could only get it through "Duplicate Main", which replaces its build too.
+- The totals follow the Compare Mode (Base, CRIT, or Average for the rest; the dropdown sits beside the tabs). In Percentage and Absolute Avg., a Sub card leads with the difference and shows its total small, and a card says which lines its setup skips for want of a character.
 
 ## 7. Build order and checks
 

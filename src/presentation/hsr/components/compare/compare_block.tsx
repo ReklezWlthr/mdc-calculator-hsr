@@ -18,7 +18,6 @@ import { StatsModal } from '@src/presentation/hsr/components/modals/stats_modal'
 import { CompareTraceBlock } from '@src/presentation/hsr/components/compare/compare_trace_block'
 import { CompareSuperBreakSubRows } from '../tables/compare_super_break_sub_row '
 import { CharacterSelect } from '../character_select'
-import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { BaseAggro, BaseSummonAggro, Element, PathType, TalentProperty, TalentType } from '@src/domain/constant'
 import { CompareTotalRows } from '../tables/compare_total_row'
 import { EnemyModal } from '../modals/enemy_modal'
@@ -256,22 +255,7 @@ export const CompareBlock = observer(() => {
     <div className="grid grid-cols-3 gap-4 px-5">
       {_.some(sumStats) && (
         <div className="flex flex-col col-span-2 mb-5 text-sm text-white h-fit">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <p>Compare Mode</p>
-              <SelectInput
-                value={setupStore.mode}
-                options={[
-                  { name: 'Base', value: 'base' },
-                  { name: 'CRIT', value: 'crit' },
-                  { name: 'Average', value: 'avg' },
-                  { name: 'Percentage Avg.', value: 'percent' },
-                  { name: 'Absolute Avg.', value: 'abs' },
-                ]}
-                onChange={(v) => setupStore.setValue('mode', v)}
-                style="w-[125px]"
-              />
-            </div>
+          <div className="flex justify-end mb-3">
             <div className="flex items-center gap-2">
               <PrimaryButton onClick={onOpenEnemyModal} title="Enemy Setting" style="whitespace-nowrap" />
               <PrimaryButton onClick={onOpenDebuffModal} title="Debuffs" style="whitespace-nowrap" />

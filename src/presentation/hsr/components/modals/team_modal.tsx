@@ -115,7 +115,15 @@ export const TeamModal = observer(({ onSelect, filterId, hideCurrent }: TeamModa
     () => [
       ...(hideCurrent || _.every(teamStore.characters, (item) => !item.cId)
         ? []
-        : [{ id: '', char: teamStore.characters, effectOrder: teamStore.effectOrder, name: 'Current Team Setup' }]),
+        : [
+            {
+              id: '',
+              char: teamStore.characters,
+              effectOrder: teamStore.effectOrder,
+              rotation: teamStore.rotation,
+              name: 'Current Team Setup',
+            },
+          ]),
       ...(search
         ? _.filter(setupStore.team, (item) =>
             _.some([..._.map(item.char, (c) => findCharacter(c?.cId)?.name), item.name], (q) =>
@@ -124,7 +132,7 @@ export const TeamModal = observer(({ onSelect, filterId, hideCurrent }: TeamModa
           )
         : setupStore.team),
     ],
-    [setupStore.team, teamStore.characters, search],
+    [setupStore.team, teamStore.characters, teamStore.effectOrder, teamStore.rotation, search],
   )
 
   const onOpenConfirmModal = useCallback(

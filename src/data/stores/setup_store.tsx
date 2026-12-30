@@ -107,6 +107,8 @@ export interface SetupStoreType {
   globalMod: GlobalModifiers[]
   ahaSpd: number[][]
   effects: EffectList[]
+  compareView: 'hit' | 'rotation'
+  rotationSetup: number // the Compare setup whose rotation is being edited
   setValue: <k extends keyof this>(key: k, value: this[k]) => void
   setGlobalValue: (setupIndex: number, key: string, value: any) => void
   setEffects: (setupIndex: number, value: EffectList) => void
@@ -170,6 +172,8 @@ export class SetupStore {
   globalMod: GlobalModifiers[]
   ahaSpd: number[][]
   effects: EffectList[]
+  compareView: 'hit' | 'rotation'
+  rotationSetup: number
 
   constructor() {
     this.mode = 'avg'
@@ -193,6 +197,8 @@ export class SetupStore {
     this.globalMod = Array.from({ length: 4 }, () => createDefaultGlobalMod())
     this.ahaSpd = Array.from({ length: 4 }, () => [])
     this.effects = Array(4)
+    this.compareView = 'hit'
+    this.rotationSetup = 0
 
     makeAutoObservable(this)
   }

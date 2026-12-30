@@ -7,6 +7,7 @@ import {
   toRotationFile,
 } from '@src/core/engine/rotation/saved'
 import { readJsonFile, saveFile } from '@src/core/utils/file'
+import { readRotation, SetupRef, writeRotation } from '@src/core/hooks/useRotationSource'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { SavedRotation, SettingChanges } from '@src/domain/rotation'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
@@ -20,6 +21,7 @@ import { newId } from '../rotation/labels'
 import { PortraitBlock } from './team_modal'
 
 interface Props {
+  setup: SetupRef
   team: string[] // character IDs
   defaults: SettingChanges
   onLoad: () => void
@@ -55,8 +57,9 @@ const IconButton = ({
   </button>
 )
 
-export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) => {
-  const { modalStore, teamStore, toastStore } = useStore()
+export const SavedRotationsModal = observer(({ setup, team, defaults, onLoad }: Props) => {
+  const store = useStore()
+  const { modalStore, teamStore, toastStore } = store
   const [name, setName] = useState('')
   const [asked, setAsked] = useState<Asked>(null)
   const [renaming, setRenaming] = useState<{ id: string; name: string }>(null)
@@ -65,12 +68,12 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
   const [pasted, setPasted] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
-  const { rotation } = teamStore
+  const rotation = readRotation(store, setup)
 
   const setSaved = (next: SavedRotation[]) => teamStore.setValue('rotations', next)
   const change = (id: string, value: Partial<SavedRotation>) =>
     setSaved(_.map(teamStore.rotations, (item) => (item.id === id ? { ...item, ...value } : item)))
-  const current = () => rotationToSave(toJS(teamStore.rotation))
+  const current = () => rotationToSave(toJS(readRotation(store, setup)))
   const notify = (title: string) =>
     toastStore.openNotification({ title, icon: 'fa-solid fa-circle-check', color: 'green' })
 
@@ -123,7 +126,7 @@ export const SavedRotationsModal = observer(({ team, defaults, onLoad }: Props) 
 
   const run = {
     load: (item: SavedRotation) => {
-      teamStore.setValue('rotation', loadRotation(toJS(item.rotation), defaults))
+      writeRotation(store, setup, loadRotation(toJS(item.rotation), defaults))
       onLoad()
       modalStore.closeModal()
     },

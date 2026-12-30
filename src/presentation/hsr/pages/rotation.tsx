@@ -1,16 +1,9 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
 import { TALLY_KEYS } from '@src/core/engine/rotation/characters/tallyFields'
-import {
-  ABILITY_GROUPS,
-  calculateRotation,
-  isDamageRow,
-  isFrozenRow,
-  runSettings,
-} from '@src/core/engine/rotation/calculate'
+import { ABILITY_GROUPS, isDamageRow, isFrozenRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
   realChanges,
-  buildSchema,
   captureSettings,
   defaultTargets,
   resolveSettings,
@@ -18,13 +11,12 @@ import {
   storeSetting,
   hasMemosprite,
 } from '@src/core/engine/rotation/settings'
-import { calcResMult } from '@src/core/engine/enemyMath'
 import { abilityRows } from '@src/core/engine/rowDamage'
-import { buildCharacterConditionals } from '@src/core/hooks/useCalculator'
-import { getTeamOutOfCombat } from '@src/core/utils/calculator'
+import { useAfterPaint } from '@src/core/hooks/useAfterPaint'
+import { readRotation, SetupRef, teamTargets, useRotationSource } from '@src/core/hooks/useRotationSource'
 import { findCharacter } from '@src/core/utils/finder'
 import { useStore } from '@src/data/providers/app_store_provider'
-import { Element, TalentType } from '@src/domain/constant'
+import { TalentType } from '@src/domain/constant'
 import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import { CommonModal } from '@src/presentation/components/common_modal'
 import { GhostButton } from '@src/presentation/components/ghost.button'
@@ -33,7 +25,7 @@ import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
 import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
-import { actorsOf } from '@src/core/engine/rotation/saved'
+import { actorsOf, loadRotation } from '@src/core/engine/rotation/saved'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
 import { NameInput } from '../components/rotation/name_input'
@@ -43,7 +35,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { toJS } from 'mobx'
 import { observer } from 'mobx-react-lite'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 type Selection = { type: 'normal' } | { type: 'state' | 'line'; id: string }
 
@@ -52,11 +44,12 @@ const NORMAL: Selection = { type: 'normal' }
 // offered to everyone, so that an action with no damage still has a place in the order
 const ALWAYS = [TalentType.BA, TalentType.SKILL, TalentType.ULT]
 
-const RotationContent = observer(() => {
-  const { teamStore, calculatorStore, artifactStore, settingStore, modalStore } = useStore()
-  const team = calculatorStore.team?.[0] ? calculatorStore.team : teamStore.characters
-  const { liveOnly, buffed, exEidolon } = settingStore.settings
-  const rotation = teamStore.rotation
+const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
+  const store = useStore()
+  const { calculatorStore, modalStore } = store
+  const source = useRotationSource(setup)
+  const { team, rotation, schema, input, enemyKey, effectOrder } = source
+  const result = source.result
 
   const [selection, setSelection] = useState<Selection>(NORMAL)
   const [marked, setMarked] = useState<string[]>([])
@@ -64,61 +57,19 @@ const RotationContent = observer(() => {
 
   // every change makes a new rotation, so a callback held by an open modal reads the latest one
   const update = (next: (prev: Rotation) => Partial<Rotation>) => {
-    const prev = toJS(teamStore.rotation)
-    teamStore.setValue('rotation', { ...prev, ...next(prev) })
+    const prev = toJS(source.read())
+    source.write({ ...prev, ...next(prev) })
   }
   const updateLine = (id: string, line: Partial<RotationLine>) =>
     update((prev) => ({ lines: _.map(prev.lines, (item) => (item.id === id ? { ...item, ...line } : item)) }))
 
-  const buildConditionals = () => buildCharacterConditionals(team, { liveOnly, buffed, exEidolon })
-  const schema = useMemo(
-    () =>
-      buildSchema(
-        team,
-        artifactStore.artifacts,
-        buildConditionals(),
-        getTeamOutOfCombat(team, artifactStore.artifacts),
-      ),
-    [team, artifactStore.artifacts, liveOnly, buffed, exEidolon],
-  )
-
-  const enemy = {
-    enemy: calculatorStore.enemy,
-    hp: calculatorStore.hp,
-    toughness: calculatorStore.toughness,
-    getDefMult: calculatorStore.getDefMult,
-    getResMult: (element: Element, resPen: number, absolute?: boolean) =>
-      calcResMult(calculatorStore.res, element, resPen, absolute),
-    getEffRes: calculatorStore.getEffRes,
-  }
-  const input = {
-    team,
-    artifacts: artifactStore.artifacts,
-    buildConditionals,
-    schema,
-    enemy,
-    weakness: calculatorStore.weakness,
-    effectOrder: teamStore.effectOrder,
-  }
-  const enemyKey = JSON.stringify([
-    calculatorStore.enemy,
-    calculatorStore.hp,
-    calculatorStore.toughness,
-    calculatorStore.level,
-    calculatorStore.effRes,
-    calculatorStore.res,
-    calculatorStore.weakness,
-  ])
-
   const members = _.compact(_.map(team, 'cId'))
   const nameOf = (cId: string) => findCharacter(cId)?.name
-
-  const result = useMemo(() => calculateRotation(input, rotation), [rotation, schema, enemyKey, teamStore.effectOrder])
 
   // everyone's stats under Normal, for the ability lists and the enemy preview
   const normalStats = useMemo(
     () => runSettings(input, resolveSettings(schema, rotation.base, [rotation.normal])).finalStats,
-    [rotation.base, rotation.normal, schema, teamStore.effectOrder],
+    [rotation.base, rotation.normal, schema, enemyKey, effectOrder],
   )
 
   const groupsOf = _.fromPairs(
@@ -147,6 +98,24 @@ const RotationContent = observer(() => {
   const only = _.includes(actors, filter) ? filter : ''
   // those with damage of their own, which can include someone without a line
   const dealers = _.filter(members, (cId) => result.byCharacter[cId]?.[2] > 0)
+
+  // a Sub takes Main's lines and settings, with targets for its own team
+  const copyMain = () => {
+    const copy = () => {
+      const { buffed, exEidolon } = source
+      const targets = teamTargets(toJS(team), input.artifacts, {
+        liveOnly: store.settingStore.settings.liveOnly,
+        buffed,
+        exEidolon,
+      })
+      source.write(loadRotation(toJS(readRotation(store, 0)), targets))
+      setSelection(NORMAL)
+      setMarked([])
+      setFilter('')
+    }
+    if (!rotation.lines.length) return copy()
+    confirm("Copy Main's Rotation", 'This replaces the lines of this setup. Its team and modifiers stay.', copy)
+  }
 
   // every snapshot some line or Normal has on
   const { casts, onNormal } = useMemo(() => {
@@ -382,7 +351,7 @@ const RotationContent = observer(() => {
     }
     if (line)
       return updateLine(line.id, {
-        changes: tidy(toJS(_.find(teamStore.rotation.lines, ['id', line.id]).changes), line.state, line.id),
+        changes: tidy(toJS(_.find(source.read().lines, ['id', line.id]).changes), line.state, line.id),
       })
     if (state)
       return update((prev) => ({
@@ -401,14 +370,29 @@ const RotationContent = observer(() => {
     )
 
   return (
-    <div className="w-full customScrollbar">
-      <div className="grid w-full grid-cols-3 gap-5 p-5 text-white max-w-[1200px] mx-auto">
+    // on the Compare page it sits under the setup cards and scrolls with them
+    <div className={classNames('w-full', setup === null && 'customScrollbar')}>
+      <div
+        className={classNames(
+          'grid w-full grid-cols-3 gap-5 text-white max-w-[1200px] mx-auto',
+          setup === null ? 'p-5' : 'pb-5',
+        )}
+      >
         <div className="col-span-2 space-y-3">
           <div className="flex justify-end gap-2">
+            {setup !== null && (
+              <div className="flex items-center gap-3 mr-auto">
+                <p className="font-bold">{setup ? `Sub ${setup}` : 'Main'} rotation</p>
+                {!!setup && !!readRotation(store, 0).lines.length && (
+                  <GhostButton title="Copy from Main" onClick={copyMain} />
+                )}
+              </div>
+            )}
             <PrimaryButton
               onClick={() =>
                 modalStore.openModal(
                   <SavedRotationsModal
+                    setup={setup}
                     team={members}
                     defaults={defaultTargets(schema)}
                     onLoad={() => {
@@ -424,7 +408,9 @@ const RotationContent = observer(() => {
             />
             <PrimaryButton
               onClick={() =>
-                modalStore.openModal(<EnemyModal stats={normalStats[_.findIndex(team, ['cId', focus])]} />)
+                modalStore.openModal(
+                  <EnemyModal stats={normalStats[_.findIndex(team, ['cId', focus])]} compare={setup !== null} />,
+                )
               }
               title="Enemy Setting"
               style="whitespace-nowrap"
@@ -432,7 +418,10 @@ const RotationContent = observer(() => {
             <PrimaryButton
               onClick={() =>
                 modalStore.openModal(
-                  <BuffOrderModal note="In a rotation, this order applies to buffs triggered at the same moment. A held buff counts for everything triggered after it, wherever it sits here." />,
+                  <BuffOrderModal
+                    setup={setup === null ? undefined : setup}
+                    note="In a rotation, this order applies to buffs triggered at the same moment. A held buff counts for everything triggered after it, wherever it sits here."
+                  />,
                 )
               }
               title="Buff Order"
@@ -500,20 +489,20 @@ const RotationContent = observer(() => {
                     }
                   />
                   <GhostButton
-                    title="Copy of Calculator"
-                    tooltip="Takes the values set on the Damage Calculator now"
-                    disabled={!_.some(calculatorStore.form)}
+                    title={setup === null ? 'Copy of Calculator' : 'Copy of Compare'}
+                    tooltip={
+                      setup === null
+                        ? 'Takes the values set on the Damage Calculator now'
+                        : 'Takes the values this setup has on the Compare page now'
+                    }
+                    disabled={!_.some(source.screen().forms)}
                     onClick={() =>
-                      reset('Copy of Calculator', 'defaults', () => ({
+                      reset(setup === null ? 'Copy of Calculator' : 'Copy of Compare', 'defaults', () => ({
                         ...defaultTargets(schema),
                         ...captureSettings(
                           schema,
-                          {
-                            forms: toJS(calculatorStore.form),
-                            globalMod: toJS(calculatorStore.globalMod),
-                            custom: toJS(calculatorStore.custom),
-                            customDebuff: toJS(calculatorStore.customDebuff),
-                          },
+                          // plain copies, as what is captured is kept
+                          _.mapValues(source.screen(), (value) => toJS(value)) as any,
                           newId,
                         ),
                       }))
@@ -757,6 +746,7 @@ const RotationContent = observer(() => {
           }
           onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}
           focus={focus}
+          setup={setup}
           normal={line ? normalFor(line.id) : rotation.normal}
           rotation={rotation}
           schema={schema}
@@ -772,26 +762,18 @@ const RotationContent = observer(() => {
 })
 
 /**
- * Working the rotation out takes long enough to be felt on the way in, so the page is put up first and the numbers
- * follow once that has been drawn.
+ * The rotation of the Calculator's team, or of a Compare setup. Working it out takes long enough to be felt on the way
+ * in, so a spinner is put up first and the numbers follow once that has been drawn.
  */
-export const RotationPage = () => {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    let timer: number
-    // a frame callback runs before the paint, so the work waits one task more
-    const frame = requestAnimationFrame(() => (timer = window.setTimeout(() => setReady(true))))
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
-    }
-  }, [])
-
-  if (ready) return <RotationContent />
+export const RotationEditor = ({ setup }: { setup: SetupRef }) => {
+  const ready = useAfterPaint()
+  if (ready) return <RotationContent setup={setup} />
   return (
-    <div className="flex items-center justify-center w-full gap-2 text-sm text-gray" role="status">
+    <div className="flex items-center justify-center w-full gap-2 py-5 text-sm text-gray" role="status">
       <i className="fa-solid fa-spinner fa-spin" />
       Calculating the rotation...
     </div>
   )
 }
+
+export const RotationPage = () => <RotationEditor setup={null} />

@@ -11,6 +11,7 @@ import {
   storeSetting,
 } from '@src/core/engine/rotation/settings'
 import { TALLY_OWNERS } from '@src/core/engine/rotation/characters/tallyFields'
+import { SetupRef, useRotationSource } from '@src/core/hooks/useRotationSource'
 import { findCharacter } from '@src/core/utils/finder'
 import { GlobalContents } from '@src/core/utils/global_contents'
 import { useStore } from '@src/data/providers/app_store_provider'
@@ -28,6 +29,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { newId } from './labels'
 
 interface SettingsPanelProps {
+  setup: SetupRef
   title: string
   hint: string
   onBack?: () => void // absent while Normal is being edited
@@ -87,13 +89,16 @@ export const SettingsPanel = observer(
     normal,
     rotation,
     schema,
+    setup,
     team,
     stateId,
     line,
     changes,
     onChanges,
   }: SettingsPanelProps) => {
-    const { calculatorStore } = useStore()
+    const store = useStore()
+    const { calculatorStore, setupStore } = store
+    const source = useRotationSource(setup, false)
     const [slot, setSlot] = useState(() => _.max([_.findIndex(team, ['cId', focus]), 0]))
     const [memoTab, setMemoTab] = useState(false)
     // selecting another character's line brings their modifiers up
@@ -114,6 +119,11 @@ export const SettingsPanel = observer(
 
     const { contents, finalStats } = useCalculator({
       teamOverride: team,
+      // a Compare setup has its own; left out, these would be the Calculator's
+      weaknessOverride: source.weakness,
+      effectOrderOverride: source.effectOrder,
+      buffedOverride: source.buffed,
+      exOverride: source.exEidolon,
       indexOverride: slot,
       formOverride: resolved.forms,
       customOverride: resolved.custom,
@@ -123,7 +133,8 @@ export const SettingsPanel = observer(
       initFormFunction: _.noop,
       ahaOverride: _.noop,
       // Buff Order lists what the last calculation found
-      effectsOverride: (effects) => calculatorStore.setValue('effects', effects),
+      effectsOverride: (effects) =>
+        setup === null ? calculatorStore.setValue('effects', effects) : setupStore.setEffects(setup, effects),
     })
 
     const setForm = (index: number, key: string, value: any, isMemo: boolean) => {

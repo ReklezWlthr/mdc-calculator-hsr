@@ -1,5 +1,6 @@
 import { useStore } from '@src/data/providers/app_store_provider'
 import _ from 'lodash'
+import { toJS } from 'mobx'
 import { observer } from 'mobx-react-lite'
 import { useCallback, useEffect } from 'react'
 import { CharacterSelect } from '../components/character_select'
@@ -14,9 +15,14 @@ import { BulletPoint } from '@src/presentation/components/collapsible'
 import { swapElement } from '@src/core/utils/data_format'
 import { defaultTotal } from '@src/data/stores/setup_store'
 import { RenameModal } from '../components/modals/rename_modal'
+import { SelectInput } from '@src/presentation/components/inputs/select_input'
+import { RotationCompare } from '../components/compare/rotation_compare'
+import { loadRotation } from '@src/core/engine/rotation/saved'
+import { teamTargets } from '@src/core/hooks/useRotationSource'
+import { createDefaultRotation } from '@src/domain/rotation'
 
 export const ComparePage = observer(() => {
-  const { modalStore, setupStore, settingStore } = useStore()
+  const { modalStore, setupStore, settingStore, artifactStore } = useStore()
 
   const charData = findCharacter(setupStore.mainChar)
 
@@ -110,9 +116,9 @@ export const ComparePage = observer(() => {
                         really want to compare them.
                       </p>
                       <p>
-                        - The calculator only compare damage <span className="text-desc">per hit</span> which may be
-                        inaccurate to live rotation due to aspects like energy gain or speed boosts. Only take it at
-                        face value.
+                        - The damage rows compare damage <span className="text-desc">per hit</span>. Rotation DMG
+                        compares whole rotations, each setup with its own. Neither accounts for energy or speed, so the
+                        order of actions is as you write it.
                       </p>
                     </div>
                   }
@@ -180,6 +186,7 @@ export const ComparePage = observer(() => {
                     const handler = () => {
                       setupStore.setValue('main', {
                         ...team,
+                        rotation: team.rotation || createDefaultRotation(),
                         total: defaultTotal,
                         buffed: _.reduce(
                           team.char,
@@ -307,8 +314,17 @@ export const ComparePage = observer(() => {
                         onOpenSaveModal({
                           onSelect: (team) => {
                             const newCompare = _.cloneDeep(setupStore.comparing)
+                            const targets = teamTargets(team.char, artifactStore.artifacts, {
+                              liveOnly: settingStore.settings.liveOnly,
+                              buffed: settingStore.settings.buffed,
+                              exEidolon: settingStore.settings.exEidolon,
+                            })
                             newCompare.splice(tI, 1, {
                               ...team,
+                              rotation: loadRotation(
+                                toJS(setupStore.main.rotation) || createDefaultRotation(),
+                                targets,
+                              ),
                               total: defaultTotal,
                               buffed: _.reduce(
                                 team.char,
@@ -359,7 +375,49 @@ export const ComparePage = observer(() => {
           </div>
         </div>
       </div>
-      {charData && <CompareBlock />}
+      {charData && (
+        <div className="w-full max-w-[1200px] mx-auto px-5 mb-4">
+          <div className="flex items-end gap-1 border-b border-primary-light">
+            {_.map(
+              [
+                ['hit', 'Per Hit'],
+                ['rotation', 'Rotation'],
+              ] as const,
+              ([view, name]) => (
+                <button
+                  type="button"
+                  key={view}
+                  aria-pressed={setupStore.compareView === view}
+                  onClick={() => setupStore.setValue('compareView', view)}
+                  className={classNames(
+                    'px-4 py-1.5 text-sm font-bold rounded-t-lg duration-200',
+                    setupStore.compareView === view ? 'bg-primary-light text-white' : 'text-gray hover:text-white',
+                  )}
+                >
+                  {name}
+                </button>
+              ),
+            )}
+            {/* the figure both tabs show */}
+            <div className="flex items-center gap-2 pb-1 ml-auto text-sm text-white">
+              <p>Compare Mode</p>
+              <SelectInput
+                value={setupStore.mode}
+                options={[
+                  { name: 'Base', value: 'base' },
+                  { name: 'CRIT', value: 'crit' },
+                  { name: 'Average', value: 'avg' },
+                  { name: 'Percentage Avg.', value: 'percent' },
+                  { name: 'Absolute Avg.', value: 'abs' },
+                ]}
+                onChange={(v) => setupStore.setValue('mode', v)}
+                style="w-[125px]"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+      {charData && (setupStore.compareView === 'rotation' ? <RotationCompare /> : <CompareBlock />)}
     </div>
   )
 })
