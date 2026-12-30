@@ -410,8 +410,8 @@ export const CharDetail = observer(() => {
             <p className="text-center">{_.round(getBaseStat(data?.stat?.baseDef, baseLevel, asc)).toLocaleString()}</p>
             <p>Base SPD</p>
             <p className="text-center">{data?.stat?.baseSpd}</p>
-            <p>Max Energy</p>
-            <p className="text-center">{data?.stat?.energy}</p>
+            <p>{data?.stat?.resource?.name || 'Max Energy'}</p>
+            <p className="text-center">{data?.stat?.resource?.max.toLocaleString() ?? data?.stat?.energy}</p>
           </div>
           {buffed && (
             <div className="flex items-center justify-between px-3 py-2 text-white border-2 rounded-lg col-span-full bg-primary-dark border-primary-light">
