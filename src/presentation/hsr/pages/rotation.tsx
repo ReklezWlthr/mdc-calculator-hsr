@@ -1,4 +1,5 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
+import { markRows } from '@src/core/utils/modifierName'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
 import { HYACINE } from '@src/core/engine/rotation/characters/hyacine'
 import { TALLY_KEYS } from '@src/core/engine/rotation/characters/tallyFields'
@@ -174,14 +175,13 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
   }
   // a change in words: the name and the value apart, as the line colors the value
   const inWords = (key: string, value: any, verb: string) => {
-    const { who, what, value: shown } = describe(schema, key, value)
-    const name = `${who}: ${what}`
-    if (key.startsWith('c|'))
-      return { key, name, value: value.toggled ? `+${shown}`.replace('+-', '-') : 'off', raw: value }
-    if (_.isBoolean(value))
-      return { key, name: verb ? `${name} ${verb}` : name, value: shown.toLowerCase(), raw: value }
+    const { who, what, note, tag, value: shown } = describe(schema, key, value)
+    // `verb` stays apart until the list is built, so a note can go between it and the name
+    const entry = { key, who, what, tag, note, verb: '', value: String(shown), raw: value }
+    if (key.startsWith('c|')) return { ...entry, value: value.toggled ? `+${shown}`.replace('+-', '-') : 'off' }
+    if (_.isBoolean(value)) return { ...entry, verb, value: shown.toLowerCase() }
     // a number or a choice is a setting, so it must not read as an amount of damage or stats
-    return { key, name: `${name} ${verb || 'set to'}`, value: String(shown), raw: value }
+    return { ...entry, verb }
   }
   const changesOf = (item: RotationLine) =>
     _.map(
@@ -228,7 +228,12 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
         return inWords(key, value, 'back to')
       }),
     )
-    return { changed: [...changed, ...dropped], repeated }
+    const named = (list: typeof own) =>
+      _.map(markRows(list), (change) => ({
+        ...change,
+        name: _.compact([change.what, change.mark && `(${change.mark})`, change.verb]).join(' '),
+      }))
+    return { changed: named([...changed, ...dropped]), repeated: named(repeated) }
   }
 
   const confirm = (title: string, desc: string, onConfirm: () => void) =>

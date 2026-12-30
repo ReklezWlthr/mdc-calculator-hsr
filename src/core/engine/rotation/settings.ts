@@ -24,6 +24,9 @@ export interface SettingContent {
   id: string
   type: string
   text?: string
+  short?: string
+  sub?: string
+  wearer?: string
   trace?: string
   min?: number
   owner?: number

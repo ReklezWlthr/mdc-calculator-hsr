@@ -2,6 +2,7 @@
  * What casting does in a rotation: which teammate buffs and debuffs each ability switches on, and for each line, what
  * that leaves on or off. See section 10 of docs/specs/2026-12-27-rotation-design.md.
  */
+import { modifierName, tellApart } from '@src/core/utils/modifierName'
 import { TalentType } from '@src/domain/constant'
 import { Rotation, RotationLine, SettingChanges } from '@src/domain/rotation'
 import _ from 'lodash'
@@ -203,6 +204,7 @@ export const techniques = (schema: SettingSchema, base: Rotation['base'], normal
 export interface Cast {
   id: string
   text: string
+  note?: string // whose gear and what it does, for a tooltip
   to: Modifier['to']
   target?: string // character ID
   targets: string[] // who the line can give it to, if it picks one
@@ -213,7 +215,7 @@ export interface Cast {
 export interface LineCasts {
   layer: SettingChanges // what casts so far make of the governed settings, for above Normal
   cast: Cast[] // on this line
-  on: { id: string; text: string }[] // governed buffs that are on, or ended here
+  on: { id: string; text: string; note?: string }[] // governed buffs that are on, or ended here
 }
 
 export const castLayers = (
@@ -226,7 +228,8 @@ export const castLayers = (
   const textOf = ({ cId, key, to }: Modifier) => {
     const slot = slotOf(cId)
     const holder = to === 'team' ? slot : _.findIndex(schema.contents, (contents, i) => i !== slot && !!contents[key])
-    return schema.contents[holder]?.[key]?.text || key
+    const { name, note } = modifierName(schema.contents[holder]?.[key])
+    return { text: name || key, note }
   }
   const resolved = (line: RotationLine, cast: SettingChanges) =>
     resolveSettings(schema, rotation.base, layers({ ...rotation, normal: cast }, line.state, line)).forms
@@ -375,7 +378,7 @@ export const castLayers = (
       active.set(id, m.to === 'one' ? _.uniq([...holders, ..._.compact([target])]) : _.compact([target]))
       const fresh = !before.has(id) || _.includes(ended, id)
       // whom the Memosprite Skill is used on is picked once, for all it gives
-      return { id, text: textOf(m), to: m.to, target: shown, targets: isOde ? [] : options, fresh }
+      return { id, ...textOf(m), to: m.to, target: shown, targets: isOde ? [] : options, fresh }
     })
     const picker = odePicker(line, members)
     if (picker) cast.push(picker)
@@ -384,11 +387,14 @@ export const castLayers = (
 
     return {
       layer,
-      cast,
+      cast: tellApart(cast, 'text'),
       // what was on as the line began, which is all it can mark as ended
-      on: _.map(
-        _.filter(governed, (m) => before.has(modifierId(m)) && !m.lasting && (!m.self || m.cId === line.character)),
-        (m) => ({ id: modifierId(m), text: textOf(m) }),
+      on: tellApart(
+        _.map(
+          _.filter(governed, (m) => before.has(modifierId(m)) && !m.lasting && (!m.self || m.cId === line.character)),
+          (m) => ({ id: modifierId(m), ...textOf(m) }),
+        ),
+        'text',
       ),
     }
   })

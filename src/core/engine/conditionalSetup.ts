@@ -66,6 +66,7 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
       content: '',
       index: selected,
       owner: index,
+      wearer: findCharacter(item.cId)?.name,
     })),
   )
 

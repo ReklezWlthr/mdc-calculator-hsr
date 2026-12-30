@@ -13,6 +13,7 @@ import {
 import { TALLY_OWNERS } from '@src/core/engine/rotation/characters/tallyFields'
 import { SetupRef, useRotationSource } from '@src/core/hooks/useRotationSource'
 import { findCharacter } from '@src/core/utils/finder'
+import { markRows, modifierName } from '@src/core/utils/modifierName'
 import { GlobalContents } from '@src/core/utils/global_contents'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { CustomConditionalMap, ITeamChar, SummonName } from '@src/domain/constant'
@@ -48,7 +49,7 @@ export const describe = (
   schema: SettingSchema,
   key: string,
   value: any,
-): { who: string; what: string; value: string } => {
+): { who: string; what: string; value: string; note?: string; tag?: string } => {
   const [kind, ...rest] = key.split('|')
   const shown = (v: any) => {
     if (_.isBoolean(v)) return v ? 'On' : 'Off'
@@ -58,7 +59,8 @@ export const describe = (
   }
   if (kind === 'g') {
     const content = _.find(GlobalContents(schema.team), ['id', rest[0]])
-    return { who: 'Everyone', what: content?.text || rest[0], value: shown(value) }
+    const { name, note } = modifierName(content)
+    return { who: 'Everyone', what: name || rest[0], note, value: shown(value) }
   }
   if (kind === 'c') {
     const entry = value as CustomEntry
@@ -73,9 +75,15 @@ export const describe = (
   const slot = _.findIndex(schema.team, (member) => member?.cId === cId)
   const owner = wearer ? _.findIndex(schema.team, (member) => member?.cId === wearer) : -1
   const content = schema.contents[slot]?.[wearer ? `${base}_${owner}` : base]
+  const who = (+memo ? SummonName[cId] : findCharacter(cId)?.name) || 'Not in this team'
+  // a Break row named after whose row it is only needs to say which Break
+  const ownBreak = content?.trace === 'Weakness Break' && content.short === who
+  const { name, note } = modifierName(content)
   return {
-    who: (+memo ? SummonName[cId] : findCharacter(cId)?.name) || 'Not in this team',
-    what: content?.text || base,
+    who,
+    what: ownBreak ? content.sub : name || base,
+    note,
+    tag: content?.wearer === who ? undefined : content?.wearer,
     value: shown(value),
   }
 }
@@ -195,10 +203,12 @@ export const SettingsPanel = observer(
       setForm,
     }
     const under = [rotation.normal, ...(line ? [_.find(rotation.states, ['id', stateId])?.changes || {}] : [])]
-    const listed = _.map(isNormal ? {} : realChanges(schema, rotation.base, under, changes), (value, key) => ({
-      key,
-      ...describe(schema, key, value),
-    }))
+    const listed = markRows(
+      _.map(isNormal ? {} : realChanges(schema, rotation.base, under, changes), (value, key) => ({
+        key,
+        ...describe(schema, key, value),
+      })),
+    )
 
     const where = line ? `${title.toLowerCase()} only` : stateId ? `every line using ${title}` : 'every line'
     const holder = memo ? SummonName[team[slot]?.cId] : findCharacter(team[slot]?.cId)?.name
@@ -242,8 +252,9 @@ export const SettingsPanel = observer(
             {listed.length ? (
               _.map(listed, (item) => (
                 <div className="flex items-center gap-2" key={item.key}>
-                  <p className="truncate grow">
+                  <p className="truncate grow" title={_.compact([`${item.who}: ${item.what}`, item.note]).join('\n')}>
                     <span className="text-gray">{item.who}:</span> {item.what}
+                    {item.mark && <span className="ml-1 text-gray">({item.mark})</span>}
                   </p>
                   <p className="text-desc shrink-0">{item.value}</p>
                   <button

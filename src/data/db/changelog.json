@@ -18,7 +18,8 @@
       "Fixed: <span class=\"text-hsr-quantum\">Astra Yao</span>'s Additional DMG and E1 True DMG count only characters, and follow every <b>Basic ATK</b>",
       "Fixed: <span class=\"text-hsr-lightning\">Acheron</span> E6 Basic ATK and Skill take both their own and <b>Ultimate</b> buffs",
       "Fixed: the Remembrance Trailblazer's half of the Joint ATK is <b>Basic ATK DMG</b>",
-      "Fixed: <b>custom modifiers</b> for two kinds of DMG now both apply to a hit that is both"
+      "Fixed: <b>custom modifiers</b> for two kinds of DMG now both apply to a hit that is both",
+      "Updated: <span class=\"text-desc\">modifiers</span> are named after their in-game ability or effect with a short description under it, also on the Rotation page, and several <b>Light Cone</b> values are fixed"
     ]
   },
   {

@@ -9,7 +9,6 @@ import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
 import { LCTooltip } from '@src/presentation/hsr/components/lc_block'
-import { findCharacter } from '@src/core/utils/finder'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { calcRefinement, toPercentage } from '@src/core/utils/data_format'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
@@ -97,10 +96,7 @@ export const WeaponConditionalBlock = observer(
                         <div className="w-full text-xs text-center">
                           <p className="text-white truncate">{content.short || content.text}</p>
                           <p className="text-[10px] leading-tight text-gray">
-                            {_.compact([
-                              _.isNumber(content.owner) ? findCharacter(team[content.owner]?.cId)?.name : content.wearer,
-                              content.sub,
-                            ]).join(' · ')}
+                            {_.compact([content.wearer, content.sub]).join(' · ')}
                           </p>
                         </div>
                       </LCTooltip>

@@ -34,8 +34,8 @@ import { groupLabel, holderName, REASON_LABELS, snapshotName, statTexts } from '
 
 /** A line's changes in words: what is new on it, and what the line above had too. */
 export interface LineChanges {
-  changed: { name: string; value: string }[]
-  repeated: { name: string; value: string }[]
+  changed: { who: string; name: string; value: string; note?: string }[]
+  repeated: { who: string; name: string; value: string; note?: string }[]
 }
 
 interface LineProps {
@@ -181,6 +181,8 @@ const Line = ({
   const fresh = _.filter(held, (effect) => effect.since === position - 1)
   const older = isCast ? 0 : _.size(held) - _.size(fresh)
   const { changed, repeated } = changes
+  // whose modifiers they are is said once, ahead of theirs
+  const byOwner = _.flatten(_.values(_.groupBy(changed, 'who')))
   const counted = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
   const folded = [
     !!older && `${counted(older, 'buff')} held`,
@@ -195,7 +197,7 @@ const Line = ({
   const hasNumbers = !isCast && (isBreak || isDot || !!_.size(result?.rows))
   const pickers = _.map(aimed, (item) => (
     <div className={classNames('flex items-center gap-2 text-xs', !hasNumbers && 'justify-end')} key={item.id}>
-      <p className="truncate text-gray" title={item.idle ? item.text : `${item.text} on`}>
+      <p className="truncate text-gray" title={_.compact([item.idle ? item.text : `${item.text} on`, item.note]).join('\n')}>
         {item.idle ? item.text : `${item.text} on`}
       </p>
       {item.idle && <OdeRule />}
@@ -426,16 +428,25 @@ const Line = ({
               />
               <p>
                 {findCharacter(item.id.split(':')[0])?.name}: {item.text}
+                {item.note && <span className="ml-1 text-gray">({item.note})</span>}
               </p>
             </div>
           ))}
         </div>
       )}
       {!ending && !!ended.length && (
-        <p className="text-xs truncate text-gray pl-16">Ran out here: {_.map(ended, 'text').join(', ')}</p>
+        <p
+          className="text-xs truncate text-gray pl-16"
+          title={_.map(ended, (item) => _.compact([item.text, item.note]).join(' · ')).join('\n')}
+        >
+          Ran out here: {_.map(ended, 'text').join(', ')}
+        </p>
       )}
       {!!switched.length && (
-        <p className="text-xs truncate text-gray pl-16" title={_.map(switched, 'text').join('\n')}>
+        <p
+          className="text-xs truncate text-gray pl-16"
+          title={_.map(switched, (item) => _.compact([item.text, item.note]).join(' · ')).join('\n')}
+        >
           Switches on: <span className="text-white">{_.map(switched, 'text').join(', ')}</span>
         </p>
       )}
@@ -443,12 +454,14 @@ const Line = ({
       {!!changed.length && (
         <p
           className="text-xs truncate text-gray pl-16"
-          title={_.map(changed, (item) => `${item.name} ${item.value}`).join('\n')}
+          title={_.map(byOwner, (item) =>
+            _.compact([`${item.who}: ${item.name} ${item.value}`, item.note]).join(' · '),
+          ).join('\n')}
         >
-          Changed:{' '}
-          {_.map(_.take(changed, 2), (item, i) => (
+          Changed for{' '}
+          {_.map(_.take(byOwner, 2), (item, i) => (
             <span key={i} className="text-white">
-              {i > 0 && ', '}
+              {item.who === byOwner[i - 1]?.who ? ', ' : `${i ? '; ' : ''}${item.who}: `}
               {item.name} <span className="text-desc">{item.value}</span>
             </span>
           ))}
@@ -483,8 +496,8 @@ const Line = ({
             <div className="pt-1">
               <p className="text-gray">Same changes as above</p>
               {_.map(repeated, (item, i) => (
-                <p key={i} className="truncate">
-                  {item.name} <span className="text-desc">{item.value}</span>
+                <p key={i} className="truncate" title={item.note}>
+                  {item.who}: {item.name} <span className="text-desc">{item.value}</span>
                 </p>
               ))}
             </div>
