@@ -38,8 +38,8 @@ export const Sidebar = ({
   const onOpenIntroModal = useCallback(() => modalStore.openModal(<IntroModal />), [])
 
   return (
-    <div className="flex flex-col justify-between w-1/6 p-2 bg-primary-darker shrink-0">
-      <div className="space-y-2">
+    <div className="flex flex-col justify-between w-1/6 gap-4 p-2 bg-primary-darker shrink-0">
+      <div className="min-h-0 space-y-2 overflow-y-auto hideScrollbar">
         <Link href="/" className="flex flex-col items-end py-2 mx-3 text-white gap-x-2">
           <p className="flex items-center w-full text-2xl">
             MD<span className="text-base text-desc">✦</span>C Calculator
@@ -58,7 +58,7 @@ export const Sidebar = ({
         <Pill name="My Builds" page={HsrPage.BUILD} icon="fa-solid fa-screwdriver-wrench" />
         <Pill name="Relic Inventory" page={HsrPage.INVENTORY} icon="fa-solid fa-briefcase" />
       </div>
-      <div className="flex items-end justify-between px-3">
+      <div className="flex items-end justify-between px-3 pb-1 shrink-0">
         <div className="w-full space-y-3 text-sm">
           {settingStore.settings.liveOnly ? (
             <div className="w-full px-2 py-1 text-xs text-white bg-green-700 rounded-md ring-1 ring-offset-2 ring-offset-primary-dark ring-green-400">
@@ -82,25 +82,36 @@ export const Sidebar = ({
             </div>
           )}
           {!settingStore.settings.storeData && hydrated && (
-            <div className="w-full px-2 py-1 text-xs text-white rounded-md bg-error ring-1 ring-offset-2 ring-offset-primary-dark ring-red">
+            <div
+              className="w-full px-2 py-1 text-xs text-white rounded-md cursor-pointer bg-error ring-1 ring-offset-2 ring-offset-primary-dark ring-red"
+              onClick={onOpenSettingModal}
+            >
               <p className="flex items-center gap-1 font-bold">
                 <i className="fa-exclamation-circle fa-solid" />
-                Your data is currently not saved!
+                Your data is not saved!
               </p>
-              <p>If you want to save your data to PC, please enable it in the settings.</p>
+              <p className="underline">Turn on Auto Save</p>
             </div>
           )}
-          <div className="flex items-center gap-3 cursor-pointer text-gray" onClick={onOpenIntroModal}>
-            <i className="text-xl fa-solid fa-circle-info" />
-            <p>About</p>
-          </div>
-          <div className="flex items-center gap-3 cursor-pointer text-gray" onClick={onOpenHelpModal}>
-            <i className="text-xl fa-solid fa-question-circle" />
-            <p>Guides</p>
-          </div>
-          <div className="flex items-center gap-3 cursor-pointer text-gray" onClick={onOpenSettingModal}>
-            <i className="text-xl fa-solid fa-cog" />
-            <p>Settings</p>
+          <div className="grid grid-cols-3 text-xs text-center text-gray">
+            <div
+              className="flex flex-col items-center gap-1 cursor-pointer hover:text-white"
+              onClick={onOpenIntroModal}
+            >
+              <i className="text-lg fa-solid fa-circle-info" />
+              <p>About</p>
+            </div>
+            <div className="flex flex-col items-center gap-1 cursor-pointer hover:text-white" onClick={onOpenHelpModal}>
+              <i className="text-lg fa-solid fa-question-circle" />
+              <p>Guides</p>
+            </div>
+            <div
+              className="flex flex-col items-center gap-1 cursor-pointer hover:text-white"
+              onClick={onOpenSettingModal}
+            >
+              <i className="text-lg fa-solid fa-cog" />
+              <p>Settings</p>
+            </div>
           </div>
         </div>
       </div>
