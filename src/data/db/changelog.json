@@ -6,7 +6,9 @@
       "Added: <span class=\"text-desc\">rotation totals</span> on the Compare page, each setup with its own rotation",
       "Added: <span class=\"text-desc\">export and import</span> for a single saved rotation, as a file or copied text",
       "Fixed: empty team slots no longer list <b>Weakness Break</b> debuffs",
-      "Fixed: <span class=\"text-hsr-wind\">Hyacine</span>'s <span class=\"text-desc\">Memosprite Talent</span> and Technique can be added to a rotation"
+      "Fixed: <span class=\"text-hsr-wind\">Hyacine</span>'s <span class=\"text-desc\">Memosprite Talent</span> and Technique can be added to a rotation",
+      "Updated: enemy presets up to <span class=\"text-desc\">version 4.8</span>, adding 35 enemies",
+      "Fixed: wrong <b>Weakness</b>, <b>RES</b>, Toughness and Effect RES on some existing enemy presets"
     ]
   },
   {
