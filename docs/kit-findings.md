@@ -447,3 +447,4 @@ Checked on 2026-12-29:
 - Yet Hope Is Priceless (`23028`) ignores 16% DEF at base in the code; the passive text in `lightcone.ts` says 20%. Fixed to the passive text's 20% to 36%, not checked in game.
 - A Thankless Coronation (`23045`): the toggle's second ATK bonus is not gated on 300 Max Energy. Read in `lc_conditionals.ts`. Fixed.
 - Breakdown source names that are not the Light Cone's: "Maze Restaurant Forever" (`22005`, The Forever Victual), "New Melody" (`23063`, Rise and Sing), "Scene Alone Stays True" (`23032`, Scent Alone Stays True). Fixed.
+- With several wearers of Dreamlit Actor, each ticked "10+ Banger" row adds its own 12% CRIT DMG: `calculate_artifact.ts` has no `checkBuffExist` guard on it, unlike most team-wide relic effects. The set's text does not say either way. Confirmed by the owner on 2026-12-31: they stack in game, so this is correct.

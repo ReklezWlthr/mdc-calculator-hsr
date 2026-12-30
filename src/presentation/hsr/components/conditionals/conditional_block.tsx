@@ -115,7 +115,11 @@ export const ConditionalBlock = observer(
 
               return (
                 content.show && (
-                  <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={content.id}>
+                  <div
+                    className="grid items-center grid-cols-12 text-xs gap-x-1"
+                    // two wearers of one team set give rows with the same id
+                    key={_.join([content.id, content.index, content.owner], '_')}
+                  >
                     <div className="col-span-7">
                       <Tooltip
                         title={

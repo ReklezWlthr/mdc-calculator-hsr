@@ -80,9 +80,10 @@ export const CustomConditionalBlock = observer(
           <div className="space-y-3">
             {!!_.size(custom) &&
               _.map(custom, (mod) => {
-                const i = _.findIndex(customOverride || calculatorStore.custom[index], (item) => _.isEqual(item, mod))
+                // by the entry itself, as two can be alike in every field
+                const i = _.indexOf(customOverride || calculatorStore.custom[index], mod)
                 return (
-                  <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={mod.name}>
+                  <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={`${mod.name}_${i}`}>
                     <div className="col-span-5">
                       <p className="w-full text-xs text-center text-white truncate">
                         {CustomConditionalMap[mod.name] || mod.name}
@@ -113,7 +114,7 @@ export const CustomConditionalBlock = observer(
               })}
             {!!_.size(customDebuff) &&
               _.map(customDebuff, (mod, i) => (
-                <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={mod.name}>
+                <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={`${mod.name}_${i}`}>
                   <div className="col-span-5">
                     <p className="w-full text-xs text-center text-white truncate">
                       {CustomConditionalMap[mod.name] || mod.name}

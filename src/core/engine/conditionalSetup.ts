@@ -31,7 +31,12 @@ export const buildArtifactConditionals = (team: ITeamChar[], artifacts: IArtifac
         })),
       ),
     ),
-    teamContent: item.teamContent,
+    // named only when a second wearer gives the same row
+    teamContent: _.map(item.teamContent, (content) =>
+      _.filter(perChar, (other) => _.some(other.teamContent, ['id', content.id])).length > 1
+        ? { ...content, wearer: findCharacter(team[self]?.cId)?.name }
+        : content,
+    ),
   }))
 }
 
@@ -48,11 +53,12 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
   const weaponConditionals = _.map(team, (item, index) =>
     _.map(filterByWeapon(LCConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
   )
+  const wearers = _.countBy(_.flatMap(team, (item) => filterByWeapon(LCTeamConditionals, item)), 'id')
   const weaponTeamConditionals = _.map(team, (item, index) =>
     _.map(filterByWeapon(LCTeamConditionals, item), (cond) => ({
       ...cond,
       text: cond.showWearer ? `${cond.text} (${findCharacter(item.cId)?.name})` : cond.text,
-      wearer: cond.showWearer ? findCharacter(item.cId)?.name : undefined,
+      wearer: cond.showWearer || wearers[cond.id] > 1 ? findCharacter(item.cId)?.name : undefined,
       title: '',
       content: '',
       index,
