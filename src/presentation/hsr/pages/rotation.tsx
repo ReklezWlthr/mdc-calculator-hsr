@@ -1,5 +1,6 @@
 import { CAST_BY } from '@src/core/engine/rotation/castBy'
 import { techniqueKey, techniques } from '@src/core/engine/rotation/casts'
+import { HYACINE } from '@src/core/engine/rotation/characters/hyacine'
 import { TALLY_KEYS } from '@src/core/engine/rotation/characters/tallyFields'
 import { ABILITY_GROUPS, isDamageRow, isFrozenRow, runSettings } from '@src/core/engine/rotation/calculate'
 import {
@@ -82,6 +83,8 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
           // one that only freezes is still an action, though its DMG is counted on the enemy's turn
           (type) =>
             _.includes(ALWAYS, type) ||
+            // these two only heal, which Little Ica's tally counts
+            (cId === HYACINE && (type === TalentType.SERVANT_T || type === TalentType.TECH)) ||
             (!!stats && _.some(abilityRows(stats, type), (row) => isDamageRow(row) || isFrozenRow(row))),
         ),
       ]
