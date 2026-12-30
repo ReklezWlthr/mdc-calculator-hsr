@@ -3,7 +3,8 @@
     "version": "1.2-5",
     "date": "Dec 30th, 2026",
     "desc": [
-      "Added: <span class=\"text-desc\">export and import</span> for a single saved rotation, as a file or copied text"
+      "Added: <span class=\"text-desc\">export and import</span> for a single saved rotation, as a file or copied text",
+      "Fixed: empty team slots no longer list <b>Weakness Break</b> debuffs"
     ]
   },
   {

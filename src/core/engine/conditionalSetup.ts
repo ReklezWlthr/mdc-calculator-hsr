@@ -81,8 +81,8 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
 /** Each slot's Weakness Break debuff toggles: the character's, and their memosprite's, which breaks with its own stats. */
 export const buildBreakContents = (baseStats: StatsObject[]): IContent[][] =>
   _.map(baseStats, (item) => {
-    // Imprisonment only delays and slows, so it has nothing to count
-    if (item.ELEMENT === Element.IMAGINARY) return []
+    // an empty slot has no element to break with. Imprisonment only delays and slows, so it has nothing to count
+    if (!item.ELEMENT || item.ELEMENT === Element.IMAGINARY) return []
     const isDoT = checkIsDoT(item.ELEMENT)
     const color = ElementColor[item.ELEMENT]
     const type = BreakDebuffType[item.ELEMENT]
