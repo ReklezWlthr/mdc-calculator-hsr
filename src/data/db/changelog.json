@@ -9,7 +9,9 @@
       "Fixed: <span class=\"text-hsr-wind\">Hyacine</span>'s <span class=\"text-desc\">Memosprite Talent</span> and Technique can be added to a rotation",
       "Updated: enemy presets up to <span class=\"text-desc\">version 4.8</span>, adding 35 enemies",
       "Fixed: wrong <b>Weakness</b>, <b>RES</b>, Toughness and Effect RES on some existing enemy presets",
-      "Fixed: <b>Absolute Weakness</b> no longer raises a negative <b>RES</b> to 0"
+      "Fixed: <b>Absolute Weakness</b> no longer raises a negative <b>RES</b> to 0",
+      "Updated: the <span class=\"text-desc\">enemy preset</span> list has Weakness icons, Toughness, Boss/Elite/Normal groups and a Weakness filter",
+      "Updated: a tidier <span class=\"text-desc\">enemy settings</span> dialog, with Weakness and RES in one table and <b>MoC</b> HP scaling renamed to <b>MoC / AA</b>"
     ]
   },
   {

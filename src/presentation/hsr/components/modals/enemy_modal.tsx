@@ -8,10 +8,9 @@ import { toPercentage } from '@src/core/utils/data_format'
 import { observer } from 'mobx-react-lite'
 import { CheckboxInput } from '@src/presentation/components/inputs/checkbox'
 import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { TagSelectInput } from '@src/presentation/components/inputs/tag_select_input'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { Enemies } from '@src/data/db/enemies'
-import { SelectTextInput } from '@src/presentation/components/inputs/select_text_input'
+import { EnemySelect } from '@src/presentation/hsr/components/inputs/enemy_select'
 import { EnemyHpMultiplier, EnemyHpScaling } from '@src/domain/scaling'
 import { Tooltip } from '@src/presentation/components/tooltip'
 
@@ -30,6 +29,9 @@ export const EnemyModal = observer(
     const defMult = store.getDefMult(charLevel, pen, red)
 
     const enemyData = _.find(Enemies, (item) => item.name === enemy)
+    const locked = !!enemy
+    const lockStyle = classNames({ 'opacity-50': locked })
+    const statusRes = _.toPairs(enemyData?.statusRes).filter(([, value]) => !!value)
 
     return (
       <div className="w-[550px] p-4 text-white rounded-xl bg-primary-dark space-y-3 font-semibold">
@@ -37,11 +39,11 @@ export const EnemyModal = observer(
         <div className="flex gap-4">
           <div className="flex flex-col w-full gap-y-1">
             <p className="text-sm">Enemy Preset</p>
-            <SelectTextInput
+            <EnemySelect
               value={enemy}
-              onChange={(v) => {
-                setValue('enemy', v?.value)
-                const enemyData = _.find(Enemies, (item) => item.name === v?.value)
+              onChange={(name) => {
+                setValue('enemy', name)
+                const enemyData = _.find(Enemies, (item) => item.name === name)
                 if (enemyData) {
                   setValue(
                     'res',
@@ -60,11 +62,6 @@ export const EnemyModal = observer(
                   setValue('effRes', enemyData?.effRes)
                 }
               }}
-              options={_.map(Enemies, (item) => ({
-                name: item.name,
-                value: item.name,
-              })).sort((a, b) => a.name.localeCompare(b.name))}
-              placeholder="Custom"
             />
           </div>
           <div className="flex flex-col gap-y-1">
@@ -80,39 +77,16 @@ export const EnemyModal = observer(
               style="!w-[60px]"
             />
           </div>
-          <div className="flex flex-col gap-y-1">
-            <p className="text-sm">Scaling</p>
-            <SelectInput
-              options={[
-                { name: 'Base', value: '1' },
-                { name: 'MoC', value: '3' },
-              ]}
-              value={scaling}
-              onChange={(value) => {
-                if (enemyData)
-                  setValue(
-                    'hp',
-                    _.round(enemyData?.baseHp * EnemyHpScaling[value][(+level || 1) - 1] * EnemyHpMultiplier[value]),
-                  )
-                setValue('scaling', value)
-              }}
-              style="!w-[60px]"
-            />
-          </div>
         </div>
-        <div className="flex flex-col w-full gap-y-1">
-          <p className="text-sm">Innate Weaknesses</p>
-          <TagSelectInput
-            values={store.weakness}
-            placeholder="No Weakness"
-            options={_.map(Element, (item) => ({ name: item, value: item }))}
-            onChange={(values) => setValue('weakness', values as any)}
-            disabled={!!enemy}
-          />
-        </div>
+        {locked && (
+          <p className="text-xs font-normal text-gray">
+            <i className="mr-1.5 fa-solid fa-lock" />
+            Dimmed values are set by the preset. Clear it to edit.
+          </p>
+        )}
         <div className="flex justify-between gap-4">
-          <div className="space-y-5">
-            <div className="flex gap-4">
+          <div className="w-full space-y-4">
+            <div className="flex gap-3">
               <div className="flex flex-col w-full gap-y-1">
                 <div className="flex items-center gap-2">
                   <p className="text-sm">Max HP</p>
@@ -122,6 +96,9 @@ export const EnemyModal = observer(
                       <p className="font-normal">
                         The calculator will try to scale the target's Max HP and automatically fills the value, but the
                         value may be inaccurate. Feel free to change it.
+                        <br />
+                        Use <b>MoC / AA</b> scaling for Memory of Chaos and Anomaly Arbitration, and <b>Base</b> for Pure
+                        Fiction and Apocalyptic Shadow.
                         <br />
                         Currently, this value is only used to calculate <b className="text-hsr-physical">Bleed DMG</b>,
                         so in most cases, it will not affect the calculation. Additionally, most high-level bosses have
@@ -136,9 +113,30 @@ export const EnemyModal = observer(
                 </div>
                 <TextInput value={store.hp?.toString()} onChange={(values) => setValue('hp', values as any)} min={0} />
               </div>
+              <div className="flex flex-col gap-y-1">
+                <p className="text-sm whitespace-nowrap">HP Scaling</p>
+                <SelectInput
+                  options={[
+                    { name: 'Base', value: '1' },
+                    { name: 'MoC / AA', value: '3' },
+                  ]}
+                  value={scaling}
+                  onChange={(value) => {
+                    if (enemyData)
+                      setValue(
+                        'hp',
+                        _.round(enemyData?.baseHp * EnemyHpScaling[value][(+level || 1) - 1] * EnemyHpMultiplier[value]),
+                      )
+                    setValue('scaling', value)
+                  }}
+                  style="!w-[100px]"
+                />
+              </div>
+            </div>
+            <div className="flex gap-3">
               <div className="flex flex-col w-full gap-y-1">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm">Toughness</p>
+                  <p className={classNames('text-sm', lockStyle)}>Toughness</p>
                   <Tooltip
                     title="Regarding Enemies with Multiple Toughness Bars"
                     body={
@@ -158,16 +156,17 @@ export const EnemyModal = observer(
                   value={store.toughness?.toString()}
                   onChange={(values) => setValue('toughness', values as any)}
                   min={0}
-                  disabled={!!store.enemy}
+                  disabled={locked}
+                  style={lockStyle}
                 />
               </div>
-              <div className="flex flex-col w-full gap-y-1">
+              <div className={classNames('flex flex-col w-full gap-y-1', lockStyle)}>
                 <p className="text-sm">Effect RES</p>
                 <div className="flex items-center gap-x-2">
                   <TextInput
                     value={(store.effRes * 100)?.toString()}
                     onChange={(value) => setValue('effRes', (Number(value) / 100) as any)}
-                    disabled={!!store.enemy}
+                    disabled={locked}
                   />
                   {+level >= 51 && (
                     <p className="text-xs font-normal">+{_.min([10, 0.4 * (+level - 50)]).toFixed(1)}%</p>
@@ -175,80 +174,95 @@ export const EnemyModal = observer(
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-y-1">
-              <p>DEF</p>
-              <div className="flex items-start px-2 py-1 text-sm font-normal rounded-lg gap-x-2 bg-primary-darker w-fit text-gray">
-                <p className="font-bold text-yellow">{_.round(def).toLocaleString()}</p>
-                <p>=</p>
-                <div className="flex flex-wrap items-center gap-x-2">
+            <Tooltip
+              title="Enemy DEF"
+              body={
+                <div className="space-y-1 font-normal">
                   <p>
-                    ({isTrotter ? 300 : 200} + {isTrotter ? 15 : 10} &#215; <b className="text-red">{level || 1}</b>)
-                  </p>
-                  {!!(pen || red) && (
-                    <p>
-                      &#215;
-                      <span className="ml-2">
-                        (1 - {!!pen && <b className="text-red">{toPercentage(pen)}</b>}
+                    DEF = ({isTrotter ? 300 : 200} + {isTrotter ? 15 : 10} &#215; <b className="text-red">{level || 1}</b>)
+                    {!!(pen || red) && (
+                      <span>
+                        {' '}
+                        &#215; (1 - {!!pen && <b className="text-red">{toPercentage(pen)}</b>}
                         {!!(pen && red) && ` - `}
                         {!!red && <b className="text-desc">{toPercentage(red)}</b>})
                       </span>
+                    )}
+                  </p>
+                  {!!pen && (
+                    <p>
+                      <span className="text-desc">✦</span> DEF PEN: <span className="text-red">{toPercentage(pen)}</span>
                     </p>
                   )}
-                </div>
-              </div>
-              {!!pen && (
-                <p className="ml-2 text-xs font-normal">
-                  <span className="text-desc">✦</span> DEF PEN: <span className="text-red">{toPercentage(pen)}</span>
-                </p>
-              )}
-              {!!red && (
-                <p className="ml-2 text-xs font-normal">
-                  <span className="text-desc">✦</span> DEF Reduction:{' '}
-                  <span className="text-desc">{toPercentage(red)}</span>
-                </p>
-              )}
-              <p className="pt-2">DEF Multiplier</p>
-              <div className="flex items-center gap-2 px-2 py-1 text-sm font-normal rounded-lg bg-primary-darker w-fit text-gray">
-                <p className="font-bold text-orange-300">{toPercentage(defMult)}</p>
-                <p>= 1 - </p>
-                <div className="flex flex-col gap-y-1">
-                  <p className="text-center">
-                    <b className="text-yellow">{_.round(def).toLocaleString()}</b>
-                  </p>
-                  <div className="h-0 border-[1.5px] border-primary-border" />
-                  <p className="text-center">
-                    <b className="text-yellow">{_.round(def).toLocaleString()}</b> + (
-                    <b className="text-blue">{charLevel}</b> &#215; 10) + 200
-                  </p>
-                </div>
-              </div>
-            </div>
-            <p>Status RES</p>
-            <div className="flex items-center gap-x-2 !mt-2">
-              {_.map(
-                enemyData?.statusRes,
-                (item, key) =>
-                  !!item && (
-                    <p className="pr-3 text-sm text-gray" key={key}>
-                      {key}: {toPercentage(item)}
+                  {!!red && (
+                    <p>
+                      <span className="text-desc">✦</span> DEF Reduction:{' '}
+                      <span className="text-desc">{toPercentage(red)}</span>
                     </p>
-                  ),
-              )}
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-y-3">
-            {_.map(_.omit(BaseElementColor, 'None'), (item, key: Element) => (
-              <div className="flex items-center gap-3" key={key}>
-                <p className={classNames('whitespace-nowrap text-sm', item)}>{key} RES</p>
-                <TextInput
-                  type="number"
-                  value={(res[key] || 0).toString()}
-                  onChange={(value) => store.setRes(key, value as any as number)}
-                  style="!w-[50px]"
-                  disabled={!!store.enemy}
-                />
+                  )}
+                  <p>
+                    Multiplier = 1 - <b className="text-yellow">{_.round(def).toLocaleString()}</b> / (
+                    <b className="text-yellow">{_.round(def).toLocaleString()}</b> +{' '}
+                    <b className="text-blue">{charLevel}</b> &#215; 10 + 200)
+                  </p>
+                </div>
+              }
+              style="w-[360px]"
+            >
+              <div className="flex items-center gap-2 px-2 py-1 text-sm font-normal rounded-lg w-fit bg-primary-darker text-gray">
+                <p>
+                  DEF <b className="text-yellow">{_.round(def).toLocaleString()}</b>
+                </p>
+                <p className="pl-2 border-l border-primary-border">
+                  DEF Multiplier <b className="text-orange-300">{toPercentage(defMult)}</b>
+                </p>
+                <i className="fa-regular fa-question-circle" />
               </div>
-            ))}
+            </Tooltip>
+            {!!statusRes.length && (
+              <div>
+                <p className="text-sm">Status RES</p>
+                <div className="flex flex-wrap items-center gap-x-3">
+                  {_.map(statusRes, ([key, value]) => (
+                    <p className="text-sm font-normal text-gray" key={key}>
+                      {key}: {toPercentage(value)}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className={classNames('flex flex-col gap-y-1.5 shrink-0', lockStyle)}>
+            <div className="grid grid-cols-[90px_32px_50px] items-center gap-2 text-xs text-gray">
+              <p>Element</p>
+              <p className="text-center">Weak</p>
+              <p className="text-center">RES</p>
+            </div>
+            {_.map(_.omit(BaseElementColor, 'None'), (item, key: Element) => {
+              const weak = _.includes(store.weakness, key)
+              return (
+                <div className="grid grid-cols-[90px_32px_50px] items-center gap-2" key={key}>
+                  <p className={classNames('whitespace-nowrap text-sm', item)}>{key}</p>
+                  <button
+                    type="button"
+                    aria-label={`${key} Weakness`}
+                    aria-pressed={weak}
+                    disabled={locked}
+                    className={classNames('text-sm disabled:cursor-not-allowed', weak ? item : 'text-primary-light')}
+                    onClick={() => setValue('weakness', _.xor(store.weakness, [key]))}
+                  >
+                    <i className={classNames(weak ? 'fa-solid' : 'fa-regular', 'fa-circle')} />
+                  </button>
+                  <TextInput
+                    type="number"
+                    value={(res[key] || 0).toString()}
+                    onChange={(value) => store.setRes(key, value as any as number)}
+                    style="!w-[50px]"
+                    disabled={locked}
+                  />
+                </div>
+              )
+            })}
           </div>
         </div>
       </div>
