@@ -161,7 +161,7 @@ export const ConditionalBlock = observer(
                         {content.debuff ? 'Debuff' : content.unique ? 'Unique' : 'Buff'}
                       </p>
                       {!!content.chance?.base && (
-                        <Tooltip title="Real Effect Hit Chance" body={<ProbComponent />} style="w-[400px]">
+                        <Tooltip title="Real Effect Hit Chance" body={<ProbComponent />} style="w-[400px] text-left">
                           <p
                             className={classNames(
                               'text-[10px] leading-tight truncate',
