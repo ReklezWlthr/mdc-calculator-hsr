@@ -6,9 +6,26 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import _ from 'lodash'
 
+// an E6 is a name rather than a number, and stays as the text around it
+const colorNumbers = (text: string) =>
+  _.map(text.split(/(\b\d+%?)/), (part, i) =>
+    i % 2 ? (
+      <span key={i} className="text-desc">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+
 /** How a rule of one character's kit plays out in a rotation, kept behind an icon. */
-const Rule = ({ title, children }: { title: string; children: string }) => (
-  <Tooltip title={title} body={<p className="font-normal w-72">{children}</p>} position="top" containerStyle="shrink-0">
+const Rule = ({ title, children, colored }: { title: string; children: string; colored?: boolean }) => (
+  <Tooltip
+    title={title}
+    body={<p className="font-normal w-72">{colored ? colorNumbers(children) : children}</p>}
+    position="top"
+    containerStyle="shrink-0"
+  >
     <i className="text-xs fa-solid fa-circle-info" aria-label={`${title}: ${children}`} />
   </Tooltip>
 )
@@ -16,7 +33,7 @@ const Rule = ({ title, children }: { title: string; children: string }) => (
 const ODE_RULE =
   "Demiurge attacks with Minuet unless you pick an ally. A lone Chrysos Heir with a one-time Ode gets it unasked. A whole-battle Ode needs one line on that Heir, or its switch in Normal. One-time Odes stay on until End buff. Dan Heng's and Hyacine's Odes come with any use."
 const TALLY_RULE =
-  "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears half (12% at Eidolon 6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on. A memosprite is healed only while the lines have it on the field: Evey leaves after an enhanced Memosprite Skill, Netherwing after its Talent line."
+  "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears 50% (12% at E6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on. A memosprite is healed only while the lines have it on the field: Evey leaves after an enhanced Memosprite Skill, Netherwing after its Talent line."
 
 const RECORDS: Record<string, { label: string; rule: string }> = {
   '1406': {
@@ -75,7 +92,9 @@ export const CharacterRows = ({
               healing tally{tally.boosted && ' with Ode to Sky'}
             </p>
           )}
-          <Rule title="Little Ica's healing tally">{TALLY_RULE}</Rule>
+          <Rule title="Little Ica's healing tally" colored>
+            {TALLY_RULE}
+          </Rule>
         </div>
       )}
       {_.map(result?.records, (record) => (
@@ -91,7 +110,9 @@ export const CharacterRows = ({
           <p className="truncate text-gray">
             leaves <span className="text-white">{Math.round(record.after[2]).toLocaleString()}</span>
           </p>
-          <Rule title={RECORDS[record.cId].label}>{RECORDS[record.cId].rule}</Rule>
+          <Rule title={RECORDS[record.cId].label} colored>
+            {RECORDS[record.cId].rule}
+          </Rule>
         </div>
       ))}
       {!!result?.sky && (
