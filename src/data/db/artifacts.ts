@@ -1498,7 +1498,7 @@ export const PlanarSets: IArtifact[] = [
           x[Stats.CRIT_RATE].push({
             name: `Test Planar Ornament 1`,
             source: 'Self',
-            value: x.getValue(Stats.BE) >= 1.2 ? 0.12 : 0.08,
+            value: x.getValue(Stats.BE) >= 1.6 ? 0.12 : 0.08,
           })
         }
 
