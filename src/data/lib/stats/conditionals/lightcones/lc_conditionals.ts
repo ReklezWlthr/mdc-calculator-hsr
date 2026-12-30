@@ -497,12 +497,12 @@ export const LCConditionals: IWeaponContent[] = [
         base.ULT_DEF_PEN.push({
           name: `Passive`,
           source: 'Yet Hope Is Priceless',
-          value: calcRefinement(0.16, 0.03, r),
+          value: calcRefinement(0.2, 0.04, r),
         })
         base.FUA_DEF_PEN.push({
           name: `Passive`,
           source: 'Yet Hope Is Priceless',
-          value: calcRefinement(0.16, 0.03, r),
+          value: calcRefinement(0.2, 0.04, r),
         })
       }
       return base
@@ -999,7 +999,7 @@ export const LCConditionals: IWeaponContent[] = [
     id: '20009',
     scaling: (base, form, r) => {
       if (form['20009']) {
-        base[Stats.P_ATK].push({
+        base[Stats.ALL_DMG].push({
           name: 'Passive',
           source: 'Shattered Home',
           value: calcRefinement(0.2, 0.05, r),
@@ -1130,7 +1130,7 @@ export const LCConditionals: IWeaponContent[] = [
         base.BASIC_DMG.push({
           name: 'Passive',
           source: 'Time Woven Into Gold',
-          value: calcRefinement(0.09, 0.015, r),
+          value: calcRefinement(0.09, 0.015, r) * form['23036'],
         })
       }
       return base
@@ -1230,13 +1230,13 @@ export const LCConditionals: IWeaponContent[] = [
         base[Stats.ALL_DMG].push({
           name: 'Commemoration',
           source: 'Reminiscence',
-          value: calcRefinement(0.08, 0.01, r),
+          value: calcRefinement(0.08, 0.01, r) * form['20022'],
         })
         if (base.SUMMON_STATS) {
           base.SUMMON_STATS[Stats.ALL_DMG].push({
             name: 'Commemoration',
             source: 'Reminiscence',
-            value: calcRefinement(0.08, 0.01, r),
+            value: calcRefinement(0.08, 0.01, r) * form['20022'],
           })
         }
       }
@@ -1391,7 +1391,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Ult ATK Bonus`,
-    sub: 'After Ult: ATK+',
+    sub: 'After Ult, 300+ Energy: ATK+',
     show: true,
     default: true,
     id: '23045',
@@ -1400,7 +1400,8 @@ export const LCConditionals: IWeaponContent[] = [
         ...item,
         atkBonus: (item.atkBonus || 0) + calcRefinement(0.4, 0.1, r),
       }))
-      if (form['23045']) {
+      // the second bonus needs 300 Max Energy
+      if (form['23045'] && base.MAX_ENERGY >= 300) {
         base[Stats.P_ATK].push({
           name: `Passive`,
           source: 'A Thankless Coronation',
@@ -1450,7 +1451,7 @@ export const LCConditionals: IWeaponContent[] = [
       if (form['22005']) {
         base[Stats.P_ATK].push({
           name: `Passive`,
-          source: `Maze Restaurant Forever`,
+          source: `The Forever Victual`,
           value: form['22005'] * calcRefinement(0.08, 0.02, r),
         })
       }
@@ -1649,7 +1650,7 @@ export const LCConditionals: IWeaponContent[] = [
         base[Stats.CRIT_DMG].push({
           name: `Passive`,
           source: 'Race to the Horizon',
-          value: calcRefinement(0.03, 0.005, r),
+          value: calcRefinement(0.03, 0.005, r) * form['22008'],
         })
       }
       return base
@@ -2549,17 +2550,17 @@ export const LCTeamConditionals: IWeaponContent[] = [
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own, team, owner }) => {
       if (form['23032']) {
-        base.CALLBACK.push(output(effect({ id: `${team[owner]?.cId}:lc:23032`, label: "Scene Alone Stays True", kind: 'threshold' }, (x, d, _w, all) => {
+        base.CALLBACK.push(output(effect({ id: `${team[owner]?.cId}:lc:23032`, label: "Scent Alone Stays True", kind: 'threshold' }, (x, d, _w, all) => {
           const be = all[owner].getValue(Stats.BE)
           x.VULNERABILITY.push({
             name: 'Woefree',
-            source: 'Scene Alone Stays True',
+            source: 'Scent Alone Stays True',
             value: calcRefinement(0.1, 0.02, r) + (be >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
           })
           if (base.SUMMON_STATS) {
             base.SUMMON_STATS.VULNERABILITY.push({
               name: 'Woefree',
-              source: 'Scene Alone Stays True',
+              source: 'Scent Alone Stays True',
               value: calcRefinement(0.1, 0.02, r) + (be >= 1.5 ? calcRefinement(0.08, 0.02, r) : 0),
             })
           }
@@ -3066,6 +3067,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21064',
+    debuff: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['21064']) {
         base.ELATION_VUL.push({
@@ -3113,6 +3115,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23058',
+    debuff: true,
     scaling: (base, form, r, { index, owner, debuffs, own }) => {
       if (index === owner && own.MAX_ENERGY >= 120) {
         const err = (_.min([own.MAX_ENERGY - 120, 360]) / 10) * 0.003
@@ -3164,6 +3167,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23059',
+    debuff: true,
     scaling: (base, form, r, { index, owner, debuffs, own }) => {
       if (form['23059']) {
         if (index === owner) {
@@ -3249,8 +3253,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
     scaling: (base, form, r, { index, owner }) => {
       if (form['23063']) {
         base[Stats.P_SPD].push({
-          name: `Passive`,
-          source: 'New Melody',
+          name: 'New Melody',
+          source: 'Rise and Sing',
           value: calcRefinement(0.2, 0.05, r),
         })
       }
@@ -3265,6 +3269,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23055',
+    debuff: true,
     scaling: (base, form, r, { index, owner, own, debuffs }) => {
       if (index === owner && own.PATH === PathType.ELATION) {
         base.MEMO_SKILL_SCALING.push({
@@ -3336,14 +3341,14 @@ export const LCTeamConditionals: IWeaponContent[] = [
       if ((globalMod.finality || index === owner) && globalMod.finality_leader === team[owner]?.cId) {
         base.BREAK_EFF.push({
           name: `Passive`,
-          source: 'Shine Bright Like Her',
+          source: 'Thus Does Life Shine',
           value: calcRefinement(0.5, 0.125, r),
         })
       }
       if (form['23068'] && index === owner) {
         base.DEF_PEN.push({
           name: `Dawnlight`,
-          source: 'Shine Bright Like Her',
+          source: 'Thus Does Life Shine',
           value: calcRefinement(0.12, 0.02, r),
         })
       }
@@ -3358,6 +3363,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23069',
+    debuff: true,
     scaling: (base, form, r, { index, owner, debuffs, team }) => {
       if (!_.some(team, (cc) => findCharacter(cc.cId)?.path === PathType.FINALITY)) {
         base.SKILL_DMG.push({

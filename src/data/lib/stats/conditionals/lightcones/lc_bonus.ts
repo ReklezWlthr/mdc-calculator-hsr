@@ -1207,7 +1207,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
     scaling: (base, r) => {
       base[Stats.BE].push({
         name: 'Passive',
-        source: 'Scene Alone Stays True',
+        source: 'Scent Alone Stays True',
         value: calcRefinement(0.6, 0.1, r),
       })
       return base
@@ -1621,7 +1621,7 @@ const LightConeBonus: { id: string; scaling: (base: StatsObject, refinement: num
     scaling: (base, r) => {
       base[Stats.P_ATK].push({
         name: 'Passive',
-        source: `Maze Restaurant Forever`,
+        source: `The Forever Victual`,
         value: calcRefinement(0.16, 0.04, r),
       })
       return base
