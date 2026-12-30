@@ -66,19 +66,37 @@ export const standardFigures = (d: ReturnType<typeof computeStandardDamage>, bre
   totalAvg: d.totalAvg,
 })
 
+/** Whether the stats turn a hit of this property into a Contra one. */
+export const contraOverride = (stats: StatsObject, property: string) =>
+  !!(
+    (stats?.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], property)) ||
+    (stats?.CONTRA_BREAK_OVERRIDE && property === TalentProperty.BREAK)
+  )
+
 export const hasNoCrit = (row: IScaling, stats: StatsObject) => {
   // a True DMG copy CRITs when the hit it copies does
   const scaling = row.trueOf?.hit || row
-  const isContra =
-    scaling.contra ||
-    (stats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
-    (stats.CONTRA_BREAK_OVERRIDE && scaling.property === TalentProperty.BREAK)
+  const isContra = scaling.contra || contraOverride(stats, scaling.property)
   return (_.includes(NO_CRIT, scaling.property) && !isContra) || !!scaling.trueRaw
 }
 
 /** A row without CRIT counts its damage in all three totals. */
 export const toTotals = ({ dmg, totalCrit, totalAvg }: DamageFigures, noCrit: boolean): Totals =>
   noCrit ? [dmg, dmg, dmg] : [dmg, totalCrit, totalAvg]
+
+/** Each name's key, numbering the ones that repeat: two wearers of a Light Cone add rows of the same name. */
+export const numberRepeats = (names: string[]) => {
+  const seen: Record<string, number> = {}
+  return _.map(names, (name) => {
+    const nth = (seen[name] = (seen[name] || 0) + 1)
+    return nth > 1 ? `${name} ${nth}` : name
+  })
+}
+
+const keyRepeats = (rows: AbilityRow[]) => {
+  const keys = numberRepeats(_.map(rows, 'key'))
+  return _.map(rows, (row, i): AbilityRow => ({ ...row, key: keys[i] }))
+}
 
 /** The rows an ability lists, its Super Break rows after its hits. */
 export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] => {
@@ -92,12 +110,12 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
   const breaking = _.filter(list, (scaling) => !!scaling.break)
   // a Technique takes Super Break from the stats at battle start
   const own: StatsObject = atBattleStart(type, stats).stats
-  if (!own?.SUPER_BREAK || !breaking.length) return hits
+  if (!own?.SUPER_BREAK || !breaking.length) return keyRepeats(hits)
   const bonus = [
     ...(own.SUPER_BREAK_SCALING || []),
     ...((type === TalentType.ULT && own.ULT_SUPER_BREAK_SCALING) || []),
   ]
-  return [
+  return keyRepeats([
     ...hits,
     ..._.map(breaking, (scaling): AbilityRow => ({
       kind: 'superBreak',
@@ -111,7 +129,7 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
       sum: true,
       scaling,
     })),
-  ]
+  ])
 }
 
 const NOTHING: Totals = [0, 0, 0]
@@ -127,12 +145,8 @@ export const dotRows = (team: StatsObject[], selected: number): AbilityRow[] => 
   const own: IScaling[] = _.filter([...(unit?.DOT_SCALING || []), ...(unit?.BREAK_TICKS || [])], {
     overrideIndex: selected,
   })
-  const seen: Record<string, number> = {}
-  return _.map(own, (scaling): AbilityRow => {
-    // two sources can give a DoT the same name, and both tick
-    const nth = (seen[scaling.name] = (seen[scaling.name] || 0) + 1)
-    return { kind: 'hit', key: nth > 1 ? `${scaling.name} ${nth}` : scaling.name, sum: true, scaling }
-  })
+  // two sources can give a DoT the same name, and both tick
+  return keyRepeats(_.map(own, (scaling): AbilityRow => ({ kind: 'hit', key: scaling.name, sum: true, scaling })))
 }
 
 /** The Weakness Break hit of the selected character. Only Contra-Break CRITs. */

@@ -33,6 +33,7 @@ import { buffedList, exList } from '@src/data/lib/stats/conditionals/conditional
 import { ToggleSwitch } from '@src/presentation/components/inputs/toggle'
 import { GlobalConditionalBlock } from '../components/conditionals/global_block'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
+import { CALC_GRID } from '../components/tables/grid'
 
 export const Calculator = observer(({}: {}) => {
   const { teamStore, modalStore, calculatorStore, settingStore } = useStore()
@@ -122,14 +123,14 @@ export const Calculator = observer(({}: {}) => {
                   {/* <p className='text-xs font-normal text-gray'>Hover Numbers for More Details</p> */}
                 </div>
                 <div className="flex justify-end w-full mb-1.5 bg-primary-dark">
-                  <div className="grid w-4/5 grid-cols-9 gap-2 py-0.5 pr-2 text-sm font-bold text-center bg-primary-dark">
-                    <p className="col-span-2">Property</p>
-                    <p className="col-span-1">Type</p>
-                    <p className="col-span-1">Base</p>
-                    <p className="col-span-1">CRIT</p>
-                    <p className="col-span-1">Average</p>
-                    <p className="col-span-1">Chance</p>
-                    <p className="col-span-2">DMG Component</p>
+                  <div className={classNames(CALC_GRID, 'w-4/5 py-0.5 text-sm font-bold text-center bg-primary-dark')}>
+                    <p className="text-left">Component</p>
+                    <p>Property</p>
+                    <p>Type</p>
+                    <p className="text-right">Base</p>
+                    <p className="text-right">CRIT</p>
+                    <p className="text-right">Average</p>
+                    <div />
                   </div>
                 </div>
                 <ScalingWrapper
@@ -150,7 +151,7 @@ export const Calculator = observer(({}: {}) => {
                   upgraded={main?.upgrade?.basic}
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <AbilityRows stats={mainComputed} type={TalentType.BA} />
                     </div>
                     <SubTotalRow type={TalentType.BA} />
@@ -165,7 +166,7 @@ export const Calculator = observer(({}: {}) => {
                   upgraded={main?.upgrade?.skill}
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <AbilityRows stats={mainComputed} type={TalentType.SKILL} />
                     </div>
                     <SubTotalRow type={TalentType.SKILL} />
@@ -194,7 +195,7 @@ export const Calculator = observer(({}: {}) => {
                       }
                     >
                       <div className="flex flex-col justify-between h-full gap-4">
-                        <div className="space-y-0.5">
+                        <div className="space-y-1">
                           <AbilityRows stats={mainComputed} type={TalentType.SERVANT} />
                         </div>
                         <SubTotalRow type={TalentType.SERVANT} />
@@ -211,7 +212,7 @@ export const Calculator = observer(({}: {}) => {
                   upgraded={main?.upgrade?.ult}
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <AbilityRows stats={mainComputed} type={TalentType.ULT} />
                     </div>
                     <SubTotalRow type={TalentType.ULT} />
@@ -226,7 +227,7 @@ export const Calculator = observer(({}: {}) => {
                   upgraded={main?.upgrade?.talent}
                 >
                   <div className="flex flex-col justify-between h-full gap-4">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <AbilityRows stats={mainComputed} type={TalentType.TALENT} />
                     </div>
                     <SubTotalRow type={TalentType.TALENT} />
@@ -243,7 +244,7 @@ export const Calculator = observer(({}: {}) => {
                       upgraded={main?.upgrade?.talent}
                     >
                       <div className="flex flex-col justify-between h-full gap-4">
-                        <div className="space-y-0.5">
+                        <div className="space-y-1">
                           <AbilityRows stats={mainComputed} type={TalentType.ASSIST} />
                         </div>
                         <SubTotalRow type={TalentType.ASSIST} />
@@ -266,7 +267,7 @@ export const Calculator = observer(({}: {}) => {
                       }
                     >
                       <div className="flex flex-col justify-between h-full gap-4">
-                        <div className="space-y-0.5">
+                        <div className="space-y-1">
                           <AbilityRows stats={mainComputed} type={TalentType.SERVANT_T} />
                         </div>
                         <SubTotalRow type={TalentType.SERVANT_T} />
@@ -283,7 +284,7 @@ export const Calculator = observer(({}: {}) => {
                   upgraded={0}
                 >
                   <div className="flex flex-col justify-between h-full gap-4 pb-2">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <AbilityRows stats={mainComputed} type={TalentType.TECH} />
                     </div>
                     <div className="space-y-2">

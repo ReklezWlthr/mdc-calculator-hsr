@@ -16,7 +16,9 @@ import { StatBlock } from '@src/presentation/hsr/components/stat_block'
 import { useCallback } from 'react'
 import { StatsModal } from '@src/presentation/hsr/components/modals/stats_modal'
 import { CompareTraceBlock } from '@src/presentation/hsr/components/compare/compare_trace_block'
-import { CompareSuperBreakSubRows } from '../tables/compare_super_break_sub_row '
+import { CompareSuperBreakSubRows } from '../tables/compare_super_break_sub_row'
+import { SuperBreakDivider } from '../tables/super_break_divider'
+import { numberRepeats } from '@src/core/engine/rowDamage'
 import { CharacterSelect } from '../character_select'
 import { BaseAggro, BaseSummonAggro, Element, PathType, TalentProperty, TalentType } from '@src/domain/constant'
 import { CompareTotalRows } from '../tables/compare_total_row'
@@ -24,7 +26,8 @@ import { EnemyModal } from '../modals/enemy_modal'
 import { DebuffModal } from '../modals/debuff_modal'
 import { AdditionalCompareBlock } from './additional_compare_block'
 import { CompareSummonConditionalBlock } from './compare_summon_conditional_block'
-import { CompareBonusSuperBreakSubRows } from '../tables/compare_bonus_super_break_sub_row '
+import { CompareBonusSuperBreakSubRows } from '../tables/compare_bonus_super_break_sub_row'
+import { COMPARE_GRID } from '../tables/grid'
 
 // one shared array, so a setup without a saved order does not recalculate on every render
 const DEFAULT_ORDER: string[] = []
@@ -140,13 +143,13 @@ export const CompareBlock = observer(() => {
   ]
   const contents = [mainContent.contents, sub1.contents, sub2.contents, sub3.contents]
 
-  const getUniqueComponent = (key: string) =>
-    _.filter(
-      _.uniqBy(
-        _.flatMap(sumStats, (f) => f?.[key]),
-        (item) => item?.name,
-      ),
-    )
+  // two wearers of a Light Cone add rows of the same name, so rows are matched across setups by numbered name
+  const keyed = (list: any[]) => {
+    const keys = numberRepeats(_.map(list, 'name'))
+    return _.map(list, (item, i) => ({ key: keys[i], item }))
+  }
+  const rowsOf = (type: string) => _.map(sumStats, (f) => keyed(f?.[type]))
+  const getUniqueComponent = (type: string) => _.uniqBy(_.flatten(rowsOf(type)), 'key')
 
   const onOpenStatsModal = useCallback(
     () =>
@@ -188,14 +191,12 @@ export const CompareBlock = observer(() => {
   )
 
   const renderRow = (type: string, talent: TalentType) => (
-    <div className="space-y-0.5">
-      {_.map(getUniqueComponent(type), (item) => (
+    <div className="space-y-1">
+      {_.map(getUniqueComponent(type), ({ key, item }) => (
         <CompareSubRows
-          key={item.name}
-          scaling={_.map(
-            _.map(sumStats, (f) => f?.[type]),
-            (s) => _.find(s, (a) => a.name === item.name),
-          )}
+          key={key}
+          totalKey={key}
+          scaling={_.map(rowsOf(type), (list) => _.find(list, { key })?.item)}
           stats={sumStats}
           allStats={allStats}
           level={levels}
@@ -207,17 +208,17 @@ export const CompareBlock = observer(() => {
           debuffs={allDebuffs}
         />
       ))}
-      {_.some(sumStats, (item) => atBattleStart(talent, item).stats?.SUPER_BREAK) && (
-        <div className="pt-2 space-y-0.5">
+      {_.some(mainComputed?.[type], (item) => !!item.break) &&
+        _.some(sumStats, (item) => atBattleStart(talent, item).stats?.SUPER_BREAK) && (
+        <div className="space-y-1">
+          <SuperBreakDivider element={_.find(mainComputed?.[type], (item) => !!item.break).element} />
           {_.map(
-            _.filter(mainComputed?.[type], (item) => !!item.break),
-            (item) => (
+            _.filter(keyed(mainComputed?.[type]), ({ item }) => !!item.break),
+            ({ key, item }) => (
               <CompareSuperBreakSubRows
-                key={item.name}
-                scaling={_.map(
-                  _.map(sumStats, (f) => f?.[type]),
-                  (s) => _.find(s, (a) => a.name === item.name),
-                )}
+                key={key}
+                totalKey={`${key}_SB`}
+                scaling={_.map(rowsOf(type), (list) => _.find(list, { key })?.item)}
                 stats={sumStats}
                 allStats={allStats}
                 level={levels}
@@ -266,14 +267,15 @@ export const CompareBlock = observer(() => {
             {/* <p className='text-xs font-normal text-gray'>Hover Numbers for More Details</p> */}
           </div>
           <div className="flex justify-end w-full bg-primary-dark">
-            <div className="grid w-4/5 grid-cols-9 gap-2 py-0.5 pr-2 text-sm font-bold text-center bg-primary-dark">
-              <p className="col-span-2">Property</p>
-              <p className="col-span-1">Type</p>
-              <p className="col-span-1">Main</p>
-              <p className="col-span-1">Sub 1</p>
-              <p className="col-span-1">Sub 2</p>
-              <p className="col-span-1">Sub 3</p>
-              <p className="col-span-2">DMG Component</p>
+            <div className={classNames(COMPARE_GRID, 'w-4/5 py-0.5 text-sm font-bold text-center bg-primary-dark')}>
+              <p className="text-left">Component</p>
+              <p>Property</p>
+              <p>Type</p>
+              <p className="text-right">Main</p>
+              <p className="text-right">Sub 1</p>
+              <p className="text-right">Sub 2</p>
+              <p className="text-right">Sub 3</p>
+              <div />
             </div>
           </div>
           <div className="rounded-b-lg bg-primary-darker">

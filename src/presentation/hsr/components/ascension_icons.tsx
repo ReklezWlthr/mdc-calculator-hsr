@@ -5,7 +5,7 @@ import { ITalent } from '@src/domain/conditional'
 import classNames from 'classnames'
 import { Element } from '@src/domain/constant'
 import { TalentIcon } from './tables/scaling_wrapper'
-import { ElementColor } from './tables/scaling_sub_rows'
+import { ElementColor } from './tables/colors'
 import { useStore } from '@src/data/providers/app_store_provider'
 import _ from 'lodash'
 
