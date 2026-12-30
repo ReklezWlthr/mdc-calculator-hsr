@@ -195,129 +195,152 @@ export const ImportExport = observer(() => {
           _.size(importStore.characters) ? 'h-fit' : 'h-full',
         )}
       >
-        <div className="flex gap-5">
-          <div className="w-3/12 space-y-2">
-            <div className="font-bold">Method 1: Calculator Data</div>
-            <div className="flex gap-x-2">
-              <PrimaryButton
-                title="Upload Data File"
-                onClick={() => {
-                  document.getElementById('importer').click()
-                }}
-              />
-              <PrimaryButton
-                title="Export to File"
-                onClick={() => {
-                  const blob = new Blob([JSON.stringify(snapshot())], { type: 'text/json;charset=utf-8' })
-                  saveFile(blob, `mdc_export.json`)
-                }}
-              />
+        <div className="flex gap-4">
+          <div className="w-2/3 p-4 space-y-3 rounded-lg bg-primary-darker">
+            <p className="text-lg font-bold">Import</p>
+            <div className="grid grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <p className="font-bold">UID</p>
+                <p className="text-xs font-normal text-gray">
+                  Loads the characters on your in-game profile, to import one at a time.
+                </p>
+                <div className="flex gap-2">
+                  <TextInput value={uid} onChange={(v) => setUid(v)} placeholder="Enter Your UID" />
+                  <PrimaryButton title="Submit" onClick={onFetchUID} loading={isFetching} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 font-bold">
+                  Scanner File
+                  <Tooltip
+                    title="Import Data from Scanner"
+                    body={
+                      <span className="text-sm font-normal">
+                        This method supports any output files that has the same format as{' '}
+                        <span className="text-blue">Kel-Z's HSR Scanner</span>.
+                        <br />- The resulting data includes owned characters and relics. Builds are also automatically
+                        created with currently equipped Light Cone and relics. Builds will not be created for characters
+                        without Light Cone equipped.
+                        <br />
+                        - To download the scanner, use the Download button below.
+                        <br />
+                        <br />
+                        <b className="text-red">IMPORTANT</b>: Since this method allows for a full data import of your
+                        account, the imported data will overwrite <span className="text-red">EVERYTHING</span> you have
+                        saved in this calculator, and the size of the data might affect the calculator's performance.
+                        Please proceed with caution.
+                      </span>
+                    }
+                    style="w-[550px]"
+                  >
+                    <i className="fa-regular fa-question-circle" />
+                  </Tooltip>
+                </div>
+                <p className="text-xs font-normal text-gray">
+                  Replaces your team, saved teams, characters, builds and relics with a scan of your account. Saved
+                  rotations are kept.
+                </p>
+                <div className="flex gap-x-2">
+                  <PrimaryButton
+                    title="Upload Data File"
+                    onClick={() => {
+                      document.getElementById('scanner').click()
+                    }}
+                  />
+                  <PrimaryButton
+                    title="Download Scanner"
+                    onClick={() => {
+                      window.open('https://github.com/kel-z/HSR-Scanner/tree/main', '_blank')
+                    }}
+                  />
+                </div>
+                <input
+                  id="scanner"
+                  className="hidden"
+                  type="file"
+                  multiple={false}
+                  accept=".json"
+                  onChange={(event) =>
+                    readFile(event.target, (_text, json) => {
+                      if (!json?.metadata || !_.some([json.characters, json.relics, json.light_cones], _.isArray))
+                        throw new Error('not scanner data')
+                      const { charData, artifactData, buildData } = fromScanner(json)
+                      onOpenConfirmModal(
+                        charData?.length || 0,
+                        buildData?.length || 0,
+                        artifactData?.length || 0,
+                        () => {
+                          const dataString = JSON.stringify({
+                            characters: charData,
+                            artifacts: artifactData,
+                            builds: buildData,
+                            team: Array(4).fill(DefaultCharacter),
+                            setup: [],
+                          })
+                          localStorage.setItem(`hsr_local_storage`, dataString)
+                          updateData(dataString)
+                          toastStore.openNotification({
+                            title: 'Data Imported Successfully',
+                            icon: 'fa-solid fa-circle-check',
+                            color: 'green',
+                          })
+                        },
+                      )
+                    })
+                  }
+                />
+              </div>
             </div>
-            <input
-              id="importer"
-              className="hidden"
-              type="file"
-              multiple={false}
-              accept=".json"
-              onChange={(event) =>
-                readFile(event.target, (text, data) => {
-                  if (!_.some(['team', 'characters', 'artifacts', 'builds'], (key) => _.isArray(data?.[key])))
-                    throw new Error('not calculator data')
-                  onOpenConfirmModal(
-                    data.characters?.length || 0,
-                    data.builds?.length || 0,
-                    data.artifacts?.length || 0,
-                    () => {
-                      localStorage.setItem(`hsr_local_storage`, text)
-                      updateData(text)
-                      toastStore.openNotification({
-                        title: 'Data Imported Successfully',
-                        icon: 'fa-solid fa-circle-check',
-                        color: 'green',
-                      })
-                    },
-                  )
-                })
-              }
-            />
           </div>
-          <div className="w-4/12 space-y-2">
-            <div className="flex items-center gap-2 font-bold">
-              Method 2: Scanner Data
-              <Tooltip
-                title="Import Data from Scanner"
-                body={
-                  <span className="text-sm font-normal">
-                    This method supports any output files that has the same format as{' '}
-                    <span className="text-blue">Kel-Z's HSR Scanner</span>.
-                    <br />- The resulting data includes owned characters and relics. Builds are also automatically
-                    created with currently equipped Light Cone and relics. Builds will not be created for characters
-                    without Light Cone equipped.
-                    <br />
-                    - To download the scanner, use the Download button below.
-                    <br />
-                    <br />
-                    <b className="text-red">IMPORTANT</b>: Since this method allows for a full data import of your
-                    account, the imported data will overwrite <span className="text-red">EVERYTHING</span> you have
-                    saved in this calculator, and the size of the data might affect the calculator's performance. Please
-                    proceed with caution.
-                  </span>
-                }
-                style="w-[550px]"
-              >
-                <i className="fa-regular fa-question-circle" />
-              </Tooltip>
-            </div>
-            <div className="flex gap-x-2">
-              <PrimaryButton
-                title="Upload Data File"
-                onClick={() => {
-                  document.getElementById('scanner').click()
-                }}
-              />
-              <PrimaryButton
-                title="Download Scanner"
-                onClick={() => {
-                  window.open('https://github.com/kel-z/HSR-Scanner/tree/main', '_blank')
-                }}
-              />
-            </div>
-            <input
-              id="scanner"
-              className="hidden"
-              type="file"
-              multiple={false}
-              accept=".json"
-              onChange={(event) =>
-                readFile(event.target, (_text, json) => {
-                  if (!json?.metadata || !_.some([json.characters, json.relics, json.light_cones], _.isArray))
-                    throw new Error('not scanner data')
-                  const { charData, artifactData, buildData } = fromScanner(json)
-                  onOpenConfirmModal(charData?.length || 0, buildData?.length || 0, artifactData?.length || 0, () => {
-                    const dataString = JSON.stringify({
-                      characters: charData,
-                      artifacts: artifactData,
-                      builds: buildData,
-                      team: Array(4).fill(DefaultCharacter),
-                      setup: [],
-                    })
-                    localStorage.setItem(`hsr_local_storage`, dataString)
-                    updateData(dataString)
-                    toastStore.openNotification({
-                      title: 'Data Imported Successfully',
-                      icon: 'fa-solid fa-circle-check',
-                      color: 'green',
-                    })
+          <div className="w-1/3 p-4 space-y-3 rounded-lg bg-primary-darker">
+            <p className="text-lg font-bold">Backup</p>
+            <div className="space-y-2">
+              <p className="font-bold">Calculator Data</p>
+              <p className="text-xs font-normal text-gray">
+                Save what is in this calculator to a file, or bring it back.
+              </p>
+              <div className="flex gap-x-2">
+                <PrimaryButton
+                  title="Export to File"
+                  onClick={() => {
+                    const blob = new Blob([JSON.stringify(snapshot())], { type: 'text/json;charset=utf-8' })
+                    saveFile(blob, `mdc_export.json`)
+                  }}
+                />
+                <PrimaryButton
+                  title="Restore from File"
+                  onClick={() => {
+                    document.getElementById('importer').click()
+                  }}
+                />
+              </div>
+              <input
+                id="importer"
+                className="hidden"
+                type="file"
+                multiple={false}
+                accept=".json"
+                onChange={(event) =>
+                  readFile(event.target, (text, data) => {
+                    if (!_.some(['team', 'characters', 'artifacts', 'builds'], (key) => _.isArray(data?.[key])))
+                      throw new Error('not calculator data')
+                    onOpenConfirmModal(
+                      data.characters?.length || 0,
+                      data.builds?.length || 0,
+                      data.artifacts?.length || 0,
+                      () => {
+                        localStorage.setItem(`hsr_local_storage`, text)
+                        updateData(text)
+                        toastStore.openNotification({
+                          title: 'Data Imported Successfully',
+                          icon: 'fa-solid fa-circle-check',
+                          color: 'green',
+                        })
+                      },
+                    )
                   })
-                })
-              }
-            />
-          </div>
-          <div className="w-4/12 space-y-2">
-            <div className="font-bold">Method 3: UID</div>
-            <div className="flex gap-2">
-              <TextInput value={uid} onChange={(v) => setUid(v)} placeholder="Enter Your UID" />
-              <PrimaryButton title="Submit" onClick={onFetchUID} loading={isFetching} />
+                }
+              />
             </div>
           </div>
         </div>
@@ -416,6 +439,7 @@ export const ImportExport = observer(() => {
         ) : (
           <div className="flex flex-col items-center justify-center w-full h-full gap-1 rounded-lg bg-primary-darker">
             <p className="text-2xl font-bold">Enter your UID to display your characters.</p>
+            <p className="text-sm text-gray">A scanner file or a backup loads straight into the calculator instead.</p>
             <p className="text-sm text-gray">If the data is not up-to-date, please log out from the game to refresh.</p>
             <p className="text-sm text-red">
               ✦ Data is automatically cached in your browser. You can clear them in Settings. ✦
