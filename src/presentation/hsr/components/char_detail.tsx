@@ -576,47 +576,58 @@ export const CharDetail = observer(() => {
           <span className="text-desc">✦</span> Eidolons <span className="text-desc">✦</span>
         </p>
         <div className="space-y-5">
-          {/* locked Eidolons are dimmed; a character not owned shows them all plainly */}
-          {_.map(eidolon, (item, i) => (
-            <div
-              className={classNames('flex gap-x-3', {
-                'opacity-40': charUpgrade && i < 6 && i >= (charUpgrade.cons || 0),
-              })}
-              key={item.trace}
-            >
-              <div className="w-28 h-28 shrink-0">
-                <img
-                  src={`${NANOKA}/rank/_dependencies/textures/${id}/${id}_Rank_${i + 1}.webp`}
-                  className="object-contain w-full cons"
-                  onLoad={(e) => (e.currentTarget.style.display = 'block')}
-                />
-              </div>
-              <div>
-                <div className="flex gap-3">
-                  <TalentIcon
-                    element={data.element}
-                    talent={item}
-                    icon={
-                      item?.image ||
-                      `SkillIcon_${selected}_${
-                        i === 2 || i === 4 ? consImage[_.head(item?.content)] : `Rank${i + 1}`
-                      }.png`
-                    }
-                    size="w-10 h-10"
-                    hideTip
-                  />
-                  <div>
-                    <p className="text-sm font-normal text-primary-lighter">{item.trace}</p>
-                    <p className="font-semibold">{item.title}</p>
-                    <p
-                      className="pt-1.5 text-sm font-normal text-gray"
-                      dangerouslySetInnerHTML={{ __html: formatScaleString(item, 1) }}
+          {/* a locked Eidolon fades its pictures, not its text; a character not owned shows them all plainly */}
+          {_.map(eidolon, (item, i) => {
+            const locked = !!charUpgrade && i < 6 && i >= (charUpgrade.cons || 0)
+            const icon = (
+              <TalentIcon
+                element={data.element}
+                talent={item}
+                icon={
+                  item?.image ||
+                  `SkillIcon_${selected}_${i === 2 || i === 4 ? consImage[_.head(item?.content)] : `Rank${i + 1}`}.png`
+                }
+                size="w-10 h-10"
+                hideTip
+              />
+            )
+            return (
+              // the Affinitive Eidolon is not a seventh one, so it is set apart
+              <div
+                className={classNames('flex gap-x-3', { 'pt-5 border-t border-primary-light': i >= 6 })}
+                key={item.trace}
+              >
+                {i < 6 ? (
+                  <div className={classNames('relative w-28 h-28 shrink-0', { 'opacity-40': locked })}>
+                    <img
+                      src={`${NANOKA}/rank/_dependencies/textures/${id}/${id}_Rank_${i + 1}.webp`}
+                      className="object-contain w-full cons"
+                      onLoad={(e) => (e.currentTarget.style.display = 'block')}
                     />
+                    <div className="absolute bottom-0 right-0">{icon}</div>
                   </div>
+                ) : (
+                  <div className="shrink-0">{icon}</div>
+                )}
+                <div>
+                  <p className="flex items-center gap-2 text-sm font-normal text-primary-lighter">
+                    {item.trace}
+                    {locked && (
+                      <span className="px-1.5 text-xs rounded bg-primary text-gray">
+                        <i className="mr-1 fa-solid fa-lock" />
+                        Locked
+                      </span>
+                    )}
+                  </p>
+                  <p className="font-semibold">{item.title}</p>
+                  <p
+                    className="pt-1.5 text-sm font-normal text-gray"
+                    dangerouslySetInnerHTML={{ __html: formatScaleString(item, 1) }}
+                  />
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </div>
