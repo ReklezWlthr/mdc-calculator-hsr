@@ -101,7 +101,7 @@ export const damageStringConstruct = (
       `(<b>${_.floor(
         item.override || (item.multiplier === Stats.ATK ? d.globalAtk : d.statForScale[item.multiplier]),
       ).toLocaleString()}</b> <i class="text-[10px]">${
-        item.multiplier === Stats.EHP ? 'Enemy HP' : StatAbbr[item.multiplier]
+        ('label' in item && item.label) || (item.multiplier === Stats.EHP ? 'Enemy HP' : StatAbbr[item.multiplier])
       }</i><span class="mx-0.5"> \u{00d7} </span><b>${toPercentage(item.scaling, 2, true)}</b>${
         item.hits ? ` \u{00d7} </span><b class="text-desc">${item.hits}</b>` : ''
       })`,

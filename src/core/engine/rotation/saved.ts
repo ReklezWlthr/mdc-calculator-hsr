@@ -44,19 +44,41 @@ const assistSkill = (line: RotationLine): RotationLine => {
   return { ...line, group: TalentType.ASSIST, rows }
 }
 
+const SOULDRAGON = /^((A6 )?Souldragon (Follow-up ATK|Additional DMG)|Ode - Bondmate Additional DMG)/
+
+/**
+ * Dan Heng • Permansor Terrae's Souldragon hits were listed under his Ultimate, and unticked. A line that had ticked
+ * any gets a Talent line after it, where they all count.
+ */
+const souldragon = (line: RotationLine): RotationLine[] => {
+  if (line.type || line.character !== '1414' || line.group !== TalentType.ULT) return [line]
+  const moved = (_v: boolean, key: string) => SOULDRAGON.test(key)
+  if (!_.some(_.pickBy(line.rows, moved))) return [line]
+  return [
+    { ...line, rows: _.omitBy(line.rows, moved) },
+    { ...line, id: `${line.id}-souldragon`, group: TalentType.TALENT, rows: {} },
+  ]
+}
+
+/** The Bondmate's Eidolon 6 hit was named for Souldragon, which does not deal it. */
+const bondmateHit = (line: RotationLine): RotationLine => ({
+  ...line,
+  rows: _.mapKeys(line.rows, (_v, key) => key.replace(/^E6 Souldragon /, 'E6 ')),
+})
+
 /** Brings a stored rotation to today's shape. The ones set aside for other characters are dropped. */
 export const migrate = (stored: Stored): Rotation => {
   if (!stored) return createDefaultRotation()
   const { character, others: _others, ...rotation } = stored
   return {
     ...rotation,
-    lines: _.map(
+    lines: _.flatMap(
       teamTicks(
         _.map(rotation.lines, (line) =>
           line.type === 'cast' || line.character || !character ? line : { ...line, character },
         ),
       ),
-      assistSkill,
+      (line) => souldragon(bondmateHit(assistSkill(line))),
     ),
   }
 }

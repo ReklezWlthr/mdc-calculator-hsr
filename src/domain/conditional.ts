@@ -15,7 +15,8 @@ export type TalentScalingStyle = 'linear' | 'curved' | 'flat' | 'heal' | 'pure' 
 export interface IScaling {
   name: string
   scale?: Stats
-  value: { scaling: number; multiplier: Stats; override?: number; hits?: number }[]
+  // `label` names an `override` that is not the multiplier's stat, in the DMG breakdown
+  value: { scaling: number; multiplier: Stats; override?: number; label?: string; hits?: number }[]
   element: Element | TalentProperty
   property: TalentProperty
   type: TalentType

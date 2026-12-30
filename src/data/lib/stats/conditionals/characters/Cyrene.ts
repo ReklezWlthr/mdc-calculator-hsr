@@ -847,7 +847,9 @@ export default defineKit(
                         value: calcScaling(0.12, 0.024, memo_skill, 'linear'),
                       })
                       deferRows(() => {
-                        all[_.findIndex(teamId, (item) => item === '1414')]?.ULT_SCALING.push(
+                        // no Shield, no hit: a 0 base would fall back to the Bondmate's DEF
+                        if (!form.cyrene_dhpt_shield) return
+                        all[_.findIndex(teamId, (item) => item === '1414')]?.TALENT_SCALING.push(
                           hit(
                             TalentType.NONE,
                             `Ode - Bondmate Additional DMG`,
@@ -856,16 +858,24 @@ export default defineKit(
                                 scaling: calcScaling(0.4, 0.08, memo_skill, 'linear'),
                                 multiplier: Stats.DEF,
                                 override: form.cyrene_dhpt_shield,
+                                label: 'Shield',
                               },
                             ],
                             0,
-                            { property: TalentProperty.ADD, element: t.ELEMENT, sum: true },
+                            {
+                              property: TalentProperty.ADD,
+                              element: all[bondmateIndex]?.ELEMENT || t.ELEMENT,
+                              overrideIndex: bondmateIndex,
+                              summon: true,
+                              sum: true,
+                            },
                           ),
                         )
                       })
                       deferRows(() => {
                         t.TALENT_SCALING.push(
-                          ..._.map(t.TALENT_SCALING, (item) => ({
+                          // only the Shields: Souldragon's DMG is listed here too
+                          ..._.map(_.filter(t.TALENT_SCALING, { property: TalentProperty.SHIELD }), (item) => ({
                             ...item,
                             name: `Ode - ${item.name}`,
                             multiplier: 1.5,
