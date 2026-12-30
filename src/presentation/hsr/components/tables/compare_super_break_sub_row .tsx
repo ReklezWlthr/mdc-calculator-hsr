@@ -172,7 +172,7 @@ export const CompareSuperBreakSubRows = observer(
       !!_.sum(_.map([main, sub1, sub2, sub3], (item) => getDmg(item))) && (
         <div className="grid items-center grid-cols-9 gap-2 pr-2">
           <p className="col-span-2 text-center">
-            {element === Element.NONE ? 'True DMG' : isContra ? 'Contra-SB DMG' : 'Super Break DMG'}
+            {element === Element.NONE ? 'True DMG' : isContra ? 'Contra-Break DMG' : 'Super Break DMG'}
           </p>
           <p className={classNames('col-span-1 text-center', ElementColor[element])}>{element}</p>
           {main ? (
