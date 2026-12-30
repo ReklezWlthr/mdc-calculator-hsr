@@ -5,6 +5,7 @@ import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
+import { isOn, SectionHeader, useSectionOpen } from './section'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -34,7 +35,7 @@ interface ConditionalBlockProps {
 
 export const WeaponConditionalBlock = observer(
   ({ contents, formOverride, statsOverride, teamOverride, setForm, memo, compare, selected }: ConditionalBlockProps) => {
-    const [open, setOpen] = useState(!!_.size(contents))
+    const [open, toggle] = useSectionOpen('Light Cone Modifiers', !!_.size(contents))
 
     const { calculatorStore, teamStore, setupStore } = useStore()
     const baseForm = formOverride || calculatorStore.form
@@ -42,23 +43,14 @@ export const WeaponConditionalBlock = observer(
     const set = setForm || calculatorStore.setFormValue
     const teamStats = statsOverride || calculatorStore.computedStats
 
+    const on = _.filter(contents, (content) => {
+      const form = selected === content.index && memo ? baseForm?.[content.index]?.memo : baseForm?.[content.index]
+      return content.show && isOn(form?.[content.id])
+    }).length
+
     return (
       <div className="w-full rounded-lg bg-primary-darker h-fit">
-        <p
-          className={classNames(
-            'px-2 py-1 text-lg font-bold text-center duration-300 cursor-pointer bg-primary-light',
-            open ? 'rounded-t-lg' : 'rounded-lg',
-          )}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          Light Cone Modifiers
-          <i
-            className={classNames(
-              'ml-2 text-base align-top fa-solid fa-caret-down duration-300',
-              open && '-rotate-180',
-            )}
-          />
-        </p>
+        <SectionHeader title="Light Cone Modifiers" open={open} on={on} onClick={toggle} />
         <div
           className={classNames(
             'space-y-2 duration-300 ease-out px-4',

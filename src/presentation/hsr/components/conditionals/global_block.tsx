@@ -13,6 +13,7 @@ import { TagSelectInput } from '@src/presentation/components/inputs/tag_select_i
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
+import { isOn, SectionHeader, useSectionOpen } from './section'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -40,25 +41,14 @@ export const GlobalConditionalBlock = observer(
 
     const contents = GlobalContents(team)
 
-    const [open, setOpen] = useState(!!_.size(contents))
+    const [open, toggle] = useSectionOpen('Global Modifiers', !!_.size(contents))
+
+    // the counts, such as Enemies On-Field, are settings rather than something switched on
+    const on = _.filter(contents, (content) => content.type === 'toggle' && isOn(global?.[content.id])).length
 
     return (
       <div className="w-full rounded-lg bg-primary-darker h-fit">
-        <p
-          className={classNames(
-            'px-2 py-1 text-lg font-bold text-center duration-300 cursor-pointer bg-primary-light',
-            open ? 'rounded-t-lg' : 'rounded-lg'
-          )}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          Global Modifiers
-          <i
-            className={classNames(
-              'ml-2 text-base align-top fa-solid fa-caret-down duration-300',
-              open && '-rotate-180'
-            )}
-          />
-        </p>
+        <SectionHeader title="Global Modifiers" open={open} on={on} onClick={toggle} />
         <div
           className={classNames('space-y-2 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
         >
@@ -113,10 +103,7 @@ export const GlobalConditionalBlock = observer(
                         style={tooltipStyle}
                         position="left"
                       >
-                        <div className="w-full text-xs text-center">
-                          <p className="text-white truncate">{content.short || content.text}</p>
-                          {content.sub && <p className="text-[10px] leading-tight text-gray">{content.sub}</p>}
-                        </div>
+                        <p className="w-full text-xs text-center text-white truncate">{content.text}</p>
                       </Tooltip>
                     </div>
                     <div

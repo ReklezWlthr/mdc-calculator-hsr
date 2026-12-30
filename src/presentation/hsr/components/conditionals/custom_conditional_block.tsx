@@ -6,6 +6,7 @@ import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
+import { SectionHeader, useSectionOpen } from './section'
 import _, { remove } from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useCallback, useState } from 'react'
@@ -46,7 +47,7 @@ export const CustomConditionalBlock = observer(
     memo,
     scope,
   }: CustomConditionalBlockProps) => {
-    const [open, setOpen] = useState(true)
+    const [open, toggle] = useSectionOpen('Custom Modifiers', true)
 
     const { calculatorStore, modalStore } = useStore()
     const custom = _.filter(customOverride || calculatorStore.custom[index], (item) => !!item.memo === !!memo)
@@ -65,23 +66,11 @@ export const CustomConditionalBlock = observer(
     const set = setValue || calculatorStore.setCustomValue
     const remove = removeValue || calculatorStore.removeCustomValue
 
+    const on = _.filter([...custom, ...(memo ? [] : customDebuff)], 'toggled').length
+
     return (
       <div className="w-full rounded-lg bg-primary-darker h-fit">
-        <p
-          className={classNames(
-            'px-2 py-1 text-lg font-bold text-center duration-300 cursor-pointer bg-primary-light',
-            open ? 'rounded-t-lg' : 'rounded-lg',
-          )}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          Custom Modifiers
-          <i
-            className={classNames(
-              'ml-2 text-base align-top fa-solid fa-caret-down duration-300',
-              open && '-rotate-180',
-            )}
-          />
-        </p>
+        <SectionHeader title="Custom Modifiers" open={open} on={on} onClick={toggle} />
         <div
           className={classNames(
             'space-y-2 duration-300 ease-out px-4 w-full',
