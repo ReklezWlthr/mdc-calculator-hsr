@@ -14,6 +14,7 @@ Decided by the owner on 2026-12-28: close the gaps found against `docs/ENGINE.md
 | Weakness Break Efficiency is capped | Total multiplier of 3 |
 | Break debuff stacks | Wind Shear up to 5. Entanglement has a 1 to 5 selector on the Break card; Compare still shows 1 |
 | Firefly • Afterflare E2 fixed Toughness Reduction | Gives no Super Break, so its row is removed. The E2 text mentions none |
+| The Dahlia E1 fixed Toughness Reduction | Same rule (removed 2026-12-31): the row and its toggle are gone. The Talent multiplier part of E1 is unchanged |
 | Trailblazer (Harmony) Ascension 2 | Part of the Backup Dancer instance's own Super Break multiplier, so other sources no longer get it |
 
 Break DMG and Super Break DMG bonuses now add in one bracket, as the simulator does (owner's decision of 2026-12-28, replacing the 2026-12-26 one to multiply). Not verified in game.

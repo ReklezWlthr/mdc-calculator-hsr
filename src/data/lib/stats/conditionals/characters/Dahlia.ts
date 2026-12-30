@@ -1,21 +1,13 @@
 import _ from 'lodash'
 import { findContentById } from '@src/core/utils/finder'
 import { teamOptionGenerator, toPercentage } from '@src/core/utils/data_format'
-import { IContent, ISuperBreakScaling } from '@src/domain/conditional'
+import { IContent } from '@src/domain/conditional'
 import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { StatsObject, StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent, unconverted } from '../kit'
 import { dahliaText } from './text/Dahlia'
 
 const hit = hitsFor(Element.FIRE)
-
-const toughnessRow = (): ISuperBreakScaling => ({
-  name: 'Dahlia E1 Bonus Toughness DMG',
-  break: 0.25,
-  element: Element.FIRE,
-  min: 10,
-  max: 300,
-})
 
 export default defineKit(
   '1321',
@@ -108,21 +100,11 @@ export default defineKit(
         show: c >= 4,
         default: true,
       },
-      {
-        type: 'toggle',
-        id: 'dahlia_e1',
-        text: `E1 Toughness DMG Bonus`,
-        short: talents.c1.title,
-        sub: 'E1: Toughness DMG+',
-        ...talents.c1,
-        show: c >= 1,
-        default: 5,
-      },
     ]
 
     return {
       content,
-      teammate: ['dahlia_zone', 'wilt', 'dance_partner', 'dahlia_tech', 'dahlia_a2', 'dahlia_e4', 'dahlia_e1'],
+      teammate: ['dahlia_zone', 'wilt', 'dance_partner', 'dahlia_tech', 'dahlia_a2', 'dahlia_e4'],
       // allies start with the A6 toggle off
       ally: [{ ...findContentById(content, 'dahlia_a6'), default: false }],
       hits: (form, { globalMod }) => ({
@@ -221,15 +203,6 @@ export default defineKit(
         { implant: Element.FIRE, when: (f) => +f.dance_partner && f.wilt },
         { implant: (_f, x) => x.ELEMENT, when: (f, x) => f.wilt && isPartner(f, x), to: 'others' },
       ],
-      // toughness damage rows that depend on the Dance Partner
-      self: (base, form) => {
-        if (!+form.dance_partner) return
-        if (form.dahlia_e1) base.SUPER_BREAK_SCALING.push(toughnessRow())
-      },
-      shared: (base, form) => {
-        if (!isPartner(form, base)) return
-        if (form.dahlia_e1) base.SUPER_BREAK_SCALING.push(toughnessRow())
-      },
     }
   },
 )
