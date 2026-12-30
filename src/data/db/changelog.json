@@ -20,7 +20,9 @@
       "Fixed: the Remembrance Trailblazer's half of the Joint ATK is <b>Basic ATK DMG</b>",
       "Fixed: <b>custom modifiers</b> for two kinds of DMG now both apply to a hit that is both",
       "Updated: <span class=\"text-desc\">modifiers</span> are named after their in-game ability or effect with a short description under it, also on the Rotation page, and several <b>Light Cone</b> values are fixed",
-      "Updated: <span class=\"text-desc\">modifier</span> sections stay open or closed as you leave them, <b>Weakness Break Debuffs</b> starts closed, and a closed section shows how many of its modifiers are on"
+      "Updated: <span class=\"text-desc\">modifier</span> sections stay open or closed as you leave them, <b>Weakness Break Debuffs</b> starts closed, and a closed section shows how many of its modifiers are on",
+      "Updated: the <span class=\"text-desc\">damage tables</span> list names first, with wider right-aligned figures, hit chance under the average and a <b>Super Break</b> heading",
+      "Fixed: two wearers of <span class=\"text-desc\">Night of Fright</span> now both have their healing listed and counted in the total"
     ]
   },
   {
