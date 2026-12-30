@@ -21,6 +21,8 @@ export default defineKit(
         type: 'number',
         id: 'arlan_hp',
         text: `Current HP%`,
+        short: talents.talent.title,
+        sub: 'Current HP%: DMG+',
         ...talents.talent,
         show: true,
         default: 50,

@@ -27,6 +27,8 @@ export default defineKit(
           type: 'element',
           id: 'bondmate',
           text: `Bondmate`,
+          short: 'Bondmate',
+          sub: 'Ally: ATK+',
           ...talents.skill,
           show: true,
           default: '1',

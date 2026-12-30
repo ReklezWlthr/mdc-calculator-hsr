@@ -62,7 +62,7 @@ export const WeaponConditionalBlock = observer(
         </p>
         <div
           className={classNames(
-            'space-y-3 duration-300 ease-out px-4',
+            'space-y-2 duration-300 ease-out px-4',
             open ? 'h-fit overflow-visible py-3' : 'h-0 overflow-hidden',
           )}
         >
@@ -87,47 +87,40 @@ export const WeaponConditionalBlock = observer(
                     className="grid items-center grid-cols-12 text-xs gap-x-1"
                     key={content.id + (content.owner ?? content.index)}
                   >
-                    <div className="col-span-5">
+                    <div className="col-span-7">
                       <LCTooltip
                         wId={_.split(content.id, '_')[0]}
                         refinement={r}
                         position="left"
                         cId={team[content.owner ?? content.index]?.cId}
                       >
-                        <p className="w-full text-xs text-center text-white truncate">
-                          {content.text}
-                          {_.isNumber(content.owner) && ` (${findCharacter(team[content.owner]?.cId)?.name})`}
-                        </p>
+                        <div className="w-full text-xs text-center">
+                          <p className="text-white truncate">{content.short || content.text}</p>
+                          <p className="text-[10px] leading-tight text-gray">
+                            {_.compact([
+                              _.isNumber(content.owner) ? findCharacter(team[content.owner]?.cId)?.name : content.wearer,
+                              content.sub,
+                            ]).join(' · ')}
+                          </p>
+                        </div>
                       </LCTooltip>
                     </div>
-                    <div className={classNames('col-span-2 text-center', content.debuff ? 'text-red' : 'text-blue')}>
-                      {content.debuff ? 'Debuff' : 'Buff'}
+                    {/* the hit chance sits under the kind, which leaves the name more room */}
+                    <div className="col-span-2 text-center">
+                      <p className={content.debuff ? 'text-red' : 'text-blue'}>{content.debuff ? 'Debuff' : 'Buff'}</p>
+                      {!!content.chance?.base && (
+                        <Tooltip title="Real Effect Hit Chance" body={<ProbComponent />} style="w-[400px]">
+                          <p
+                            className={classNames(
+                              'text-[10px] leading-tight truncate',
+                              prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal',
+                            )}
+                          >
+                            {toPercentage(prob, 1)}
+                          </p>
+                        </Tooltip>
+                      )}
                     </div>
-                    {content.chance?.base ? (
-                      <Tooltip
-                        title="Real Effect Hit Chance"
-                        body={<ProbComponent />}
-                        style="w-[400px]"
-                        containerStyle="col-span-2"
-                      >
-                        <div
-                          className={classNames(
-                            'text-xs text-center truncate',
-                            content.chance?.base
-                              ? prob <= 0.6
-                                ? 'text-red'
-                                : prob <= 0.8
-                                  ? 'text-desc'
-                                  : 'text-heal'
-                              : 'text-gray',
-                          )}
-                        >
-                          {toPercentage(prob, 1)}
-                        </div>
-                      </Tooltip>
-                    ) : (
-                      <p className="col-span-2 text-xs text-center truncate text-gray">-</p>
-                    )}
                     {content.type === 'number' && (
                       <>
                         <TextInput
@@ -141,8 +134,8 @@ export const WeaponConditionalBlock = observer(
                           style="col-span-2"
                           small
                         />
-                        <p className="col-span-1 px-1 text-center text-gray">
-                          Max {content.max ? content.max.toLocaleString() : `\u{221e}`}
+                        <p className="col-span-1 text-center whitespace-nowrap text-gray">
+                          / {content.max ? content.max.toLocaleString() : `\u{221e}`}
                         </p>
                       </>
                     )}

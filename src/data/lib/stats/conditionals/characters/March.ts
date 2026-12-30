@@ -23,6 +23,8 @@ export default defineKit(
         type: 'toggle',
         id: 'march_aggro',
         text: c >= 6 ? `Skill Shield Aggro & Healing` : `Skill Shield Aggro`,
+        short: talents.skill.title,
+        sub: c >= 6 ? 'Aggro+, E6: Healing' : 'Aggro+',
         ...talents.skill,
         show: true,
         default: false,

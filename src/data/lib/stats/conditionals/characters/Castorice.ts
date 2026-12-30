@@ -2,7 +2,7 @@ import { splitParts } from '@src/core/utils/split_parts'
 import { output } from '@src/domain/stats'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { defineKit, percent, hitsFor, heal } from '../kit'
 import { castoriceText } from './text/Castorice'
@@ -30,6 +30,8 @@ export default defineKit(
           type: 'toggle',
           id: 'dead_dragon',
           text: `Enhanced Skill`,
+          short: talents.ult.title,
+          sub: 'Enhanced Skill',
           ...talents.ult,
           show: true,
           default: true,
@@ -39,7 +41,10 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'lost_netherland',
+          debuff: true,
           text: `Lost Netherland`,
+          short: 'Lost Netherland',
+          sub: 'Enemy All-Type RES−',
           ...talents.ult,
           show: true,
           default: true,
@@ -48,6 +53,8 @@ export default defineKit(
           type: 'number',
           id: 'castorice_breath',
           text: `Netherwing Breath Count`,
+          short: 'Breath Scorches the Shadow',
+          sub: 'Number of Breaths',
           ...splitParts(talents.summon_skill)[1],
           show: true,
           default: 4,
@@ -59,6 +66,8 @@ export default defineKit(
           type: 'number',
           id: 'castorice_talent',
           text: `Talent DMG Bonus Stacks`,
+          short: talents.talent.title,
+          sub: 'Stacks: DMG+',
           ...talents.talent,
           show: true,
           default: 1,
@@ -69,6 +78,8 @@ export default defineKit(
           type: 'toggle',
           id: 'castorice_memo_talent',
           text: `On-Summon DMG Bonus`,
+          short: talents.summon_talent_3.title,
+          sub: 'DMG+',
           ...talents.summon_talent_3,
           show: true,
           default: true,
@@ -78,6 +89,8 @@ export default defineKit(
           type: 'toggle',
           id: 'castorice_a2',
           text: `A2 SPD Bonus`,
+          short: talents.a2.title,
+          sub: 'SPD+',
           ...talents.a2,
           show: a.a2,
           default: true,
@@ -86,6 +99,8 @@ export default defineKit(
           type: 'number',
           id: 'castorice_a6',
           text: `A6 Claw DMG Bonus`,
+          short: talents.a6.title,
+          sub: 'Stacks: Breath DMG+',
           ...talents.a6,
           show: a.a6,
           default: 1,
@@ -96,6 +111,8 @@ export default defineKit(
           type: 'element',
           id: 'castorice_c1',
           text: `C1 Enemy HP DMG Bonus`,
+          short: talents.c1.title,
+          sub: 'E1, Enemy HP: DMG+',
           options: [
             { name: '×1 (>80%)', value: '0' },
             { name: '×1.2 (<=80%)', value: '1' },
@@ -253,6 +270,7 @@ export default defineKit(
           when: (f) => f.lost_netherland,
           to: 'team',
           memo: true,
+          debuff: DebuffTypes.OTHER,
         },
         {
           stat: StatsObjectKeys.I_HEAL,

@@ -111,6 +111,7 @@ export interface IContent {
   byMemo?: boolean // a memosprite's, so its hit chance is worked from their stats
   short?: string // a card's label, where `text` is too long for it
   sub?: string // and a second line under it
+  wearer?: string // whose gear it is, shown before the effect on the card
   debuffElement?: Element // Only used for chance
   showServant?: boolean
   excludeSummon?: boolean
@@ -120,6 +121,9 @@ export interface IContent {
 
 export interface IWeaponContent {
   showWearer?: boolean // adds the wearer's name to the toggle of a team-wide Light Cone
+  short?: string // the card's name line; the Light Cone's name when absent
+  sub?: string // the card's grey effect line
+  wearer?: string // shown before the effect on the card
   type?: 'toggle' | 'number' | 'element'
   id: string
   default?: any
@@ -198,6 +202,8 @@ export const Banger: IContent = {
   type: 'number',
   id: 'banger',
   text: `Certified Banger [Party Trick]`,
+  short: 'Certified Banger',
+  sub: 'Elation DMG+',
   trace: 'Elation',
   content: `Characters participating in the <b class="text-aha">Aha Instant</b> obtain the <b class="text-blue">Certified Banger</b> state, and <b class="text-orange-400">Punchline</b> from the current <b class="text-aha">Aha Instant</b> are taken into account for this state, lasting for <span class="text-desc">2</span> turns. Ability effects and <b class="elation">Elation DMG</b> produced by the <b class="text-blue">Certified Banger</b> state are calculated based on the <b class="text-orange-400">Punchline</b> points taken into account.
       <br /><b class="text-orange-400">Punchlines</b> taken into account for multiple <b class="text-blue">Certified Banger</b> states are combined for calculation.

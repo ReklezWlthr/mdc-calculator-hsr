@@ -60,7 +60,7 @@ export const GlobalConditionalBlock = observer(
           />
         </p>
         <div
-          className={classNames('space-y-3 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
+          className={classNames('space-y-2 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
         >
           {_.size(contents) ? (
             _.map(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), (content) => {
@@ -89,7 +89,7 @@ export const GlobalConditionalBlock = observer(
               return (
                 content.show && (
                   <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={content.id}>
-                    <div className="col-span-5">
+                    <div className="col-span-7">
                       <Tooltip
                         title={
                           <div className="flex items-center justify-between">
@@ -113,7 +113,10 @@ export const GlobalConditionalBlock = observer(
                         style={tooltipStyle}
                         position="left"
                       >
-                        <p className="w-full text-xs text-center text-white truncate">{content.text}</p>
+                        <div className="w-full text-xs text-center">
+                          <p className="text-white truncate">{content.short || content.text}</p>
+                          {content.sub && <p className="text-[10px] leading-tight text-gray">{content.sub}</p>}
+                        </div>
                       </Tooltip>
                     </div>
                     <div
@@ -124,7 +127,6 @@ export const GlobalConditionalBlock = observer(
                     >
                       {content.debuff ? 'Debuff' : content.unique ? 'Unique' : 'Buff'}
                     </div>
-                    <p className="col-span-2 text-xs text-center truncate text-gray">-</p>
                     {content.type === 'number' && (
                       <>
                         <TextInput
@@ -136,8 +138,8 @@ export const GlobalConditionalBlock = observer(
                           style="col-span-2"
                           small
                         />
-                        <p className="col-span-1 px-1 text-center text-gray">
-                          Max {content.max ? content.max.toLocaleString() : `\u{221e}`}
+                        <p className="col-span-1 text-center whitespace-nowrap text-gray">
+                          / {content.max ? content.max.toLocaleString() : `\u{221e}`}
                         </p>
                       </>
                     )}

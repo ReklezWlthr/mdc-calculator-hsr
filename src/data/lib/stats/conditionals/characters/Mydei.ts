@@ -21,6 +21,8 @@ export default defineKit(
         type: 'toggle',
         id: 'vendetta',
         text: `Vendetta`,
+        short: 'Vendetta',
+        sub: 'Max HP+, Enhanced Skill',
         ...talents.talent,
         show: true,
         default: true,

@@ -19,6 +19,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Mirage Fizzle`,
+    short: 'Mirage Fizzle',
+    sub: 'DMG+, Ult DMG+',
     show: true,
     default: true,
     duration: 1,
@@ -53,6 +55,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Disputation`,
+    short: 'Disputation',
+    sub: 'DMG+, FUA DEF PEN+',
     show: true,
     default: true,
     duration: 2,
@@ -76,6 +80,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Somnus Corpus`,
+    short: 'Somnus Corpus',
+    sub: 'Next FUA DMG+',
     show: true,
     default: true,
     id: '23010',
@@ -93,6 +99,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Dragon's Call Stacks`,
+    short: `Dragon's Call`,
+    sub: 'Stacks: ATK+, ERR+',
     show: true,
     default: 1,
     min: 0,
@@ -118,6 +126,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Target HP <= 50%`,
+    sub: 'Enemy HP ≤50%: CR+',
     show: true,
     default: true,
     id: '24001',
@@ -138,6 +147,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Kill ATK Bonus`,
+    sub: 'On kill: ATK+',
     show: true,
     default: true,
     duration: 2,
@@ -156,6 +166,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Number of Targets Hit`,
+    sub: 'Targets hit: ATK+',
     show: true,
     default: 5,
     min: 0,
@@ -175,6 +186,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Targets Hit >= 3`,
+    sub: '3+ targets hit: SPD+',
     show: true,
     default: true,
     duration: 1,
@@ -193,6 +205,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Cantillation Stacks`,
+    short: 'Cantillation',
+    sub: 'Stacks: ERR+',
     show: true,
     default: 0,
     min: 0,
@@ -212,6 +226,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Eclipse Stacks`,
+    short: 'Eclipse',
+    sub: 'Stacks: DMG+, 3: DEF PEN+',
     show: true,
     default: 3,
     min: 0,
@@ -259,6 +275,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Shielded CRIT DMG Bonus`,
+    sub: 'Gave a Shield: CDMG+',
     show: true,
     default: false,
     duration: 2,
@@ -277,6 +294,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Attacked DEF Bonus`,
+    sub: 'Attacked: DEF+',
     show: true,
     default: false,
     id: '23005',
@@ -294,6 +312,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Break DMG Bonus`,
+    sub: 'Weakness Break: DMG+',
     show: true,
     default: true,
     duration: 1,
@@ -317,6 +336,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `ATK Bonus Stacks`,
+    sub: 'Stacks: ATK+',
     show: true,
     default: 4,
     min: 0,
@@ -336,6 +356,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Break DMG Bonus`,
+    sub: 'Weakness Break: DMG+',
     show: true,
     default: true,
     duration: 2,
@@ -354,6 +375,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `SPD Bonus Stacks`,
+    sub: 'Stacks: SPD+',
     show: true,
     default: 0,
     min: 0,
@@ -373,6 +395,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Missed CRIT Rate Bonus`,
+    sub: 'Missed CRIT: CR+',
     show: true,
     default: true,
     duration: 1,
@@ -391,6 +414,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult DoT Bonus`,
+    sub: 'After Ult: DoT DMG+',
     show: true,
     default: true,
     duration: 1,
@@ -409,6 +433,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Kinship DMG Bonus`,
+    sub: 'Kill or hit: DMG+',
     show: true,
     default: true,
     id: '23002',
@@ -426,6 +451,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Shielded DMG Reduction`,
+    sub: 'Shielded: DMG taken−',
     show: true,
     default: true,
     id: '24002',
@@ -443,6 +469,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `HP Loss DMG Bonus`,
+    sub: 'HP lost: DMG+',
     show: true,
     default: true,
     id: '23009',
@@ -460,6 +487,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Ult & FuA DEF PEN`,
+    sub: 'Ult, FUA: DEF PEN+',
     show: true,
     default: true,
     duration: 2,
@@ -483,6 +511,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Current HP <= Target`,
+    sub: 'Higher HP% enemy: DMG+',
     show: true,
     default: true,
     duration: 2,
@@ -499,6 +528,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult SPD Bonus`,
+    sub: 'After Ult: SPD+',
     show: true,
     default: true,
     duration: 2,
@@ -517,6 +547,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Shielded Ally Count`,
+    sub: 'Shielded allies: DMG+',
     show: true,
     default: 4,
     min: 0,
@@ -536,6 +567,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Good Fortune Stacks`,
+    short: 'Good Fortune',
+    sub: 'Stacks: CDMG+',
     show: true,
     default: 4,
     min: 0,
@@ -555,6 +588,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `HP Lost >= 25%`,
+    sub: 'HP lost 25%+: DMG+',
     show: true,
     default: true,
     duration: 2,
@@ -573,6 +607,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult DMG Bonus`,
+    sub: 'After Ult: DMG+',
     show: true,
     default: true,
     duration: 1,
@@ -591,6 +626,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Kill CRIT DMG`,
+    sub: 'On kill: CDMG+',
     show: true,
     default: true,
     duration: 1,
@@ -609,6 +645,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Skill Healing Bonus`,
+    sub: 'After Skill: Healing+',
     show: true,
     default: true,
     duration: 2,
@@ -627,6 +664,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult CRIT Rate`,
+    sub: 'After Ult: CR+',
     show: true,
     default: true,
     duration: 2,
@@ -645,6 +683,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Trick Stacks`,
+    short: 'Trick',
+    sub: 'Stacks: DMG+',
     show: true,
     default: 0,
     min: 0,
@@ -664,6 +704,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Enemies Count <= 2`,
+    sub: '2 or fewer enemies: CR+',
     show: true,
     default: true,
     id: '21003',
@@ -681,6 +722,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Un-Hit Bonuses`,
+    sub: 'Not yet hit: SPD+, DMG+',
     show: true,
     default: true,
     id: '21024',
@@ -703,6 +745,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Full Energy Bonus`,
+    sub: 'Full Energy: bonus doubled',
     show: true,
     default: true,
     id: '21017',
@@ -723,6 +766,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Swordplay Stacks`,
+    short: 'Swordplay',
+    sub: 'Same-target stacks: DMG+',
     show: true,
     default: 5,
     min: 0,
@@ -742,6 +787,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Target HP < 50%`,
+    sub: 'Enemy HP <50%: FUA DMG+',
     show: true,
     default: true,
     id: '21006',
@@ -757,6 +803,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `2+ Enemies Hit Weak to Wearer`,
+    sub: '2+ Weak enemies hit: CDMG+',
     show: true,
     default: true,
     duration: 2,
@@ -775,6 +822,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Mischievous Stacks`,
+    short: 'Mischievous',
+    sub: 'Stacks: ATK+',
     show: true,
     default: 0,
     min: 0,
@@ -794,6 +843,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Enemy Kill Count`,
+    sub: 'Enemies defeated: ATK+',
     show: true,
     default: 0,
     min: 0,
@@ -813,6 +863,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Kill CRIT Rate`,
+    sub: 'On kill: CR+',
     show: true,
     default: true,
     duration: 3,
@@ -831,6 +882,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Kill SPD Bonus`,
+    sub: 'On kill: SPD+',
     show: true,
     default: true,
     duration: 2,
@@ -849,6 +901,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Current HP < 50%`,
+    sub: 'Own HP <50%: DEF+',
     show: true,
     default: true,
     duration: 2,
@@ -865,6 +918,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Battle-Start CRIT Rate`,
+    sub: 'Battle start: CR+',
     show: true,
     default: true,
     duration: 2,
@@ -883,6 +937,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Kill ATK Bonus`,
+    sub: 'On kill: ATK+',
     show: true,
     default: true,
     duration: 2,
@@ -901,6 +956,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Current HP < 80%`,
+    sub: 'Own HP <80%: CR+',
     show: true,
     default: true,
     id: '20016',
@@ -918,6 +974,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult ATK Bonus`,
+    sub: 'After Ult: ATK+',
     show: true,
     default: true,
     duration: 2,
@@ -936,6 +993,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Target HP > 50%`,
+    sub: 'Enemy HP >50%: DMG+',
     show: true,
     default: true,
     id: '20009',
@@ -953,6 +1011,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Battle-Start EHR Bonus`,
+    sub: 'Battle start: EHR+',
     show: true,
     default: true,
     duration: 3,
@@ -971,6 +1030,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Firedance Stacks`,
+    short: 'Firedance',
+    sub: 'Stacks: FUA DMG+',
     show: true,
     default: 0,
     min: 0,
@@ -991,6 +1052,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Luminflux Stacks`,
+    short: 'Luminflux',
+    sub: 'Stacks: Ult DEF PEN+',
     show: true,
     default: 0,
     min: 0,
@@ -1010,6 +1073,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Break SPD Bonus`,
+    sub: 'Entry or Break DMG: SPD+',
     show: true,
     default: true,
     duration: 2,
@@ -1028,6 +1092,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `CRIT DMG Stacks`,
+    sub: 'HP changed: CDMG+',
     show: true,
     default: true,
     duration: 2,
@@ -1046,6 +1111,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Brocade Stacks`,
+    short: 'Brocade',
+    sub: 'Stacks: CDMG+, max Basic+',
     show: true,
     default: 0,
     min: 0,
@@ -1072,6 +1139,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Skill & Ult DMG Bonus`,
+    sub: 'After Ult: Skill, Ult DMG+',
     show: true,
     default: true,
     duration: 3,
@@ -1095,6 +1163,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Ult Basic ATK DMG Bonus`,
+    sub: 'After Ult: Basic DMG+',
     show: true,
     default: true,
     duration: 3,
@@ -1121,6 +1190,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Memosprite On-Field Bonus`,
+    sub: 'Memosprite out: DMG+',
     show: true,
     default: true,
     duration: 3,
@@ -1147,6 +1217,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Commemoration`,
+    short: 'Commemoration',
+    sub: 'Stacks: DMG+',
     show: true,
     default: 1,
     min: 0,
@@ -1174,6 +1246,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `HP-Consumed DMG Bonus`,
+    sub: 'Skill, Ult HP cost: DMG+',
     show: true,
     default: true,
     id: '23039',
@@ -1201,6 +1274,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Death Flower`,
+    short: 'Death Flower',
+    sub: 'HP lost: DEF PEN+',
     show: true,
     default: true,
     id: '23040',
@@ -1226,6 +1301,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Weakness Implant DMG Bonus`,
+    sub: 'Implanted Weakness: DMG+',
     show: true,
     default: false,
     id: '23041_1',
@@ -1243,6 +1319,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Total HP Consumed`,
+    sub: 'HP consumed: Additional DMG',
     show: true,
     default: 200,
     min: 0,
@@ -1267,6 +1344,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `On-Skill ATK Bonus`,
+    sub: 'Stacks: ATK+',
     show: true,
     default: 1,
     min: 0,
@@ -1293,6 +1371,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Blazing Sun`,
+    short: 'Blazing Sun',
+    sub: 'After Ult: DMG+',
     show: true,
     default: true,
     id: '23044',
@@ -1311,6 +1391,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Ult ATK Bonus`,
+    sub: 'After Ult: ATK+',
     show: true,
     default: true,
     id: '23045',
@@ -1332,6 +1413,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Outgoing Healing Bonus`,
+    sub: 'Memo attack: Healing+',
     show: true,
     default: true,
     id: '21054',
@@ -1357,6 +1439,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `On-Skill ATK Bonus`,
+    sub: 'Stacks: ATK+',
     show: true,
     default: 1,
     min: 0,
@@ -1377,6 +1460,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Shielded DMG Bonus`,
+    sub: 'Shielded: DMG+',
     show: true,
     default: false,
     id: '21053',
@@ -1394,6 +1478,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `HP >= 50%`,
+    sub: 'Own HP ≥50%: DMG+',
     show: true,
     default: true,
     id: '21055',
@@ -1411,6 +1496,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Break DMG Bonus`,
+    sub: 'Battle start: Break DMG+',
     show: true,
     default: true,
     id: '23050',
@@ -1428,6 +1514,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Aha Instant Active`,
+    sub: 'Aha Instant: Elation+',
     show: true,
     default: false,
     id: '20023',
@@ -1445,6 +1532,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Elation Bonus Stack`,
+    sub: 'Stacks: Elation+',
     show: true,
     default: 1,
     min: 0,
@@ -1464,6 +1552,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Skill Point Consumed`,
+    sub: 'SP used: Elation DEF PEN+',
     show: true,
     default: 4,
     min: 0,
@@ -1483,6 +1572,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Sail`,
+    short: 'Sail',
+    sub: 'Stacks: Assist+, 3: Ult DMG+',
     show: true,
     default: 3,
     min: 0,
@@ -1509,6 +1600,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Updraft`,
+    short: 'Updraft',
+    sub: 'SPD+',
     show: true,
     default: true,
     id: '23064_1',
@@ -1526,6 +1619,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Uptrend`,
+    short: 'Uptrend',
+    sub: 'Elation+',
     show: true,
     default: true,
     id: '23064_2',
@@ -1543,6 +1638,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `FUA CRIT DMG Bonus`,
+    sub: 'FUA stacks: CDMG+',
     show: true,
     default: 10,
     min: 0,
@@ -1562,6 +1658,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Snack`,
+    short: 'Snack',
+    sub: 'ATK+',
     show: true,
     default: true,
     id: '23066_1',
@@ -1579,6 +1677,8 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Iced Drink`,
+    short: 'Iced Drink',
+    sub: 'Basic, Ult DEF PEN+',
     show: true,
     default: true,
     id: '23066_2',
@@ -1604,6 +1704,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `But the Battle Isn't Over`,
+    sub: 'Next turn: DMG+',
     show: true,
     default: false,
     duration: 1,
@@ -1622,6 +1723,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Night of Fright Stacks`,
+    sub: 'Healed stacks: ATK+',
     show: true,
     default: 0,
     min: 0,
@@ -1643,6 +1745,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Recorded Outgoing Healing`,
+    sub: 'Healing done: Additional DMG',
     show: true,
     default: 0,
     min: 0,
@@ -1666,6 +1769,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Past and Future`,
+    sub: 'Next turn: DMG+',
     show: true,
     default: false,
     duration: 1,
@@ -1684,6 +1788,8 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Hymn Stacks`,
+    short: 'Hymn',
+    sub: 'Stacks: DMG+',
     show: true,
     default: 0,
     min: 0,
@@ -1706,6 +1812,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `HP >= 50%`,
+    sub: 'HP ≥50%: DMG+',
     show: true,
     default: true,
     id: '21055',
@@ -1723,6 +1830,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `SPD Bonus`,
+    sub: 'Hit Enthralled enemy: SPD+',
     show: true,
     default: false,
     duration: 3,
@@ -1742,6 +1850,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Skill DMG Bonus`,
+    sub: 'Skill DMG+',
     show: true,
     default: false,
     duration: 3,
@@ -1762,6 +1871,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Shielded DMG Bonus`,
+    sub: 'Shielded: DMG+',
     show: true,
     default: false,
     id: '21053',
@@ -1779,6 +1889,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Break DMG Bonus`,
+    sub: 'Break DMG+',
     show: true,
     default: false,
     id: '23050',
@@ -1796,6 +1907,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Elation Bonus`,
+    sub: 'Elation+',
     show: true,
     default: false,
     id: '24006',
@@ -1818,6 +1930,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Cadenza`,
+    short: 'Cadenza',
+    sub: 'ATK+, team DMG+',
     show: true,
     default: false,
     duration: 1,
@@ -1846,6 +1960,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Battle-Start DMG Reduction`,
+    sub: 'Battle start: DMG taken−',
     show: true,
     default: true,
     duration: 5,
@@ -1867,6 +1982,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Mask`,
+    short: 'Mask',
+    sub: 'Allies: CR+, CDMG+',
     show: true,
     default: true,
     duration: 3,
@@ -1903,6 +2020,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Ultimate SPD Bonus`,
+    sub: 'After Ult: team SPD+',
     show: true,
     default: true,
     duration: 1,
@@ -1929,6 +2047,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Aether Code`,
+    short: 'Aether Code',
+    sub: 'Vulnerability',
     show: true,
     default: true,
     debuff: true,
@@ -1958,6 +2078,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-FuA Vulnerability`,
+    sub: 'FUA hit: Vulnerability',
     show: true,
     default: true,
     debuff: true,
@@ -1987,6 +2108,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Ult DMG Bonus`,
+    sub: 'After Ult: team DMG+',
     show: true,
     default: true,
     duration: 3,
@@ -2013,6 +2135,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Erode`,
+    short: 'Erode',
+    sub: 'Shock DoT',
     show: true,
     default: true,
     debuff: true,
@@ -2058,6 +2182,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Wearer HP Loss`,
+    sub: 'HP lost: team DMG+',
     show: true,
     default: true,
     duration: 2,
@@ -2084,6 +2209,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Routed`,
+    short: 'Routed',
+    sub: 'Break Vulnerability, SPD−',
     show: true,
     default: true,
     debuff: true,
@@ -2126,6 +2253,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Tame Stacks`,
+    short: 'Tame',
+    sub: 'Stacks: CDMG taken+',
     show: true,
     default: 0,
     min: 0,
@@ -2159,6 +2288,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'element',
     text: `Carve the Moon, Weave the Clouds`,
+    sub: 'Team ATK, CDMG or ERR+',
     show: true,
     default: Stats.P_ATK,
     options: [
@@ -2210,6 +2340,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'element',
     text: `Childishness Type`,
+    short: 'Childishness',
+    sub: 'Team DMG+ by ability type',
     show: true,
     default: TalentType.BA,
     options: [
@@ -2246,6 +2378,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Ensnare`,
+    short: 'Ensnare',
+    sub: 'Enemy DEF−',
     show: true,
     default: true,
     debuff: true,
@@ -2277,6 +2411,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Trend's Burn`,
+    sub: 'Burn DoT',
     show: true,
     default: true,
     debuff: true,
@@ -2312,6 +2447,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Battle-Start ATK Bonus`,
+    sub: 'Battle start: team ATK+',
     show: true,
     default: true,
     duration: 2,
@@ -2338,6 +2474,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Battle-Start SPD Bonus`,
+    sub: 'Battle start: team SPD+',
     show: true,
     default: true,
     duration: 1,
@@ -2364,6 +2501,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'element',
     text: `Those Many Springs`,
+    sub: 'Vulnerability tier',
     show: true,
     default: '1',
     max: '2',
@@ -2401,6 +2539,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Woefree`,
+    short: 'Woefree',
+    sub: 'Vulnerability',
     show: true,
     default: false,
     debuff: true,
@@ -2433,6 +2573,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Charring`,
+    short: 'Charring',
+    sub: 'Stacks: Break Vulnerability',
     show: true,
     default: 0,
     min: 0,
@@ -2464,6 +2606,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Team DMG Bonus`,
+    sub: 'Memo ability: team DMG+',
     show: true,
     default: true,
     duration: 3,
@@ -2490,6 +2633,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Presage`,
+    short: 'Presage',
+    sub: 'Team CDMG+',
     show: true,
     default: true,
     duration: 2,
@@ -2516,6 +2661,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Skill Team DMG Bonus`,
+    sub: 'After Skill: team DMG+',
     show: true,
     default: true,
     id: '24005',
@@ -2541,6 +2687,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Ability DEF Shred`,
+    sub: 'Attacked: Enemy DEF−',
     show: true,
     default: true,
     duration: 2,
@@ -2569,6 +2716,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Memosprite Skill Vulnerability`,
+    sub: 'Memo Skill: Vulnerability',
     show: true,
     default: true,
     debuff: true,
@@ -2597,6 +2745,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Bamboozle`,
+    short: 'Bamboozle',
+    sub: 'Enemy DEF−',
     show: true,
     default: true,
     debuff: true,
@@ -2626,6 +2776,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Theft`,
+    short: 'Theft',
+    sub: 'Enemy DEF−',
     show: true,
     default: true,
     debuff: true,
@@ -2655,6 +2807,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Vulnerability`,
+    sub: 'Attacked: Vulnerability',
     show: true,
     default: true,
     debuff: true,
@@ -2687,6 +2840,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Enthrallment`,
+    short: 'Enthrallment',
+    sub: 'DoT Vulnerability',
     show: true,
     default: true,
     debuff: true,
@@ -2717,6 +2872,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Noctis`,
+    short: 'Noctis',
+    sub: 'Memos DEF PEN+, DMG+',
     show: true,
     default: true,
     id: '23049',
@@ -2749,6 +2906,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Redoubt`,
+    short: 'Redoubt',
+    sub: 'Team DMG+',
     show: true,
     default: true,
     id: '23051',
@@ -2796,6 +2955,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Blank`,
+    short: 'Blank',
+    sub: 'Vulnerability',
     show: true,
     default: true,
     id: '23052_a',
@@ -2823,6 +2984,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Verse`,
+    short: 'Verse',
+    sub: 'Team CDMG+',
     show: true,
     default: true,
     id: '23052_b',
@@ -2849,6 +3012,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Stream Promo`,
+    short: 'Stream Promo',
+    sub: 'Team Elation+',
     show: true,
     default: true,
     id: '23053_1',
@@ -2866,6 +3031,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Great Fortune`,
+    short: 'Great Fortune',
+    sub: 'Team CR+, CDMG+',
     show: true,
     default: true,
     id: '23054',
@@ -2895,6 +3062,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Elation DMG Vulnerability`,
+    sub: 'Elation Vulnerability',
     show: true,
     default: true,
     id: '21064',
@@ -2913,6 +3081,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Umbra Devourer`,
+    short: 'Umbra Devourer',
+    sub: 'ATK+, Vulnerability',
     show: true,
     default: true,
     id: '23056',
@@ -2939,6 +3109,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Elation Vulnerability`,
+    sub: 'Elation Skill: Vulnerability',
     show: true,
     default: true,
     id: '23058',
@@ -2970,6 +3141,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Ult Elation Bonus`,
+    sub: 'After Ult: team Elation+',
     show: true,
     default: true,
     id: '22007',
@@ -2987,6 +3159,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Purgatory`,
+    short: 'Purgatory',
+    sub: 'CDMG taken+',
     show: true,
     default: true,
     id: '23059',
@@ -3011,6 +3185,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Radiant Crown`,
+    short: 'Radiant Crown',
+    sub: 'Team DEF PEN+, Skill+',
     show: true,
     default: true,
     id: '23061',
@@ -3037,6 +3213,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `King's Entertainment`,
+    short: `King's Entertainment`,
+    sub: 'Team CDMG+, own Ult+',
     show: true,
     default: true,
     id: '23062',
@@ -3063,6 +3241,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `New Melody`,
+    short: 'New Melody',
+    sub: 'Team SPD+',
     show: true,
     default: true,
     id: '23063',
@@ -3081,6 +3261,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Elation Skill Vulnerability`,
+    sub: 'Elation Skill: Vulnerability',
     show: true,
     default: true,
     id: '23055',
@@ -3108,6 +3289,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Post-Skill DEF PEN`,
+    sub: 'After Skill: team DEF PEN+',
     show: true,
     default: true,
     id: '23065',
@@ -3125,6 +3307,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Our Melody`,
+    short: 'Our Melody',
+    sub: 'Team CDMG+',
     show: true,
     default: true,
     id: '23067',
@@ -3142,6 +3326,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Dawnlight`,
+    short: 'Dawnlight',
+    sub: 'Break Efficiency+, DEF PEN+',
     show: true,
     default: true,
     id: '23068',
@@ -3167,6 +3353,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Vortex`,
+    short: 'Vortex',
+    sub: 'Vulnerability, Skill DMG+',
     show: true,
     default: true,
     id: '23069',

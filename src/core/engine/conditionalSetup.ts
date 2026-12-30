@@ -27,6 +27,7 @@ export const buildArtifactConditionals = (team: ITeamChar[], artifacts: IArtifac
           owner,
           id: `${ac.id}_${owner}`,
           text: `${ac.text} (${findCharacter(team[owner]?.cId)?.name})`,
+          wearer: findCharacter(team[owner]?.cId)?.name,
         })),
       ),
     ),
@@ -39,7 +40,10 @@ const isWeaponValidForChar = (item: ITeamChar) =>
 
 export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => {
   const filterByWeapon = (list: any[], item: ITeamChar) =>
-    _.filter(list, (weapon) => _.includes(weapon.id, item?.equipments?.weapon?.wId) && isWeaponValidForChar(item))
+    _.filter(
+      list,
+      (weapon) => _.includes(weapon.id, item?.equipments?.weapon?.wId) && isWeaponValidForChar(item),
+    ).map((weapon) => ({ ...weapon, short: weapon.short || findLightCone(item.equipments.weapon.wId)?.name }))
 
   const weaponConditionals = _.map(team, (item, index) =>
     _.map(filterByWeapon(LCConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),
@@ -48,6 +52,7 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
     _.map(filterByWeapon(LCTeamConditionals, item), (cond) => ({
       ...cond,
       text: cond.showWearer ? `${cond.text} (${findCharacter(item.cId)?.name})` : cond.text,
+      wearer: cond.showWearer ? findCharacter(item.cId)?.name : undefined,
       title: '',
       content: '',
       index,

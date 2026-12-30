@@ -24,6 +24,8 @@ export default defineKit(
           type: 'number',
           id: 'dmc_talent',
           text: `Perfect Pickoff Stacks`,
+          short: talents.talent.title,
+          sub: 'Stacks: ATK+',
           ...talents.talent,
           show: true,
           default: 2,

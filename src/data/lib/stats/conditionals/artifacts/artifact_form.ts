@@ -9,6 +9,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Hunter of Glacial Forest`,
+      short: 'Hunter of Glacial Forest',
+      sub: 'After Ult: CDMG+',
       title: `Hunter of Glacial Forest`,
       content: `After the wearer uses their Ultimate, their CRIT DMG increases by <span class="text-desc">25%</span> for <span class="text-desc">2</span> turn(s).`,
       show: true,
@@ -19,6 +21,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Champion of Streetwise Boxing`,
+      short: 'Champion of Streetwise Boxing',
+      sub: 'Stacks: ATK+',
       title: `Champion of Streetwise Boxing`,
       content: `After the wearer attacks or is hit, their ATK increases by <span class="text-desc">5%</span> for the rest of the battle. This effect can stack up to <span class="text-desc">5</span> time(s).`,
       show: true,
@@ -31,6 +35,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Firesmith of Lava-Forging`,
+      short: 'Firesmith of Lava-Forging',
+      sub: 'After Ult: Fire DMG+',
       title: `Firesmith of Lava-Forging`,
       content: `Increases the wearer's Skill DMG by <span class="text-desc">12%</span>. After unleashing Ultimate, increases the wearer's <b class="text-hsr-fire">Fire DMG</b> by <span class="text-desc">12%</span> for the next attack.`,
       show: true,
@@ -40,6 +46,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Band of Sizzling Thunder`,
+      short: 'Band of Sizzling Thunder',
+      sub: 'After Skill: ATK+',
       title: `Band of Sizzling Thunder`,
       content: `When the wearer uses their Skill, increases the wearer's ATK by <span class="text-desc">20%</span> for <span class="text-desc">1</span> turn(s).`,
       show: true,
@@ -50,6 +58,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Longevous Disciple`,
+      short: 'Longevous Disciple',
+      sub: 'Stacks: CR+',
       title: `Longevous Disciple`,
       content: `When the wearer is hit or has their HP consumed by an ally or themselves, their CRIT Rate increases by <span class="text-desc">8%</span> for <span class="text-desc">2</span> turn(s) and up to <span class="text-desc">2</span> stacks.`,
       show: true,
@@ -62,6 +72,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Messenger Traversing Hackerspace`,
+      short: 'Messenger Traversing Hackerspace',
+      sub: 'Ult on ally: team SPD+',
       title: `Messenger Traversing Hackerspace`,
       content: `When the wearer uses their Ultimate on an ally, increases all Party characters' SPD by <span class="text-desc">12%</span> for <span class="text-desc">1</span> turn(s). This effect cannot be stacked.`,
       show: true,
@@ -73,6 +85,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Non-FUA Grand Duke Stacks`,
+      short: 'The Ashblazing Grand Duke',
+      sub: 'Non-FUA stacks: ATK+',
       title: `Non-FUA Grand Duke Stacks`,
       content: `When the wearer uses <u>follow-up attacks</u>, increases the wearer's ATK by <span class="text-desc">6%</span> for every time the <u>follow-up attack</u> deals DMG. This effect can stack up to <span class="text-desc">8</span> time(s) and lasts for <span class="text-desc">3</span> turn(s). This effect is removed the next time the wearer uses a <u>follow-up attack</u>.
       <br />
@@ -87,6 +101,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Pioneer Diver of Dead Waters`,
+      short: 'Pioneer Diver of Dead Waters',
+      sub: 'Inflicted debuff: bonus x2',
       title: `Pioneer Diver of Dead Waters`,
       content: `Increases CRIT Rate by <span class="text-desc">4%</span>. The wearer deals <span class="text-desc">8%</span>/<span class="text-desc">12%</span> increased CRIT DMG to enemies with at least <span class="text-desc">2</span>/<span class="text-desc">3</span> debuffs. After the wearer inflicts a debuff on enemy targets, the aforementioned effects increase by <span class="text-desc">100%</span>, lasting for <span class="text-desc">1</span> turn(s).`,
       show: true,
@@ -97,6 +113,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Watchmaker, Master of Dream Machinations`,
+      short: 'Watchmaker, Master of Dream Machinations',
+      sub: 'After Ult: team Break Effect+',
       title: `Watchmaker, Master of Dream Machinations`,
       content: `When the wearer uses their Ultimate on any Party character, increases all Party characters' Break Effect by <span class="text-desc">30%</span> for <span class="text-desc">2</span> turn(s). This effect cannot be stacked.`,
       show: true,
@@ -108,6 +126,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Celestial Differentiator`,
+      short: 'Celestial Differentiator',
+      sub: 'CDMG 120%+: CR+',
       title: `Celestial Differentiator`,
       content: `Increases the wearer's CRIT DMG by <span class="text-desc">16%</span>. When the wearer's current CRIT DMG reaches <span class="text-desc">120%</span> or higher, after entering battle, the wearer's CRIT Rate increases by <span class="text-desc">60%</span> until the end of their first attack.`,
       show: true,
@@ -117,6 +137,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Sigonia Stacks`,
+      short: 'Sigonia, the Unclaimed Desolation',
+      sub: 'Defeat stacks: CDMG+',
       title: `Sigonia Stacks`,
       content: `Increases the wearer's CRIT Rate by <span class="text-desc">4%</span>. When an enemy target gets defeated, the wearer's CRIT DMG increases by <span class="text-desc">4%</span>, stacking up to <span class="text-desc">10</span> time(s).`,
       show: true,
@@ -128,6 +150,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Merit Stacks`,
+      short: 'Duran, Dynasty of Running Wolves',
+      sub: 'Merit: FUA DMG+, 5: CDMG+',
       title: `Merit Stacks`,
       content: `When a Party target use <u>follow-up attacks</u>, the wearer receives <span class="text-desc">1</span> stack of <b>Merit</b>, stacking up to <span class="text-desc">5</span> times. Every stack of <b>Merit</b> increases the DMG dealt by the wearer's <u>follow-up attacks</u> by <span class="text-desc">5%</span>. When there are <span class="text-desc">5</span> stacks, additionally increases the wearer's CRIT DMG by <span class="text-desc">25%</span>.`,
       show: true,
@@ -139,6 +163,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Forge of the Kalpagni Lantern`,
+      short: 'Forge of the Kalpagni Lantern',
+      sub: 'Hit Fire Weak: Break Effect+',
       title: `Forge of the Kalpagni Lantern`,
       content: `Increase the wearer's SPD by <span class="text-desc">6%</span>. When the wearer hits enemy targets with <b class="text-hsr-fire">Fire</b> Weakness, the wearer's Break Effect increases by <span class="text-desc">40%</span>, lasting for <span class="text-desc">1</span> turn(s).`,
       show: true,
@@ -148,6 +174,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `The Wind-Soaring Valorous`,
+      short: 'The Wind-Soaring Valorous',
+      sub: 'After FUA: Ult DMG+',
       title: `The Wind-Soaring Valorous`,
       content: `Increases the wearer's CRIT Rate by <span class="text-desc">6%</span>. When the wearer uses a <u>follow-up attack</u>, increase the DMG dealt by their Ultimate by <span class="text-desc">36%</span>, lasting for <span class="text-desc">1</span> turn(s).`,
       show: true,
@@ -158,6 +186,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Summons On-Field`,
+      short: 'The Wondrous BananAmusement Park',
+      sub: 'Summon out: CDMG+',
       title: `Summons On-Field`,
       content: `Increases the wearer's CRIT DMG by <span class="text-desc">16%</span>. When a target summoned by the wearer is on the field, CRIT DMG additionally increases by <span class="text-desc">28%</span>.`,
       show: true,
@@ -168,6 +198,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Scholar Lost in Erudition`,
+      short: 'Scholar Lost in Erudition',
+      sub: 'After Ult: next Skill DMG+',
       title: `Scholar Lost in Erudition`,
       content: `Increases DMG dealt by Ultimate and Skill by <span class="text-desc">20%</span>. After using Ultimate, additionally increases the DMG dealt by the next Skill by <span class="text-desc">25%</span>.`,
       show: true,
@@ -177,6 +209,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Memosprite On-Field`,
+      short: 'Hero of Triumphant Song',
+      sub: 'Memosprite out: SPD+',
       title: `Memosprite On-Field`,
       content: `While the wearer's memosprite is on the field, increases the wearer's SPD by <span class="text-desc">6%</span>.`,
       show: true,
@@ -187,6 +221,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Memosprite Attack CRIT DMG Bonus`,
+      short: 'Hero of Triumphant Song',
+      sub: 'Memo attack: CDMG+',
       title: `Memosprite Attack CRIT DMG Bonus`,
       content: `When the wearer's memosprite attacks, increases the wearer and memosprite's CRIT DMG by <span class="text-desc">30%</span> for <span class="text-desc">2</span> turn(s).`,
       show: true,
@@ -197,6 +233,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Gentle Rain`,
+      short: 'Warrior Goddess of Sun and Thunder',
+      sub: 'Healed ally: SPD+, team CDMG+',
       title: `Gentle Rain`,
       content: `When the wearer and their memosprite provide healing to ally targets aside from themselves, the wearer gains <b>Gentle Rain</b>, which can be triggered up to <span class="text-desc">1</span> time per turn, lasting for <span class="text-desc">2</span> turn(s). While the wearer has <b>Gentle Rain</b>, increases their SPD by <span class="text-desc">6%</span> and all allies' CRIT DMG by <span class="text-desc">15%</span>. This effect cannot be stacked.`,
       show: true,
@@ -207,6 +245,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Help`,
+      short: 'Wavestrider Captain',
+      sub: 'Ult with 2 Help: ATK+',
       title: `Help`,
       content: `When the wearer becomes the target of another ally target's ability, gains <span class="text-desc">1</span> stack of <b>Help</b>, stacking up to <span class="text-desc">2</span> time(s). If there are <span class="text-desc">2</span> stack(s) of <b>Help</b> when the wearer uses their Ultimate, consumes all <b>Help</b> to increase the wearer's ATK by <span class="text-desc">48%</span>, for <span class="text-desc">1</span> turn(s).`,
       show: true,
@@ -217,6 +257,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `On-Field Ally Count`,
+      short: 'Arcadia of Woven Dreams',
+      sub: 'Ally count: DMG+',
       title: `On-Field Ally Count`,
       content: `When the number of ally targets on the field is not <span class="text-desc">4</span>, for every <span class="text-desc">1</span> extra/missing ally target, increases the wearer's and their memosprite's DMG by <span class="text-desc">9%</span>/<span class="text-desc">12%</span>, stacking up to <span class="text-desc">4</span>/<span class="text-desc">3</span> time(s).`,
       show: true,
@@ -229,6 +271,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `World-Remaking Deliverer`,
+      short: 'World-Remaking Deliverer',
+      sub: 'Memo out: HP+, team DMG+',
       title: `World-Remaking Deliverer`,
       content: `After the wearer uses Basic ATK or Skill, if the wearer's memosprite is on the field, increases Max HP of the wearer and their memosprite by <span class="text-desc">24%</span>, and increases all allies' DMG by <span class="text-desc">15%</span> until the wearer's next Basic ATK or Skill.`,
       show: true,
@@ -239,6 +283,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Tengoku @Live Stream`,
+      short: 'Tengoku @Live Stream',
+      sub: '3+ SP used: CDMG+',
       title: `Tengoku @Live Stream`,
       content: `Increases the wearer's CRIT DMG by <span class="text-desc">16%</span>. If <span class="text-desc">3</span> or more Skill Points are consumed in the same turn, additionally increases the wearer's CRIT DMG by <span class="text-desc">32%</span> for <span class="text-desc">3</span> turns.`,
       show: true,
@@ -248,6 +294,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Amphoreus, The Eternal Land`,
+      short: 'Amphoreus, The Eternal Land',
+      sub: 'Memo out: team SPD+',
       title: `Amphoreus, The Eternal Land`,
       content: `Increases the wearer's CRIT Rate by <span class="text-desc">8%</span>. While the wearer's memosprite is on the field, increases all allies' SPD by <span class="text-desc">8%</span>. This effect cannot be stacked.`,
       show: true,
@@ -258,6 +306,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Ever-Glorious Magical Girl`,
+      short: 'Ever-Glorious Magical Girl',
+      sub: 'Punchline stacks: DEF PEN+',
       title: `Ever-Glorious Magical Girl`,
       content: `The <b class="elation">Elation DMG</b> dealt by the wearer and their memosprites ignores <span class="text-desc">10%</span> of targets' DEF. For every <span class="text-desc">5</span> accumulated <b class="text-orange-400">Punchline</b> allies gain, the <b class="elation">Elation DMG</b> dealt additionally ignores <span class="text-desc">1%</span> of targets' DEF, which stacks up to <span class="text-desc">10</span> time(s).`,
       show: true,
@@ -270,6 +320,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Diviner of Distant Reach`,
+      short: 'Diviner of Distant Reach',
+      sub: 'Elation Skill: team Elation+',
       title: `Diviner of Distant Reach`,
       content: `When the wearer uses Elation Skill for the first time in each battle, enhances all allies' Elation by <span class="text-desc">10%</span>. This effect cannot stack.`,
       show: true,
@@ -280,6 +332,8 @@ export const ArtifactForm = () => {
     {
       type: 'element',
       text: `Punklorde Stage Zero`,
+      short: 'Punklorde Stage Zero',
+      sub: 'Elation reached: CDMG+',
       title: `Punklorde Stage Zero`,
       content: `When Elation reaches <span class="text-desc">40%/80%</span> for the first time in battle, increases the wearer's CRIT DMG by <span class="text-desc">20%/30%</span>.`,
       show: true,
@@ -295,6 +349,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `ATK Bonus (City of Converging Stars)`,
+      short: 'City of Converging Stars',
+      sub: 'After FUA: ATK+',
       title: `ATK Bonus (City of Converging Stars)`,
       content: `When the wearer uses a <u>Follow-Up ATK</u>, their ATK increases by <span class="text-desc">24%</span> for <span class="text-desc">2</span> turn(s).`,
       show: true,
@@ -305,6 +361,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Team CRIT DMG Bonus (City of Converging Stars)`,
+      short: 'City of Converging Stars',
+      sub: 'Enemy defeated: team CDMG+',
       title: `Team CRIT DMG Bonus (City of Converging Stars)`,
       content: `When an enemy target is defeated, increases CRIT DMG for all allies by <span class="text-desc">12%</span> for the rest of the current battle.`,
       show: true,
@@ -315,6 +373,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Navigator Set Stacks`,
+      short: 'As Navigator Isee Sees It',
+      sub: 'Stacks: Skill, Ult DMG+',
       title: `Navigator Set Stacks`,
       content: `When the wearer enters combat or uses Skill, the DMG dealt by their Skill and Ultimate increases by <span class="text-desc">18%</span>, stacking up to <span class="text-desc">3</span> time(s). At the start of the wearer's turn or after using Ultimate, removes <span class="text-desc">1</span> stack(s) of this effect.`,
       show: true,
@@ -327,6 +387,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Comburent`,
+      short: 'Divine-Querying Master Smith',
+      sub: 'Comburent: DMG+',
       title: `Comburent`,
       content: `The DMG dealt by ally targets with <b>Comburent</b> increases by <span class="text-desc">15%</span>.`,
       show: true,
@@ -337,6 +399,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `The Edacious Heretic`,
+      short: 'The Edacious Heretic',
+      sub: 'After Basic ATK: ATK+',
       title: `The Edacious Heretic`,
       content: `When the wearer uses a Basic ATK, increases the wearer's ATK by <span class="text-desc">20%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
       show: true,
@@ -347,6 +411,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Dreamlit Actor - Banger`,
+      short: 'Dreamlit Actor',
+      sub: '10+ Banger: team CDMG+',
       title: `Dreamlit Actor - Banger`,
       content: `If the wearer has <span class="text-desc">10</span> or more points of <b class="text-blue">Certified Banger</b>, additionally increases all ally targets' CRIT DMG by <span class="text-desc">12%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
       show: true,
@@ -356,6 +422,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Loyal Dreamward Empressguard`,
+      short: 'Loyal Dreamward Empressguard',
+      sub: 'Contra-Break: Break Effect+',
       title: `Loyal Dreamward Empressguard`,
       content: `After the wearer deals <b class="text-violet-400">Contra-Break DMG</b>, Break Effect increases by <span class="text-desc">45%</span> for <span class="text-desc">2</span> turn(s). This effect can trigger at most once per turn.`,
       show: true,
@@ -382,6 +450,8 @@ export const ArtifactForm = () => {
     {
       type: 'number',
       text: `Sacerdos' Relived Ordeal`,
+      short: `Sacerdos' Relived Ordeal`,
+      sub: 'Stacks: CDMG+',
       title: `Sacerdos' Relived Ordeal`,
       content: `When using Skill or Ultimate on one ally target, increases the target's CRIT DMG by <span class="text-desc">18%</span>, lasting for <span class="text-desc">2</span> turn(s). This effect can stack up to <span class="text-desc">2</span> time(s).`,
       show: true,
@@ -393,6 +463,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Self-Enshrouded Recluse`,
+      short: 'Self-Enshrouded Recluse',
+      sub: 'Shielded: CDMG+',
       title: `Self-Enshrouded Recluse`,
       content: `Increases Shield Effect provided by the wearer by <span class="text-desc">12%</span>. When an ally target has a Shield provided by the wearer, the ally target's CRIT DMG increases by <span class="text-desc">15%</span>.`,
       show: true,
@@ -402,6 +474,8 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Dreamlit Actor`,
+      short: 'Dreamlit Actor',
+      sub: 'Elation+',
       title: `Dreamlit Actor`,
       content: `When the wearer uses their Skill or Ultimate on one other ally target, increases the ability target's Elation by <span class="text-desc">16%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
       show: true,
