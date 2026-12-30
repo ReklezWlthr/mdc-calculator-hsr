@@ -24,7 +24,8 @@ export const calcResMult = (
 ) => {
   if (resMap[element] === Infinity) return 0
   let baseRes = resMap[element] / 100
-  if (absolute) baseRes = baseRes === 0 ? -0.2 : 0
+  // Absolute Weakness lowers Base RES to 0, or by 20% if it is already 0. A negative RES is not raised
+  if (absolute) baseRes = baseRes === 0 ? -0.2 : Math.min(baseRes, 0)
   const res = baseRes - resPen
   return 1 - res
 }
