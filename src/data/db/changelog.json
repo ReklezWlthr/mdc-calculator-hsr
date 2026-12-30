@@ -11,7 +11,14 @@
       "Fixed: wrong <b>Weakness</b>, <b>RES</b>, Toughness and Effect RES on some existing enemy presets",
       "Fixed: <b>Absolute Weakness</b> no longer raises a negative <b>RES</b> to 0",
       "Updated: the <span class=\"text-desc\">enemy preset</span> list has Weakness icons, Toughness, Boss/Elite/Normal groups and a Weakness filter",
-      "Updated: a tidier <span class=\"text-desc\">enemy settings</span> dialog, with Weakness and RES in one table and <b>MoC</b> HP scaling renamed to <b>MoC / AA</b>"
+      "Updated: a tidier <span class=\"text-desc\">enemy settings</span> dialog, with Weakness and RES in one table and <b>MoC</b> HP scaling renamed to <b>MoC / AA</b>",
+      "Updated: characters without Energy show their <span class=\"text-desc\">resource</span> and its cap in place of Max Energy",
+      "Fixed: <b>Joint ATK</b> sets off allies' <b>Additional DMG</b> once for each attacker, except buffs that only one character can hold",
+      "Fixed: <b>Contra-Break</b> attacks now set off allies' <b>Additional DMG</b>",
+      "Fixed: <span class=\"text-hsr-quantum\">Astra Yao</span>'s Additional DMG and E1 True DMG count only characters, and follow every <b>Basic ATK</b>",
+      "Fixed: <span class=\"text-hsr-lightning\">Acheron</span> E6 Basic ATK and Skill take both their own and <b>Ultimate</b> buffs",
+      "Fixed: the Remembrance Trailblazer's half of the Joint ATK is <b>Basic ATK DMG</b>",
+      "Fixed: <b>custom modifiers</b> for two kinds of DMG now both apply to a hit that is both"
     ]
   },
   {

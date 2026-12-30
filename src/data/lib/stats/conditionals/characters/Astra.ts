@@ -1,3 +1,4 @@
+import { addAllyExtra } from '../../allyExtra'
 import { splitParts } from '@src/core/utils/split_parts'
 import { addTrueCopies, afterAllRows } from '../../trueDmg'
 import _, { add } from 'lodash'
@@ -171,8 +172,13 @@ export default defineKit(
                   list,
                   0.24,
                   'Astra E1',
-                  // the attack's total includes every hit dealt with it, whatever that hit's own type
+                  // the attack's total includes every hit the character dealt with it, whatever that hit's own type
                   (row) =>
+                    // ally characters only: not the memosprite's hits, nor what they set off
+                    row.property !== TalentProperty.SERVANT &&
+                    row.type !== TalentType.SERVANT &&
+                    !row.byMemo &&
+                    !row.fromMemo &&
                     ![TalentProperty.HEAL, TalentProperty.SHIELD, TalentProperty.TRUE].includes(row.property) &&
                     (row.property !== TalentProperty.DOT || row.detonate),
                 )
@@ -202,16 +208,8 @@ export default defineKit(
               overrideIndex: index,
               sum: true,
             }
-            if (
-              _.some(
-                s,
-                (item) =>
-                  _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], item.property) &&
-                  item.type === TalentType.BA,
-              )
-            ) {
-              s.push(add)
-            }
+            // characters only: the partner in every Joint Basic ATK is a memosprite
+            addAllyExtra(s, add, { applies: (row) => row.type === TalentType.BA, single: true })
           })
         })
       }

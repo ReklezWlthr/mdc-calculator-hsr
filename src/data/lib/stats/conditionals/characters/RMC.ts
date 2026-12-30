@@ -82,9 +82,10 @@ export default defineKit(
       TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 1, 0, { sum: true })],
       BASIC_SCALING: form.mem_eba
         ? [
-            hit(TalentType.SKILL, 'AoE - Trailblazer', percent(talents.normal_alt), 10, { sum: true }),
+            hit(TalentType.BA, 'AoE - Trailblazer', percent(talents.normal_alt), 10, { joint: 'Mem', sum: true }),
             hit(TalentType.SERVANT, 'AoE - Mem', percent(talents.normal_alt), 0, {
               property: TalentProperty.SERVANT,
+              joint: 'Mem',
               sum: true,
             }),
           ]

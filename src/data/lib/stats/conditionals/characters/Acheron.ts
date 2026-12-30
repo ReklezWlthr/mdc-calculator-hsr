@@ -72,20 +72,25 @@ export default defineKit(
           form.crimson_knot > 0
             ? [hit(TalentType.ULT, 'Total Rainblade AoE', ra, 5 * _.ceil(form.crimson_knot / 3), { ofOriginal })]
             : []
+        // E6: Basic ATK and Skill DMG is also considered Ultimate DMG
+        const alsoType = c >= 6 ? TalentType.ULT : undefined
         return {
           BASIC_SCALING: [
-            hit(c >= 6 ? TalentType.ULT : TalentType.BA, 'Single Target', percent(talents.normal), 10, {
+            hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, {
+              alsoType,
               ofOriginal,
               sum: true,
             }),
           ],
           SKILL_SCALING: [
-            hit(c >= 6 ? TalentType.ULT : TalentType.SKILL, 'Main Target', percent(talents.skill), 20, {
+            hit(TalentType.SKILL, 'Main Target', percent(talents.skill), 20, {
+              alsoType,
               ofOriginal,
               sum: true,
               hitSplit: [0.1, 0.1, 0.1, 0.7],
             }),
-            hit(c >= 6 ? TalentType.ULT : TalentType.SKILL, 'Adjacent', percent(talents.skill, 1), 10, {
+            hit(TalentType.SKILL, 'Adjacent', percent(talents.skill, 1), 10, {
+              alsoType,
               ofOriginal,
               hitSplit: [0.1, 0.1, 0.1, 0.7],
             }),

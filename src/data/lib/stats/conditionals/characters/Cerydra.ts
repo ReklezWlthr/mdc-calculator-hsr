@@ -1,3 +1,4 @@
+import { addAllyExtra } from '../../allyExtra'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { effect, deferRows } from '@src/domain/stats'
@@ -128,21 +129,17 @@ export default defineKit(
                   _.forEach(
                     [f.BASIC_SCALING, f.SKILL_SCALING, f.ULT_SCALING, f.TALENT_SCALING, f.MEMO_SKILL_SCALING],
                     (item) => {
-                      if (
-                        _.some(item, (v) =>
-                          _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], v.property),
-                        )
-                      ) {
-                        item.push(
-                          hit(
-                            TalentType.NONE,
-                            `Military Merit Additional DMG`,
-                            percent(talents.talent, 1) + (c >= 6 ? 3 : 0),
-                            0,
-                            { property: TalentProperty.ADD, sum: true, overrideIndex: index },
-                          ),
-                        )
-                      }
+                      addAllyExtra(
+                        item,
+                        hit(
+                          TalentType.NONE,
+                          `Military Merit Additional DMG`,
+                          percent(talents.talent, 1) + (c >= 6 ? 3 : 0),
+                          0,
+                          { property: TalentProperty.ADD, sum: true, overrideIndex: index },
+                        ),
+                        { single: true },
+                      )
                     },
                   )
                 })

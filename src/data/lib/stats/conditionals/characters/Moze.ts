@@ -1,3 +1,4 @@
+import { addAllyExtra } from '../../allyExtra'
 import _ from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
@@ -125,19 +126,7 @@ export default defineKit(
                   overrideIndex: index,
                   sum: true,
                 }
-                if (
-                  _.some(s, (ss) =>
-                    _.includes([TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION], ss.property),
-                  )
-                ) {
-                  s.push(add)
-                }
-                if (_.some(s, (ss) => ss.property === TalentProperty.SERVANT)) {
-                  s.push({
-                    ...add,
-                    name: add.name + ` (${t.SUMMON_STATS?.NAME})`,
-                  })
-                }
+                addAllyExtra(s, add, { memo: t.SUMMON_STATS?.NAME })
               },
             )
           }

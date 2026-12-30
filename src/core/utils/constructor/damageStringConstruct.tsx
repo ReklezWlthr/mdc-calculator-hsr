@@ -80,6 +80,7 @@ export const damageStringConstruct = (
   const d = computeStandardDamage(calculatorStore, globalMod, scaling, stats, level, debuffs)
   // a True DMG copy shows the formula of the hit it copies
   const hit = scaling.trueOf?.hit || scaling
+  const typeLabel = _.compact([hit.type, hit.alsoType]).join(' / ')
 
   const {
     string: { debuffString },
@@ -239,7 +240,7 @@ export const damageStringConstruct = (
       )}
       {!!d.typeDmg && (
         <p className="text-xs">
-          {hit.type} Bonus: <span className="text-desc">{toPercentage(d.typeDmg)}</span>
+          {typeLabel} Bonus: <span className="text-desc">{toPercentage(d.typeDmg)}</span>
         </p>
       )}
       {!!d.assistDmg && (
@@ -278,7 +279,7 @@ export const damageStringConstruct = (
       )}
       {!!d.talentCd && (
         <p className="text-xs">
-          {hit.type} CRIT DMG: <span className="text-desc">{toPercentage(d.talentCd)}</span>
+          {typeLabel} CRIT DMG: <span className="text-desc">{toPercentage(d.talentCd)}</span>
         </p>
       )}
       {!!d.propertyCd && (
@@ -302,7 +303,7 @@ export const damageStringConstruct = (
       )}
       {!!d.talentCr && (
         <p className="text-xs">
-          {hit.type} CRIT Rate: <span className="text-desc">{toPercentage(d.talentCr)}</span>
+          {typeLabel} CRIT Rate: <span className="text-desc">{toPercentage(d.talentCr)}</span>
         </p>
       )}
       {!!d.propertyCr && (

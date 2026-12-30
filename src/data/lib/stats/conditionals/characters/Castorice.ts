@@ -132,11 +132,13 @@ export default defineKit(
         const skillRows = form.dead_dragon
           ? [
               hit(TalentType.SKILL, 'AoE - Castorice', percent(talents.skill, 1), 20, {
+                joint: 'Netherwing: Pollux',
                 sum: true,
                 ofOriginal: c1Mult || 1,
               }),
               hit(TalentType.SERVANT, 'AoE - Netherwing', percent(talents.skill), 0, {
                 property: TalentProperty.SERVANT,
+                joint: 'Netherwing: Pollux',
                 sum: true,
                 useOwnerStats: true,
                 ofOriginal: c1Mult || 1,

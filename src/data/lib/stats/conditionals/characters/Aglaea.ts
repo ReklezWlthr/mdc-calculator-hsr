@@ -112,18 +112,22 @@ export default defineKit(
         BASIC_SCALING: form.supreme_stance
           ? [
               hit(TalentType.BA, 'Main Target - Aglea', calcScaling(1, 0.2, basic, 'linear'), 10, {
+                joint: 'Garmentmaker',
                 sum: true,
                 hitSplit: [0.25, 0.25, 0.25, 0.25],
               }),
               hit(TalentType.BA, 'Adjacent - Aglea', percent(talents.normal_alt, 1), 5, {
+                joint: 'Garmentmaker',
                 hitSplit: [0.25, 0.25, 0.25, 0.25],
               }),
               hit(TalentType.SERVANT, 'Main Target - Garmentmaker', calcScaling(1, 0.2, basic, 'linear'), 10, {
                 property: TalentProperty.SERVANT,
+                joint: 'Garmentmaker',
                 sum: true,
               }),
               hit(TalentType.SERVANT, 'Adjacent - Garmentmaker', percent(talents.normal_alt, 1), 5, {
                 property: TalentProperty.SERVANT,
+                joint: 'Garmentmaker',
               }),
             ]
           : [

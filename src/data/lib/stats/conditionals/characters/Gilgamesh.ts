@@ -184,6 +184,7 @@ export default defineKit(
         const joint: IScaling[] = [
           hit(TalentType.TALENT, 'Gilgamesh Joint AoE DMG', percent(talents.talent, 1), 20, {
             property: TalentProperty.FUA,
+            joint: 'Gilgamesh',
             overrideIndex: gilIndex,
             sum: true,
             hitSplit: [0.18, 0.18, 0.18, 0.46],
@@ -191,12 +192,13 @@ export default defineKit(
           hit(TalentType.TALENT, 'Saber Joint AoE DMG', percent(talents.talent, 2), 20, {
             element: Element.WIND,
             property: TalentProperty.FUA,
+            joint: 'Gilgamesh',
             overrideIndex: saberIndex,
             sum: true,
           }),
         ]
         base.TALENT_SCALING.push(...joint)
-        own.TALENT_SCALING.push(...joint)
+        own.TALENT_SCALING.push(..._.map(joint, (j) => ({ ...j, joint: 'Saber' })))
 
         if (aForm.gil_saber_buff) {
           base.ULT_SCALING = _.map(base.ULT_SCALING, (s) =>

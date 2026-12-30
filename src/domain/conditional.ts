@@ -52,6 +52,9 @@ export interface IScaling {
   vul?: number
   debuffElement?: Element // Only used for chance
   sum?: boolean
+  alsoType?: TalentType // a second ability type, for DMG the kit says is "also considered" another
+  fromMemo?: boolean // an ally's Additional DMG that the memosprite's part of an attack set off
+  joint?: string // on the rows of a Joint ATK: who attacks alongside
   hitSplit?: number[]
   bonusSplit?: number[] // Used by DHIL
   cdSplit?: number[] // Used by DHIL

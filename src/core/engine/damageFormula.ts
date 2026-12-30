@@ -1,6 +1,7 @@
 import _ from 'lodash'
 import { StatsObject, StatsObjectKeys, TalentPropertyMap, TalentTypeMap } from '@src/data/lib/stats/baseConstant'
 import { IScaling, ISuperBreakScaling } from '@src/domain/conditional'
+import { StatsArray } from '@src/domain/stats'
 import {
   BreakDebuffType,
   DebuffTypes,
@@ -30,9 +31,22 @@ export interface EnemyFormulaInput {
 export const breakEfficiencyMult = (stats: StatsObject) =>
   _.min([1 + (stats?.getValue(StatsObjectKeys.BREAK_EFF) || 0), 3])
 
-// "X% of the original DMG" effects multiply per source
-const originalMult = (stats: StatsObject, key: string) =>
-  _.reduce(_.filter(stats[key], 'original'), (acc, item) => acc * (1 + item.value), 1)
+// What a hit's ability type brings. A hit of two types takes both sets, and an effect naming both counts once.
+const typeBonuses = (stats: StatsObject, types: TalentType[], suffix: string): StatsArray[] =>
+  _.reduce(
+    _.compact(types),
+    (counted, type) =>
+      counted.concat(
+        _.reject(stats[`${TalentTypeMap[type]}_${suffix}`] as StatsArray[], (item) =>
+          // custom modifiers all share one name, and each is its own buff
+          item.source !== 'Custom' && _.some(counted, { name: item.name, source: item.source }),
+        ),
+      ),
+    [] as StatsArray[],
+  )
+
+const typeValue = (stats: StatsObject, types: TalentType[], suffix: string) =>
+  _.sumBy(typeBonuses(stats, types, suffix), 'value')
 
 // "DMG +X% of the original" for every kind of DMG a unit deals, Break and Super Break included
 const finalDmgMult = (stats: StatsObject) =>
@@ -54,9 +68,9 @@ const computeContraModifiers = (stats: StatsObject, isContra: boolean, includeBr
 }
 
 // Super Break sources that apply to an attack; custom modifiers count as one source each
-const countSuperBreaks = (stats: StatsObject, type?: TalentType) =>
+const countSuperBreaks = (stats: StatsObject, types: TalentType[] = []) =>
   _.filter(
-    [...(stats.SUPER_BREAK_MULT || []), ...((type && stats[`${TalentTypeMap[type]}_SUPER_BREAK`]) || [])],
+    [...(stats.SUPER_BREAK_MULT || []), ...typeBonuses(stats, types, 'SUPER_BREAK')],
     (item) => !!item.value,
   ).length
 
@@ -79,15 +93,16 @@ const computeCritProfile = (
     overrideCd?: number
     isFua?: boolean
     contraCd?: boolean
+    alsoType?: TalentType
   },
 ) => {
-  const talentCr = stats.getValue(`${TalentTypeMap[type]}_CR`) || 0
+  const talentCr = typeValue(stats, [type, options?.alsoType], 'CR')
   const propertyCr = property ? stats.getValue(`${TalentPropertyMap[property]}_CR`) || 0 : 0
   const totalCr =
     options?.overrideCr ||
     _.max([_.min([stats.getValue(Stats.CRIT_RATE) + (options?.cr || 0) + talentCr + propertyCr, 1]), 0])
 
-  const talentCd = stats.getValue(`${TalentTypeMap[type]}_CD`) || 0
+  const talentCd = typeValue(stats, [type, options?.alsoType], 'CD')
   const propertyCd =
     (property ? stats.getValue(`${TalentPropertyMap[property]}_CD`) || 0 : 0) +
     (options?.isFua ? stats.getValue(StatsObjectKeys.FUA_CD) || 0 : 0)
@@ -155,21 +170,18 @@ export const computeStandardDamage = (
     (rawStats.CONTRA_TIME_OVERRIDE && _.includes([TalentProperty.NORMAL, TalentProperty.FUA], scaling.property)) ||
     (rawStats.CONTRA_BREAK_OVERRIDE && breakScale)
 
-  const multKeys = _.compact([
-    !scaling.notDoT && `${TalentPropertyMap[scaling.property]}_MULT`,
-    `${TalentTypeMap[scaling.type]}_MULT`,
-    scaling.assist && StatsObjectKeys.ASSIST_MULT,
-  ])
+  const multipliers = [
+    ...((!scaling.notDoT && rawStats[`${TalentPropertyMap[scaling.property]}_MULT`]) || []),
+    ...typeBonuses(rawStats, [scaling.type, scaling.alsoType], 'MULT'),
+    ...((scaling.assist && rawStats[StatsObjectKeys.ASSIST_MULT]) || []),
+  ]
   // multiplier increases add to the ability's own multiplier, "original DMG" effects multiply the result
-  const addedMult = _.sumBy(
-    multKeys,
-    (key) => (rawStats.getValue(key) || 0) - _.sumBy(_.filter(rawStats[key], 'original'), 'value'),
-  )
+  const addedMult = _.sumBy(_.reject(multipliers, 'original'), 'value')
   const isDamageRow = !_.includes([TalentProperty.SHIELD, TalentProperty.HEAL], scaling.property) && !scaling.trueRaw
   const globalMultiplier =
     ((scaling.multiplier || 1) + addedMult) *
     (scaling.ofOriginal ?? 1) *
-    _.reduce(multKeys, (acc, key) => acc * originalMult(rawStats, key), 1) *
+    _.reduce(_.filter(multipliers, 'original'), (acc, item) => acc * (1 + item.value), 1) *
     // a Break DoT row takes it in computeBreakDamage
     (isDamageRow && !breakDoT ? finalDmgMult(rawStats) : 1)
 
@@ -179,6 +191,7 @@ export const computeStandardDamage = (
     isAbilityContraBreak && _.includes([TalentType.BA, TalentType.SKILL, TalentType.ULT], scaling.type)
       ? TalentType.NONE
       : scaling.type
+  const bonusTypes = [bonusType, isAbilityContraBreak ? undefined : scaling.alsoType]
   const isFuaDmg = scaling.isFua && !isAbilityContraBreak
 
   const isServant = scaling.type === TalentType.SERVANT
@@ -193,8 +206,14 @@ export const computeStandardDamage = (
   // Talent & Property Modifiers
   const assistDmg = scaling.assist ? stats.getValue(StatsObjectKeys.ASSIST_DMG) || 0 : 0
   const talentDmg = stats.getValue(`${TalentPropertyMap[scaling.property]}_DMG`) || 0
-  const typeDmg =
-    stats.getValue(`${TalentTypeMap[scaling.type]}_DMG`, stats[`${TalentPropertyMap[scaling.property]}_DMG`]) || 0
+  // a buff naming both the property and the type counts once
+  const propertyBonuses = stats[`${TalentPropertyMap[scaling.property]}_DMG`] || []
+  const typeDmg = _.sumBy(
+    _.reject(typeBonuses(stats, [scaling.type, scaling.alsoType], 'DMG'), (item) =>
+      item.source !== 'Custom' && _.some(propertyBonuses, { name: item.name, source: item.source }),
+    ),
+    'value',
+  )
   const talentFlat = stats.getValue(`${TalentPropertyMap[scaling.property]}_F_DMG`) || 0
   const elementFlat = stats.getValue(`${element.toUpperCase()}_F_DMG`) || 0
 
@@ -203,7 +222,7 @@ export const computeStandardDamage = (
     (stats.getValue(StatsObjectKeys.DEF_PEN) || 0) +
     (isFuaDmg ? stats.getValue(StatsObjectKeys.FUA_DEF_PEN) || 0 : 0) +
     (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
-    (stats.getValue(`${TalentTypeMap[bonusType]}_DEF_PEN`) || 0) +
+    typeValue(stats, bonusTypes, 'DEF_PEN') +
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_DEF_PEN`) || 0) +
     (scaling.def_pen || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0 : 0) +
@@ -218,7 +237,7 @@ export const computeStandardDamage = (
     stats.getValue(StatsObjectKeys.VULNERABILITY) +
     (isFuaDmg ? stats.getValue(StatsObjectKeys.FUA_VUL) || 0 : 0) +
     (stats.getValue(`${TalentPropertyMap[scaling.property]}_VUL`) || 0) +
-    (bonusType !== TalentType.SERVANT ? stats.getValue(`${TalentTypeMap[bonusType]}_VUL`) || 0 : 0) +
+    (bonusType !== TalentType.SERVANT ? typeValue(stats, bonusTypes, 'VUL') : 0) +
     (stats.getValue(`${scaling.element.toUpperCase()}_VUL`) || 0) +
     (scaling.vul || 0) +
     (isContra ? stats.getValue(StatsObjectKeys.CONTRA_TIME_VUL) : 0)
@@ -227,7 +246,7 @@ export const computeStandardDamage = (
     computeBaseResPen(stats, element as Element) +
     (isPure
       ? 0
-      : (stats.getValue(`${TalentTypeMap[bonusType]}_RES_PEN`) || 0) +
+      : typeValue(stats, bonusTypes, 'RES_PEN') +
         computeElementalResPen(stats, element as Element) +
         (scaling.res_pen || 0))
   const resMult = clampResMult(enemyCtx.getResMult(element as Element, resPen, isAbsolute(debuffs)))
@@ -338,6 +357,7 @@ export const computeStandardDamage = (
     overrideCr: scaling.overrideCr,
     overrideCd: scaling.overrideCd,
     isFua: isFuaDmg,
+    alsoType: bonusTypes[1],
   })
   const globalCd = _.size(scaling.cdSplit)
     ? _.sum(_.map(scaling.cdSplit, (item, i) => item * scaling.hitSplit?.[i])) + crit.getTotalCd()
@@ -581,7 +601,7 @@ export const computeSuperBreakDamage = (
     (isContra ? 0 : stats.getValue(StatsObjectKeys.SUPER_BREAK_DEF_PEN) || 0) +
     (stats.getValue(StatsObjectKeys.BREAK_DEF_PEN) || 0) +
     (scaling.summon ? stats.getValue(StatsObjectKeys.SUMMON_DEF_PEN) || 0 : 0) +
-    (isContra ? 0 : stats.getValue(`${TalentTypeMap[scaling.type]}_DEF_PEN`) || 0) +
+    (isContra ? 0 : typeValue(stats, [scaling.type, scaling.alsoType], 'DEF_PEN')) +
     (isContra
       ? (stats.getValue(StatsObjectKeys.CONTRA_TIME_DEF_PEN) || 0) +
         (stats.getValue(StatsObjectKeys.CONTRA_BREAK_DEF_PEN) || 0)
@@ -619,10 +639,10 @@ export const computeSuperBreakDamage = (
   const superBreakDmg = isContra ? 0 : stats.getValue(StatsObjectKeys.SUPER_BREAK_DMG) || 0
   // converted to Contra-Break, each Super Break source deals one instance without its Super Break multiplier
   const breakMult = isContra
-    ? countSuperBreaks(stats, scaling.type) *
+    ? countSuperBreaks(stats, [scaling.type, scaling.alsoType]) *
       (1 + (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0) + (stats.getValue(StatsObjectKeys.CONTRA_BREAK_MULT) || 0))
     : stats.getValue(StatsObjectKeys.SUPER_BREAK_MULT) +
-      stats.getValue(`${TalentTypeMap[scaling.type]}_SUPER_BREAK`) +
+      typeValue(stats, [scaling.type, scaling.alsoType], 'SUPER_BREAK') +
       (stats.getValue(StatsObjectKeys.BREAK_MULT) || 0)
 
   const { contraBoost, finalAmp, baseContra } = computeContraModifiers(stats, isContra, true)

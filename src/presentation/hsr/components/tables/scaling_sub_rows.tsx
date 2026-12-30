@@ -99,7 +99,7 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type }: Scalin
           <p>{scaling.name}</p>
           <div className="flex flex-col items-end shrink-0">
             <p className="text-xs font-normal text-gray">
-              {property} • <span className="text-desc">{scaling.type}</span>
+              {property} • <span className="text-desc">{_.compact([scaling.type, scaling.alsoType]).join(' / ')}</span>
             </p>
             {!!toughness && element !== Element.NONE && (
               <p className="text-xs font-normal text-gray">

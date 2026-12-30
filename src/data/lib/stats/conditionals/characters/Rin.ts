@@ -196,17 +196,19 @@ export default defineKit(
           const joint: IScaling[] = [
             hit(TalentType.TALENT, 'Rin Joint AoE DMG', percent(talents.talent, 1), 20, {
               property: TalentProperty.FUA,
+              joint: 'Rin',
               overrideIndex: rinIndex,
               hitSplit: [0.2, 0.2, 0.2, 0.2, 0.2],
             }),
             hit(TalentType.TALENT, 'Archer Joint AoE DMG', percent(talents.talent, 1), 20, {
               property: TalentProperty.FUA,
+              joint: 'Rin',
               overrideIndex: archerIndex,
               hitSplit: [0.25, 0.25, 0.25, 0.25],
             }),
           ]
           base.TALENT_SCALING.push(...joint)
-          own.TALENT_SCALING.push(..._.map(joint, (j) => ({ ...j, sum: true })))
+          own.TALENT_SCALING.push(..._.map(joint, (j) => ({ ...j, joint: 'Archer', sum: true })))
 
           if (a.a2) {
             base[Stats.P_ATK].push({

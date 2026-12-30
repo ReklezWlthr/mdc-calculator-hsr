@@ -1,3 +1,4 @@
+import { addAllyExtra } from '../../allyExtra'
 import _, { add } from 'lodash'
 import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import { effect, deferRows } from '@src/domain/stats'
@@ -149,22 +150,7 @@ export default defineKit(
                             sum: true,
                           },
                         )
-                        if (
-                          _.some(s, (item) =>
-                            _.includes(
-                              [TalentProperty.NORMAL, TalentProperty.FUA, TalentProperty.ELATION],
-                              item.property,
-                            ),
-                          )
-                        ) {
-                          s.push(add)
-                        }
-                        if (_.some(s, (item) => item.property === TalentProperty.SERVANT)) {
-                          s.push({
-                            ...add,
-                            name: add.name + ` (${team[i].SUMMON_STATS?.NAME})`,
-                          })
-                        }
+                        addAllyExtra(s, add, { memo: team[i].SUMMON_STATS?.NAME })
                       },
                     )
                 })

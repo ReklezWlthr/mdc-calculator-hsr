@@ -212,6 +212,7 @@ export default defineKit(
           hit(TalentType.TALENT, 'Firefly Joint AoE DMG', [], 20, {
             multiplier: percent(talents.talent_alt),
             property: TalentProperty.BREAK,
+            joint: 'Trailblazer',
             overrideIndex: ffIndex,
             sum: true,
             contra: true,
@@ -221,6 +222,7 @@ export default defineKit(
             multiplier: percent(talents.talent_alt, 1),
             element: Element.WIND,
             property: TalentProperty.BREAK,
+            joint: 'Trailblazer',
             overrideIndex: tbIndex,
             sum: true,
             contra: true,
