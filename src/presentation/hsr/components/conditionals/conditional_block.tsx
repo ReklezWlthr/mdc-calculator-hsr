@@ -189,7 +189,7 @@ export const ConditionalBlock = observer(
                           small
                         />
                         <p className="col-span-1 text-center whitespace-nowrap text-gray">
-                          / {content.max ? content.max.toLocaleString() : `\u{221e}`}
+                          {!!content.max && `/ ${content.max.toLocaleString()}`}
                         </p>
                       </>
                     )}

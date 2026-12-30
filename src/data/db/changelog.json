@@ -19,7 +19,8 @@
       "Fixed: <span class=\"text-hsr-lightning\">Acheron</span> E6 Basic ATK and Skill take both their own and <b>Ultimate</b> buffs",
       "Fixed: the Remembrance Trailblazer's half of the Joint ATK is <b>Basic ATK DMG</b>",
       "Fixed: <b>custom modifiers</b> for two kinds of DMG now both apply to a hit that is both",
-      "Updated: <span class=\"text-desc\">modifiers</span> are named after their in-game ability or effect with a short description under it, also on the Rotation page, and several <b>Light Cone</b> values are fixed"
+      "Updated: <span class=\"text-desc\">modifiers</span> are named after their in-game ability or effect with a short description under it, also on the Rotation page, and several <b>Light Cone</b> values are fixed",
+      "Updated: <span class=\"text-desc\">modifier</span> sections stay open or closed as you leave them, <b>Weakness Break Debuffs</b> starts closed, and a closed section shows how many of its modifiers are on"
     ]
   },
   {
