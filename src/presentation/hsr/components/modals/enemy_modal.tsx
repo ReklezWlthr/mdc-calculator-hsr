@@ -219,18 +219,17 @@ export const EnemyModal = observer(
                 <i className="fa-regular fa-question-circle" />
               </div>
             </Tooltip>
-            {!!statusRes.length && (
-              <div>
-                <p className="text-sm">Status RES</p>
-                <div className="flex flex-wrap items-center gap-x-3">
-                  {_.map(statusRes, ([key, value]) => (
-                    <p className="text-sm font-normal text-gray" key={key}>
-                      {key}: {toPercentage(value)}
-                    </p>
-                  ))}
-                </div>
+            <div>
+              <p className="text-sm">Status RES</p>
+              <div className="flex flex-wrap items-center gap-x-3">
+                {!statusRes.length && <p className="text-sm font-normal text-gray">None</p>}
+                {_.map(statusRes, ([key, value]) => (
+                  <p className="text-sm font-normal text-gray" key={key}>
+                    {key}: {toPercentage(value)}
+                  </p>
+                ))}
               </div>
-            )}
+            </div>
           </div>
           <div className={classNames('flex flex-col gap-y-1.5 shrink-0', lockStyle)}>
             <div className="grid grid-cols-[90px_32px_50px] items-center gap-2 text-xs text-gray">
