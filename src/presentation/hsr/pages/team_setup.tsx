@@ -107,14 +107,16 @@ export const TeamSetup = observer(() => {
   }, [selected])
 
   const onOpenSetupModal = useCallback(() => {
-    modalStore.openModal(<TeamModal
+    modalStore.openModal(
+      <TeamModal
         onSelect={(team) => {
           teamStore.setValue('characters', team.char)
           teamStore.setValue('effectOrder', team.effectOrder || [])
           teamStore.setValue('rotation', _.cloneDeep(team.rotation) || createDefaultRotation())
         }}
         hideCurrent
-      />)
+      />,
+    )
   }, [selected])
 
   const onOpenConfirmModal = useCallback(() => {
@@ -136,10 +138,13 @@ export const TeamSetup = observer(() => {
   const exToggled = settingStore.settings.exEidolon[char.cId]
 
   const baseKit = usesBaseKit(char.cId, buffToggled, settingStore.settings.liveOnly)
-  const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, [
-    'id',
-    char.cId,
-  ])?.conditionals(char?.cons, char?.major_traces, char?.talents, teamStore.characters, exToggled)
+  const talent = _.find(baseKit ? OldConditionalsObject : ConditionalsObject, ['id', char.cId])?.conditionals(
+    char?.cons,
+    char?.major_traces,
+    char?.talents,
+    teamStore.characters,
+    exToggled,
+  )
 
   return (
     <div className="w-full customScrollbar">
@@ -170,7 +175,7 @@ export const TeamSetup = observer(() => {
           <StatBlock stat={stats} />
         </div>
         <div className="w-1/5 space-y-5">
-          <div className="grid items-center justify-center grid-cols-2 gap-5 pt-3">
+          <div className="grid items-center justify-center grid-cols-2 gap-5 pt-1">
             <p className="-mb-2 text-lg font-bold text-center text-white col-span-full">Traces</p>
             <AbilityBlock
               char={char}
@@ -228,6 +233,12 @@ export const TeamSetup = observer(() => {
                 buffed={buffed && buffToggled}
               />
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <PrimaryButton title="Equip Build" onClick={onOpenBuildModal} />
+            <PrimaryButton title="Unequip All" onClick={onOpenConfirmModal} />
+            <PrimaryButton title="Save Build" onClick={onOpenSaveModal} />
+            <PrimaryButton title="Save Team" onClick={onOpenTeamModal} />
           </div>
           <div className="space-y-2">
             <p className="font-bold text-center text-white">Quick Max-Out</p>
@@ -310,7 +321,33 @@ export const TeamSetup = observer(() => {
               />
             </div>
           </div>
-          <div className="space-y-2">
+        </div>
+        <div className="w-[calc(40%+20px)] space-y-5">
+          <div className="grid grid-cols-2 gap-5">
+            <div className="space-y-5">
+              {_.map([1, 3, 5], (ii) => (
+                <RelicBlock
+                  index={selected}
+                  piece={ii}
+                  aId={teamStore.characters[selected]?.equipments?.artifacts?.[ii - 1]}
+                  charData={charData}
+                  key={ii}
+                />
+              ))}
+            </div>
+            <div className="space-y-5">
+              {_.map([2, 4, 6], (ii) => (
+                <RelicBlock
+                  index={selected}
+                  piece={ii}
+                  aId={teamStore.characters[selected]?.equipments?.artifacts?.[ii - 1]}
+                  charData={charData}
+                  key={ii}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="grid items-start grid-cols-2 gap-5">
             <div className="w-full px-3 py-2 space-y-1 rounded-lg bg-primary-dark">
               {_.some(set, (item, key) => item >= 2 && _.head(key) === '1') ? (
                 _.map(set, (item, key) => <SetToolTip item={item} set={key} type="relic" key={key} />)
@@ -326,34 +363,6 @@ export const TeamSetup = observer(() => {
               )}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <PrimaryButton title="Equip Build" onClick={onOpenBuildModal} />
-            <PrimaryButton title="Unequip All" onClick={onOpenConfirmModal} />
-            <PrimaryButton title="Save Build" onClick={onOpenSaveModal} />
-            <PrimaryButton title="Save Team" onClick={onOpenTeamModal} />
-          </div>
-        </div>
-        <div className="w-1/5 space-y-5">
-          {_.map([1, 3, 5], (ii) => (
-            <RelicBlock
-              index={selected}
-              piece={ii}
-              aId={teamStore.characters[selected]?.equipments?.artifacts?.[ii - 1]}
-              charData={charData}
-              key={ii}
-            />
-          ))}
-        </div>
-        <div className="w-1/5 space-y-5">
-          {_.map([2, 4, 6], (ii) => (
-            <RelicBlock
-              index={selected}
-              piece={ii}
-              aId={teamStore.characters[selected]?.equipments?.artifacts?.[ii - 1]}
-              charData={charData}
-              key={ii}
-            />
-          ))}
         </div>
       </div>
     </div>
