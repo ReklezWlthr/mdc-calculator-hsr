@@ -26,7 +26,7 @@
       "Fixed: <span class=\"text-hsr-physical\">Hearthlorn</span>'s and <span class=\"text-hsr-imaginary\">Luocha</span>'s <span class=\"text-desc\">Finality Overture</span> buffs need a Finality character in the team",
       "Added: <span class=\"text-desc\">Wave 2+</span> rows for Techniques that deal DMG at every wave, keeping your buffs and only the debuffs that reapply themselves",
       "Fixed: <span class=\"text-hsr-fire\">Firefly</span>'s <span class=\"text-desc\">Technique</span> counts the Fire Weakness it implants",
-      "Added: <span class=\"text-desc\">Substat Priority</span> on the Rotation page, ranking what one more substat roll on a character adds to the team's total"
+      "Added: <span class=\"text-desc\">Stat Priority</span> on the Rotation page, ranking what a substat roll or another main stat on a character changes in the team's total"
     ]
   },
   {
