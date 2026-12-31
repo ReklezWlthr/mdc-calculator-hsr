@@ -23,7 +23,9 @@
       "Updated: <span class=\"text-desc\">modifier</span> sections stay open or closed as you leave them, <b>Weakness Break Debuffs</b> starts closed, and a closed section shows how many of its modifiers are on",
       "Updated: the <span class=\"text-desc\">damage tables</span> list names first, with wider right-aligned figures, hit chance under the average and a <b>Super Break</b> heading",
       "Fixed: two wearers of <span class=\"text-desc\">Night of Fright</span> now both have their healing listed and counted in the total",
-      "Fixed: <span class=\"text-hsr-physical\">Hearthlorn</span>'s and <span class=\"text-hsr-imaginary\">Luocha</span>'s <span class=\"text-desc\">Finality Overture</span> buffs need a Finality character in the team"
+      "Fixed: <span class=\"text-hsr-physical\">Hearthlorn</span>'s and <span class=\"text-hsr-imaginary\">Luocha</span>'s <span class=\"text-desc\">Finality Overture</span> buffs need a Finality character in the team",
+      "Added: <span class=\"text-desc\">Wave 2+</span> rows for Techniques that deal DMG at every wave, keeping your buffs and only the debuffs that reapply themselves",
+      "Fixed: <span class=\"text-hsr-fire\">Firefly</span>'s <span class=\"text-desc\">Technique</span> counts the Fire Weakness it implants"
     ]
   },
   {
