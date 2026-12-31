@@ -31,7 +31,8 @@
       "Updated: the <span class=\"text-desc\">modifier column</span> stays on screen as you scroll on Calculator, Compare and Rotation",
       "Removed: <b>Trigger above</b> on rotation lines, as using an ability already casts its buffs again. <b>Add buff trigger</b> stays",
       "Added: <span class=\"text-desc\">Split</span> on a rotation line with more than one use, to adjust each use on its own",
-      "Updated: the rotation's <b>Normal</b> state is now called <span class=\"text-desc\">Baseline</span>"
+      "Updated: the rotation's <b>Normal</b> state is now called <span class=\"text-desc\">Baseline</span>",
+      "Added: <span class=\"text-desc\">Quick Fill</span> on the Rotation page, which writes lines from a starting count of each character's abilities"
     ]
   },
   {

@@ -26,6 +26,7 @@ import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
+import { FilledLine, QuickFillModal } from '../components/modals/quick_fill_modal'
 import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
 import { StatPriorityModal } from '../components/modals/stat_priority_modal'
 import { actorsOf, loadRotation } from '@src/core/engine/rotation/saved'
@@ -249,6 +250,16 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
     )
 
   // a new line starts under the state and changes of the line above
+  const fillLines = (filled: FilledLine[]) => {
+    setSelection(NORMAL)
+    setMarked([])
+    setFilter('')
+    update((prev) => ({
+      normal: { ...defaultTargets(schema), ...prev.normal },
+      lines: _.map(filled, (item) => ({ ...item, id: newId(), state: null, changes: {}, rows: {} })),
+    }))
+  }
+
   const addLine = (character: string, group: TalentType) => {
     const above = _.last(rotation.lines)
     // a filter must not hide the line just added
@@ -684,6 +695,24 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
             onAdd={addLine}
           />
           <div className="flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                modalStore.openModal(
+                  <QuickFillModal
+                    members={members}
+                    groupsOf={groupsOf}
+                    replaces={rotation.lines.length}
+                    onFill={fillLines}
+                  />,
+                )
+              }
+              title="Write lines from how often each ability is used"
+              className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
+            >
+              <i className="mr-1.5 text-xs fa-solid fa-bolt" />
+              Quick Fill
+            </button>
             <button
               type="button"
               onClick={() => addTeamLine('dot')}
