@@ -418,11 +418,12 @@ Recorded for reference. No default was changed for them: counters keep their hig
 - That Instant comes before the Skills that Techniques cast, so it does not benefit from Yao Guang's. A rotation that opens with it has to switch that buff off on the line.
 
 
-## Substat Priority
+## Stat Priority
 
-A dialog, opened from the editor's toolbar, ranks what one more substat roll on a character would add to the Average total. The toolbar is on the Rotation page and on Compare's Rotation view.
+A dialog, opened from the editor's toolbar, ranks what a change to one character's relics would do to the team's Average total. The toolbar is on the Rotation page and on Compare's Rotation view.
 
-- One medium roll of each substat, added to a copy of one of the character's relics (a 5-star one if they wear any). A character with no relic cannot be ranked.
-- The whole team total is compared, so a support's roll counts through what it gives the others.
-- Turn order and energy are not worked out, so SPD only counts through buffs that read it. Its row says so.
-- Ranking starts when the dialog opens or the character changes, one substat at a time. The button is off while the rotation deals no DMG.
+- Substats: one medium roll of each, on a copy of one of their relics (a 5-star one if they wear any).
+- Main Stats: each other main stat of their Body, Feet, Sphere and Rope, keeping level, rarity and substats, even where that relic could not exist. Element DMG is offered for their own element only.
+- The whole team total is compared, so a support's stats count through what they give the others.
+- Turn order and energy are not worked out. SPD substats only count through buffs that read SPD, and the row says so. A main stat swap to or from SPD or Energy Regen Rate is shown as not compared.
+- Ranking starts when the dialog opens, or the character or tab changes, one at a time. The button is off while the rotation deals no DMG.

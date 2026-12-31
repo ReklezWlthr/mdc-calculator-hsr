@@ -27,7 +27,7 @@ import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { BuffOrderModal } from '../components/modals/buff_order_modal'
 import { EnemyModal } from '../components/modals/enemy_modal'
 import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
-import { SubstatPriorityModal } from '../components/modals/substat_priority_modal'
+import { StatPriorityModal } from '../components/modals/stat_priority_modal'
 import { actorsOf, loadRotation } from '@src/core/engine/rotation/saved'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
@@ -437,8 +437,8 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
               style="whitespace-nowrap"
             />
             <PrimaryButton
-              onClick={() => modalStore.openModal(<SubstatPriorityModal setup={setup} />)}
-              title="Substat Priority"
+              onClick={() => modalStore.openModal(<StatPriorityModal setup={setup} />)}
+              title="Stat Priority"
               style="whitespace-nowrap"
               disabled={!(result.total[2] > 0)}
             />
