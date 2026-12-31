@@ -8,7 +8,7 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Dislodged`,
-      content: `Tingyun deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of her ATK to a single enemy.`,
+      content: `Tingyun deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of her ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,9 +18,9 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Soothing Melody`,
-      content: `Grants a single ally with <b>Benediction</b> to increase their ATK by {{0}}%, up to {{1}}% of Tingyun's current ATK.
-      <br />When the ally with <b>Benediction</b> attacks, they will deal Additional <b class="text-hsr-lightning">Lightning DMG</b> equal to {{2}}% of that ally's ATK for <span class="text-desc">1</span> time.
-      <br /><b>Benediction</b> lasts for <span class="text-desc">3</span> turn(s) and is only effective on the most recent receiver of Tingyun's Skill.`,
+      content: `Grants a single ally with <b class="text-fuchsia-300">Benediction</b> to increase their ATK by {{0}}%, up to {{1}}% of Tingyun's current ATK.
+      <br />When the ally with <b class="text-fuchsia-300">Benediction</b> attacks, they will deal <b class="text-hsr-lightning">Lightning Additional DMG</b> equal to {{2}}% of that ally's ATK for <span class="text-desc">1</span> time.
+      <br /><b class="text-fuchsia-300">Benediction</b> lasts for <span class="text-desc">3</span> turn(s) and is only effective on the most recent receiver of Tingyun's Skill.`,
       value: [
         { base: 25, growth: 2.5, style: 'curved' },
         { base: 15, growth: 1, style: 'curved' },
@@ -42,7 +42,7 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Violet Sparknado`,
-      content: `When an enemy is attacked by Tingyun, the ally with <b>Benediction</b> immediately deals Additional <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of that ally's ATK to the same enemy.`,
+      content: `When an enemy is attacked by Tingyun, the ally with <b class="text-fuchsia-300">Benediction</b> immediately deals <b class="text-hsr-lightning">Lightning Additional DMG</b> equal to {{0}}% of that ally's ATK to the same enemy.`,
       value: [{ base: 30, growth: 3, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -61,7 +61,7 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Knell Subdual`,
-      content: `Increases Basic ATK DMG by <span class="text-desc">40%</span>.`,
+      content: `DMG dealt by Basic ATK increases by <span class="text-desc">40%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -71,12 +71,12 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Windfall of Lucky Springs`,
-      content: `After using their Ultimate, the ally with <b>Benediction</b> gains a <span class="text-desc">20%</span> increase in SPD for <span class="text-desc">1</span> turn.`,
+      content: `After using their Ultimate, the ally with <b class="text-fuchsia-300">Benediction</b> gains a <span class="text-desc">20%</span> increase in SPD for <span class="text-desc">1</span> turn.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Gainfully Gives, Givingly Gains`,
-      content: `The ally with <b>Benediction</b> regenerates <span class="text-desc">5</span> Energy after defeating an enemy. This effect can only be triggered once per turn.`,
+      content: `The ally with <b class="text-fuchsia-300">Benediction</b> regenerates <span class="text-desc">5</span> Energy after defeating an enemy. This effect can only be triggered once per turn.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -87,7 +87,7 @@ export const tingyunText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Jovial Versatility`,
-      content: `The DMG multiplier provided by <b>Benediction</b> increases by <span class="text-desc">20%</span>.`,
+      content: `The DMG multiplier provided by <b class="text-fuchsia-300">Benediction</b> increases by <span class="text-desc">20%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',

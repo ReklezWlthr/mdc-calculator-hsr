@@ -29,7 +29,7 @@ export const seeleText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Butterfly Flurry',
-      content: `Seele enters the Amplification state and deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of her ATK to a single enemy.`,
+      content: `Seele enters the Amplification state and deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of her ATK to one designated enemy.`,
       value: [{ base: 360, growth: 36, style: 'curved' }],
       level: ult,
       tag: AbilityTag.ST,
@@ -37,7 +37,7 @@ export const seeleText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Resurgence',
-      content: `Enters the Amplification state upon defeating an enemy with Basic ATK, Skill, or Ultimate, and receives an extra turn. While in the Amplification state, the DMG dealt by Seele increases by {{0}}% for <span class="text-desc">3</span> turn(s).
+      content: `Enters the Amplification state upon defeating an enemy with Basic ATK, Skill, or Ultimate, and receives an extra turn. While in the Amplification state, increases the DMG dealt by Seele increases by {{0}}% for <span class="text-desc">3</span> turn(s).
       <br />Enemies defeated in the extra turn provided by <b>Resurgence</b> will not trigger another <b>Resurgence</b>.`,
       value: [{ base: 40, growth: 4, style: 'curved' }],
       level: talent,
@@ -89,12 +89,12 @@ export const seeleText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 5',
       title: 'Piercing Shards',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
     },
     c6: {
       trace: 'Eidolon 6',
       title: 'Shattering Shambles',
-      content: `After attacking with Ultimate, Seele inflicts <b class="text-hsr-quantum">Butterfly Flurry</b> on the target for <span class="text-desc">3</span> turn(s). Enemies targets in <b class="text-hsr-quantum">Butterfly Flurry</b> will additionally take <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">30%</span> of Seele's Ultimate DMG after receiving an attack. When the target under the <b class="text-hsr-quantum">Butterfly Flurry</b> state is defeated by any unit, Seele's Talent will also be triggered.
+      content: `After attacking with Ultimate, Seele inflicts <b class="text-hsr-quantum">Butterfly Flurry</b> on the target for <span class="text-desc">3</span> turn(s). Enemy targets in <b class="text-hsr-quantum">Butterfly Flurry</b> will additionally take <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">30%</span> of Seele's Ultimate DMG after receiving an attack. When the target under the <b class="text-hsr-quantum">Butterfly Flurry</b> state is defeated by any unit, Seele's Talent will also be triggered.
       <br />When Seele is knocked down, the <b class="text-hsr-quantum">Butterfly Flurry</b> inflicted on the enemies will be removed.`,
     },
   }

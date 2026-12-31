@@ -8,7 +8,7 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Banner: Stormcaller`,
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Huohuo's Max HP to a target enemy.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Huohuo's Max HP to one designated enemy.`,
       value: [{ base: 25, growth: 5, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Talisman: Protection`,
-      content: `Dispels <span class="text-desc">1</span> debuff(s) from a single target ally and immediately restores this ally's HP by an amount equal to {{0}}% of Huohuo's Max HP plus {{1}}. At the same time, restores HP for allies that are adjacent to this target ally by an amount equal to {{2}}% of Huohuo's Max HP plus {{3}}.`,
+      content: `Dispels <span class="text-desc">1</span> debuff(s) from one designated ally and immediately restores this ally's HP by an amount equal to {{0}}% of Huohuo's Max HP plus {{1}}. At the same time, restores HP for allies that are adjacent to this target ally by an amount equal to {{2}}% of Huohuo's Max HP plus {{3}}.`,
       value: [
         { base: 14, growth: 0.875, style: 'heal' },
         { base: 140, growth: 84, style: 'flat' },
@@ -33,7 +33,7 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Tail: Spiritual Domination`,
-      content: `Regenerates Energy for all allies (excluding this character) by an amount equal to {{0}}% of their respective Max Energy. At the same time, increases their ATK by {{1}}% for <span class="text-desc">2</span> turn(s).`,
+      content: `Regenerates Energy for all teammates (i.e., excluding this unit) by an amount equal to {{0}}% of their respective Max Energy. At the same time, increases their ATK by {{1}}% for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 15, growth: 0.5, style: 'curved' },
         { base: 24, growth: 1.6, style: 'curved' },
@@ -44,7 +44,7 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Possession: Ethereal Metaflow`,
-      content: `After using her Skill, Huohuo gains <b class="text-hsr-wind">Divine Provision</b>, lasting for <span class="text-desc">2</span> turn(s). This duration decreases by <span class="text-desc">1</span> turn at the start of each Huohuo's turn. If Huohuo has <b class="text-hsr-wind">Divine Provision</b> when an ally's turn starts or when an ally uses their Ultimate, restores HP for that ally by an amount equal to {{0}}% of Huohuo's Max HP plus {{1}}. At the same time, every ally with <span class="text-desc">50%</span> HP or lower receives healing once.
+      content: `After using her Skill, Huohuo gains <b class="text-hsr-wind">Divine Provision</b>, lasting for <span class="text-desc">2</span> turn(s). This duration decreases by <span class="text-desc">1</span> turn at the start of Huohuo's every turn. If Huohuo has <b class="text-hsr-wind">Divine Provision</b> when an ally's turn starts or when an ally uses their Ultimate, restores HP for that ally by an amount equal to {{0}}% of Huohuo's Max HP plus {{1}}. At the same time, every ally with <span class="text-desc">50%</span> HP percentage or lower receives healing once.
       <br />When <b class="text-hsr-wind">Divine Provision</b> is triggered to heal an ally, dispel <span class="text-desc">1</span> debuff(s) from that ally. This effect can be triggered up to <span class="text-desc">6</span> time(s). Using the skill again resets the effect's trigger count.`,
       value: [
         { base: 3, growth: 0.1875, style: 'heal' },
@@ -62,12 +62,12 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Fearful to Act`,
-      content: `When battle starts, Huohuo gains <b class="text-hsr-wind">Divine Provision</b>, lasting for <span class="text-desc">1</span> turn(s).`,
+      content: `When combat starts, Huohuo gains <b class="text-hsr-wind">Divine Provision</b>, lasting for <span class="text-desc">1</span> turn(s).`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `The Cursed One`,
-      content: `The chance to resist Crowd Control Debuffs increases by <span class="text-desc">35%</span>.`,
+      content: `Increases the chance to resist Crowd Control debuffs by <span class="text-desc">35%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -82,7 +82,7 @@ export const huohuoBText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: `Sealed in Tail, Wraith Subdued`,
-      content: `If Huohuo possesses <b class="text-hsr-wind">Divine Provision</b> when an ally is struck by a killing blow, the ally will not be knocked down, and their HP will immediately be restored by an amount equal to <span class="text-desc">50%</span> of their Max HP. This reduces the duration of <b class="text-hsr-wind">Divine Provision</b> by <span class="text-desc">1</span> turn. This effect can only be triggered <span class="text-desc">2</span> time(s) per battle.`,
+      content: `If Huohuo possesses <b class="text-hsr-wind">Divine Provision</b> when an ally target is struck by a killing blow, the ally will not be knocked down and their HP will immediately be restored by an amount equal to <span class="text-desc">50%</span> of their Max HP. This reduces the duration of <b class="text-hsr-wind">Divine Provision</b> by <span class="text-desc">1</span> turn. This effect can only be triggered <span class="text-desc">2</span> time(s) per battle.`,
     },
     c3: {
       trace: 'Eidolon 3',

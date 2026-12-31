@@ -8,7 +8,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Frost Shot',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK to one designated enemy target.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Frostbite',
-      content: `Removes <span class="text-desc">1</span> buff(s) and deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK as to a single enemy.`,
+      content: `Removes <span class="text-desc">1</span> buff(s) and deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK to one designated target enemy.`,
       value: [{ base: 105, growth: 10.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.ST,
@@ -28,8 +28,8 @@ export const pelaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Zone Suppression`,
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK to all enemies, with a <span class="text-desc">100%</span> <u>base chance</u> to inflict <b>Exposed</b> on all enemies.
-      <br />When <b>Exposed</b>, enemies' DEF is reduced by {{1}}% for <span class="text-desc">2</span> turn(s).`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pela's ATK to all enemies, with a <span class="text-desc">100%</span> <u>base chance</u> to inflict <b class="text-red">Exposed</b> on all enemies.
+      <br />When <b class="text-red">Exposed</b>, enemies' DEF is reduced by {{1}}% for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 60, growth: 4, style: 'curved' },
         { base: 30, growth: 1, style: 'curved' },
@@ -40,7 +40,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Data Collecting`,
-      content: `If the enemy is debuffed after Pela's attack, Pela will restore {{0}} extra Energy. This effect can only be triggered <span class="text-desc">1</span> time per attack.`,
+      content: `If the enemy is debuffed after Pela's attack, Pela will restore {{0}} additional Energy. This effect can only be triggered <span class="text-desc">1</span> time per attack.`,
       value: [{ base: 5, growth: 0.5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -53,7 +53,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Bash`,
-      content: `Deals <span class="text-desc">20%</span> more DMG to debuffed enemies.`,
+      content: `Deals <span class="text-desc">20%</span> more DMG to debuffed enemy targets.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -63,7 +63,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Wipe Out`,
-      content: `Using Skill to remove buff(s) increases the DMG of the next attack by <span class="text-desc">20%</span>.`,
+      content: `When using Skill to dispel buff(s), increases the DMG dealt by the next attack by <span class="text-desc">20%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -73,7 +73,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: `Adamant Charge`,
-      content: `Using Skill to remove buff(s) increases SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `Using Skill to dispel buff(s) increases SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -95,7 +95,7 @@ export const pelaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Feeble Pursuit`,
-      content: `When Pela attacks a debuffed enemy, she deals Additional <b class="text-hsr-ice">Ice DMG</b> equal to <span class="text-desc">40%</span> of Pela's ATK to the enemy.`,
+      content: `After Pela attacks, if the enemy target is debuffed, deals <b class="text-hsr-ice">Ice Additional DMG</b> equal to <span class="text-desc">40%</span> of Pela's ATK to the enemy.`,
     },
   }
 }

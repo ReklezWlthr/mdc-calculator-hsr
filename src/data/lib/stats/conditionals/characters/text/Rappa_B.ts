@@ -20,7 +20,7 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
       trace: 'Enhanced Basic ATK',
       title: `Ningu: Demonbane Petalblade`,
       content: `Launches <b>Ningu: Demonbane Petalblade</b>. The first <span class="text-desc">2</span> hits deal <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Rappa's ATK to one designated enemy and <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{1}}% of Rappa's ATK to adjacent targets, and the <span class="text-desc">3rd</span> hit deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{2}}% of Rappa's ATK to all enemies.
-      <br />Enhanced Basic ATK will not recover Skill Points. Attacking enemies that don't have <b class="text-hsr-imaginary">Imaginary</b> Weakness can still reduce Toughness, whose effect is equal to <span class="text-desc">50%</span> of the original Toughness Reduction. When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.`,
+      <br />Enhanced Basic ATK will not recover Skill Points. Attacking enemies that don't have <b class="text-hsr-imaginary">Imaginary</b> Weakness can also reduce Toughness, whose effect is equal to <span class="text-desc">50%</span> of the original Toughness Reduction. When Breaking Weakness, triggers the <b class="text-hsr-imaginary">Imaginary</b> Weakness Break effect.`,
       value: [
         { base: 60, growth: 8, style: 'linear' },
         { base: 30, growth: 4, style: 'linear' },
@@ -43,8 +43,8 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Nindō Supreme: Lovedeep`,
-      content: `Enters the <b>Sealform</b> state. Immediately gains <span class="text-desc">1</span> extra turn, obtains <span class="text-desc">3</span> points of <b class="text-hsr-imaginary">Chroma Ink</b>, and increases Weakness Break Efficiency by <span class="text-desc">50%</span> and Break Effect by {{0}}%.
-      <br />While in the <b>Sealform</b> state, Basic ATK is enhanced, and Skill and Ultimate cannot be used. After using Enhanced Basic ATK, consumes <span class="text-desc">1</span> point of <b class="text-hsr-imaginary">Chroma Ink</b>. When <b class="text-hsr-imaginary">Chroma Ink</b> is depleted, exits the <b>Sealform</b> state.`,
+      content: `Enters the <b class="text-amber-500">Sealform</b> state, immediately gains <span class="text-desc">1</span> extra turn, obtains <span class="text-desc">3</span> points of <b class="text-hsr-imaginary">Chroma Ink</b>, and increases Weakness Break Efficiency by <span class="text-desc">50%</span> and Break Effect by {{0}}%.
+      <br />While in the <b class="text-amber-500">Sealform</b> state, Basic ATK is enhanced, and Skill and Ultimate cannot be used. After using Enhanced Basic ATK, consumes <span class="text-desc">1</span> point of <b class="text-hsr-imaginary">Chroma Ink</b>. When <b class="text-hsr-imaginary">Chroma Ink</b> is depleted, exits the <b class="text-amber-500">Sealform</b> state.`,
       value: [{ base: 10, growth: 2, style: 'curved' }],
       level: ult,
       tag: AbilityTag.ENHANCE,
@@ -64,7 +64,7 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Ninja Dash: By Leaps and Bounds`,
-      content: `After using Technique, enters the Graffiti state for <span class="text-desc">20</span> seconds. While in the Graffiti state, move forward rapidly for a set distance and attack any enemies touched. During the rapid movement, can block all enemies' attacks. Using an attack in the "Graffiti" state can end the state's duration early. After entering combat via attacking enemies, deals <span class="text-desc">30</span> Toughness Reduction regardless of Weakness Type and Break DMG equal to <span class="text-desc">200%</span> of Rappa's <b class="text-hsr-imaginary">Imaginary Break DMG</b> to each enemy target, and deals Break DMG equal to <span class="text-desc">180%</span> of Rappa's <b class="text-hsr-imaginary">Imaginary Break DMG</b> to adjacent targets. At the same time, this unit regenerates <span class="text-desc">10</span> Energy.`,
+      content: `After using Technique, enters the <b class="text-orange-300">Graffiti</b> state for <span class="text-desc">20</span> seconds. While in the <b class="text-orange-300">Graffiti</b> state, moves forward rapidly for a set distance and attacks any enemies touched. During the rapid movement, can block all enemies' attacks. Using an attack in the <b class="text-orange-300">Graffiti</b> state can end the state's duration early. After entering combat via attacking enemies, deals <span class="text-desc">30</span> Toughness Reduction regardless of Weakness Type and Break DMG equal to <span class="text-desc">200%</span> of Rappa's <b class="text-hsr-imaginary">Imaginary Break DMG</b> to each enemy target, and deals Break DMG equal to <span class="text-desc">180%</span> of Rappa's <b class="text-hsr-imaginary">Imaginary Break DMG</b> to adjacent targets. At the same time, this unit regenerates <span class="text-desc">10</span> Energy.`,
       tag: AbilityTag.ENHANCE,
     },
     a2: {
@@ -75,17 +75,17 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Ninjutsu Inscription: Sea Echo`,
-      content: `While in the <b>Sealform</b> state, after Rappa uses Enhanced Basic ATK to deal DMG to a Weakness Broken enemy target, converts the Toughness Reduction from this instance of DMG to <span class="text-desc">1</span> instance of <span class="text-desc">60%</span> Super Break DMG.`,
+      content: `While in the <b class="text-amber-500">Sealform</b> state, after Rappa uses Enhanced Basic ATK to deal DMG to a Weakness Broken enemy target, converts the Toughness Reduction from this instance of DMG to <span class="text-desc">1</span> instance of <span class="text-desc">60%</span> Super Break DMG.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Ninjutsu Inscription: Withered Leaf`,
-      content: `When an enemy target becomes Weakness Broken, increases the Break DMG taken by <span class="text-desc">2%</span>. If Rappa's current ATK is higher than <span class="text-desc">2,400</span>, for every <span class="text-desc">100</span> of Rappa's current ATK that excess ATK, additionally increases this value by <span class="text-desc">1%</span>, up to a max additional increase of <span class="text-desc">8%</span>. This effect lasts for <span class="text-desc">2</span> turn(s).`,
+      content: `When an enemy target becomes Weakness Broken, increases the Break DMG taken by <span class="text-desc">2%</span>. If Rappa's current ATK is higher than <span class="text-desc">2,400</span>, for every <span class="text-desc">100</span> excess ATK, additionally increases this value by <span class="text-desc">1%</span>, up to a max additional increase of <span class="text-desc">8%</span>. This effect lasts for <span class="text-desc">2</span> turn(s).`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Returned Is the Revenant With No Ferry Toll`,
-      content: `During the <b>Sealform</b> state entered by using Ultimate, DMG dealt by Rappa ignores <span class="text-desc">15%</span> of the targets' DEF. After exiting the <b>Sealform</b> state, regenerates <span class="text-desc">20</span> Energy.`,
+      content: `During the <b class="text-amber-500">Sealform</b> state entered by using Ultimate, DMG dealt by Rappa ignores <span class="text-desc">15%</span> of the targets' DEF. After exiting the <b class="text-amber-500">Sealform</b> state, regenerates <span class="text-desc">20</span> Energy.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -101,7 +101,7 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Lost Is the Nindō Devoured by Time`,
-      content: `While in the <b>Sealform</b> state, increases all allies' SPD by <span class="text-desc">12%</span>.`,
+      content: `While in the <b class="text-amber-500">Sealform</b> state, increases all allies' SPD by <span class="text-desc">12%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -112,7 +112,7 @@ export const rappaBText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Righteous Is the Wrath That Spares No Evil`,
-      content: `When battle starts, Rappa gains <span class="text-desc">5</span> point(s) of her Talent's <b>Charge</b>, whose upper limit is <span class="text-desc">5</span> point(s). After launching the third hit of <b>Ningu: Demonbane Petalblade</b>, gains <span class="text-desc">5</span> point(s) of <b>Charge</b>.`,
+      content: `When battle starts, Rappa gains <span class="text-desc">5</span> point(s) of her Talent's <b>Charge</b>, and its upper limit increases by <span class="text-desc">5</span> point(s). After launching the third hit of <b>Ningu: Demonbane Petalblade</b>, gains <span class="text-desc">5</span> point(s) of <b>Charge</b>.`,
     },
   }
 }

@@ -19,7 +19,7 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Upraise the Vanward Cresset`,
-      content: `After using Skill, immediately recovers all <u>Assist Skill</u> uses. Himeko • Nova gains <b class="text-hsr-fire">Navigator's Semaphore</b>, lasting for <span class="text-desc">3</span> turn(s). This duration decreases by <span class="text-desc">1</span> at the start of each of Himeko • Nova's every turn. When Himeko • Nova has <b class="text-hsr-fire">Navigator's Semaphore</b>, DMG dealt by all allies increases by {{0}}%. At the start of every turn, immediately recovers <span class="text-desc">1</span> <u>Assist Skill</u> use.`,
+      content: `After using Skill, immediately recovers all <u>Assist Skill</u> uses. Himeko • Nova gains <b class="text-hsr-fire">Navigator's Semaphore</b>, lasting for <span class="text-desc">3</span> turn(s). This duration decreases by <span class="text-desc">1</span> at the start of Himeko • Nova's every turn. When Himeko • Nova has <b class="text-hsr-fire">Navigator's Semaphore</b>, DMG dealt by all allies increases by {{0}}%. At the start of every turn, immediately recovers <span class="text-desc">1</span> <u>Assist Skill</u> use.`,
       value: [{ base: 10, growth: 1, style: 'curved' }],
       level: skill,
       tag: AbilityTag.SUPPORT,
@@ -31,7 +31,7 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
       trace: 'Ultimate',
       title: 'We, Too, Stride the Stars',
       content: `Immediately takes control of <b class="text-orange-500">Starblazer</b>. <b class="text-orange-500">Starblazer</b> can launch <b>Hyperluminal Particle Beam</b> against enemies <span class="text-desc">6</span> times, or consume <b class="text-desc">Source Energy</b> to launch <b>Orbital Annihilation Pulse</b>, dealing <b class="text-hsr-fire">Fire DMG</b> up to {{4}}% of Himeko • Nova's ATK to one designated enemy, and <b class="text-hsr-fire">Fire DMG</b> up to {{5}}% of Himeko • Nova's ATK to other targets.
-      <br />When the uses of <b>Hyperluminal Particle Beam</b> are depleted, automatically launches <b>Orbital Annihilation Pulse</b>, followed by Final Hit, dealing <span class="text-desc">3</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko • Nova's ATK to one random enemy.
+      <br />When the uses of <b>Hyperluminal Particle Beam</b> are depleted, automatically launches <b>Orbital Annihilation Pulse</b>, followed by Final Hit, dealing <span class="text-desc">3</span> instance(s) of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko • Nova's ATK to one random enemy.
       <br />When <b>Hyperluminal Particle Beam</b> or <b>Orbital Annihilation Pulse</b> deals fatal damage to all enemies on the field, or when enemy HP can no longer be reduced, immediately launches Final Hit.
       <br />
       <br /><b>Hyperluminal Particle Beam</b>
@@ -54,7 +54,7 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Exclusive Talent',
       title: `Of Fire and Far Faring`,
-      content: `While Himeko • Nova is on the field, immediately deploys the Territory <b>Starblazer Visioscape</b>, summoning a <b class="text-orange-500">Starblazer</b> to the field and granting all ally characters <span class="text-desc">1</span> <u>Assist Skill</u> use. Ally characters can use the <u>Assist Skill</u> to call upon <b class="text-orange-500">Starblazer</b> to attack enemies.
+      content: `While Himeko • Nova is on the field, immediately deploys the Territory <b>Starblazer Visioscape</b>, summoning <b class="text-orange-500">Starblazer</b> to the field and granting all ally characters <span class="text-desc">1</span> <u>Assist Skill</u> use. Ally characters can use <u>Assist Skill</u> to call upon <b class="text-orange-500">Starblazer</b> to attack enemies.
       <br />Using <u>Assist Skill</u> is considered as Himeko • Nova using her Skill. Himeko • Nova gains {{0}}% increased <b>All-Type RES PEN</b> and {{1}}% increased CRIT DMG. When attacking, can ignore Weakness Types to reduce enemy Toughness. When breaking Weakness, triggers the <b class="text-hsr-fire">Fire</b> Weakness Break effect.
       <br />When ally characters other than Himeko • Nova use their <u>Assist Skill</u>, regenerates <span class="text-desc">4</span> Energy for them.`,
       value: [
@@ -68,16 +68,16 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     summon_skill: {
       trace: 'Assist Skill',
       title: 'Trailblaze, By Your Side',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Himeko • Nova's ATK to all enemies, and additionally deals <span class="text-desc">3</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{2}}% of Himeko • Nova's ATK to one random enemy. When used by Himeko • Nova, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{3}}% of Himeko • Nova's ATK to all enemies, and deals <span class="text-desc">4</span> extra instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{4}}% of Himeko • Nova's ATK to one random enemy.
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Himeko • Nova's ATK to all enemies, and additionally deals <span class="text-desc">3</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{2}}% of Himeko • Nova's ATK to one random enemy. When used by Himeko • Nova, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{3}}% of Himeko • Nova's ATK to all enemies, and additionally deals <span class="text-desc">4</span> instances of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{4}}% of Himeko • Nova's ATK to one random enemy.
       <br />If the user is a <u>Trailblaze Companions</u> character other than Himeko • Nova, then depending on the user, Himeko • Nova additionally gains <span class="text-desc">1</span> of the <u>Special Effects</u>.
-      <br />The extra <u>Assist Skill</u> via all <b>Special Effects</b> can be launched up to <span class="text-desc">2</span> time(s) per battle, and this count is reset after Himeko • Nova uses her Ultimate.
+      <br />The extra <u>Assist Skill</u> via all <u>Special Effects</u> can be launched up to <span class="text-desc">2</span> time(s) per battle, and this count is reset after Himeko • Nova uses her Ultimate.
       <br />
       <br /><b>Companion Protocol: Verdict</b>
       <br />Enters the <b>Companion Protocol: Verdict</b> state. Increases DMG dealt by Himeko • Nova by {{0}}%, and additionally increases her Ultimate DMG dealt by {{0}}%. After Himeko • Nova's teammates actively use their Ultimate <span class="text-desc">2</span> time(s), Himeko • Nova immediately launches <span class="text-desc">1</span> <u>Assist Skill</u> against enemies at no cost.
       <br /><i class="text-desc">Applicable Characters: Trailblazer, Dan Heng, Sunday</i>
       <br />
       <br /><b>Companion Protocol: Decimation</b>
-      <br />Enters the <b>Companion Protocol: Decimation</b> state. Increases all allies' CRIT DMG by {{0}}%, and additionally increases the CRIT DMG dealt by Skill by {{0}}%. For every <span class="text-desc">1</span> enemy target hit by allies, gains <span class="text-desc">1</span> <b>Charge</b>. When <b>Charge</b> reaches <span class="text-desc">9</span> points, consumes all <b>Charge</b>, and Himeko • Nova immediately launches <span class="text-desc">1</span> <u>Assist Skill</u> against enemies at no cost. This instance of <u>Assist Skill</u> cannot grant <b>Charge</b>.
+      <br />Enters the <b>Companion Protocol: Decimation</b> state. Increases all allies' CRIT DMG by {{0}}%, and additionally increases the CRIT DMG dealt by Skill by {{0}}%. For every <span class="text-desc">1</span> enemy target hit by allies, gains <span class="text-desc">1</span> <b>Charge</b>. When <b>Charge</b> reaches <span class="text-desc">9</span>, consumes all <b>Charge</b>, and Himeko • Nova immediately launches <span class="text-desc">1</span> <u>Assist Skill</u> against enemies at no cost. This instance of <u>Assist Skill</u> cannot grant <b>Charge</b>.
       <br /><i class="text-desc">Applicable Characters: March 7th, Welt, Himeko, Heartlorn</i>`,
       value: [
         { base: 50, growth: 5, style: 'curved' },
@@ -109,7 +109,7 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Hark! The Express's Pulse Roars`,
-      content: `When a <u>Trailblaze Companions</u> character other than Himeko • Nova actively uses <u>Assist Skill</u>, that character immediately gains <span class="text-desc">1</span> extra turn in which they can insert the use of their Ultimate. The extra turn gained from <u>Assist Skill</u> will not repeatedly trigger this Trace effect.`,
+      content: `When a <u>Trailblaze Companions</u> character other than Himeko • Nova uses <u>Assist Skill</u>, that character immediately gains <span class="text-desc">1</span> extra turn in which they can insert the use of their Ultimate. The extra turn gained from <u>Assist Skill</u> will not repeatedly trigger this Trace effect.`,
       image: 'SkillIcon_1510_SkillTree2.png',
     },
     a2: {
@@ -121,13 +121,13 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: 'That Which We Stride Is the Trailblaze',
-      content: `The number of extra <u>Assist Skill</u> uses from Talent additionally increases <span class="text-desc">1</span>. While in the <b>Companion Protocol: Verdict</b> state, reduces the number of Ultimate uses required to launch <u>Assist Skill</u> by <span class="text-desc">1</span>. While in the <b>Companion Protocol: Decimation</b> state, reduces the <b>Charge</b> required to launch <u>Assist Skill</u> by <span class="text-desc">3</span>. When Himeko • Nova launches <u>Assist Skill</u>, the number of extra DMG instances increases by <span class="text-desc">1</span>.`,
+      content: `The number of extra <u>Assist Skill</u> uses from Talent additionally increases by <span class="text-desc">1</span>. While in the <b>Companion Protocol: Verdict</b> state, reduces the number of Ultimate uses required to launch <u>Assist Skill</u> by <span class="text-desc">1</span>. While in the <b>Companion Protocol: Decimation</b> state, reduces the <b>Charge</b> required to launch <u>Assist Skill</u> by <span class="text-desc">3</span>. When Himeko • Nova launches <u>Assist Skill</u>, the number of extra DMG instances increases by <span class="text-desc">1</span>.`,
       image: 'SkillIcon_1510_Rank1.png',
     },
     c2: {
       trace: 'Eidolon 2',
       title: `The Colors We Never Strike`,
-      content: `The cap <u>Assist Skill</u> uses increases to <span class="text-desc">2</span>, and the DMG dealt by Ultimate and <u>Assist Skill</u> increases by <span class="text-desc">130%</span> of their original DMG. During the <b class="text-hsr-fire">Navigator's Semaphore</b> state, at the start of each turn, additionally recovers <span class="text-desc">1</span> use of <u>Assist Skill</u> immediately. When a non-<u>Trailblaze Companions</u> character uses <u>Assist Skill</u>, the Trace <b>Hark! The Express's Pulse Roars</b> now also grants them <span class="text-desc">1</span> extra turn.`,
+      content: `The cap of Himeko • Nova's <u>Assist Skill</u> uses increases to <span class="text-desc">2</span>, and the DMG dealt by Ultimate and <u>Assist Skill</u> becomes <span class="text-desc">130%</span> of their original DMG. During the <b class="text-hsr-fire">Navigator's Semaphore</b> state, at the start of each turn, additionally recovers <span class="text-desc">1</span> use of <u>Assist Skill</u> immediately. When a non-<u>Trailblaze Companions</u> character uses <u>Assist Skill</u>, the Trace <b>Hark! The Express's Pulse Roars</b> now also grants them <span class="text-desc">1</span> extra turn.`,
       image: 'SkillIcon_1510_Rank2.png',
     },
     c3: {
@@ -153,7 +153,7 @@ export const himekoNovaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Ours Is the Oath to Sail Starward',
-      content: `Himeko • Nova's <b class="text-hsr-fire">Fire RES PEN</b> increases by <span class="text-desc">20%</span>. The cap of <b class="text-desc">Source Energy</b> increases to <span class="text-desc">6</span>. When an ally uses or launches <u>Assist Skill</u>, DMG dealt by <u>Assist Skill</u> increases by <span class="text-desc">75%</span>, and Himeko • Nova gains <span class="text-desc">1</span> <b class="text-desc">Source Energy</b>. When launching <b>Hyperluminal Particle Beam</b> during the Ultimate, additionally gains <span class="text-desc">1</span> <b class="text-desc">Source Energy</b>. When launching <b>Orbital Annihilation Pulse</b>, if current <b class="text-desc">Source Energy</b> is <span class="text-desc">6</span> or more, additionally deals <span class="text-desc">1</span> instance of <b class="text-hsr-fire">Fire DMG</b> to all enemies, equal to <span class="text-desc">160%</span> of Himeko • Nova's ATK.`,
+      content: `Himeko • Nova's <b class="text-hsr-fire">Fire RES PEN</b> increases by <span class="text-desc">20%</span>. The cap of <b class="text-desc">Source Energy</b> increases to <span class="text-desc">6</span>. When an ally uses or launches <u>Assist Skill</u>, DMG dealt by <u>Assist Skill</u> increases by <span class="text-desc">75%</span>, and Himeko • Nova gains <span class="text-desc">1</span> <b class="text-desc">Source Energy</b>. When launching <b>Hyperluminal Particle Beam</b> during Ultimate, additionally gains <span class="text-desc">1</span> <b class="text-desc">Source Energy</b>. When launching <b>Orbital Annihilation Pulse</b>, if the current <b class="text-desc">Source Energy</b> is <span class="text-desc">6</span> or more, additionally deals <span class="text-desc">1</span> instance of <b class="text-hsr-fire">Fire DMG</b> to all enemies, equal to <span class="text-desc">160%</span> of Himeko • Nova's ATK.`,
       image: 'SkillIcon_1510_Rank6.png',
     },
   }

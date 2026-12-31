@@ -8,7 +8,7 @@ export const servalText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Roaring Thunderclap',
-      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Serval's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Serval's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const servalText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Lightning Flash	',
-      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Serval's ATK to a single enemy and <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Serval's ATK to enemies adjacent to it, with a <span class="text-desc">80%</span> <u>base chance</u> for enemies hit to become <b class="text-hsr-lightning">Shocked</b> for <span class="text-desc">2</span> turn(s).
+      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Serval's ATK to one designated enemy and <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Serval's ATK to enemies adjacent to it, with a <span class="text-desc">80%</span> <u>base chance</u> for enemies hit to become <b class="text-hsr-lightning">Shocked</b> for <span class="text-desc">2</span> turn(s).
       <br />While <b class="text-hsr-lightning">Shocked</b>, enemies take <b class="text-hsr-lightning">Lightning DoT</b> equal to {{2}}% of Serval's ATK at the beginning of each turn.`,
       value: [
         { base: 70, growth: 7, style: 'curved' },
@@ -41,7 +41,7 @@ export const servalText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Galvanic Chords`,
-      content: `After Serval attacks, deals Additional <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Serval's ATK to all <b class="text-hsr-lightning">Shocked</b> enemies.`,
+      content: `After Serval attacks, deals <b class="text-hsr-lightning">Lightning Additional DMG</b> equal to {{0}}% of Serval's ATK to all <b class="text-hsr-lightning">Shocked</b> enemies.`,
       value: [{ base: 36, growth: 3.6, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -55,7 +55,7 @@ export const servalText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Rock 'n' Roll`,
-      content: `Skill has a <span class="text-desc">20%</span> increased <u>base chance</u> to <b class="text-hsr-lightning">Shock</b> enemies.`,
+      content: `When using Skill, increases the <u>base chance</u> for the attacked enemy target to become <b class="text-hsr-lightning">Shocked</b> by <span class="text-desc">20%</span>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -70,7 +70,7 @@ export const servalText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Echo Chamber`,
-      content: `Basic ATK deals <b class="text-hsr-lightning">Lightning DMG</b> equal to <span class="text-desc">60%</span> of the Basic ATK's DMG to a random enemy adjacent to the target of the Basic ATK.`,
+      content: `Basic ATK deals <b class="text-hsr-lightning">Lightning DMG</b> equal to <span class="text-desc">60%</span> of Basic ATK DMG to a random target adjacent to the target enemy.`,
     },
     c2: {
       trace: 'Eidolon 2',

@@ -8,7 +8,7 @@ export const danHengText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Cloudlancer Art: North Wind',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to one enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,8 +18,8 @@ export const danHengText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Cloudlancer Art: Torrent',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to a single enemy.
-      <br />On a CRIT Hit, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce the target's SPD by <span class="text-desc">12%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to one designated enemy.
+      <br />When DMG dealt by Skill triggers CRIT Hit, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce the target's SPD by <span class="text-desc">12%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
       value: [{ base: 130, growth: 13, style: 'curved' }],
       level: skill,
       tag: AbilityTag.ST,
@@ -29,7 +29,7 @@ export const danHengText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Ethereal Dream',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to a single enemy. If the enemy is <b>Slowed</b>, the Ultimate's DMG multiplier increases by {{1}}%.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Dan Heng's ATK to one designated enemy target. If the attacked enemy is <b class="text-red">Slowed</b>, the multiplier for the DMG dealt by Ultimate increases by {{1}}%.`,
       value: [
         { base: 240, growth: 16, style: 'curved' },
         { base: 72, growth: 4.8, style: 'curved' },
@@ -40,7 +40,7 @@ export const danHengText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Superiority of Reach',
-      content: `When Dan Heng is the target of an ally's Ability, his next attack's <b class="text-hsr-wind">Wind RES PEN</b> increases by {{0}}%. This effect can be triggered again after <span class="text-desc">2</span> turn(s).`,
+      content: `When Dan Heng becomes the target of an ally's ability, his next attack's <b class="text-hsr-wind">Wind RES PEN</b> increases by {{0}}%. This effect can be triggered again after <span class="text-desc">2</span> turn(s).`,
       value: [{ base: 18, growth: 1.8, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -59,12 +59,12 @@ export const danHengText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Faster Than Light',
-      content: `After launching an attack, there is a <span class="text-desc">50%</span> <u>fixed chance</u> to increase own SPD by <span class="text-desc">20%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `After launching an attack, there is a <span class="text-desc">50%</span> <u>fixed chance</u> to increase this unit's SPD by <span class="text-desc">20%</span> for <span class="text-desc">2</span> turn(s).`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'High Gale',
-      content: `Basic ATK deals <span class="text-desc">40%</span> more DMG to <b>Slowed</b> enemies.`,
+      content: `Basic ATK deals <span class="text-desc">40%</span> more DMG to <b class="text-red">Slowed</b> enemies.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -96,7 +96,7 @@ export const danHengText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'The Troubled Soul Lies in Wait',
-      content: `The <b>Slow</b> state triggered by Skill reduces the enemy's SPD by an extra <span class="text-desc">8%</span>.`,
+      content: `The <b class="text-red">Slow</b> state triggered by Skill reduces the enemy's SPD by an extra <span class="text-desc">8%</span>.`,
     },
   }
 }

@@ -44,7 +44,7 @@ export const aventurineSPText = (level: ITalentLevel): ITalent => {
       participantId: 156,
       trace: 'Enhanced Elation Skill',
       title: `All In! To Summer's Blaze`,
-      content: `Deals {{0}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies, and additionally deals <span class="text-desc">10</span> instance(s) of DMG, with each instance dealing {{1}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to one random enemy. Consumes all <b class="text-green-300">Fervor</b> upon use. For every <span class="text-desc">1</span> point of <b class="text-green-300">Fervor</b> consumed, additionally deals <span class="text-desc">1</span> instance of {{2}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to one random enemy.`,
+      content: `Deals {{0}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies, and additionally deals <span class="text-desc">10</span> instances of DMG, with each instance dealing {{1}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to one random enemy. Consumes all <b class="text-green-300">Fervor</b> upon use. For every <span class="text-desc">1</span> point of <b class="text-green-300">Fervor</b> consumed, additionally deals <span class="text-desc">1</span> instance of {{2}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to one random enemy.`,
       value: [
         { base: 30, growth: 3, style: 'curved' },
         { base: 9, growth: 0.9, style: 'curved' },
@@ -72,7 +72,7 @@ export const aventurineSPText = (level: ITalentLevel): ITalent => {
       trace: `Talent`,
       title: `Ante Up, the Abyss Answers`,
       content: `The duration of Aventurine • Waveflair's <b class="text-blue">Certified Banger</b> increases by <span class="text-desc">1</span> turn. After a teammate uses an attack, Aventurine • Waveflair gains <span class="text-desc">1</span> <b class="text-green-300">Fervor</b> and <span class="text-desc">1</span> <b class="text-orange-400">Punchline</b>. <b class="text-green-300">Fervor</b> is capped at <span class="text-desc">30</span> points.
-      <br />When <b class="text-green-300">Fervor</b> reaches <span class="text-desc">10</span>, Aventurine • Waveflair uses <span class="text-desc">1</span> instance of <b>Cheers! To Summer's Blaze</b> takes into account a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b>. After this use, the next Elation Skill used by this unit in the <b class="text-aha">Aha Instant</b> gets enhanced into <b>All In! To Summer's Blaze</b>.
+      <br />When <b class="text-green-300">Fervor</b> reaches <span class="text-desc">10</span>, Aventurine • Waveflair uses <span class="text-desc">1</span> instance of <b>Cheers! To Summer's Blaze</b> that takes into account a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b>. After this use, the next Elation Skill used by this unit in the <b class="text-aha">Aha Instant</b> gets enhanced into <b>All In! To Summer's Blaze</b>.
       <br />While Aventurine • Waveflair holds <b class="text-blue">Certified Banger</b>, Skill additionally deals {{0}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies, and Ultimate additionally deals {{1}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies.`,
       value: [
         { base: 20, growth: 2, style: 'curved' },
@@ -92,13 +92,13 @@ export const aventurineSPText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Party in Perfect Paradise',
-      content: `When SPD is <span class="text-desc">140</span> or higher, increases this unit's Elation by <span class="text-desc">30%</span>. For every <span class="text-desc">1</span> SPD exceeding that threshold, increases this unit's Elation by <span class="text-desc">1%</span>. Up to a max of <span class="text-desc">200</span> excess SPD can be taken into account for this effect.`,
+      content: `When SPD is <span class="text-desc">140</span> or higher, increases this unit's Elation by <span class="text-desc">30%</span>. For every <span class="text-desc">1</span> SPD exceeding that threshold, additionally increases this unit's Elation by <span class="text-desc">1%</span>. Up to a max of <span class="text-desc">200</span> excess SPD can be taken into account for this effect.`,
       image: 'SkillIcon_1513_SkillTree1.png',
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Revel in Raging Tides',
-      content: `At the start of the battle, if there are other Elation characters in the team besides Aventurine • Waveflair, then while Aventurine • Waveflair is on the field, increases all allies' Elation by <span class="text-desc">20%</span>, with Aventurine • Waveflair's Elation additionally increases by <span class="text-desc">80%</span>.
+      content: `At the start of the battle, if there are other Elation characters in the team besides Aventurine • Waveflair, while Aventurine • Waveflair is on the field, increases all allies' Elation by <span class="text-desc">20%</span>, with Aventurine • Waveflair's Elation additionally increases by <span class="text-desc">80%</span>.
       <br />At the start of the battle, if Aventurine • Waveflair is the only Elation character in the team, when Aventurine • Waveflair deals DMG using his Elation Skill, it is considered as launching a <u>Follow-Up ATK</u>. After a teammate uses an attack, Aventurine • Waveflair gains <span class="text-desc">2</span> point(s) of <b class="text-blue">Certified Banger</b> and <span class="text-desc">1</span> <b class="text-orange-400">Punchline(s)</b>, and increases <b class="text-aha">Aha</b>'s SPD by <span class="text-desc">25</span>. The SPD Boost effect lasts until the end of <b class="text-aha">Aha Instant</b>.`,
       image: 'SkillIcon_1513_SkillTree2.png',
     },
@@ -139,7 +139,7 @@ export const aventurineSPText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 5',
       title: 'Into the Eye of the Jackpot',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1513_Ultra.png',
     },

@@ -8,7 +8,7 @@ export const astaText = (level: ITalentLevel, { c }: { c: number }): ITalent => 
       energy: 20,
       trace: 'Basic ATK',
       title: 'Spectrum Beam',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const astaText = (level: ITalentLevel, { c }: { c: number }): ITalent => 
       energy: c >= 1 ? 36 : 30,
       trace: 'Skill',
       title: 'Meteor Storm',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to a single enemy and further deals DMG for <span class="text-desc">4</span> extra times, with each time dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to a random enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to one designated enemy and further deals DMG for <span class="text-desc">4</span> extra times, with each time dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Asta's ATK to a random enemy.`,
       value: [{ base: 25, growth: 2.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.BOUNCE,
@@ -51,7 +51,7 @@ export const astaText = (level: ITalentLevel, { c }: { c: number }): ITalent => 
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Sparks`,
-      content: `Asta's Basic ATK has a <span class="text-desc">80%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> enemies for <span class="text-desc">3</span> turn(s).
+      content: `Asta's Basic ATK has a <span class="text-desc">80%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> the enemy target for <span class="text-desc">3</span> turn(s).
       <br /><b class="text-hsr-fire">Burned</b> enemies take <b class="text-hsr-fire">Fire DoT</b> equal to <span class="text-desc">50%</span> of DMG dealt by Asta's Basic ATK at the start of each turn.`,
     },
     a4: {

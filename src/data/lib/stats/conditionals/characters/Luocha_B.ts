@@ -65,7 +65,7 @@ export default defineKit(
           flat: flat(talents.skill, 1),
           sum: true,
         }),
-        ...(c >= 2 ? [shield('E2 Shield', [{ scaling: 0.1, multiplier: Stats.ATK }], { flat: 240 })] : []),
+        ...(c >= 2 ? [shield('E2 Shield', [{ scaling: 0.18, multiplier: Stats.ATK }], { flat: 240 })] : []),
       ],
       ULT_SCALING: [hit(TalentType.ULT, 'AoE', percent(talents.ult), 20, { energy: 5, sum: true })],
       TALENT_SCALING: [

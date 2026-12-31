@@ -9,7 +9,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Order: Flare Propulsion`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy target.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
     normal_alt: {
       trace: 'Enhanced Basic ATK',
       title: `Fyrefly Type-IV: Pyrogenic Decimation`,
-      content: `Restores HP by an amount equal to <span class="text-desc">20%</span> of this unit's Max HP. Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy target.`,
+      content: `Restores HP by an amount equal to <span class="text-desc">20%</span> of this unit's Max HP. Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy.`,
       value: [{ base: 100, growth: 20, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -27,7 +27,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
     skill: {
       trace: 'Skill',
       title: `Order: Aerial Bombardment`,
-      content: `Consumes SAM's HP equal to <span class="text-desc">40%</span> of SAM's Max HP and regenerates a fixed amount of Energy equal to {{1}}% of SAM's Max Energy. Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy target. If the current HP is not sufficient, then SAM's HP is reduced to <span class="text-desc">1</span> when using this Skill. <u>Advances</u> this unit's next Action by <span class="text-desc">25%</span>.`,
+      content: `Consumes HP equal to <span class="text-desc">40%</span> of this unit's Max HP and regenerates a fixed amount of Energy equal to {{1}}% of this unit's Max Energy. Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of SAM's ATK to one designated enemy. If the current HP is not sufficient, reduces SAM's HP to <span class="text-desc">1</span> when using this Skill. <u>Advances</u> this unit's next Action by <span class="text-desc">25%</span>.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 50, growth: 1, style: 'curved' },
@@ -39,7 +39,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
     skill_alt: {
       trace: 'Enhanced Skill',
       title: `Fyrefly Type-IV: Deathstar Overload`,
-      content: `Restores HP by an amount equal to <span class="text-desc">25%</span> of this unit's Max HP. Adds <b class="text-hsr-fire">Fire</b> Weakness to one designated enemy target and its adjacent targets, lasting for <span class="text-desc">2</span> turns. Deals <b class="text-hsr-fire">Fire DMG</b> equal to (<span class="text-desc">0.2</span> x Break Effect + {{0}}%) of SAM's ATK to this target. At the same time, deals <b class="text-hsr-fire">Fire DMG</b> equal to (<span class="text-desc">0.1</span> x Break Effect + {{1}}%) of SAM's ATK to adjacent targets. The Break Effect taken into the calculation is capped at <span class="text-desc">360%</span>.`,
+      content: `Restores HP by an amount equal to <span class="text-desc">25%</span> of this unit's Max HP. Adds <b class="text-hsr-fire">Fire</b> Weakness to one designated enemy and its adjacent targets, lasting for <span class="text-desc">2</span> turns. Deals <b class="text-hsr-fire">Fire DMG</b> equal to (<span class="text-desc">0.2</span> × Break Effect + {{0}}%) of SAM's ATK to this target. At the same time, deals <b class="text-hsr-fire">Fire DMG</b> equal to (<span class="text-desc">0.1</span> × Break Effect + {{1}}%) of SAM's ATK to adjacent targets. The Break Effect taken into the calculation is capped at <span class="text-desc">360%</span>.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 50, growth: 5, style: 'curved' },
@@ -52,8 +52,8 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Fyrefly Type-IV: Complete Combustion`,
-      content: `Upon entering the <b class="text-hsr-fire">Complete Combustion</b> state, <u>Advances</u> SAM's Action by <span class="text-desc">100%</span> and gains Enhanced Basic ATK and Enhanced Skill. While in <b class="text-hsr-fire">Complete Combustion</b>, increases SPD by {{0}}, and when using the Enhanced Basic ATK or Enhanced Skill, increases this unit's Weakness Break efficiency by <span class="text-desc">50%</span> and the Break DMG received by the enemy targets by {{1}}%, lasting until the current attack ends.
-      <br />A countdown timer for the <b class="text-hsr-fire">Complete Combustion</b> state appears on the Action Order. When the countdown turn starts, SAM exits the <b class="text-hsr-fire">Complete Combustion</b> state. The countdown has a fixed SPD of <span class="text-desc">70</span>.
+      content: `Enters the <b class="text-hsr-fire">Complete Combustion</b> state, <u>advances</u> this unit's Action by <span class="text-desc">100%</span>, and gains Enhanced Basic ATK and Enhanced Skill. While in <b class="text-hsr-fire">Complete Combustion</b>, increases SPD by {{0}}, and when using the Enhanced Basic ATK or Enhanced Skill, increases this unit's Weakness Break Efficiency by <span class="text-desc">50%</span> and increases the Break DMG dealt by SAM to the enemy targets by {{1}}%, lasting until this current attack ends.
+      <br />A countdown timer for the <b class="text-hsr-fire">Complete Combustion</b> state appears in the Action Order. When the countdown timer's turn starts, SAM exits the <b class="text-hsr-fire">Complete Combustion</b> state. The countdown timer has a fixed SPD of <span class="text-desc">70</span>.
       <br />SAM cannot use Ultimate while in <b class="text-hsr-fire">Complete Combustion</b>.`,
       value: [
         { base: 30, growth: 3, style: 'curved' },
@@ -97,7 +97,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `In Reddened Chrysalis, I Once Rest`,
-      content: `When using the Enhanced Skill, ignores <span class="text-desc">15%</span> of the target's DEF. And the Enhanced Skill does not consume Skill Points.`,
+      content: `When using the Enhanced Skill, ignores <span class="text-desc">15%</span> of the target's DEF. The Enhanced Skill does not consume Skill Points.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -124,7 +124,7 @@ export const fireflyText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `In Finalized Morrow, I Full Bloom`,
-      content: `While in <b class="text-hsr-fire">Complete Combustion</b>, increases SAM's <b class="text-hsr-fire">Fire RES PEN</b> by <span class="text-desc">20%</span>. When using the Enhanced Basic ATK or Enhanced Skill, increases the Weakness Break efficiency by <span class="text-desc">50%</span>.`,
+      content: `While in <b class="text-hsr-fire">Complete Combustion</b>, increases SAM's <b class="text-hsr-fire">Fire RES PEN</b> by <span class="text-desc">20%</span>. When using the Enhanced Basic ATK or Enhanced Skill, increases Weakness Break Efficiency by <span class="text-desc">50%</span>.`,
     },
   }
 }

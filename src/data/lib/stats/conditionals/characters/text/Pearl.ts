@@ -34,12 +34,12 @@ export const pearlText = (level: ITalentLevel): ITalent => {
     normal_alt2: {
       trace: 'Enhanced Basic ATK [2]',
       title: 'Brushstroke: Imagenate the Starry Night',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pearl's DEF to all enemies, restores HP for all ally targets equal to {{1}}% of Pearl's DEF plus {{2}}, and additionally restores HP for the ally target with the lowest current HP percentage equal to {{1}}% of Pearl's DEF plus {{2}}. When in possession of <b class="text-blue">Certified Banger</b>, additionally deals {{3}}% <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b>.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Pearl's DEF to all enemies, restores HP for all ally targets equal to {{1}}% of Pearl's DEF plus {{2}}, and additionally restores HP for the ally target with the lowest current HP percentage by an amount equal to {{1}}% of Pearl's DEF plus {{2}}. While holding <b class="text-blue">Certified Banger</b>, additionally deals {{3}}% <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b>.`,
       value: [
         { base: 50, growth: 10, style: 'linear' },
         { base: 4, growth: 0.8, style: 'linear' },
         { base: 80, growth: 16, style: 'linear' },
-        { base: 10, growth: 1, style: 'linear' },
+        { base: 10, growth: 1, style: 'curved' },
       ],
       level: basic,
       tag: AbilityTag.AOE,
@@ -65,7 +65,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
       participantId: 104,
       trace: 'Elation Skill',
       title: `Dissolve Reason into Elation`,
-      content: `When there are <span class="text-desc">1</span>/<span class="text-desc">2</span>/<span class="text-desc">3</span>/(<span class="text-desc">4</span> or more) Elation characters in the team, then after all ally targets to use their next attack, enables them additionally deal <b class="elation">Elation DMG</b> of their corresponding Type to the attack target, equal to {{0}}/{{1}}/{{2}}/{{3}}% respectively.`,
+      content: `When there are <span class="text-desc">1</span>/<span class="text-desc">2</span>/<span class="text-desc">3</span>/(<span class="text-desc">4</span> or more) Elation characters in the team, then after all ally targets use their next attack, enables them to additionally deal <b class="elation">Elation DMG</b> of their corresponding Type to the attack target, equal to {{0}}%/{{1}}%/{{2}}%/{{3}}% respectively.`,
       value: [
         { base: 5, growth: 0.5, style: 'curved' },
         { base: 7.5, growth: 0.75, style: 'curved' },
@@ -82,7 +82,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
       title: `Appraise Soul's Ground`,
       content: `Gains <span class="text-desc">20</span> point(s) of <b class="text-blue">Certified Banger</b>. Uses <b class="text-purple">Deep Learning</b> on one designated ally character other than this unit, making the target the <b class="text-sky-500">Aesthetic Archetype</b>.
       <br />When there are <span class="text-desc">1</span>/<span class="text-desc">2</span>/(<span class="text-desc">3</span> or more) Elation characters on the team, advances the <b class="text-sky-500">Aesthetic Archetype</b>'s action by <span class="text-desc">10%</span>/<span class="text-desc">15%</span>/<span class="text-desc">30%</span> respectively. When there are <span class="text-desc">4</span> or more Elation characters on the team, the <b class="text-sky-500">Aesthetic Archetype</b> gains <span class="text-desc">1</span> extra turn. At the start of this extra turn, the <b class="text-sky-500">Aesthetic Archetype</b> gains <span class="text-desc">30</span> point(s) of <b class="text-blue">Certified Banger</b> and <span class="text-desc">60</span> point(s) of <b class="text-orange-400">Punchline</b>, which are removed at the end of the extra turn.
-      <br />While in <b class="text-purple">Deep Learning</b>, Basic ATK <b>Brushstroke: Trace the Severed Stream</b> gets enhanced to <b>Brushstroke: Render the Great Wave</b>. If the <b class="text-sky-500">Aesthetic Archetype</b> is on the Path of Elation, it is instead enhanced to <b>Brushstroke: Imagenate the Starry Night</b>. After attacking, additionally deals {{0}}% <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b>. This <b class="elation">Elation DMG</b> is calculated based on the <b class="text-sky-500">Aesthetic Archetype</b>'s stats. <b class="text-purple">Deep Learning</b> has <span class="text-desc">3</span> point(s) of <b>Charge</b>. After Pearl uses an Enhanced Basic ATK, <span class="text-desc">1</span> point of <b>Charge</b> is consumed. If no <b>Charge</b> remains after taking action, <b class="text-purple">Deep Learning</b> ends.`,
+      <br />While <b class="text-purple">Deep Learning</b>, Basic ATK <b>Brushstroke: Trace the Severed Stream</b> gets enhanced to <b>Brushstroke: Render the Great Wave</b>. If the <b class="text-sky-500">Aesthetic Archetype</b> is on the Path of Elation, it is instead enhanced to <b>Brushstroke: Imagenate the Starry Night</b>. And after attacking, additionally deals {{0}}% <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b>. This <b class="elation">Elation DMG</b> is calculated based on the <b class="text-sky-500">Aesthetic Archetype</b>'s stats. <b class="text-purple">Deep Learning</b> has <span class="text-desc">3</span> point(s) of <b>Charge</b>. After Pearl uses an Enhanced Basic ATK, <span class="text-desc">1</span> point of <b>Charge</b> is consumed. If no <b>Charge</b> remains after taking action, <b class="text-purple">Deep Learning</b> ends.`,
       value: [{ base: 30, growth: 3, style: 'curved' }],
       level: ult,
       tag: AbilityTag.SUPPORT,
@@ -92,7 +92,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: `Talent`,
       title: `Grow Grace from Grit`,
-      content: `Pearl can use <b class="text-blue">Certified Banger</b> as <b class="text-teal-500">Repellency</b>. Each point of <b class="text-blue">Certified Banger</b> is equivalent to <span class="text-desc">200</span> point(s) of <b class="text-teal-500">Repellency</b>. When an ally target takes DMG, Pearl can consume <b class="text-teal-500">Repellency</b> to offset <span class="text-desc">60%</span> of that DMG for the ally target. Pearl's <b class="text-blue">Certified Banger</b> lasts indefinitely and has a max limit of <span class="text-desc">50</span> point(s).
+      content: `Pearl can use <b class="text-blue">Certified Banger</b> as <b class="text-teal-500">Repellency</b>. Each point of <b class="text-blue">Certified Banger</b> is equivalent to <span class="text-desc">200</span> point(s) of <b class="text-teal-500">Repellency</b>. When an ally target takes DMG, Pearl can consume <b class="text-teal-500">Repellency</b> to offset <span class="text-desc">60%</span> of that DMG for the ally target. Pearl's <b class="text-blue">Certified Banger</b> lasts indefinitely and has a max limit of <span class="text-desc">50</span>.
       <br />When an ally target's current HP percentage is <span class="text-desc">50%</span> or lower, their DMG taken gets reduced by {{0}}%.`,
       value: [{ base: 15, growth: 1.5, style: 'curved' }],
       level: talent,
@@ -102,7 +102,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Recast Masterwork in Nacre',
-      content: `After using Technique, gains <b class="text-sky-500">Aesthetic Archetype</b>. When switching active characters, <b class="text-sky-500">Aesthetic Archetype</b> transfers to the currently active character. At the start of the next battle, Pearl gains <span class="text-desc">20</span> point(s) of <b class="text-blue">Certified Banger</b> and applies <b class="text-purple">Deep Learning</b> on the character with <b class="text-sky-500">Aesthetic Archetype</b>. This <b class="text-purple">Deep Learning</b> has <span class="text-desc">2</span> Charge. Pearl can only apply <b class="text-purple">Deep Learning</b> on characters other than herself.`,
+      content: `After using Technique, gains <b class="text-sky-500">Aesthetic Archetype</b>. When switching active characters, <b class="text-sky-500">Aesthetic Archetype</b> transfers to the currently active character. At the start of the next battle, Pearl gains <span class="text-desc">20</span> <b class="text-blue">Certified Banger</b> and applies <b class="text-purple">Deep Learning</b> on the character with <b class="text-sky-500">Aesthetic Archetype</b>. This <b class="text-purple">Deep Learning</b> has <span class="text-desc">2</span> Charge. Pearl can only apply <b class="text-purple">Deep Learning</b> on characters other than herself.`,
       tag: AbilityTag.IMPAIR,
       image: 'SkillIcon_1503_Maze.png',
     },
@@ -140,7 +140,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 3',
       title: 'Sketch That Suspended Wave',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1503_Ultra.png',
     },
@@ -161,7 +161,7 @@ export const pearlText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Compute Life From One Shell',
-      content: `While in <b class="text-purple">Deep Learning</b>, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>. Pearl's Enhanced Basic ATK additionally deals <span class="text-desc">240%</span> <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b> which is calculated based on the stats of <b class="text-sky-500">Aesthetic Archetype</b>.`,
+      content: `While <b class="text-purple">Deep Learning</b>, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>. Pearl's Enhanced Basic ATK additionally deals <span class="text-desc">240%</span> <b class="text-hsr-ice">Ice</b> <b class="elation">Elation DMG</b>, which is calculated based on the stats of <b class="text-sky-500">Aesthetic Archetype</b>.`,
       image: 'SkillIcon_1503_Rank6.png',
     },
   }

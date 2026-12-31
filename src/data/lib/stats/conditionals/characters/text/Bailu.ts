@@ -8,7 +8,7 @@ export const bailuText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Diagnostic Kick`,
-      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Bailu's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Bailu's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -31,7 +31,7 @@ export const bailuText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Felicitous Thunderleap',
-      content: `Heals all allies for {{0}}% of Bailu's Max HP plus {{1}}. Bailu applies <b class="text-hsr-lightning">Invigoration</b> to allies that are not already <b class="text-hsr-lightning">Invigorated</b>. For those already <b class="text-hsr-lightning">Invigorated</b>, Bailu extends the duration of their <b class="text-hsr-lightning">Invigoration</b> by <span class="text-desc">1</span> turn. The effect of <b>Invigoration</b> can last for <span class="text-desc">2</span> turn(s). This effect cannot stack.`,
+      content: `Heals all allies for {{0}}% of Bailu's Max HP plus {{1}}. Bailu applies <b class="text-hsr-lightning">Invigoration</b> to allies that are not already <b class="text-hsr-lightning">Invigorated</b>. For those already <b class="text-hsr-lightning">Invigorated</b>, Bailu extends the duration of their <b class="text-hsr-lightning">Invigoration</b> by <span class="text-desc">1</span> turn. The effect of <b class="text-hsr-lightning">Invigoration</b> can last for <span class="text-desc">2</span> turn(s). This effect cannot stack.`,
       value: [
         { base: 9, growth: 0.5625, style: 'heal' },
         { base: 90, growth: 54, style: 'flat' },
@@ -42,7 +42,8 @@ export const bailuText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Gourdful of Elixir`,
-      content: `After an ally with <b class="text-hsr-lightning">Invigoration</b> is hit, restores the ally's HP for {{0}}% of Bailu's Max HP plus {{1}}. This effect can trigger <span class="text-desc">2</span> time(s). When an ally receives a killing blow, they will not be knocked down. Bailu immediately heals the ally for {{2}}% of Bailu's Max HP plus {{3}} HP. This effect can be triggered <span class="text-desc">1</span> time per battle.`,
+      content: `After an ally target with <b class="text-hsr-lightning">Invigoration</b> is hit, restores the ally's HP for {{0}}% of Bailu's Max HP plus {{1}}. This effect can trigger <span class="text-desc">2</span> time(s).
+      <br />When Bailu's teammate receives a killing blow, they will not be knocked down. Bailu immediately heals the ally for {{2}}% of Bailu's Max HP plus {{3}} HP. This effect can be triggered <span class="text-desc">1</span> time per battle.`,
       value: [
         { base: 3.6, growth: 0.225, style: 'heal' },
         { base: 36, growth: 21.6, style: 'flat' },
@@ -55,7 +56,7 @@ export const bailuText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Saunter in the Rain`,
-      content: `After using Technique, at the start of the next battle, all allies are granted <b>Invigoration</b> for <span class="text-desc">2</span> turn(s).`,
+      content: `After Technique is used, at the start of the next battle, all allies are granted <b class="text-hsr-lightning">Invigoration</b> for <span class="text-desc">2</span> turn(s).`,
       tag: AbilityTag.RESTORE,
     },
     a2: {
@@ -66,7 +67,7 @@ export const bailuText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Vidyadhara Ichor Lines`,
-      content: `Invigoration can trigger <span class="text-desc">1</span> more time(s).`,
+      content: `<b class="text-hsr-lightning">Invigoration</b> can trigger <span class="text-desc">1</span> more time(s).`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -87,7 +88,7 @@ export const bailuText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 3',
       title: `Omniscient Opulence`,
       content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
+      <br />Talent Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
     },
     c4: {
       trace: 'Eidolon 4',

@@ -30,7 +30,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Memosprite Skill',
       title: 'Chirrup Quartet',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> to all enemies equal to {{0}}% of <b>Summer Songbirds</b>' Max HP.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of <b>Summer Songbirds</b>' Max HP to all enemies.`,
       value: [{ base: 75, growth: 15, style: 'linear' }],
       level: memo_skill,
       tag: AbilityTag.AOE,
@@ -74,7 +74,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
     summon_talent_2: {
       trace: 'Memosprite Talent [2]',
       title: `Near the Sea's Heartbeat`,
-      content: `When the <b>Summer Songbirds</b> are summoned, regenerates <span class="text-desc">20</span> Energy for Robin • Summeretto.`,
+      content: `When the <b>Summer Songbirds</b> gets summoned, regenerates <span class="text-desc">20</span> Energy for Robin • Summeretto.`,
       value: [],
       level: memo_talent,
       tag: AbilityTag.SUPPORT,
@@ -83,7 +83,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
     summon_talent_3: {
       trace: 'Memosprite Talent [3]',
       title: `Astride Summer's Nightwind`,
-      content: `When the <b>Summer Songbirds</b> disappear, Robin • Summeretto's action advances by <span class="text-desc">50%</span>.`,
+      content: `When the <b>Summer Songbirds</b> disappears, Robin • Summeretto's action advances by <span class="text-desc">50%</span>.`,
       value: [],
       level: memo_talent,
       tag: AbilityTag.SUPPORT,
@@ -105,7 +105,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Improvised Blues`,
-      content: `When Robin • Summeretto or the <b>Summer Songbirds</b> receive healing or a Shield provided by teammates, causes Robin • Summeretto to gain <span class="text-desc">12</span> stack(s) of <b class="text-heal">Groove</b>, capped at <span class="text-desc">12</span>. The first time Robin • Summeretto gains <b class="text-blue">Vibes</b> during any target's turn, if she has <b class="text-heal">Groove</b>, consumes <span class="text-desc">1</span> stack of <b class="text-heal">Groove</b> and regenerates a fixed <span class="text-desc">3</span> Energy.`,
+      content: `When Robin • Summeretto or the <b>Summer Songbirds</b> receive healing or Shield provided by teammates, causes Robin • Summeretto to gain <span class="text-desc">12</span> stack(s) of <b class="text-heal">Groove</b>, capped at <span class="text-desc">12</span>. The first time Robin • Summeretto gains <b class="text-blue">Vibes</b> during any target's turn, if she has <b class="text-heal">Groove</b>, consumes <span class="text-desc">1</span> stack of <b class="text-heal">Groove</b> and regenerates a fixed <span class="text-desc">3</span> Energy.`,
       image: 'SkillIcon_1512_SkillTree2.png',
     },
     a6: {
@@ -137,7 +137,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: 'Her Variation on the Theme',
-      content: `Upon entering the <b class="text-orange-400">Fever</b> state, immediately gains <span class="text-desc">12</span> <b class="text-blue">Vibes</b>, and increases the SPD of <b>Summer Songbirds</b> an amount equal to (<span class="text-desc">20%</span> + current <b class="text-blue">Vibes</b> × <span class="text-desc">0.5%</span>).`,
+      content: `Upon entering the <b class="text-orange-400">Fever</b> state, immediately gains <span class="text-desc">12</span> <b class="text-blue">Vibes</b>, and increases the SPD of <b>Summer Songbirds</b> by an amount equal to (<span class="text-desc">20%</span> + current <b class="text-blue">Vibes</b> × <span class="text-desc">0.5%</span>).`,
       image: 'SkillIcon_1512_Rank4.png',
     },
     c5: {
@@ -151,7 +151,7 @@ export const robinSPText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'A Song Yet Unnamed',
-      content: `Increases the Memosprite Skill's DMG multiplier by <span class="text-desc">100%</span> of its original value. While in the <b class="text-orange-400">Fever</b> state, Robin • Summeretto store her Ultimate up to <span class="text-desc">2</span> times. After entering the <b class="text-orange-400">Fever</b> state for the first time in this battle or when the <b class="text-orange-400">Fever</b>'s turn starts, regenerates a fixed <span class="text-desc">140</span> Energy.`,
+      content: `Increases the Memosprite Skill's DMG multiplier by <span class="text-desc">100%</span> of its original value. While in the <b class="text-orange-400">Fever</b> state, Robin • Summeretto can store her Ultimate up to <span class="text-desc">2</span> times. After entering the <b class="text-orange-400">Fever</b> state for the first time in this battle or when the <b class="text-orange-400">Fever</b> countdown's turn starts, regenerates a fixed <span class="text-desc">140</span> Energy.`,
       image: 'SkillIcon_1512_Rank6.png',
     },
   }

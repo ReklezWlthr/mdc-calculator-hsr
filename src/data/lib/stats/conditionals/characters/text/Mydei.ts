@@ -62,7 +62,7 @@ export const mydeiText = (level: ITalentLevel): ITalent => {
       title: `Throne of Bones`,
       content: `Restores HP by {{2}}% of Mydei's Max HP and accumulates <span class="text-desc">20</span> Talent's <b>Charge</b> point(s). Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Mydei's Max HP to one designated enemy, and deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{1}}% of Mydei's Max HP to adjacent targets. Additionally, Taunts the target and targets adjacent to it, lasting for <span class="text-desc">2</span> turn(s). The next use of <b>Godslayer Be God</b> prioritizes attacking one designated enemy, and this effect only works on the latest target.`,
       value: [
-        { base: 96, growth: 8.4, style: 'curved' },
+        { base: 96, growth: 6.4, style: 'curved' },
         { base: 60, growth: 4, style: 'curved' },
         { base: 15, growth: 0.5, style: 'curved' },
       ],
@@ -72,9 +72,9 @@ export const mydeiText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Blood for Blood`,
-      content: `For each <span class="text-desc">1%</span> of HP lose, accumulates <span class="text-desc">1</span> point of <b>Charge</b> (up to <span class="text-desc">200</span> points). When losing HP, gains <b>Charge</b> at a <span class="text-desc">100%</span> rate. When <b>Charge</b> reaches <span class="text-desc">100</span>, consume <span class="text-desc">100</span> points of <b>Charge</b> to enter the <b class="text-red">Vendetta</b> state, restores HP by {{0}}% of Mydei's Max HP, and advances action by <span class="text-desc">100%</span>. While in <b class="text-red">Vendetta</b>, Max HP increases by <span class="text-desc">50%</span> of the current Max HP and DEF remains at <span class="text-desc">0</span>. Enhances Skill and cannot use Basic ATK. At the start of this unit's turn, automatically uses <b>Kingslayer Be King</b>.
-      <br />When <b>Charge</b> reaches <span class="text-desc">150</span> points while in the <b class="text-red">Vendetta</b> state, Mydei immediately gains <span class="text-desc">1</span> extra turn and automatically uses <b>Godslayer Be God</b>.
-      <br />When receiving a killing blow during the <b class="text-red">Vendetta</b> state, Mydei will not be knocked down, but will clear his <b>Charge</b>, exits the the <b class="text-red">Vendetta</b> state, and restores HP by <span class="text-desc">50%</span> of his Max HP.`,
+      content: `For each <span class="text-desc">1%</span> of HP lost, accumulates <span class="text-desc">1</span> point of <b>Charge</b> (up to <span class="text-desc">200</span> points). When <b>Charge</b> reaches <span class="text-desc">100</span>, consumes <span class="text-desc">100</span> points of <b>Charge</b> to enter the <b class="text-red">Vendetta</b> state, restores HP equal to {{0}}% of Mydei's Max HP, and advances action by <span class="text-desc">100%</span>. While the <b class="text-red">Vendetta</b> state is active, Max HP increases by <span class="text-desc">50%</span> of the current Max HP and DEF remains at <span class="text-desc">0</span>. At the start of this unit's turn, automatically uses <b>Kingslayer Be King</b>.
+      <br />When <b>Charge</b> reaches <span class="text-desc">150</span> points during the <b class="text-red">Vendetta</b> state, Mydei immediately gains <span class="text-desc">1</span> extra turn and automatically uses <b>Godslayer Be God</b>.
+      <br />When receiving a killing blow during the <b class="text-red">Vendetta</b> state, Mydei will not be knocked down, but will clear his <b>Charge</b>, exits the <b class="text-red">Vendetta</b> state, and restores HP by <span class="text-desc">50%</span> of his Max HP.`,
       value: [{ base: 15, growth: 1, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -83,7 +83,7 @@ export const mydeiText = (level: ITalentLevel): ITalent => {
       trace: 'Technique',
       title: `Cage of Broken Lance`,
       content: `After using Technique, pulls in enemies within a certain area and inflicts Daze on them for <span class="text-desc">10</span> second(s). Dazed enemies will not actively attack ally targets.
-      <br />If actively attacking Dazed enemies, when entering battle, deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to <span class="text-desc">80%</span> of Mydei's Max HP to all enemies, and Taunts the targets, lasting for <span class="text-desc">1</span> turn(s). This unit accumulates <span class="text-desc">50</span> Talent's <b>Charge</b>.`,
+      <br />If actively attacking Dazed enemies, when entering battle, deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to <span class="text-desc">80%</span> of Mydei's Max HP to all enemies, and Taunts the targets, lasting for <span class="text-desc">1</span> turn(s). This unit accumulates <span class="text-desc">50</span> point(s) of Talent's <b>Charge</b>.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
@@ -99,17 +99,17 @@ export const mydeiText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Bloodied Chiton`,
-      content: `When battle starts, if Mydei's Max HP exceeds <span class="text-desc">4,000</span>, for every <span class="text-desc">100</span> excess HP, Mydei's CRIT Rate increases by <span class="text-desc">1.2%</span>, his <b>Charge</b> ratio from enemy targets' DMG increases by <span class="text-desc">2.5%</span>, and his Incoming Healing increases by <span class="text-desc">0.75%</span>. Up to <span class="text-desc">4,000</span> excess HP can be taken into account for this effect.`,
+      content: `When battle starts, if Mydei's Max HP exceeds <span class="text-desc">4,000</span>, for every <span class="text-desc">100</span> excess HP, Mydei's CRIT Rate increases by <span class="text-desc">1.2%</span>, his <b>Charge</b> ratio from enemy targets' DMG increases by <span class="text-desc">2.5%</span>, and his HP restored when receiving healing increases by <span class="text-desc">0.75%</span>. Up to <span class="text-desc">4,000</span> excess HP can be taken into account for this effect.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Frost Hones Spine of Steel`,
-      content: `The DMG multiplier applied by <b>Godslayer Be God</b> to the primary target increases by <span class="text-desc">15%</span>. And <b>Godslayer Be God</b> becomes <b class="text-hsr-imaginary">Imaginary DMG</b> dealt to all enemies equal to the DMG multiplier applied to the primary target.`,
+      content: `Increases the DMG multiplier dealt by <b>Godslayer Be God</b> to the primary target by <span class="text-desc">30%</span>. This ability now deals to all enemies <b class="text-hsr-imaginary">Imaginary DMG</b> equal to the DMG multiplier dealt to the primary target.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Strife Beholds Cry of Dead`,
-      content: `During <b class="text-red">Vendetta</b>, the DMG dealt by Mydei ignores <span class="text-desc">15%</span> of enemy targets' DEF. And when receiving healing, converts <span class="text-desc">40%</span> of the healed amount to <b>Charge</b>. The tally of the converted <b>Charge</b> cannot exceed <span class="text-desc">40</span> point(s). Resets this tally of <b>Charge</b> after any unit takes action.`,
+      content: `During <b class="text-red">Vendetta</b>, the DMG dealt by Mydei ignores <span class="text-desc">15%</span> of enemy targets' DEF. After he receives healing, converts <span class="text-desc">40%</span> of the healed amount to <b>Charge</b>. The tally of the converted <b>Charge</b> cannot exceed <span class="text-desc">40</span> point(s). Resets this tally of <b>Charge</b> after any unit takes action.`,
     },
     c3: {
       trace: 'Eidolon 3',

@@ -63,14 +63,13 @@ export const ellenText = (level: ITalentLevel): ITalent => {
       trace: 'Talent',
       title: `Better Call Bangboo`,
       content: `When combat starts, summons <b>Sharkboo</b> with an initial SPD of <span class="text-desc">200</span>. When <b>Sharkboo</b> takes action, they launch <u>Follow-Up ATK</u>, dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Ellen's ATK to one enemy. <b>Sharkboo</b> will prioritize attacking targets in the <b class="text-red">Bite Mark</b> state.
-      <br />Ellen's <b class="text-indigo-300">Shark's Gotta Bite</b> limit is capped at <span class="text-desc">6</span>. When an ally character uses a Basic ATK, Skill, or Ultimate to attack, Ellen gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.
+      <br />Ellen's <b class="text-indigo-300">Shark's Gotta Bite</b> is capped at <span class="text-desc">6</span>. When an ally character uses a Basic ATK, Skill, or Ultimate to attack, Ellen gains <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.
       <br /><b>Ice Sea Diving</b> cannot trigger this effect of <b>Better Call Bangboo</b> to gain <b class="text-indigo-300">Shark's Gotta Bite</b>.
       <br />
       <br /><b>Zoned In on Zero</b>
       <br />When Astra Yao is in the team:
-      <br />After Ellen uses Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b> and she automatically uses <span class="text-desc">1</span> instance of <b>Ice Sea Diving</b>. After that, immediately triggers Astra Yao's <b>Minuet Pianissimo</b> and grants Astra Yao <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate.
+      <br />After Ellen uses Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Ice Sea Diving</b>. After that, immediately triggers Astra Yao's <b>Minuet Pianissimo</b> and grants Astra Yao <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate.
       <br />After Astra Yao uses Ultimate, dispels Crowd Control debuffs on Ellen, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Cadenza Cascade</b>. After that, immediately triggers Ellen's <b>Saw Teeth Trimming</b>. This instance of <b>Saw Teeth Trimming</b> additionally grants Ellen <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. After this attack ends, triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
-      <br />When attacks triggered by <b>Zoned In on Zero</b> select a primary target, they prioritize enemy targets afflicted with the <b class="text-red">Bite Mark</b> state.
       <br /><b>Ice Sea Diving</b> triggered by <b>Zoned In on Zero</b> does not consume <b class="text-indigo-300">Shark's Gotta Bite</b> and additionally deals <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Ellen's ATK to one random enemy, prioritizing the primary target of the current <b>Ice Sea Diving</b> and its adjacent targets, bouncing <span class="text-desc">3</span> time(s) in total.`,
       value: [
         { base: 300, growth: 30, style: 'curved' },
@@ -84,7 +83,7 @@ export const ellenText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Roaming Hunt`,
-      content: `After using Technique, enters the <b>Roaming</b> state, lasting for <span class="text-desc">20</span> seconds. While in the <b>Roaming</b> state, this unit moves forward rapidly, and can block all enemy attacks during the fast movement. While in the <b>Roaming</b> state, using an attack or stopping movement can end the <b>Roaming</b> state ends it prematurely. After actively attacking an enemy to enter combat, this unit gains <span class="text-desc">3</span> <b class="text-indigo-300">Shark's Gotta Bite</b>, regenerates <span class="text-desc">10</span> Energy, and deals <b class="text-hsr-ice">Ice DMG</b> equal to <span class="text-desc">50%</span> of Ellen's ATK to all enemies.`,
+      content: `After using Technique, enters the <b>Roaming</b> state, lasting for <span class="text-desc">20</span> seconds. While in the <b>Roaming</b> state, this unit moves forward rapidly, and can block all enemy attacks during the fast movement. While in the <b>Roaming</b> state, using an attack or stopping movement can end the <b>Roaming</b> state prematurely. After actively attacking an enemy to enter combat, this unit gains <span class="text-desc">3</span> <b class="text-indigo-300">Shark's Gotta Bite</b>, regenerates <span class="text-desc">10</span> Energy, and deals <b class="text-hsr-ice">Ice DMG</b> equal to <span class="text-desc">50%</span> of Ellen's ATK to all enemies.`,
       tag: AbilityTag.ENHANCE,
       image: 'SkillIcon_1514_Maze.png',
     },
@@ -128,7 +127,7 @@ export const ellenText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `A Heart Served All the Same`,
-      content: `When Ellen uses <b>Ice Sea Diving</b>, all DMG dealt by this use of <b>Ice Sea Diving</b> ignores <span class="text-desc">24%</span> of the target's DEF.`,
+      content: `When Ellen uses <b>Ice Sea Diving</b>, all DMG dealt by this use of <b>Ice Sea Diving</b> ignores <span class="text-desc">24%</span> of the targets' DEF.`,
       image: 'SkillIcon_1514_Rank4.png',
     },
     c5: {
@@ -141,7 +140,7 @@ export const ellenText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Fed, Rested, and Left Alone',
-      content: `When Ellen uses <b>Ice Sea Diving</b>, the <b class="text-hsr-ice">Ice RES PEN</b> of all DMG dealt by this use of <b>Ice Sea Diving</b> increases by <span class="text-desc">20%</span>. After Ellen uses her Ultimate, she gains <span class="text-desc">1</span> stack(s) of <b class="text-desc">Revelry Instant</b>. The number of <b class="text-desc">Revelry Instant</b> stacks is capped at <span class="text-desc">2</span>. While holding <b class="text-desc">Revelry Instant</b>, after Ellen's turn or <b>Zoned In on Zero</b> ends, immediately consumes <span class="text-desc">1</span> stack of <b class="text-desc">Revelry Instant</b>, grants Ellen <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate, and gains <span class="text-desc">6</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.`,
+      content: `When Ellen uses <b>Ice Sea Diving</b>, the <b class="text-hsr-ice">Ice RES PEN</b> of all DMG dealt by this use of <b>Ice Sea Diving</b> increases by <span class="text-desc">20%</span>. After Ellen uses Ultimate, gains <span class="text-desc">1</span> stack(s) of <b class="text-desc">Revelry Instant</b>. The number of <b class="text-desc">Revelry Instant</b> stacks is capped at <span class="text-desc">2</span>. While holding <b class="text-desc">Revelry Instant</b>, after Ellen's turn or <b>Zoned In on Zero</b> ends, immediately consumes <span class="text-desc">1</span> stack of <b class="text-desc">Revelry Instant</b>, grants Ellen <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate, and gains <span class="text-desc">6</span> <b class="text-indigo-300">Shark's Gotta Bite</b>.`,
       image: 'SkillIcon_1514_Rank6.png',
     },
   }

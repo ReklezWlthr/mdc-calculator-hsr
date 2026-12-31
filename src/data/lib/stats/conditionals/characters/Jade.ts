@@ -26,7 +26,7 @@ export default defineKit(
         id: 'pawned',
         text: `Pawned Asset`,
         short: 'Pawned Asset',
-        sub: a.a2 ? 'Stacks: CDMG+, ATK+' : 'Stacks: CDMG+',
+        sub: a.a6 ? 'Stacks: CDMG+, ATK+' : 'Stacks: CDMG+',
         ...talents.talent,
         show: true,
         default: 3, // 1 for each enemy entering, of the 3 assumed
@@ -96,7 +96,7 @@ export default defineKit(
         stat: Stats.P_ATK,
         name: 'Ascension 2 Passive',
         value: (f) => 0.005 * f.pawned,
-        when: (f) => f.pawned && a.a2,
+        when: (f) => f.pawned && a.a6,
       },
       {
         stat: Stats.CRIT_RATE,

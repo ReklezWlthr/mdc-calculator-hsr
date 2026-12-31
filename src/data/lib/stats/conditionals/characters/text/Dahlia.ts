@@ -8,7 +8,7 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Fiddle... Fissured Memory`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the The Dahlia's ATK to one designated enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of The Dahlia's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Lick... Enkindled Betrayal`,
-      content: `Deploys a Zone that lasts for <span class="text-desc">3</span> turn(s). The Zone's duration decreases by <span class="text-desc">1</span> at the start of The Dahlia's turn. Then, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of The Dahlia's ATK to one designated enemy and their adjacent targets.
+      content: `Deploys a Zone that lasts for <span class="text-desc">3</span> turn(s). This duration decreases by <span class="text-desc">1</span> at the start of The Dahlia's turn. Then, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of The Dahlia's ATK to one designated enemy and their adjacent targets.
       <br />While the Zone lasts, increases all allies' Weakness Break Efficiency by <span class="text-desc">50%</span>. Toughness Reduction taken by enemy targets while not Weakness Broken can also be converted into Super Break DMG.`,
       value: [{ base: 80, growth: 8, style: 'curved' }],
       level: skill,
@@ -29,7 +29,7 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Wallow...Entombed Ash`,
-      content: `Inflicts a <b class="text-red">Wilt</b> state on all enemies, lasting for <span class="text-desc">4</span> turn(s). Then, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of The Dahlia's ATK, which is distributed across all enemies.
+      content: `Inflicts a <b class="text-red">Wilt</b> state on all enemies, lasting for <span class="text-desc">4</span> turn(s). Then, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of The Dahlia's ATK, which is distributed evenly across all enemies.
       <br />Enemy targets in the <b class="text-red">Wilt</b> state have their DEF reduced by {{1}}% and will be implanted with Weakness of all <b class="text-desc">Dance Partners</b>' Types.`,
       value: [
         { base: 180, growth: 12, style: 'curved' },
@@ -41,8 +41,8 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Who's Afraid of Constance?`,
-      content: `When entering combat, The Dahlia regenerates <span class="text-desc">35</span> Energy and becomes <b class="text-desc">Dance Partner</b> along with the teammate that triggered combat. Whenever there is no other <b class="text-desc">Dance Partner</b> on the field, this unit and the teammate with the highest Break Effect become <b class="text-desc">Dance Partner</b> together. After a <b class="text-desc">Dance Partner</b> attacks a Weakness Broken enemy target, the Toughness Reduction from this attack is converted into <span class="text-desc">1</span> instance of Super Break DMG at {{0}}%.
-      <br />After an enemy target is attacked by the other <b class="text-desc">Dance Partner</b>, The Dahlia launches <u>Follow-Up ATK</u> and deals <span class="text-desc">5</span> instance(s) of DMG, each dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of The Dahlia's ATK to one random enemy. After each instance of DMG dealt to a Weakness Broken enemy target, the Toughness Reduction from this DMG will be converted into <span class="text-desc">1</span> instance of Super Break DMG at {{2}}%.
+      content: `When entering combat, The Dahlia regenerates <span class="text-desc">35</span> Energy and becomes <b class="text-desc">Dance Partner</b>s along with the teammate that triggered combat. Whenever there is no other <b class="text-desc">Dance Partner</b> on the field, this unit and the teammate with the highest Break Effect become <b class="text-desc">Dance Partner</b>s together. After a <b class="text-desc">Dance Partner</b> attacks a Weakness Broken enemy target, the Toughness Reduction from this attack will be converted into <span class="text-desc">1</span> instance of Super Break DMG at {{0}}%.
+      <br />After an enemy target gets attacked by the other <b class="text-desc">Dance Partner</b>, The Dahlia launches <u>Follow-Up ATK</u> and deals <span class="text-desc">5</span> instance(s) of DMG, each dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of The Dahlia's ATK to one random enemy. After each instance of DMG dealt to a Weakness Broken enemy target, the Toughness Reduction from this DMG will be converted into <span class="text-desc">1</span> instance of Super Break DMG at {{2}}%.
       <br />This effect can only trigger once per turn. If the target is defeated before the <u>Follow-Up ATK</u> is used, it will be launched at one random enemy instead.`,
       value: [
         { base: 30, growth: 3, style: 'curved' },
@@ -62,7 +62,7 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Yet Another Funeral`,
-      content: `When entering combat, increases other characters' Break Effect by an amount equal to <span class="text-desc">24%</span> of The Dahlia's Break Effect plus <span class="text-desc">50%</span>, lasting for <span class="text-desc">1</span> turn(s). When The Dahlia receives healing or a Shield provided by a teammate, this effect triggers again, lasting for <span class="text-desc">3</span> turn(s). Cannot trigger repeatedly within one turn.`,
+      content: `When entering combat, increases other characters' Break Effect by an amount equal to <span class="text-desc">24%</span> of The Dahlia's Break Effect plus <span class="text-desc">50%</span>, lasting for <span class="text-desc">1</span> turn(s). When The Dahlia receives healing or a <b class="text-indigo-300">Shield</b> provided by a teammate, this effect triggers again, lasting for <span class="text-desc">3</span> turn(s). Cannot trigger repeatedly within one turn.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -77,7 +77,7 @@ export const dahliaText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `When a Bud Readies to Bloom`,
-      content: `The Super Break DMG multiplier provided by Talent to <b class="text-desc">Dance Partners</b> now applies to all ally characters, with <b class="text-desc">Dance Partners</b> additionally receiving a <span class="text-desc">40%</span> boost. After <b class="text-desc">Dance Partners</b> use an attack, additionally deals the attacked enemy targets a fixed amount of Toughness Reduction equal to <span class="text-desc">25%</span> of their Max Toughness (minimum of <span class="text-desc">10</span>, maximum <span class="text-desc">300</span>). This effect can only trigger once per enemy target, and this trigger count resets after the enemy target receives a killing blow.`,
+      content: `The Super Break DMG multiplier provided by Talent to <b class="text-desc">Dance Partners</b> now applies to all ally characters, with <b class="text-desc">Dance Partners</b> additionally receiving a <span class="text-desc">40%</span> boost. After <b class="text-desc">Dance Partners</b> use an attack, additionally deals the attacked enemy targets a fixed amount of Toughness Reduction equal to <span class="text-desc">25%</span> of their Max Toughness (minimum <span class="text-desc">10</span>, maximum <span class="text-desc">300</span>). This effect can only trigger once per enemy target, and this trigger count resets after the enemy target receives a killing blow.`,
     },
     c2: {
       trace: 'Eidolon 2',

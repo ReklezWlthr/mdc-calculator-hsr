@@ -8,7 +8,7 @@ export const hanyaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Oracle Brush`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Hanya's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Hanya's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,8 +18,8 @@ export const hanyaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Samsara, Locked`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Hanya's ATK to a single enemy, then applies <b>Burden</b> to them.
-      <br />For every <span class="text-desc">2</span> Basic ATKs, Skills, or Ultimates allies use on an enemy with <b>Burden</b>, allies will immediately recover <span class="text-desc">1</span> Skill Point. <b>Burden</b> is only active on the latest target it is applied to, and will be dispelled automatically after the Skill Point recovery effect has been triggered <span class="text-desc">2</span> times.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Hanya's ATK to one designated enemy target, then applies <b class="text-red">Burden</b> to them.
+      <br />For every <span class="text-desc">2</span> Basic ATKs, Skills, or Ultimates allies use on an enemy with <b class="text-red">Burden</b>, allies will immediately recover <span class="text-desc">1</span> Skill Point. <b class="text-red">Burden</b> is only active on the latest target it is applied to, and will be dispelled automatically after the Skill Point recovery effect has been triggered <span class="text-desc">2</span> times.`,
       value: [{ base: 120, growth: 12, style: 'curved' }],
       level: skill,
       tag: AbilityTag.ST,
@@ -40,7 +40,7 @@ export const hanyaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Sanction`,
-      content: `When an ally uses a Basic ATK, Skill, or Ultimate on an enemy inflicted with <b>Burden</b>, the DMG dealt increases by {{0}}% for <span class="text-desc">2</span> turn(s).`,
+      content: `When an ally uses a Basic ATK, Skill, or Ultimate on an enemy inflicted with <b class="text-red">Burden</b>, the DMG dealt increases by {{0}}%, lasting for <span class="text-desc">2</span> turn(s).`,
       value: [{ base: 15, growth: 1.5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.SUPPORT,
@@ -48,27 +48,27 @@ export const hanyaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Netherworld Judgment`,
-      content: `Immediately attacks the enemy. After entering battle, applies <b>Burden</b> equivalent to that applied by the Skill to a random enemy.`,
+      content: `Immediately attacks the enemy. After entering battle, applies <b class="text-red">Burden</b> equivalent to that applied by the Skill to a random enemy.`,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Scrivener`,
-      content: `Allies triggering <b>Burden</b>'s Skill Point recovery effect have their ATK increased by <span class="text-desc">10%</span> for <span class="text-desc">1</span> turns.`,
+      content: `Allies triggering <b class="text-red">Burden</b>'s Skill Point recovery effect have their ATK increased by <span class="text-desc">10%</span> for <span class="text-desc">1</span> turn(s).`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Netherworld`,
-      content: `When enemies with <b>Burden</b> are defeated, if <b>Burden</b>'s Skill Point recovery trigger count is <span class="text-desc">1</span> or fewer, additionally recover <span class="text-desc">1</span> Skill Point(s).`,
+      content: `If the trigger count for the <b class="text-red">Burden</b>'s Skill Point recovery effect is <span class="text-desc">1</span> or lower when an enemy with <b class="text-red">Burden</b> is defeated, then additionally recovers <span class="text-desc">1</span> Skill Point(s).`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Reanimated`,
-      content: `When <b>Burden</b>'s Skill Point recovery effect is triggered, this character regenerates <span class="text-desc">2</span> Energy.`,
+      content: `When <b class="text-red">Burden</b>'s Skill Point recovery effect is triggered, this character regenerates <span class="text-desc">2</span> Energy.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `One Heart`,
-      content: `When an ally with Hanya's Ultimate's effect defeats an enemy, Hanya's action is <u>Advanced Forward</u> by <span class="text-desc">15%</span>. This effect can only be triggered <span class="text-desc">1</span> time(s) per turn.`,
+      content: `When an ally target with Hanya's Ultimate effect defeats an enemy, Hanya's <u>action advances</u> by <span class="text-desc">15%</span>. This effect can only be triggered <span class="text-desc">1</span> time(s) per turn.`,
     },
     c2: {
       trace: 'Eidolon 2',

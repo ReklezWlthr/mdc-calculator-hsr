@@ -18,9 +18,7 @@ export const archerText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Caladbolg: Fake Spiral Sword',
-      content: `Enters the <b>Circuit Connection</b> state. Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Archer's ATK to one designated enemy.
-      After using Skill in the <b>Circuit Connection</b> state, the current turn does not end, and the DMG dealt by Archer's Skill increases by {{1}}%. This effect can stack up to <span class="text-desc">2</span> times, lasting until he exits the <b>Circuit Connection</b> state.
-      After actively using Skill <span class="text-desc">5</span> times or when Skill Points are insufficient to use Skill again, exits the <b>Circuit Connection</b> state. After all enemy targets have been defeated in each wave, exits the <b>Circuit Connection</b> state.`,
+      content: `Enters the <b class="text-indigo-400">Circuit Connection</b> state. Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Archer's ATK to one designated enemy. After using Skill in the <b class="text-indigo-400">Circuit Connection</b> state, the current turn does not end, and the DMG dealt by Archer's Skill increases by {{1}}%. This effect can stack up to <span class="text-desc">2</span> time(s), lasting until he exits the <b class="text-indigo-400">Circuit Connection</b> state. After actively using Skill <span class="text-desc">5</span> time(s) or when Skill Points are insufficient to use Skill again, exits the <b class="text-indigo-400">Circuit Connection</b> state. After all enemy targets have been defeated in each wave, exits the <b class="text-indigo-400">Circuit Connection</b> state.`,
       value: [
         { base: 180, growth: 18, style: 'curved' },
         { base: 60, growth: 4, style: 'curved' },
@@ -74,13 +72,13 @@ export const archerText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: 'The Unfulfilled Happiness',
-      content: `When using Ultimate, reduces the enemy target's Quantum RES by <span class="text-desc">20%</span>, and applies <b class="text-hsr-quantum">Quantum</b> Weakness to it, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `When using Ultimate, reduces the enemy target's <b class="text-hsr-quantum">Quantum RES</b> by <span class="text-desc">20%</span>, and applies <b class="text-hsr-quantum">Quantum</b> Weakness to it, lasting for <span class="text-desc">2</span> turn(s).`,
     },
     c3: {
       trace: 'Eidolon 3',
       title: 'The Untamed Will',
       content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
     },
     c4: {
       trace: 'Eidolon 4',

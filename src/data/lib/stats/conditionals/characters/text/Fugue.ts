@@ -8,7 +8,7 @@ export const fugueText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Radiant Streak`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Fugue's ATK to one designated enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Fugue's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const fugueText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Enhanced Basic ATK',
       title: `Fiery Caress`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Fugue's ATK to one designated enemy and <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Fugue's ATK to adjacent targets.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Fugue's ATK to one designated enemy and <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Fugue's ATK to adjacent targets.`,
       value: [
         { base: 50, growth: 10, style: 'linear' },
         { base: 25, growth: 5, style: 'linear' },
@@ -31,7 +31,7 @@ export const fugueText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Virtue Beckons Bliss`,
-      content: `Grants one designated ally <b class="text-red">Foxian Prayer</b>. Enters the <b class="text-hsr-fire">Torrid Scorch</b> state, lasting for <span class="text-desc">3</span> turn(s). The duration reduces by <span class="text-desc">1</span> at the start of Fugue's every turn. <b class="text-red">Foxian Prayer</b> only takes effect on the most recent target of Fugue's Skill.
+      content: `Grants one designated ally <b class="text-red">Foxian Prayer</b>. Enters the <b class="text-hsr-fire">Torrid Scorch</b> state, lasting for <span class="text-desc">3</span> turn(s). The duration decreases by <span class="text-desc">1</span> at the start of Fugue's every turn. <b class="text-red">Foxian Prayer</b> only takes effect on the most recent target of Fugue's Skill.
       <br />The ally target with <b class="text-red">Foxian Prayer</b> increases their Break Effect by {{0}}% and can also reduce Toughness even when attacking enemies that don't have the corresponding Weakness Type, with the effect equivalent to <span class="text-desc">50%</span> of the original Toughness Reduction value. This cannot stack with other Toughness Reduction effects that also ignore Weakness Type.
       <br />While in the <b class="text-hsr-fire">Torrid Scorch</b> state, Fugue enhances her Basic ATK. Every time an ally target with <b class="text-red">Foxian Prayer</b> attacks, Fugue has a <span class="text-desc">100%</span> <u>base chance</u> to reduce the attacked enemy target's DEF by {{1}}%, lasting for <span class="text-desc">2</span> turn(s).`,
       value: [
@@ -54,7 +54,7 @@ export const fugueText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Fortune Follows Where Virtue Spreads`,
-      content: `While Fugue is on the field, enemy targets will get additionally afflicted with <b class="text-violet-300">Cloudflame Luster</b>, equal to <span class="text-desc">40%</span> of their Max Toughness. When the initial Toughness is reduced to <span class="text-desc">0</span>, <b class="text-violet-300">Cloudflame Luster</b> can be further reduced. When <b class="text-violet-300">Cloudflame Luster</b> is reduced to <span class="text-desc">0</span>, the enemy will receive Weakness Break DMG again.
+      content: `While Fugue is on the field, enemy targets will get additionally afflicted with <b class="text-violet-300">Cloudflame Luster</b>, equal to <span class="text-desc">40%</span> of their Max Toughness. When the initial Toughness is reduced to <span class="text-desc">0</span>, <b class="text-violet-300">Cloudflame Luster</b> can continue to be reduced. When <b class="text-violet-300">Cloudflame Luster</b> is reduced to <span class="text-desc">0</span>, the enemy will receive Weakness Break DMG again.
       <br />While Fugue is on the field and after allies attack Weakness Broken enemy targets, converts the Toughness Reduction of this attack into <span class="text-desc">1</span> instance of {{0}}% Super Break DMG.`,
       value: [{ base: 50, growth: 5, style: 'curved' }],
       level: talent,
@@ -112,7 +112,7 @@ export const fugueText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Clairvoyance of Boom and Doom`,
-      content: `Fugue's Weakness Break Efficiency increases by <span class="text-desc">50%</span>. While Fugue is in the <b class="text-hsr-fire">Torrid Scorch</b> state, <b class="text-red">Foxian Prayer</b> takes effect for all allies.`,
+      content: `Increases Fugue's Weakness Break Efficiency by <span class="text-desc">50%</span>. While Fugue is in the <b class="text-hsr-fire">Torrid Scorch</b> state, <b class="text-red">Foxian Prayer</b> takes effect on all allies.`,
     },
   }
 }

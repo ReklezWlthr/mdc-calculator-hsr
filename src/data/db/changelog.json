@@ -1,7 +1,7 @@
 [
   {
     "version": "1.2-5",
-    "date": "Dec 30th, 2026",
+    "date": "Jan 1st, 2027",
     "desc": [
       "Added: <span class=\"text-desc\">rotation totals</span> on the Compare page, each setup with its own rotation",
       "Added: <span class=\"text-desc\">export and import</span> for a single saved rotation, as a file or copied text",
@@ -34,7 +34,14 @@
       "Updated: the rotation's <b>Normal</b> state is now called <span class=\"text-desc\">Baseline</span>",
       "Added: <span class=\"text-desc\">Quick Fill</span> on the Rotation page, which writes lines from a starting count of each character's abilities",
       "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s <span class=\"text-desc\">Elation Skill</span> only deals DMG in <b>Godmode</b>",
-      "Fixed: <span class=\"text-hsr-ice\">Pearl</span>'s Elation Skill <b>Additional DMG</b> counts only on each ally's next attack in a rotation"
+      "Fixed: <span class=\"text-hsr-ice\">Pearl</span>'s Elation Skill <b>Additional DMG</b> counts only on each ally's next attack in a rotation",
+      "Updated: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s <span class=\"text-desc\">Top Loot Box</span> now comes from her <b>Enhanced Basic ATK</b> and Skill Points rather than her Ultimate, with a count for <b>Big Flipping Swords</b>",
+      "Updated: <span class=\"text-hsr-physical\">Yao Guang</span>'s <span class=\"text-desc\">Great Boon</span> triggers twice on attacks that spend Skill Points",
+      "Updated: <span class=\"text-desc\">ability texts</span> follow the current in-game wording, with consistent colours for states and effects",
+      "Fixed: E3 and E5 level boosts of <span class=\"text-hsr-quantum\">Sparkle</span>, <span class=\"text-hsr-fire\">Firefly</span>, <span class=\"text-hsr-lightning\">Bailu</span> and the older <span class=\"text-hsr-ice\">Jingliu</span>",
+      "Fixed: skill values of <span class=\"text-hsr-wind\">Anaxa</span>, <span class=\"text-hsr-quantum\">Cipher</span>, <span class=\"text-hsr-lightning\">Jing Yuan</span>, <span class=\"text-hsr-physical\">Dan Heng • Permansor Terrae</span>, the older <span class=\"text-hsr-fire\">Lingsha</span> and <span class=\"text-hsr-imaginary\">Welt</span>, and several values above Lv.1",
+      "Fixed: <span class=\"text-hsr-wind\">Anaxa</span> A4, <span class=\"text-hsr-lightning\">Ashveil</span> E6, <span class=\"text-hsr-physical\">Sushang</span> A4, <span class=\"text-hsr-imaginary\">Luocha</span> E2 and <span class=\"text-hsr-quantum\">Castorice</span>'s Memosprite Talent healing",
+      "Fixed: <span class=\"text-hsr-quantum\">Jade</span>'s A2 and A6 were swapped"
     ]
   },
   {

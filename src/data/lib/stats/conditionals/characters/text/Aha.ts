@@ -31,7 +31,7 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
     summon_skill: {
       trace: 'Elation Skill',
       title: `Yes Aha At Full Moon`,
-      content: `Always gets used at the end of <b class="text-aha">Aha Instant</b> regardless of Participant ID. Deals {{0}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies, and deals <b class="text-true">True DMG</b> based on <span class="text-desc">20%</span> of the total non-<b class="text-true">True DMG</b> dealt by ally targets during this <b class="text-aha">Aha Instant</b>, distributed evenly among all enemies.`,
+      content: `Always gets used at the end of <b class="text-aha">Aha Instant</b> regardless of Participant ID. Deals {{0}}% <b class="text-hsr-quantum">Quantum</b> <b class="elation">Elation DMG</b> to all enemies, and deals <b class="text-true">True DMG</b> based on <span class="text-desc">20%</span> of total non-<b class="text-true">True DMG</b> dealt by ally targets during this <b class="text-aha">Aha Instant</b>, distributed evenly among all enemies.`,
       value: [{ base: 30, growth: 3, style: 'curved' }],
       level: elation,
       tag: AbilityTag.AOE,
@@ -52,7 +52,7 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
     talent: {
       trace: `Talent`,
       title: `Work Wonders with THEM`,
-      content: `The Ultimate can be activated once <b class="text-desc">Wishpower</b> reaches <span class="text-desc">8</span> point(s). <b class="text-desc">Wishpower</b> can overflow until <span class="text-desc">10</span> after reaching its max. Aeon ★ Aha gains <span class="text-desc">1</span> point(s) of <b class="text-desc">Wishpower</b> after using Basic ATK, Skill, or Elation Skill. Once allies' <b class="text-orange-400">Punchline</b> reaches <span class="text-desc">40</span> point(s) for the first time, Aeon ★ Aha will immediately gain <span class="text-desc">1</span> point(s) of <b class="text-desc">Wishpower</b> and increase all allies' CRIT DMG by {{0}}%, lasting for <span class="text-desc">3</span> turn(s). This can be triggered again after <b class="text-aha">Aha</b>'s turn ends.`,
+      content: `Can activate Ultimate after <b class="text-desc">Wishpower</b> reaches <span class="text-desc">8</span>. After reaching its upper limit, <b class="text-desc">Wishpower</b> can still overflow up to <span class="text-desc"><span class="text-desc">1</span>0</span>. After using Basic ATK, Skill, or Elation Skill, Aeon ★ Aha gains 1 <b class="text-desc">Wishpower</b>. After allies' <b class="text-orange-400">Punchline</b> reaches <span class="text-desc">40</span> for the first time, Aeon ★ Aha will immediately gain <span class="text-desc">1</span> <b class="text-desc">Wishpower</b> and then increase all allies' CRIT DMG by {{0}}%, lasting for <span class="text-desc">3</span> turn(s). This can trigger again after <b class="text-aha">Aha</b>'s turn ends.`,
       value: [{ base: 20, growth: 2, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -131,7 +131,7 @@ export const ahaText = (level: ITalentLevel, { c }: { c: number }): ITalent => {
       trace: 'Eidolon 3',
       title: 'A Stacked Deck of Sorrow and Joy',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1511_Ultra.png',
     },

@@ -18,7 +18,7 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Enhanced Basic ATK',
       title: `Forest of Swords`,
-      content: `Consumes HP equal to <span class="text-desc">10%</span> of Blade's Max HP and deals <b class="text-hsr-wind">Wind DMG</b> equal to the sum of {{0}}% of his ATK and {{1}}% of his Max HP to a single enemy. In addition deals <b class="text-hsr-wind">Wind DMG</b> equal to the sum of {{2}}% of Blade's ATK and {{0}}% of his Max HP to adjacent targets.
+      content: `Consumes HP equal to <span class="text-desc">10%</span> of Blade's Max HP and deals <b class="text-hsr-wind">Wind DMG</b> equal to the sum of {{0}}% of his ATK and {{1}}% of his Max HP to one designated enemy. In addition, deals <b class="text-hsr-wind">Wind DMG</b> equal to the sum of {{2}}% of Blade's ATK and {{0}}% of his Max HP to adjacent targets.
       <br />If Blade's current HP is insufficient, his HP will be reduced to <span class="text-desc">1</span> when using <b>Forest of Swords</b>.
       <br /><b>Forest of Swords</b> cannot regenerate Skill Points.`,
       value: [
@@ -32,8 +32,8 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
     skill: {
       trace: 'Skill',
       title: `Hellscape`,
-      content: `Consumes HP equal to <span class="text-desc">30%</span> of Blade's Max HP to enter the <b>Hellscape</b> state.
-      <br />When <b>Hellscape</b> is active, his Skill cannot be used, his DMG dealt increases by {{0}}%, and his Basic ATK <b>Shard Sword</b> is enhanced to <b>Forest of Swords</b> for <span class="text-desc">3</span> turn(s).
+      content: `Consumes HP equal to <span class="text-desc">30%</span> of Blade's Max HP to enter the <b class="text-emerald-300">Hellscape</b> state.
+      <br />When <b class="text-emerald-300">Hellscape</b> is active, his Skill cannot be used, his DMG dealt increases by {{0}}%, and his Basic ATK <b>Shard Sword</b> is enhanced to <b>Forest of Swords</b> for <span class="text-desc">3</span> turn(s).
       <br />If Blade's current HP is insufficient, his HP will be reduced to <span class="text-desc">1</span> when he uses his Skill.
       <br />This Skill does not regenerate Energy. Using this Skill does not end the current turn.`,
       value: [{ base: 12, growth: 2.8, style: 'curved' }],
@@ -45,7 +45,8 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Death Sentence',
-      content: `Sets Blade's current HP to <span class="text-desc">50%</span> of his Max HP and deals to single enemy <b class="text-hsr-wind">Wind DMG</b> equal to the sum of {{0}}% of his ATK, {{1}}% of his Max HP, and {{1}}% of the total HP he has lost in the current battle. At the same time, deals <b class="text-hsr-wind">Wind DMG</b> to adjacent targets equal to the sum of {{2}}% of his ATK, {{3}}% of his Max HP, and {{3}}% of the total HP he has lost in the current battle. The total HP Blade has lost in the current battle is capped at <span class="text-desc">90%</span> of his Max HP. This value will be reset and re-accumulated after his Ultimate is used.`,
+      content: `Sets Blade's current HP to <span class="text-desc">50%</span> of his Max HP and deals <b class="text-hsr-wind">Wind DMG</b> to one enemy equal to the sum of {{0}}% of his ATK, {{1}}% of his Max HP, and {{1}}% of the tally of Blade's HP loss in the current battle. At the same time, deals <b class="text-hsr-wind">Wind DMG</b> to adjacent targets equal to the sum of {{2}}% of his ATK, {{3}}% of his Max HP, and {{3}}% of the tally of his HP loss in the current battle.
+      <br />The tally of Blade's HP loss in the current battle is capped at <span class="text-desc">90%</span> of his Max HP. This value will be reset and re-accumulated after his Ultimate has been used.`,
       value: [
         { base: 24, growth: 1.6, style: 'curved' },
         { base: 60, growth: 4, style: 'curved' },
@@ -60,7 +61,7 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
       trace: 'Talent',
       title: `Shuhu's Gift`,
       content: `When Blade sustains DMG or consumes his HP, he gains <span class="text-desc">1</span> stack of <b>Charge</b>, stacking up to <span class="text-desc">5</span> times. A max of <span class="text-desc">1</span> <b>Charge</b> stack can be gained every time he is attacked.
-      <br />When <b>Charge</b> stack reaches maximum, immediately launches a <u>follow-up attack</u> on all enemies, dealing <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Blade's ATK plus {{1}}% of his Max HP. At the same time, restores Blade's HP by <span class="text-desc">25%</span> of his Max HP. After the <u>follow-up attack</u>, all <b>Charges</b> are consumed.`,
+      <br />When <b>Charge</b> stack reaches maximum, immediately launches a <u>Follow-Up ATK</u> on all enemies, dealing <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Blade's ATK plus {{1}}% of his Max HP. At the same time, restores Blade's HP by <span class="text-desc">25%</span> of his Max HP. After the <u>Follow-Up ATK</u>, all <b>Charges</b> are consumed.`,
       value: [
         { base: 22, growth: 2.2, style: 'curved' },
         { base: 55, growth: 5.5, style: 'curved' },
@@ -78,7 +79,7 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Vita Infinita`,
-      content: `When Blade's current HP is at <span class="text-desc">50%</span> of Max HP or lower, Incoming Healing increases by <span class="text-desc">20%</span>.`,
+      content: `When Blade's current HP percentage is at <span class="text-desc">50%</span> of Max HP or lower, the HP restored when receiving healing increases by <span class="text-desc">20%</span>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -88,18 +89,18 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Cyclone of Destruction`,
-      content: `DMG dealt by Talent's <u>follow-up attack</u> increases by <span class="text-desc">20%</span>.`,
+      content: `Increases DMG dealt by the Talent's <u>Follow-Up ATK</u> by <span class="text-desc">20%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Blade Cuts the Deepest in Hell`,
-      content: `Blade's Ultimate deals additionally increased DMG to a single enemy target, with the increased amount equal to <span class="text-desc">150%</span> of Blade's total HP loss in the current battle.
-      <br />The total HP Blade has lost in the current battle is capped at <span class="text-desc">90%</span> of his Max HP. This value will be reset and re-accumulated after his Ultimate has been used.`,
+      content: `Blade's Ultimate deals additionally increased DMG to one designated enemy target, with the increased amount equal to <span class="text-desc">150%</span> of the tally of Blade's HP loss in the current battle.
+      <br />The tally of Blade's HP loss in the current battle is capped at <span class="text-desc">90%</span> of his Max HP. The tally value will be reset and re-accumulated after his Ultimate has been used.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Ten Thousand Sorrows From One Broken Dream`,
-      content: `When Blade is in the Hellscape state, his CRIT Rate increases by <span class="text-desc">15%</span>.`,
+      content: `When Blade is in the <b class="text-emerald-300">Hellscape</b> state, his CRIT Rate increases by <span class="text-desc">15%</span>.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -110,7 +111,7 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Rejected by Death, Infected With Life`,
-      content: `When Blade's current HP drops to <span class="text-desc">50%</span> or lower of his Max HP, increases his Max HP by <span class="text-desc">20%</span>. Stacks up to <span class="text-desc">/2</span> time(s).`,
+      content: `When Blade's current HP percentage drops to <span class="text-desc">50%</span> or lower of his Max HP, increases his Max HP by <span class="text-desc">20%</span>. Stacks up to <span class="text-desc">2</span> time(s).`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -121,7 +122,7 @@ export const bladeBText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Reborn Into an Empty Husk`,
-      content: `The maximum number of <b>Charge</b> stacks is reduced to <span class="text-desc">4</span>. The DMG of the <u>follow-up attack</u> triggered by Blade's Talent additionally increases by <span class="text-desc">50%</span> of his Max HP.`,
+      content: `The maximum number of <b>Charge</b> stacks is reduced to <span class="text-desc">4</span>. The <u>Follow-Up ATK</u> triggered by Talent deals additionally increased DMG, with the increased amount equal to <span class="text-desc">50%</span> of Blade's Max HP.`,
     },
   }
 }

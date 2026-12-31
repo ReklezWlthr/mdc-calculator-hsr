@@ -9,7 +9,7 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Votive Incense`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to one designated enemy target.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -19,7 +19,7 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Smoke and Splendor',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} for all allies. Fuyuan's action advances by <span class="text-desc">20%</span>.
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} for all allies. <b>Fuyuan</b>'s action advances by <span class="text-desc">20%</span>.
       <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [
         { base: 40, growth: 4, style: 'curved' },
@@ -35,9 +35,9 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Dripping Mistscape`,
-      content: `Inflicts <b>Befog</b> on all enemies. While in <b>Befog</b>, Break DMG taken by targets increases by {{0}}%, lasting for <span class="text-desc">2</span> turn(s).
-        <br />Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{2}}% of Lingsha's ATK plus {{3}} for all allies. Fuyuan's <u>Action Advances</u> by <span class="text-desc">100%</span>.
-        <br /><b class="text-violet-400">Finality: Contra-Break</b>: When using Ultimate, increases all allies' Break Effect by {{4}}%, lasting for <span class="text-desc">3</span> turn(s). Changes this ability's DMG to Lingsha's {{5}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
+      content: `Inflicts <b class="text-red">Befog</b> on all enemies. While in <b class="text-red">Befog</b>, Break DMG taken by targets increases by {{0}}%, lasting for <span class="text-desc">2</span> turn(s).
+      <br />Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Lingsha's ATK to all enemies. At the same time, restores HP equal to {{2}}% of Lingsha's ATK plus {{3}} for all allies. <b>Fuyuan</b>'s <u>action advances</u> by <span class="text-desc">100%</span>.
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: When using Ultimate, increases all allies' Break Effect by {{4}}%, lasting for <span class="text-desc">3</span> turn(s). Changes this ability's DMG to Lingsha's {{5}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [
         { base: 15, growth: 1, style: 'curved' },
         { base: 75, growth: 7.5, style: 'curved' },
@@ -52,11 +52,11 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Mistdance Manifest`,
-      content: `When using Skill, summons Fuyuan, with an initial SPD of <span class="text-desc">90</span> and an initial action count of <span class="text-desc">3</span>.
-        <br />When taking action, Fuyuan launch <u>follow-up attack</u>, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% Lingsha's ATK to all enemies. Additionally deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% Lingsha's ATK to a single random enemy, and this DMG prioritizes targets that have both Toughness greater than <span class="text-desc">0</span> and <b class="text-hsr-fire">Fire</b> Weakness. Dispels <span class="text-desc">1</span> debuff(s) from all allies and restores HP equal to {{1}}% of Lingsha's ATK plus {{2}} to all allies.
-        <br />Fuyuan's action count can accumulate up to <span class="text-desc">5</span>. When the action count reaches <span class="text-desc">0</span> or when Lingsha is knocked down, Fuyuan disappears.
-        <br />While Fuyuan is present on the field, using Skill increases Fuyuan's action count by <span class="text-desc">3</span>.
-        <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> dealt to all enemies, and Lingsha's {{3}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> additionally dealt to one random enemy.`,
+      content: `When using Skill, summons <b>Fuyuan</b>, with an initial SPD of <span class="text-desc">90</span> and an initial action count of <span class="text-desc">3</span>.
+        <br />When taking action, <b>Fuyuan</b> launches <u>Follow-Up ATK</u>, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to all enemies. Additionally deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Lingsha's ATK to one random enemy, and this DMG prioritizes targets that have both Toughness greater than <span class="text-desc">0</span> and <b class="text-hsr-fire">Fire</b> Weakness. Dispels <span class="text-desc">1</span> debuff(s) from all allies and restores HP equal to {{1}}% of Lingsha's ATK plus {{2}}.
+        <br /><b>Fuyuan</b>'s action count can accumulate up to <span class="text-desc">5</span>. When the action count reaches <span class="text-desc">0</span> or when Lingsha is knocked down, <b>Fuyuan</b> disappears.
+        <br />While <b>Fuyuan</b> is on the field, using Skill can increase <b>Fuyuan</b>'s action count by <span class="text-desc">3</span>.
+        <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to deal {{3}}% of Lingsha's <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to all enemies, and additionally deals {{3}}% of Lingsha's <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to one random enemy.`,
       value: [
         { base: 37.5, growth: 3.75, style: 'curved' },
         { base: 8, growth: 0.5, style: 'heal' },
@@ -77,7 +77,7 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Wisps of Aurora',
-      content: `After using Technique, immediately summons Fuyuan at the start of the next battle and inflicts <b>Befog</b> on all enemies, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `After using Technique, immediately summons <b>Fuyuan</b> at the start of the next battle and inflicts <b class="text-red">Befog</b> on all enemies, lasting for <span class="text-desc">2</span> turn(s).`,
       tag: AbilityTag.SUPPORT,
     },
     a2: {
@@ -89,12 +89,12 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
       trace: 'Ascension 4 Passive',
       title: `Sylvan Smoke`,
       content: `When using Basic ATK, additionally regenerates <span class="text-desc">10</span> Energy.
-      <br /><b class="text-violet-400">Finality: Contra-Break</b>: While Fuyuan is on the field, the ally target that launched an attack and the ally target with the lowest HP percentage restore HP equal to <span class="text-desc">4%</span> of Lingsha's ATK plus <span class="text-desc">120</span>.`,
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: While <b>Fuyuan</b> is on the field, the ally target that launched an attack and the ally target with the lowest HP percentage restore HP equal to <span class="text-desc">4%</span> of Lingsha's ATK plus <span class="text-desc">120</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Ember's Echo`,
-      content: `When Fuyuan is on the field, Lingsha's CRIT Rate/CRIT DMG increases by <span class="text-desc">50%</span>/<span class="text-desc">100%</span>. When any ally character takes DMG or consumes HP, if a character in the team has their current HP percentage lower than or equal to <span class="text-desc">60%</span>, Fuyuan will immediately launch the Talent's <u>follow-up attack</u>. This does not consume Fuyuan's action count. This effect can trigger again after <span class="text-desc">2</span> turn(s).`,
+      content: `While <b>Fuyuan</b> is on the field, Lingsha's CRIT Rate/CRIT DMG increases by <span class="text-desc">50%</span>/<span class="text-desc">100%</span>. When any ally character takes DMG or consumes HP, if a character in the team has their current HP percentage lower than or equal to <span class="text-desc">60%</span>, <b>Fuyuan</b> will immediately launch the Talent's <u>Follow-Up ATK</u> against enemies. This does not consume <b>Fuyuan</b>'s action count. This effect can trigger again after <span class="text-desc">2</span> turn(s).`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -115,7 +115,7 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Redolence from Canopied Banquet`,
-      content: `When Fuyuan takes action, restores HP equal to <span class="text-desc">40%</span> of Lingsha's ATK for the ally whose current HP is the lowest.`,
+      content: `When <b>Fuyuan</b> takes action, restores HP equal to <span class="text-desc">40%</span> of Lingsha's ATK for the ally target whose current HP is the lowest.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -126,7 +126,7 @@ export const lingshaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Arcadia Under Deep Seclusion`,
-      content: `While Fuyuan is on the field, reduces all enemies' All-Type RES by <span class="text-desc">20%</span>. When Fuyuan attacks, additionally deals <span class="text-desc">4</span> instance(s) of DMG, with each instance dealing both <b class="text-hsr-fire">Fire DMG</b> equal to <span class="text-desc">50%</span> of Lingsha's ATK and and a Toughness Reduction of <span class="text-desc">5</span> to a single random enemy. This prioritizes targets with both Toughness greater than <span class="text-desc">0</span> and <b class="text-hsr-fire">Fire</b> Weakness.`,
+      content: `While <b>Fuyuan</b> is on the field, reduces all enemies' All-Type RES by <span class="text-desc">20%</span>. When <b>Fuyuan</b> attacks, additionally deals <span class="text-desc">4</span> instance(s) of DMG, with each instance dealing <b class="text-hsr-fire">Fire DMG</b> equal to <span class="text-desc">50%</span> of Lingsha's ATK and <span class="text-desc">5</span> Toughness Reduction to one random enemy. This prioritizes targets with both Toughness greater than <span class="text-desc">0</span> and <b class="text-hsr-fire">Fire</b> Weakness.`,
     },
   }
 }

@@ -452,3 +452,32 @@ Checked on 2026-12-29:
 - Heartlorn's "Overture C-Time Boost" (`heartlorn_talent`) applied whenever ticked, though Finality Overture only happens during Finality Chorus. Reported by the owner from the game. Fixed: the toggle shows and applies only with a Finality character in the team. It is not tied to the Chorus toggle, as the buff lasts 3 turns and can outlive the Chorus (owner, 2026-12-31).
 - Luocha's "Luocha: Overture" (`luocha_overture`) gives the first ally 20% SPD and 30% ATK whenever ticked, with no check for a Finality character in the team. Read in `Luocha.ts`, not tested in game. Fixed: it requires a Finality character, and still applies with Finality Chorus off.
 - Silver Wolf LV.999's Elation Skill rows show DMG with or without Godmode (`MEMO_SKILL_SCALING` in `SilverWolfSP.ts`). The kit's text gives the plain Elation Skill ("Pro-Gamer Move") Hidden MMR only; the DMG belongs to the Enhanced one. Found on 2026-12-31. Fixed: the rows show only in Godmode.
+
+
+## Kit text compared with game data (2026-12-31)
+
+Source: Dimbreath turnbasedgamedata. Not checked in game.
+
+### Fixed
+
+| Kit | What was wrong | Now |
+| --- | --- | --- |
+| Anaxa | Skill and Ultimate multipliers 40% and 150% at Lv.1 | 35% and 80% |
+| Cipher | Skill Weaken and ATK buff scaled with level | 10% and 30% at every level |
+| Lingsha_B | Ultimate multiplier 75% at Lv.1 | 90% |
+| Luocha_B | E2 Shield 10% of ATK | 18% |
+| Bailu, Jingliu_B | E3 and E5 level boosts on the wrong abilities | Match the game |
+| JingYuan, Terravox, Welt_B | Tooltip multipliers | Match the game |
+| Mydei, EMC | Fixed number in E1 and E4 text | Match the game |
+| Blade | Ultimate text used the wrong placeholder for adjacent targets | Fixed |
+| Sparkle, Sparkle_B, Firefly, Firefly_B | E3 and E5 level boosts on the wrong abilities | Match the game |
+| Natasha, Mydei, Castorice, PMC, Pearl | Values that drifted above Lv.1 | Match the game |
+| Luocha | E2 Shield 10% of ATK | 18%, as the older kit (owner, 2026-12-31) |
+| Castorice | Memosprite Talent text showed its Lv.6 healing at every level | Follows the level |
+| Jade | A2 and A6 swapped, so the ATK per Pawned Asset was gated on A2 | Text swapped back, ATK now needs A6 |
+| Rappa | A2 text said 1 Charge (base version) | 2, per the Novaflare text on Gachabase 4.8.52 |
+| Anaxa | A4 team DMG 40% | 50%, text and calculation |
+| Anaxa | E4 text said 3 stacks (calculation already capped at 2) | 2 |
+| Ashveil | E6 DMG 3% per Gluttony | 4%, text and calculation |
+| Sushang | A4 2% per Sword Stance | 2.5%, text and calculation (the game prints it as 2%, the data is 0.025) |
+| Luka | Technique text said 2 stacks of Fighting Will | 1 |

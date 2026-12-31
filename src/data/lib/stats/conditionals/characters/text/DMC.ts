@@ -8,7 +8,7 @@ export const dmcText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Farewell Hit`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const dmcText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `RIP Home Run`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to a single enemy and enemies adjacent to it.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to one designated enemy and enemies adjacent to it.`,
       value: [{ base: 62.5, growth: 6.25, style: 'curved' }],
       level: skill,
       tag: AbilityTag.BLAST,
@@ -29,8 +29,8 @@ export const dmcText = (level: ITalentLevel): ITalent => {
       trace: 'Ultimate',
       title: `Stardust Ace`,
       content: `Choose between two attack modes to deliver a full strike.
-      <br /><b>Blowout: Farewell Hit</b> deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to a single enemy.
-      <br /><b>Blowout: RIP Home Run</b> deals <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of the Trailblazer's ATK to a single enemy, and <b class="text-hsr-physical">Physical DMG</b> equal to {{2}}% of the Trailblazer's ATK to enemies adjacent to it.`,
+      <br /><b>Blowout: Farewell Hit</b> deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of the Trailblazer's ATK to one designated enemy.
+      <br /><b>Blowout: RIP Home Run</b> deals <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of the Trailblazer's ATK to one designated enemy, and <b class="text-hsr-physical">Physical DMG</b> equal to {{2}}% of the Trailblazer's ATK to enemies adjacent to it.`,
       value: [
         { base: 300, growth: 15, style: 'curved' },
         { base: 180, growth: 9, style: 'curved' },
@@ -87,7 +87,7 @@ export const dmcText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `A Destructing Glance`,
-      content: `When attacking an enemy with Weakness Break, CRIT Rate is increased by <span class="text-desc">25%</span>.`,
+      content: `When attacking an enemy that is Weakness Broken, increases CRIT Rate by <span class="text-desc">25%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',

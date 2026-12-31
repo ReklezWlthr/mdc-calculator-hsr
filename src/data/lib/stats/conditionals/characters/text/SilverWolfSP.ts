@@ -19,7 +19,7 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
     normal_alt: {
       trace: 'Enhanced Basic ATK',
       title: 'Bonus Stage: αWolf Instant',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to a total of {{0}}% of Silver Wolf LV.999's ATK, split evenly into <span class="text-desc">100</span> hits that bounce onto random single enemies. After every set number of bounces, the bouncing pauses and the <b>Top Loot Box</b> triggers <span class="text-desc">1</span> time. Can trigger up to <span class="text-desc">3</span> time(s) in total.
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to a total of {{0}}% of Silver Wolf LV.999's ATK, split evenly into <span class="text-desc">100</span> hits that bounce onto random enemies. After every set number of bounces, the bouncing pauses and the <b>Top Loot Box</b> triggers <span class="text-desc">1</span> time. Can trigger up to <span class="text-desc">3</span> time(s) in total.
       <br />When dealing fatal damage to all enemies on the field, this ability ends. After attackable enemy targets appear, gains <span class="text-desc">1</span> extra turn and uses this ability again based on the remaining number of bounces and <b>Top Loot Box</b> triggers. The first time this effect triggers in each turn, extends the duration of all buffs on this unit by <span class="text-desc">1</span> turn.
       <br />After all of the above DMG is dealt, launches a Final Hit that deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{1}}% of Silver Wolf LV.999's ATK, split evenly among all enemies.
       <br />Enhanced Basic ATK cannot recover Skill Points. For every <span class="text-desc">60</span> points of <b class="text-violet-300">Hidden MMR</b> held, increases DMG dealt during Enhanced Basic ATK by <span class="text-desc">15%</span> of the original DMG, stacking up to <span class="text-desc">2</span> time(s).`,
@@ -88,8 +88,8 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
       trace: `Talent`,
       title: `I Carry, We Win`,
       content: `After <b class="text-violet-300">Hidden MMR</b> reaches <span class="text-desc">60</span>, can activate Ultimate. And after reaching its maximum limit, it can overflow by an additional <span class="text-desc">240</span> point(s).
-      <br />When gaining <b class="text-orange-400">Punchline</b>, Silver Wolf LV.999 also gains an equal amount of <b class="text-violet-300">Hidden MMR</b>. Each point of <b class="text-violet-300">Hidden MMR</b> increases CRIT Rate by {{1}}%. Once CRIT Rate reaches <span class="text-desc">100%</span>, each additional point of <b class="text-violet-300">Hidden MMR</b> instead increases CRIT DMG by {{2}}%.
-      <br />While in the <b class="text-red">Godmode Player</b> state, Silver Wolf LV.999 becomes immune to Crowd Control debuffs, cannot use Ultimate, and gains Enhanced Basic ATK and Enhanced Elation Skill. After fully using Enhanced Basic ATK usage <span class="text-desc">3</span> time(s), she exits the <b class="text-red">Godmode Player</b> state. When exiting the <b class="text-red">Godmode Player</b> state, clears <b class="text-violet-300">Hidden MMR</b>.
+      <br />When gaining <b class="text-orange-400">Punchline</b>, Silver Wolf LV.999 gains an equal amount of <b class="text-violet-300">Hidden MMR</b>. Each point of <b class="text-violet-300">Hidden MMR</b> increases CRIT Rate by {{1}}%. Once CRIT Rate reaches <span class="text-desc">100%</span>, each additional point of <b class="text-violet-300">Hidden MMR</b> instead increases CRIT DMG by {{2}}%.
+      <br />While in the <b class="text-red">Godmode Player</b> state, Silver Wolf LV.999 becomes immune to Crowd Control debuffs, cannot use Ultimate, and gains Enhanced Basic ATK and Enhanced Elation Skill. After fully using Enhanced Basic ATK <span class="text-desc">3</span> time(s), she exits the <b class="text-red">Godmode Player</b> state. When exiting the <b class="text-red">Godmode Player</b> state, clears <b class="text-violet-300">Hidden MMR</b>.
       <br />While holding <b class="text-blue">Certified Banger</b>, using Basic ATK or Skill deals {{0}}% <b class="text-hsr-imaginary">Imaginary</b> <b class="elation">Elation DMG</b> to the attacked enemy targets. And the Enhanced Basic ATK's ability DMG changes to <b class="elation">Elation DMG</b> at the same multiplier.`,
       value: [
         { base: 20, growth: 2, style: 'curved' },
@@ -103,7 +103,7 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
     unique_talent: {
       trace: 'Exclusive Talent',
       title: `McAwolfee 999`,
-      content: `After obtaining Silver Wolf LV.999 or when Silver Wolf LV.999 is in the current team, gain the following effect: In Combat, when an enemy target inflicts a Crowd Control debuff on an ally, all allies gain <b class="text-desc">Firewall</b> for <span class="text-desc">1</span> turn. While in the <b class="text-desc">Firewall</b> state, ally targets are immune to Crowd Control debuffs inflicted by enemy targets. This effect can trigger at most <span class="text-desc">1</span> time per wave.`,
+      content: `After obtaining Silver Wolf LV.999 or when Silver Wolf LV.999 is in the current team, gains the following effect: During combat, when an enemy target inflicts a Crowd Control debuff on an ally, all allies gain <b class="text-desc">Firewall</b> for <span class="text-desc">1</span> turn. While in the <b class="text-desc">Firewall</b> state, ally targets are immune to Crowd Control debuffs inflicted by enemy targets. This effect can trigger at most <span class="text-desc">1</span> time per wave.`,
       value: [],
       level: talent,
       tag: AbilityTag.SUPPORT,
@@ -140,7 +140,7 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 1',
       title: 'Aether Editing: Eidolon +1',
       content: `Enemy targets in the Zone take <span class="text-desc">20%</span> increased DMG.
-      <br />When exiting the <b class="text-red">Godmode Player</b> state, <b class="text-violet-300">Hidden MMR</b> will not be cleared. Instead, <span class="text-desc">20%</span> of <b class="text-violet-300">Hidden MMR</b> will be retained instead.`,
+      <br />When exiting the <b class="text-red">Godmode Player</b> state, <b class="text-violet-300">Hidden MMR</b> will not be cleared. Instead, <span class="text-desc">20%</span> of <b class="text-violet-300">Hidden MMR</b> will be retained.`,
       image: 'SkillIcon_1506_Rank1.png',
     },
     c2: {
@@ -153,7 +153,7 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 3',
       title: 'Max Lv. 15? Says who?',
       content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1506_BP.png',
     },
@@ -175,7 +175,7 @@ export const silverWolfSPText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 6',
       title: 'Solo Maxxing!',
       content: `<b class="elation">Elation DMG</b> dealt during Enhanced Basic ATK merrymakes by <span class="text-desc">50%</span>.
-      <br />When enemy targets enter combat, they are implanted with <b class="text-desc">Absolute Weakness</b>: Has All-Type Weakness, and reduces their <b>All-Type Base RES</b> to <span class="text-desc">0</span>. (If <b>Base RES</b> is already <span class="text-desc">0</span>, then the corresponding Type <b>RES</b> decreases by <span class="text-desc">20%</span> instead).`,
+      <br />When enemy targets enter combat, they are implanted with <b class="text-desc">Absolute Weakness</b>: Has All-Type Weakness, and reduces their <b>All-Type Base RES</b> to <span class="text-desc">0</span>. (If <b>Base RES</b> is already at <span class="text-desc">0</span>, then the corresponding Type <b>RES</b> decreases by <span class="text-desc">20%</span> instead).`,
       image: 'SkillIcon_1506_Rank6.png',
     },
   }

@@ -18,7 +18,7 @@ export const yukongText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Emboldening Salvo`,
-      content: `Obtains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-imaginary">Roaring Bowstrings</b> (to a maximum of <span class="text-desc">2</span> stacks). When <b class="text-hsr-imaginary">Roaring Bowstrings</b> is active, the ATK of all allies increases by {{0}}%, and every time an ally's turn ends, Yukong loses <span class="text-desc">1</span> stack of <b class="text-hsr-imaginary">Roaring Bowstrings</b>.
+      content: `Obtains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-imaginary">Roaring Bowstrings</b> (to a maximum of <span class="text-desc">2</span> stacks). When <b class="text-hsr-imaginary">Roaring Bowstrings</b> is active, the ATK of all allies increases by {{0}}%, and every time an ally's turn (including Yukong's) ends, Yukong loses <span class="text-desc">1</span> stack of <b class="text-hsr-imaginary">Roaring Bowstrings</b>.
       <br />When it's the turn where Yukong gains <b class="text-hsr-imaginary">Roaring Bowstrings</b> by using Skill, <b class="text-hsr-imaginary">Roaring Bowstrings</b> will not be removed.`,
       value: [{ base: 40, growth: 4, style: 'curved' }],
       level: skill,
@@ -29,7 +29,7 @@ export const yukongText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Diving Kestrel',
-      content: `If <b class="text-hsr-imaginary">Roaring Bowstrings</b> is active on Yukong when her Ultimate is used, additionally increases all allies' CRIT Rate by {{0}}% and CRIT DMG by {{1}}%. At the same time, deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{2}}% of Yukong's ATK to a single enemy.`,
+      content: `If <b class="text-hsr-imaginary">Roaring Bowstrings</b> is active on Yukong when her Ultimate is used, additionally increases all allies' CRIT Rate by {{0}}% and CRIT DMG by {{1}}%. At the same time, deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{2}}% of Yukong's ATK to one designated enemy.`,
       value: [
         { base: 21, growth: 0.7, style: 'curved' },
         { base: 39, growth: 2.6, style: 'curved' },
@@ -41,7 +41,7 @@ export const yukongText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Seven Layers, One Arrow`,
-      content: `Basic ATK additionally deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Yukong's ATK, and increases the Toughness-Reducing DMG of this attack by <span class="text-desc">100%</span>. This effect can be triggered again in <span class="text-desc">1</span> turn(s).`,
+      content: `Basic ATK additionally deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Yukong's ATK, and increases the Toughness Reduction of this attack by <span class="text-desc">100%</span>. This effect can be triggered again after <span class="text-desc">1</span> turn(s).`,
       value: [{ base: 40, growth: 4, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -49,13 +49,13 @@ export const yukongText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Chasing the Wind`,
-      content: `After using her Technique, Yukong enters Sprint mode for <span class="text-desc">20</span> seconds. In Sprint mode, her Movement SPD increases by <span class="text-desc">35%</span>, and Yukong gains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-imaginary">Roaring Bowstrings</b> when she enters battle by attacking enemies.`,
+      content: `After using her Technique, Yukong enters Sprint mode for <span class="text-desc">20</span> seconds. In Sprint mode, her movement speed increases by <span class="text-desc">35%</span>, and Yukong gains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-imaginary">Roaring Bowstrings</b> when she enters combat by attacking enemies.`,
       tag: AbilityTag.ENHANCE,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Archerion`,
-      content: `Yukong can resist <span class="text-desc">1</span> debuff application for <span class="text-desc">1</span> time. This effect can be triggered again in <span class="text-desc">2</span> turn(s).`,
+      content: `Yukong can resist <span class="text-desc">1</span> debuff application for <span class="text-desc">1</span> time. This effect can be triggered again after <span class="text-desc">2</span> turn(s).`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -75,7 +75,7 @@ export const yukongText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: `Skyward Command`,
-      content: `When any ally's current energy is equal to its energy limit, Yukong regenerates an additional <span class="text-desc">5</span> energy. This effect can only be triggered once for each ally. The trigger count is reset after Yukong casts her Ultimate.`,
+      content: `When any ally's current energy is equal to its energy limit, Yukong regenerates an additional <span class="text-desc">5</span> energy. This effect can only be triggered once for each ally. The trigger count is reset after Yukong uses her Ultimate.`,
     },
     c3: {
       trace: 'Eidolon 3',

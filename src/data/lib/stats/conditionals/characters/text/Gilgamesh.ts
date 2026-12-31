@@ -48,7 +48,7 @@ export const gilgameshText = (level: ITalentLevel): ITalent => {
       title: `"Amuse Me to the Fullest"`,
       content: `When a teammate uses their Ultimate, Gilgamesh gains <b class="text-desc">King's Burden</b>, which increases Ultimate DMG dealt by this unit by {{0}}%, lasting for <span class="text-desc">3</span> turn(s).
       <br />Initially, automatically uses Basic ATK at the start of this unit's turn. When another ally target takes action, Gilgamesh gains <span class="text-desc">1</span> point of <b class="text-heal">Interest</b>. For each point of <b class="text-heal">Interest</b> in possession, increases this unit's SPD by <span class="text-desc">10%</span>.
-      <br />When <b class="text-heal">Interest</b> reaches <span class="text-desc">10</span> for the first time, Gilgamesh enters the <b class="text-red">Interest Piqued!</b> state. In that state, can only use Skill, lasting for the entire battle. After using Skill, clears this unit's <b class="text-heal">Interest</b>.
+      <br />When <b class="text-heal">Interest</b> reaches <span class="text-desc">10</span> for the first time, enters the <b class="text-red">Interest Piqued!</b> state. In that state, can only use Skill, lasting for the entire battle. After using Skill, clears this unit's <b class="text-heal">Interest</b>.
       <br />
       <br /><b>"I Grant You Permission To Strike"</b>
       <br />When Gilgamesh or Saber attacks, the attack tally increases by <span class="text-desc">1</span>. After any unit attacks, if the attack tally reaches <span class="text-desc">8</span>, Gilgamesh and Saber launch <u>Joint Follow-Up ATK</u>, dealing <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Gilgamesh's ATK and <b class="text-hsr-wind">Wind DMG</b> equal to {{2}}% of Saber's ATK to all enemies, respectively. Then, Gilgamesh gains <span class="text-desc">3</span> <b class="text-heal">Interest</b>. Saber regenerates a fixed <span class="text-desc">120</span> Energy, and the next time she uses Ultimate, the DMG dealt becomes {{3}}% of the original DMG.
@@ -87,7 +87,7 @@ export const gilgameshText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Epic's Opening`,
-      content: `When Gilgamesh uses Ultimate, gains <span class="text-desc">2</span> <b class="text-heal">Interest</b>. When other ally characters use Ultimates, Gilgamesh additionally gains <span class="text-desc">2</span> <b class="text-heal">Interest</b> and regenerates a fixed amount of Energy equal to <span class="text-desc">30%</span> of the Energy consumed this time.`,
+      content: `When Gilgamesh uses Ultimate, gains <span class="text-desc">2</span> <b class="text-heal">Interest</b>. When other ally characters use Ultimate, Gilgamesh additionally gains <span class="text-desc">2</span> <b class="text-heal">Interest</b> and regenerates a fixed amount of Energy equal to <span class="text-desc">30%</span> of the Energy consumed this time.`,
       image: 'SkillIcon_1509_SkillTree1.png',
     },
     c1: {

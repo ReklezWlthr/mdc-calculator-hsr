@@ -8,7 +8,7 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     normal: {
       trace: 'Basic ATK',
       title: 'Whistlebolt Sings Joy',
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Yao Guang's ATK to one designated enemy and <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Yao Guang's ATK to enemies adjacent to it. Increases Energy regenerated from Basic ATK to <span class="text-desc">30</span>.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Yao Guang's ATK to one designated enemy and <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Yao Guang's ATK to targets adjacent to it. The Energy regenerated from Basic ATK increases to <span class="text-desc">30</span>.`,
       value: [
         { base: 45, growth: 9, style: 'linear' },
         { base: 15, growth: 3, style: 'linear' },
@@ -47,7 +47,7 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     ult: {
       trace: 'Ultimate',
       title: 'Hexagram of Feathered Fortune',
-      content: `Gains <span class="text-desc">5</span> <b class="text-orange-400">Punchline</b>. <b class="text-aha">Aha</b> immediately gains <span class="text-desc">1</span> extra turn where a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline(s)</b> is taken into account. This turn, does not consume <b class="text-orange-400">Punchline(s)</b>, and increases all allies' <b>All-Type RES PEN</b> by {{0}}% for <span class="text-desc">3</span> turn(s).`,
+      content: `Gains <span class="text-desc">5</span> <b class="text-orange-400">Punchline</b>. <b class="text-aha">Aha</b> immediately gains <span class="text-desc">1</span> extra turn where a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b> is taken into account. This turn does not consume <b class="text-orange-400">Punchline</b>, and increases all allies' <b>All-Type RES PEN</b> by {{0}}% for <span class="text-desc">3</span> turn(s).`,
       value: [{ base: 10, growth: 1, style: 'curved' }],
       level: ult,
       tag: AbilityTag.AOE,
@@ -57,10 +57,10 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: `Talent`,
       title: `Behold Wherever Light Unfolds`,
-      content: `When Yao Guang is in possession of <b class="text-blue">Certified Banger</b>:
-      <br />After an ally target uses an attack, triggers the <b class="text-desc">Great Boon</b> effect after using an attack, dealing <span class="text-desc">1</span> instance of {{0}}% <b class="elation">Elation DMG</b> of the corresponding Type to <span class="text-desc">1</span> random target hit. If Skill Points are consumed during this attack, additionally triggers <b class="text-desc">Great Boon</b> <span class="text-desc">1</span> additional time.
-      <br />When triggering the <b class="text-desc">Great Boon</b> effect, if the attacker's Elation is lower than Yao Guang's, this instance of <b class="elation">Elation DMG</b> will use Yao Guang's Elation for calculation.
-      <br />Triggering the <b class="text-desc">Great Boon</b> effect is not considered as using an attack.`,
+      content: `While Yao Guang holds <b class="text-blue">Certified Banger</b>:
+      <br />After an ally target uses an attack, triggers the <b class="text-desc">Great Boon</b> effect, dealing <span class="text-desc">1</span> additional instance of {{0}}% <b class="elation">Elation DMG</b> of the corresponding Type to <span class="text-desc">1</span> random hit target. If this attack consumes Skill Points, then additionally triggers <b class="text-desc">Great Boon</b> <span class="text-desc">1</span> time.
+      <br />When triggering the <b class="text-desc">Great Boon</b> effect, if the attacker's Elation is lower than that of Yao Guang, then this instance of <b class="elation">Elation DMG</b> will take Yao Guang's Elation into calculation.
+      <br />Triggering the <b class="text-desc">Great Boon</b> effect is not considered as using <span class="text-desc">1</span> instance of attack.`,
       value: [{ base: 12, growth: 1.2, style: 'curved' }],
       level: talent,
       tag: AbilityTag.SUPPORT,
@@ -69,14 +69,14 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Untethered Glimmer Sails Far',
-      content: `After using the Technique, automatically triggers Skill <span class="text-desc">1</span> time at the start of the next battle without consuming any Skill Points. When Yao Guang is in the team, breaking destructible objects immediately grants <b>Fortune Pouch</b>, up to <span class="text-desc">8</span> within every Earth Week.`,
+      content: `After using Technique, automatically triggers Skill <span class="text-desc">1</span> time at the start of the next battle without consuming any Skill Points. When Yao Guang is in the team, breaking destructible objects immediately grants <b>Fortune Pouch</b>, up to <span class="text-desc">8</span> within every Earth Week.`,
       tag: AbilityTag.SUPPORT,
       image: 'SkillIcon_1502_Maze.png',
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Amaze-In Grace',
-      content: `When Yao Guang's SPD is <span class="text-desc">120</span> or higher, increases this unit's Elation by <span class="text-desc">30%</span>. For every <span class="text-desc">1</span> points of SPD exceeded, increases this unit's Elation by <span class="text-desc">1%</span>. Up to a max of <span class="text-desc">200</span> excess SPD can be taken into account for this effect.`,
+      content: `When Yao Guang's SPD is <span class="text-desc">120</span> or higher, increases this unit's Elation by <span class="text-desc">30%</span>. For every <span class="text-desc">1</span> SPD exceeded, increases this unit's Elation by <span class="text-desc">1%</span>. Up to a max of <span class="text-desc">200</span> excess SPD can be taken into account for this effect.`,
       image: 'SkillIcon_1502_SkillTree1.png',
     },
     a4: {
@@ -88,13 +88,13 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'Felicity Ensemble',
-      content: `When Yao Guang obtains <b class="text-blue">Certified Banger</b>, its duration increases by <span class="text-desc">1</span> turn(s).`,
+      content: `When Yao Guang gains <b class="text-blue">Certified Banger</b>, its duration increases by <span class="text-desc">1</span> turn(s).`,
       image: 'SkillIcon_1502_SkillTree3.png',
     },
     c1: {
       trace: 'Eidolon 1',
       title: 'Chuckle Chimes Where Jade Falls',
-      content: `In <b class="text-aha">Aha</b>'s extra turn triggered by Ultimate, the fixed amount of <b class="text-orange-400">Punchline</b> taken into account increases to <span class="text-desc">40</span>. When all all targets deal <b class="elation">Elation DMG</b>, ignores <span class="text-desc">20%</span> of the target's DEF.`,
+      content: `In <b class="text-aha">Aha</b>'s extra turn triggered by Ultimate, the fixed amount of <b class="text-orange-400">Punchline</b> taken into account increases to <span class="text-desc">40</span>. When dealing <b class="elation">Elation DMG</b>, all ally targets ignore <span class="text-desc">20%</span> of the target's DEF.`,
       image: 'SkillIcon_1502_Rank1.png',
     },
     c2: {
@@ -107,7 +107,7 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 3',
       title: 'Auspices Mirrored In Decalight',
       content: `Skill Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1502_BP.png',
     },
@@ -128,7 +128,7 @@ export const yaoGuangText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Ferried Along the Astral Arc',
-      content: `All ally targets' <b class="elation">Elation DMG</b> merrymakes by <span class="text-desc">25%</span>. Increases the DMG multiplier of Yao Guang's Elation Skill by <span class="text-desc">100%</span> of the original multiplier.`,
+      content: `All ally targets' <b class="elation">Elation DMG</b> merrymakes by <span class="text-desc">25%</span>. Increases the DMG multiplier of Yao Guang's Elation Skill by <span class="text-desc">100%</span> of its original multiplier.`,
       image: 'SkillIcon_1502_Rank6.png',
     },
   }

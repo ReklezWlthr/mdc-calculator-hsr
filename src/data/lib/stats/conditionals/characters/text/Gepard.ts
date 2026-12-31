@@ -8,7 +8,7 @@ export const gepardText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Fist of Conviction',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Gepard's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Gepard's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,8 +18,8 @@ export const gepardText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Daunting Smite',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Gepard's ATK to a single enemy, with a 65% <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> the enemy for <span class="text-desc">1</span> turn(s).
-      <br />While <b class="text-hsr-ice">Frozen</b>, the enemy cannot take action and will take Additional <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Gepard's ATK at the beginning of each turn.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Gepard's ATK to one designated enemy, with a 65% <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> the enemy for <span class="text-desc">1</span> turn(s).
+      <br />While <b class="text-hsr-ice">Frozen</b>, the enemy cannot take action and will take <b class="text-hsr-ice">Ice Additional DMG</b> equal to {{1}}% of Gepard's ATK at the beginning of each turn.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 30, growth: 3, style: 'curved' },
@@ -72,7 +72,7 @@ export const gepardText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Due Diligence`,
-      content: `When using Skill, increases the <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> enemies by <span class="text-desc">35%</span>.`,
+      content: `When using Skill, increases the <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> the attacked target enemy by <span class="text-desc">35%</span>.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -99,7 +99,7 @@ export const gepardText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Unyielding Resolve',
-      content: `When his Talent is triggered, Gepard immediately takes action again and restores extra HP equal to <span class="text-desc">50%</span> of his Max HP.`,
+      content: `When his Talent is triggered, Gepard immediately takes action and restores extra HP equal to <span class="text-desc">50%</span> of his Max HP.`,
     },
   }
 }

@@ -95,7 +95,7 @@ export const fmcText = (level: ITalentLevel): ITalent => {
       trace: 'Finality Skill [2]',
       title: `It's Never Too Late`,
       content: `Outside of <b class="text-finality">Finality Chorus</b>, when an ally target attacks, if they hit any enemy target's Weakness Type, gain <span class="text-desc">100</span> Finality Energy. This effect can trigger up to <span class="text-desc">5</span> time(s), and the trigger count resets at the start of the Trailblazer's turn.
-      <br />The max limit of Finality Energy is <span class="text-desc">1,000</span>, and Finality Countdown has a base SPD of <span class="text-desc">80</span>.`,
+      <br />Finality Energy has a max limit of <span class="text-desc">1,000</span>, and Finality Countdown has a base SPD of <span class="text-desc">80</span>.`,
       value: [],
       level: finality,
       tag: AbilityTag.ENHANCE,

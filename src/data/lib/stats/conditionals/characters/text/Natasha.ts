@@ -8,7 +8,7 @@ export const natashaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Behind the Kindness',
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Natasha's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Natasha's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -21,7 +21,7 @@ export const natashaText = (level: ITalentLevel): ITalent => {
       content: `Restores a single ally for {{0}}% of Natasha's Max HP plus {{1}}. Restores the ally for another {{2}}% of Natasha's Max HP plus {{3}} at the beginning of each turn for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 7, growth: 0.4375, style: 'heal' },
-        { base: 70, growth: 52, style: 'flat' },
+        { base: 70, growth: 42, style: 'flat' },
         { base: 4.8, growth: 0.3, style: 'heal' },
         { base: 48, growth: 28.8, style: 'flat' },
       ],
@@ -52,13 +52,13 @@ export const natashaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Hypnosis Research',
-      content: `Immediately attacks the enemy. After entering battle, deals <b class="text-hsr-physical">Physical DMG</b> equal to <span class="text-desc">80%</span> of Natasha's ATK to a random enemy, with a <span class="text-desc">100%</span> <u>base chance</u> to <b>Weaken</b> all enemies.
-      <br />While <b>Weakened</b>, enemies deal <span class="text-desc">30%</span> less DMG to allies for <span class="text-desc">1</span> turn(s).`,
+      content: `Immediately attacks the enemy. After entering battle, deals <b class="text-hsr-physical">Physical DMG</b> equal to <span class="text-desc">80%</span> of Natasha's ATK to a random enemy, with a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-red">Weaken</b> all enemies.
+      <br />While <b class="text-red">Weakened</b>, enemies deal <span class="text-desc">30%</span> less DMG to allies for <span class="text-desc">1</span> turn(s).`,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Soothe`,
-      content: `The Skill removes <span class="text-desc">1</span> debuff(s) from a target ally.`,
+      content: `When using Skill, dispels <span class="text-desc">1</span> debuff(s) from one designated ally.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -78,7 +78,7 @@ export const natashaText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: `Clinical Research`,
-      content: `When Natasha uses her Ultimate, grant continuous healing for <span class="text-desc">1</span> turn(s) to all allies whose HP is at <span class="text-desc">30%</span> or lower. And at the beginning of their turn, their HP is restored by an amount equal to <span class="text-desc">6%</span> of Natasha's Max HP plus <span class="text-desc">160</span>.`,
+      content: `When Natasha uses her Ultimate, grant continuous healing for <span class="text-desc">1</span> turn(s) to allies whose HP percentage is at <span class="text-desc">30%</span> or lower. And at the beginning of their turn, their HP is restored by an amount equal to <span class="text-desc">6%</span> of Natasha's Max HP plus <span class="text-desc">160</span>.`,
     },
     c3: {
       trace: 'Eidolon 3',

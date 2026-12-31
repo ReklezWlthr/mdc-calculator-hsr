@@ -113,6 +113,7 @@ export default defineKit(
               type: TalentType.SKILL,
               break: 20,
               sum: true,
+              spendsSp: false,
             },
             {
               name: 'Adjacent',
@@ -132,6 +133,7 @@ export default defineKit(
               type: TalentType.SKILL,
               break: 20,
               sum: true,
+              spendsSp: false,
             },
             {
               name: 'Adjacent',

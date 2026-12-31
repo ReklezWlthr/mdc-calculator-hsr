@@ -8,7 +8,7 @@ export const himekoText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Sawblade Tuning',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko's ATK to one enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const himekoText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Molten Detonation',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko's ATK to a single enemy and <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Himeko's ATK to enemies adjacent to it.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Himeko's ATK to one designated enemy and <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Himeko's ATK to enemies adjacent to it.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 40, growth: 4, style: 'curved' },
@@ -40,8 +40,8 @@ export const himekoText = (level: ITalentLevel): ITalent => {
       energy: 10,
       trace: 'Talent',
       title: 'Victory Rush',
-      content: `When an enemy is inflicted with Weakness Break, Himeko gains <span class="text-desc">1</span> point of <b>Charge</b> (max <span class="text-desc">3</span> points).
-      <br />If Himeko is fully <b>Charged</b> when an ally performs an attack, Himeko immediately performs <span class="text-desc">1</span> <u>follow-up attack</u> and deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of her ATK to all enemies, consuming all <b>Charge</b> points.
+      content: `When an enemy target is inflicted with Weakness Break, Himeko gains <span class="text-desc">1</span> point of <b>Charge</b> (max <span class="text-desc">3</span> points).
+      <br />If Himeko is fully <b>Charged</b> when an ally target performs an attack, Himeko immediately performs <span class="text-desc">1</span> <u>Follow-Up ATK</u> and deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of her ATK to all enemies, consuming all <b>Charge</b> points.
       <br />At the start of the battle, Himeko gains <span class="text-desc">1</span> point of <b>Charge</b>.`,
       value: [{ base: 70, growth: 7, style: 'curved' }],
       level: talent,
@@ -50,13 +50,13 @@ export const himekoText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Incomplete Combustion',
-      content: `After using Technique, creates a dimension that lasts for <span class="text-desc">15</span> second(s). After entering battle with enemies in the dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to increase <b class="text-hsr-fire">Fire DMG</b> taken by enemies by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s). Only <span class="text-desc">1</span> dimension created by allies can exist at the same time.`,
+      content: `After using Technique, creates a Special Dimension that lasts for <span class="text-desc">15</span> second(s). After entering battle with enemies in the Special Dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to increase <b class="text-hsr-fire">Fire DMG</b> taken by enemies by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s). Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Starfire',
-      content: `After using an attack, there is a <span class="text-desc">50%</span> <u>base chance</u> to inflict <b class="text-hsr-fire">Burn</b> on enemies for <span class="text-desc">2</span> turn(s).
+      content: `After using an attack, there is a <span class="text-desc">50%</span> <u>base chance</u> to inflict <b class="text-hsr-fire">Burn</b> on enemies, lasting for <span class="text-desc">2</span> turn(s).
       <br />When afflicted with <b class="text-hsr-fire">Burn</b>, enemies take <b class="text-hsr-fire">Fire DoT</b> equal to <span class="text-desc">30%</span> of Himeko's ATK at the start of each turn.`,
     },
     a4: {
@@ -99,7 +99,7 @@ export const himekoText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Trailblaze!',
-      content: `Ultimate deals DMG <span class="text-desc">2</span> extra times, each of which deals <b class="text-hsr-fire">Fire DMG</b> equal to <span class="text-desc">40%</span> of the original DMG to a random enemy.`,
+      content: `Ultimate deals <span class="text-desc">2</span> extra instances of <b class="text-hsr-fire">Fire DMG</b> equal to <span class="text-desc">40%</span> of the original DMG to one random enemy.`,
     },
   }
 }

@@ -9,7 +9,7 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Monodrama',
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Sparkle's ATK to one designated enemy target.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Sparkle's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -19,7 +19,7 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Dreamdiver',
-      content: `Increases the CRIT DMG of a designated ally by {{0}}% of Sparkle's CRIT DMG plus {{1}}%, lasting for <span class="text-desc">1</span> turn(s). And at the same time, advances this ally's action by <span class="text-desc">50%</span>.
+      content: `Increases the CRIT DMG of a designated ally by {{0}}% of Sparkle's CRIT DMG plus {{1}}%, lasting for <span class="text-desc">2</span> turn(s). And at the same time, advances this ally's action by <span class="text-desc">50%</span>.
       <br />When Sparkle uses this ability on herself, the Action Advance effect will not trigger.`,
       value: [
         { base: 12, growth: 1.2, style: 'curved' },
@@ -33,7 +33,7 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'The Hero with a Thousand Faces',
-      content: `Recovers <span class="text-desc">6</span> Skill Points for the team. If Skill Points overflow during recovery, overflowing Skill Points are recorded up to <span class="text-desc">10</span> point(s). When an ally character's turn ends, if the team has fewer Skill Points than the maximum, Sparkle consumes the recorded value to recover Skill Points for the team, until the limit is reached. Then, grants all allies <b class="text-hsr-quantum">Cipher</b>. For ally targets with <b class="text-hsr-quantum">Cipher</b>, each stack of Boost of DMG taken by enemies effect provided by Sparkle's Talent additionally increases by {{0}}%, lasting for <span class="text-desc">3</span> turns.`,
+      content: `Recovers <span class="text-desc">6</span> Skill Point(s) for allies. If Skill Points overflow during recovery, the excess points will be recorded, up to a max of <span class="text-desc">10</span> points. When an ally character's turn ends, if Skill Points are below the maximum, Sparkle consumes the recorded value to recover Skill Points until the upper limit is reached. Then, grants all allies <b class="text-hsr-quantum">Cipher</b>. For ally targets with <b class="text-hsr-quantum">Cipher</b>, each stack of Boost of DMG taken by enemies provided by Sparkle's Talent additionally increases by {{0}}%, lasting for <span class="text-desc">3</span> turn(s).`,
       value: [{ base: 3.6, growth: 0.24, style: 'curved' }],
       level: ult,
       tag: AbilityTag.SUPPORT,
@@ -41,7 +41,7 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Red Herring',
-      content: `While Sparkle is on the field, additionally increases the max number of Skill Points by <span class="text-desc">2</span>. Whenever an ally consumes <span class="text-desc">1</span> Skill Point, Sparkle gains <span class="text-desc">1</span> stack of <b class="true">Figment</b>, with each stack increasing all enemies' DMG received by {{0}}%. This effect lasts for <span class="text-desc">2</span> turn(s) and can stack up to <span class="text-desc">3</span> time(s).`,
+      content: `While Sparkle is on the battlefield, additionally increases the max number of Skill Points by <span class="text-desc">2</span>. Whenever an ally target consumes <span class="text-desc">1</span> Skill Point, Sparkle gains <span class="text-desc">1</span> stack of <b class="true">Figment</b>, with each stack increasing the DMG taken by all enemies by {{0}}%. This effect lasts for <span class="text-desc">2</span> turn(s) and can stack up to <span class="text-desc">3</span> time(s).`,
       value: [{ base: 2, growth: 0.2, style: 'curved' }],
       level: talent,
       tag: AbilityTag.SUPPORT,
@@ -49,23 +49,23 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Unreliable Narrator',
-      content: `Using the Technique grants all allies Misdirect for <span class="text-desc">20</span> seconds. Characters with Misdirect will not be detected by enemies, and entering battle in the Misdirect state recovers <span class="text-desc">3</span> Skill Point(s) for the team and regenerates <span class="text-desc">20</span> Energy for Sparkle.`,
+      content: `After using Technique, grants all allies Misdirect for <span class="text-desc">20</span> seconds. Characters with Misdirect will not be detected by enemies, and entering combat in the Misdirect state recovers <span class="text-desc">3</span> Skill Point(s) for the team and regenerates <span class="text-desc">20</span> Energy for Sparkle.`,
       tag: AbilityTag.SUPPORT,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Almanac',
-      content: `Using Basic ATK additionally regenerates <span class="text-desc">10</span> Energy. When an ally character who possesses the CRIT DMG Boost effect provided by the Skill consumes Skill Points, Sparkle additionally regenerates <span class="text-desc">1</span> Energy.`,
+      content: `Using Basic ATK additionally regenerates <span class="text-desc">10</span> Energy. When an ally character who holds the CRIT DMG Boost effect provided by the Skill consumes Skill Points, Sparkle additionally regenerates <span class="text-desc">1</span> Energy.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Artificial Flower',
-      content: `If an ally character consumes <span class="text-desc">3</span> or more Skill Points in a single turn, Sparkle's next Skill usage will not consume Skill Points.`,
+      content: `If an ally character consumes <span class="text-desc">3</span> or more Skill Points in a single turn, Sparkle's next use of Skill will not consume Skill Points.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'Nocturne',
-      content: `Increases ATK for all allies by <span class="text-desc">45%</span>. When an ally character possesses the CRIT DMG Boost effect provided by the Skill, their <b>All-Type RES PEN</b> increases by <span class="text-desc">10%</span>.`,
+      content: `Increases all allies's ATK by <span class="text-desc">45%</span>. When an ally character holds the CRIT DMG Boost effect provided by the Skill, <b>All-Type RES PEN</b> increases by <span class="text-desc">10%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -75,7 +75,7 @@ export const sparkleText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: 'Purely Fictitious',
-      content: `Each stack of the Talent additionally reduces the enemy target's DEF by <span class="text-desc">10%</span>.`,
+      content: `Each stack of the Talent's effect additionally reduces the enemy target's DEF by <span class="text-desc">10%</span>.`,
     },
     c3: {
       trace: 'Eidolon 3',

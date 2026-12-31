@@ -46,7 +46,7 @@ export const emcText = (level: ITalentLevel): ITalent => {
       title: `May the Trailblaze Fly You Starward`,
       content: `Gains <span class="text-desc">5</span> <b class="text-orange-400">Punchline</b> point(s). Increases the CRIT DMG of one designated ally by {{0}}% for <span class="text-desc">3</span> turn(s), and dispels Crowd Control debuffs on them.
       <br />If the target has Elation Skill, they additionally gain <span class="text-desc">10</span> point(s) of <b class="text-blue">Certified Banger</b> and immediately use their Elation Skill <span class="text-desc">1</span> time, taking into account a fixed amount of <span class="text-desc">20</span> <b class="text-orange-400">Punchline</b> point(s). If the enemy target is defeated before the Elation Skill is unleashed, then the Elation Skill is instead launched on a newly entering enemy target.
-      <br />If the target does not have an Elation Skill, their action advances by <span class="text-desc">50%</span>.`,
+      <br />If the target does not have Elation Skill, their action advances by <span class="text-desc">50%</span>.`,
       value: [{ base: 30, growth: 2, style: 'curved' }],
       level: ult,
       tag: AbilityTag.SUPPORT,
@@ -76,7 +76,7 @@ export const emcText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Faster! Faster!',
-      content: `For every <span class="text-desc">200</span> point(s) of ATK that exceeds <span class="text-desc">1,000</span>, increases this unit's Elation stat by <span class="text-desc">10%</span>, up to a maximum increase of <span class="text-desc">60%</span>.`,
+      content: `For every <span class="text-desc">200</span> point(s) of Trailblazer's ATK that exceeds <span class="text-desc">1,000</span>, increases this unit's Elation stat by <span class="text-desc">10%</span>, up to a maximum increase of <span class="text-desc">60%</span>.`,
       image: 'SkillIcon_8009_SkillTree1.png',
     },
     a4: {
@@ -88,13 +88,13 @@ export const emcText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'Bite Them, Aha!',
-      content: `After an ally target uses an Elation Skill, Trailblazer additionally gains <span class="text-desc">2</span> point(s) of <b class="text-blue">Certified Banger</b> the next time they use their Skill.`,
+      content: `After an ally target uses Elation Skill, Trailblazer additionally gains <span class="text-desc">2</span> point(s) of <b class="text-blue">Certified Banger</b> the next time they use their Skill.`,
       image: 'SkillIcon_8009_SkillTree3.png',
     },
     c1: {
       trace: 'Eidolon 1',
       title: 'Believe In the Light',
-      content: `After using Skill, the next Ultimate increases amount of the <b class="text-blue">Certified Banger</b> gained by ally targets by <span class="text-desc">2</span>. This effect can stack up to <span class="text-desc">3</span> time(s).`,
+      content: `After using Skill, the next Ultimate increases the amount of <b class="text-blue">Certified Banger</b> gained by ally targets by <span class="text-desc">2</span>. This effect can stack up to <span class="text-desc">3</span> time(s).`,
       image: 'SkillIcon_8009_Rank1.png',
     },
     c2: {
@@ -114,14 +114,14 @@ export const emcText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: 'Save the World. Just Because.',
-      content: `When using Elation Skill, increases DMG taken by enemy targets by <span class="text-desc">12%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `When using Elation Skill, increases the DMG taken by enemy targets by <span class="text-desc">10%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
       image: 'SkillIcon_8009_Rank4.png',
     },
     c5: {
       trace: 'Eidolon 5',
       title: 'Love & Courage: Always in Style',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_8009_Ultra.png',
     },

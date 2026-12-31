@@ -96,6 +96,7 @@ export default defineKit(
             ? [
                 hit(TalentType.SKILL, 'Main Target', calcScaling(0.75, 0.075, skill, 'curved'), 20, {
                   sum: true,
+                  spendsSp: false,
                   hitSplit: [0.1, 0.1, 0.1, 0.2, 0.5],
                 }),
                 hit(TalentType.SKILL, 'Adjacent', percent(talents.skill_alt, 1), 10, {

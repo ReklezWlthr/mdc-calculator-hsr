@@ -120,7 +120,7 @@ export default defineKit(
                     'Total Single Target DMG',
                     [{ scaling: percent(talents.skill_alt), hits: totalHits + 1, multiplier: Stats.ATK }],
                     20 + 2 * totalHits,
-                    { sum: true },
+                    { sum: true, spendsSp: form.rin_sp > 2 },
                   ),
                   hit(TalentType.SKILL, 'AoE', percent(talents.skill_alt), 20, { hitSplit: [0.25, 0.25, 0.25, 0.25] }),
                   hit(TalentType.SKILL, 'Bounce', percent(talents.skill_alt), 2),

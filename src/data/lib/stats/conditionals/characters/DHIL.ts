@@ -118,6 +118,7 @@ export default defineKit(
               bonusSplit: righteous_heart(3),
               cd: outroar_norm,
               sum: true,
+              spendsSp: true,
               hitSplit: [0.33, 0.33, 0.34],
             }),
           ]
@@ -128,6 +129,7 @@ export default defineKit(
               bonusSplit: righteous_heart(5),
               cdSplit: outroar(5, 3),
               sum: true,
+              spendsSp: true,
               hitSplit: [0.2, 0.2, 0.2, 0.2, 0.2],
             }),
             hit(TalentType.BA, 'Adjacent', percent(talents.normal_alt2, 1), 10, {
@@ -144,6 +146,7 @@ export default defineKit(
               cdSplit: outroar(7, 3),
               res_pen: form.dhil_e6 * 0.2,
               sum: true,
+              spendsSp: true,
               hitSplit: [0.142, 0.142, 0.142, 0.142, 0.142, 0.142, 0.148],
             }),
             hit(TalentType.BA, 'Adjacent', percent(talents.normal_alt3, 1), 20, {

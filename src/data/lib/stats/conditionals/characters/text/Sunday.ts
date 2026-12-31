@@ -8,7 +8,7 @@ export const sundayText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Gleaming Admonition`,
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Sunday's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Sunday's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,9 +18,9 @@ export const sundayText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Benison of Paper and Rites`,
-      content: `Enables one designated ally character and their summon to immediately take action, and increases their DMG dealt by {{0}}%. If the target has a summon, then the dealt DMG increase is further boosted by an additional {{1}}%, lasting for <span class="text-desc">2</span> turn(s).
+      content: `Enables one designated ally character and their summon to immediately take action, and increases their DMG dealt by {{0}}%. If the target has a summon, then the DMG Boost effect is further boosted by an additional {{1}}%, lasting for <span class="text-desc">2</span> turn(s).
       <br />After using Skill on <b class="text-hsr-imaginary">The Beatified</b>, recovers <span class="text-desc">1</span> Skill Point.
-      <br />When Sunday uses this ability on characters following the Path of Harmony, cannot trigger the "immediate action" effect.`,
+      <br />When Sunday uses this ability on characters following the Path of Harmony, cannot trigger the immediate action effect.`,
       value: [
         { base: 15, growth: 1.5, style: 'curved' },
         { base: 25, growth: 2.5, style: 'curved' },
@@ -34,7 +34,7 @@ export const sundayText = (level: ITalentLevel): ITalent => {
       trace: 'Ultimate',
       title: `Ode to Caress and Cicatrix`,
       content: `Regenerates Energy by <span class="text-desc">20%</span> of Max Energy for one designated ally character, and turns the target and their summon into <b class="text-hsr-imaginary">The Beatified</b>. <b class="text-hsr-imaginary">The Beatified</b> have their CRIT DMG increased by an amount equal to {{0}}% of Sunday's CRIT DMG plus {{1}}%.
-      <br />At the start of Sunday's each turn, the duration of <b class="text-hsr-imaginary">The Beatified</b> decreases by <span class="text-desc">1</span> turn, lasting for a total of <span class="text-desc">3</span> turn(s). And it only takes effect on the most recent target of the Ultimate (excluding Sunday himself). When Sunday is knocked down, <b class="text-hsr-imaginary">The Beatified</b> will also be dispelled.`,
+      <br />At the start of Sunday's every turn, the duration of <b class="text-hsr-imaginary">The Beatified</b> decreases by <span class="text-desc">1</span> turn, lasting for a total of <span class="text-desc">3</span> turn(s). And it only takes effect on the most recent target of the Ultimate (excluding Sunday himself). When Sunday is knocked down, <b class="text-hsr-imaginary">The Beatified</b> will also be dispelled.`,
       value: [
         { base: 12, growth: 1.8, style: 'curved' },
         { base: 8, growth: 0.4, style: 'curved' },
@@ -70,12 +70,12 @@ export const sundayText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Rest Day's Longing`,
-      content: `When using Ultimate, if the Energy regenerated for the target is less than <span class="text-desc">40</span>, increases the Energy regenerated to <span class="text-desc">40</span>.`,
+      content: `When using Ultimate, if the Energy regenerated for the target is less than <span class="text-desc">40</span>, increases the regenerated Energy to <span class="text-desc">40</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Millennium's Quietus`,
-      content: `When Sunday uses his Skill, the target character can ignore <span class="text-desc">16%</span> of enemy target's DEF to deal DMG and their summon can ignore <span class="text-desc">40%</span> of enemy target's DEF to deal DMG, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `When Sunday uses Skill, the target character can ignore <span class="text-desc">16%</span> of enemy target's DEF to deal DMG and their summon can ignore <span class="text-desc">40%</span> of enemy target's DEF to deal DMG, lasting for <span class="text-desc">2</span> turn(s).`,
     },
     c2: {
       trace: 'Eidolon 2',

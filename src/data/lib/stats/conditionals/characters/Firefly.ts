@@ -12,10 +12,10 @@ export default defineKit(
   '1310',
   'Firefly',
   (c) => ({
-    basic: c >= 5 ? 1 : 0,
+    basic: c >= 3 ? 1 : 0,
     skill: c >= 3 ? 2 : 0,
     ult: c >= 5 ? 2 : 0,
-    talent: c >= 3 ? 2 : 0,
+    talent: c >= 5 ? 2 : 0,
   }),
   fireflyText,
   ({ c, a, level, talents, team, index }) => {
@@ -164,7 +164,7 @@ export default defineKit(
                       'Main Target',
                       calcScaling(1, 0.1, skill, 'curved') + _.min([x.getValue(Stats.BE), 3.6]) * 0.2,
                       30,
-                      { sum: true, hitSplit: [0.15, 0.15, 0.15, 0.15, 0.4] },
+                      { sum: true, hitSplit: [0.15, 0.15, 0.15, 0.15, 0.4], spendsSp: c < 1 },
                     ),
                     hit(
                       TalentType.SKILL,

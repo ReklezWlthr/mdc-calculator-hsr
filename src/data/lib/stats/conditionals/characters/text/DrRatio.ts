@@ -8,7 +8,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Mind is Might',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to one designated enemy target.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Intellectual Midwifery',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to one designated enemy target.`,
       value: [{ base: 75, growth: 7.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.ST,
@@ -28,8 +28,8 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Syllogistic Paradox',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to a single target enemy and applies <b>Wiseman's Folly</b>. When Dr. Ratio's allies attack a target afflicted with <b>Wiseman's Folly</b>, Dr. Ratio launches his Talent's <u>follow-up attack</u> for <span class="text-desc">1</span> time against this target.
-      <br /><b>Wiseman's Folly</b> can be triggered for up to <span class="text-desc">2</span> times and only affects the most recent target of Dr. Ratio's Ultimate. This trigger count resets after Dr. Ratio's Ultimate is used.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK to one designated enemy target and applies <b class="text-red">Wiseman's Folly</b>. When Dr. Ratio's teammates attack a target afflicted with <b class="text-red">Wiseman's Folly</b>, Dr. Ratio launches <span class="text-desc">1</span> instance of his Talent's <u>Follow-Up ATK</u> against this target.
+      <br /><b class="text-red">Wiseman's Folly</b> can be triggered for up to <span class="text-desc">2</span> times and only affects the most recent target of Dr. Ratio's Ultimate. This trigger count resets after Dr. Ratio's Ultimate is used.`,
       value: [{ base: 144, growth: 9.6, style: 'curved' }],
       level: ult,
       tag: AbilityTag.ST,
@@ -38,7 +38,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Talent',
       title: 'Cogito, Ergo Sum',
-      content: `When using his Skill, Dr. Ratio has a <span class="text-desc">40%</span> <u>fixed chance</u> of launching a <u>follow-up attack</u> against his target for <span class="text-desc">1</span> time, dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK. For each debuff the target enemy has, the <u>fixed chance</u> of launching <u>follow-up attack</u> increases by <span class="text-desc">20%</span>. If the target enemy is defeated before the <u>follow-up attack</u> triggers, the <u>follow-up attack</u> will be directed at a single random enemy instead.`,
+      content: `When using his Skill, Dr. Ratio has a <span class="text-desc">40%</span> <u>fixed chance</u> of launching a <u>Follow-Up ATK</u> against his target for <span class="text-desc">1</span> time, dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Dr. Ratio's ATK. For each debuff the target enemy has, the <u>fixed chance</u> of launching <u>Follow-Up ATK</u> increases by <span class="text-desc">20%</span>. If the target enemy is defeated before the <u>Follow-Up ATK</u> triggers, the <u>Follow-Up ATK</u> will be directed at a single random enemy instead.`,
       value: [{ base: 135, growth: 13.5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ST,
@@ -46,7 +46,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Mold of Idolatry',
-      content: `After using Technique, creates a special dimension that Taunts nearby enemies, lasting for <span class="text-desc">10</span> second(s). After entering battle with enemies in this special dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce each single enemy target's SPD by <span class="text-desc">15%</span> for <span class="text-desc">2</span> turn(s). Only <span class="text-desc">1</span> dimension created by allies can exist at the same time.`,
+      content: `After using Technique, creates a Special Dimension that Taunts nearby enemies, lasting for <span class="text-desc">10</span> second(s). After entering battle with enemies in this Special Dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce each single enemy target's SPD by <span class="text-desc">15%</span> for <span class="text-desc">2</span> turn(s). Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
@@ -57,7 +57,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Inference',
-      content: `When Skill is used to attack an enemy target, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce the attacked target's Effect RES by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `When Skill is used to attack an enemy target, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce the attacked enemy target's Effect RES by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -72,7 +72,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: 'The Divine Is in the Details',
-      content: `When his Talent's <u>follow-up attack</u> hits a target, for every debuff the target has, additionally deals <b class="text-hsr-imaginary">Imaginary Additional DMG</b> equal to <span class="text-desc">20%</span> of Dr. Ratio's ATK. This effect can be triggered for a maximum of <span class="text-desc">4</span> time(s) during each <u>follow-up attack</u>.`,
+      content: `When his Talent's <u>Follow-Up ATK</u> hits a target, for every debuff the target has, deals <b class="text-hsr-imaginary">Imaginary Additional DMG</b> equal to <span class="text-desc">20%</span> of Dr. Ratio's ATK. This effect can be triggered for a maximum of <span class="text-desc">4</span> time(s) during each <u>Follow-Up ATK</u>.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -94,7 +94,7 @@ export const drRatioText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Vincit Omnia Veritas',
-      content: `Increases the trigger count for <b>Wiseman's Folly</b> by <span class="text-desc">1</span>. The DMG dealt by the Talent's <u>follow-up attack</u> increases by <span class="text-desc">50%</span>.`,
+      content: `Additionally increases the trigger count for <b class="text-red">Wiseman's Folly</b> by <span class="text-desc">1</span>. The DMG dealt by the Talent's <u>Follow-Up ATK</u> increases by <span class="text-desc">50%</span>.`,
     },
   }
 }

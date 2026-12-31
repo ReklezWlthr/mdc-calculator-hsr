@@ -8,7 +8,7 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'System Warning',
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Silver Wolf's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Silver Wolf's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,9 +18,9 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Allow Changes?',
-      content: `There is a {{0}}% <u>base chance</u> to add 1 Weakness of an on-field ally's Type to the target enemy. This also reduces the enemy's DMG RES to that Weakness Type by <span class="text-desc">20%</span> for <span class="text-desc">2</span> turn(s). If the enemy already has that Type Weakness, the effect of DMG RES reduction to that Weakness Type will not be triggered.
+      content: `There is a {{0}}% <u>base chance</u> to add 1 Weakness of an on-field character's Type to the target enemy. This also reduces the enemy's DMG RES to that Weakness Type by <span class="text-desc">20%</span> for <span class="text-desc">2</span> turn(s). If the enemy already has that Type Weakness, the effect of DMG RES reduction to that Weakness Type will not be triggered.
       <br />Each enemy can only have 1 Weakness implanted by Silver Wolf. When Silver Wolf implants another Weakness to the target, only the most recent implanted Weakness will be kept.
-      <br />In addition, there is a <span class="text-desc">100%</span> <u>base chance</u> to reduce the All-Type RES of the enemy further by {{1}}% for <span class="text-desc">2</span> turn(s).
+      <br />In addition, there is a <span class="text-desc">100%</span> <u>base chance</u> to further reduce the All-Type RES of the enemy by {{1}}% for <span class="text-desc">2</span> turn(s).
       <br />Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{2}}% of Silver Wolf's ATK to this enemy.`,
       value: [
         { base: 75, growth: 1, style: 'curved' },
@@ -47,8 +47,8 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Awaiting System Response...',
-      content: `Silver Wolf can create three types of Bugs: reduce ATK by {{0}}%, reduce DEF by {{1}}%, and reduce SPD by {{2}}%.
-      <br />Every time Silver Wolf attacks, she has a {{3}}% <u>base chance</u> to implant a random Bug that lasts for <span class="text-desc">3</span> turn(s) in the enemy target.`,
+      content: `Silver Wolf can create three types of Bugs: Reduce ATK by {{0}}%, reduce DEF by {{1}}%, and reduce SPD by {{2}}%.
+      <br />Every time Silver Wolf attacks, she has a {{3}}% <u>base chance</u> to implant a random <b class="text-red">Bug</b> that lasts for <span class="text-desc">3</span> turn(s) in an enemy target.`,
       value: [
         { base: 5, growth: 0.5, style: 'curved' },
         { base: 4, growth: 0.4, style: 'curved' },
@@ -66,7 +66,7 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Generate',
-      content: `Bug's duration is extended for <span class="text-desc">1</span> turn(s). Every time an enemy is inflicted with Weakness Break, Silver Wolf has a <span class="text-desc">65%</span> <u>base chance</u> of implanting a random Bug in the enemy.`,
+      content: `The duration of <b class="text-red">Bug</b> is extended by <span class="text-desc">1</span> turn(s). Every time an enemy is inflicted with Weakness Break, Silver Wolf has a <span class="text-desc">65%</span> <u>base chance</u> of implanting a random <b class="text-red">Bug</b> on that target.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -86,7 +86,7 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: 'Zombie Network',
-      content: `When an enemy enters battle, reduces their Effect RES by <span class="text-desc">20%</span>.`,
+      content: `When an enemy enters combat, reduces their Effect RES by <span class="text-desc">20%</span>.`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -97,7 +97,7 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: 'Bounce Attack',
-      content: `After using her Ultimate to attack enemies, deals Additional <b class="text-hsr-quantum">Quantum DMG</b> equal to <span class="text-desc">20%</span> of Silver Wolf's ATK for every debuff currently on the enemy target. This effect can be triggered for a maximum of <span class="text-desc">5</span> time(s) during each use of her Ultimate.`,
+      content: `After using her Ultimate to attack enemies, deals <b class="text-hsr-quantum">Quantum Additional DMG</b> equal to <span class="text-desc">20%</span> of Silver Wolf's ATK for every debuff currently on the enemy target. This effect can be triggered for a maximum of <span class="text-desc">5</span> time(s) during each use of her Ultimate.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -108,7 +108,7 @@ export const silverWolfBText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Overlay Network',
-      content: `For every debuff the target enemy has, the DMG dealt by Silver Wolf increases by <span class="text-desc">20%</span>, up to a limit of <span class="text-desc">100%</span>.`,
+      content: `For every debuff the enemy target has, the DMG dealt by Silver Wolf to it increases by <span class="text-desc">20%</span>, up to a max increase of <span class="text-desc">100%</span>.`,
     },
   }
 }

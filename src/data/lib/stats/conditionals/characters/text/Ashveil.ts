@@ -19,7 +19,8 @@ export const ashveilText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Flog: Smite Evil',
-      content: `Makes one designated enemy become the <b class="text-red">Bait</b>, dealing it <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Ashveil's ATK. If the target is already the <b class="text-red">Bait</b>, additionally deals it <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Ashveil's ATK, and recovers <span class="text-desc">1</span> Skill Point(s). When the <b class="text-red">Bait</b> exists on the field, all enemies' DEF gets reduced by {{2}}%. When there is no <b class="text-red">Bait</b> on the field, Ashveil immediate makes the enemy target with the lowest HP on the field become the <b class="text-red">Bait</b>. The <b class="text-red">Bait</b> state only takes effect on the most recently applied target.`,
+      content: `Makes one designated enemy become the <b class="text-red">Bait</b>, dealing it <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Ashveil's ATK. If the target is already the <b class="text-red">Bait</b>, additionally deals it <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Ashveil's ATK, and recovers <span class="text-desc">1</span> Skill Point(s). When the <b class="text-red">Bait</b> exists on the field, all enemies' DEF gets reduced by {{2}}%.
+      <br />When there is no <b class="text-red">Bait</b> on the field, Ashveil immediately makes the enemy target with the lowest HP on the field become the <b class="text-red">Bait</b>. The <b class="text-red">Bait</b> state only takes effect on the most recently applied target.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 50, growth: 5, style: 'curved' },
@@ -48,7 +49,7 @@ export const ashveilText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Talent',
       title: `Rancor: Enmity Reprisal`,
-      content: `Ashveil has an initial <b>Charge(s)</b> of <span class="text-desc">2</span> and can hold up to a max of <span class="text-desc">3</span>. After the <b class="text-red">Bait</b> gets attacked by other ally targets, Ashveil regenerates a fixed amount of <span class="text-desc">8</span> Energy, then consumes <span class="text-desc">1</span> <b>Charge(s)</b> to launch a <u>Follow-Up ATK</u> against the <b class="text-red">Bait</b>, dealing <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Ashveil's ATK. Afterwards, gains <span class="text-desc">2</span> stack(s) of <b class="text-violet-400">Gluttony</b>, which can stack up to <span class="text-desc">12</span>.`,
+      content: `Ashveil has an initial <b>Charge</b> of <span class="text-desc">2</span> and can hold up to a max of <span class="text-desc">3</span>. After the <b class="text-red">Bait</b> gets attacked by other ally targets, Ashveil regenerates a fixed amount of <span class="text-desc">8</span> Energy, then consumes <span class="text-desc">1</span> <b>Charge</b> to launch <u>Follow-Up ATK</u> against the <b class="text-red">Bait</b>, dealing <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Ashveil's ATK. Afterwards, gains <span class="text-desc">2</span> stack(s) of <b class="text-violet-400">Gluttony</b>, which can stack up to <span class="text-desc">12</span>.`,
       value: [{ base: 100, growth: 10, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ST,
@@ -71,7 +72,7 @@ export const ashveilText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Phantom Limb`,
-      content: `DMG dealt by Ashveil's <u>Follow-Up ATK</u> increases by by <span class="text-desc">80%</span>. And for every <span class="text-desc">1</span> stack(s) of <b class="text-violet-400">Gluttony</b> in possession, DMG dealt by <u>Follow-Up ATK</u> additionally increases by <span class="text-desc">10%</span>.`,
+      content: `DMG dealt by Ashveil's <u>Follow-Up ATK</u> increases by <span class="text-desc">80%</span>. And for every <span class="text-desc">1</span> stack(s) of <b class="text-violet-400">Gluttony</b> in possession, DMG dealt by <u>Follow-Up ATK</u> additionally increases by <span class="text-desc">10%</span>.`,
       image: 'SkillIcon_1504_SkillTree2.png',
     },
     a6: {
@@ -102,7 +103,7 @@ export const ashveilText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Heed: Swallow Truth Whole`,
-      content: `When Ashveil uses his Ultimate, increases ATK by <span class="text-desc">40%</span> for <span class="text-desc">3</span> turn(s).`,
+      content: `When Ashveil uses Ultimate, increases ATK by <span class="text-desc">40%</span> for <span class="text-desc">3</span> turn(s).`,
       image: 'SkillIcon_1504_Rank4.png',
     },
     c5: {
@@ -115,7 +116,7 @@ export const ashveilText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Finale: And Then There Were None`,
-      content: `When the <b class="text-red">Bait</b> exists on the field, reduces all enemies' <b>All-Type RES</b> by <span class="text-desc">20%</span>. For every <span class="text-desc">1</span> stack of <b class="text-violet-400">Gluttony</b> Ashveil has gained, the DMG dealt increases by <span class="text-desc">3%</span>. This effect can stack up to <span class="text-desc">30</span> time(s).`,
+      content: `When the <b class="text-red">Bait</b> exists on the field, reduces all enemies' <b>All-Type RES</b> by <span class="text-desc">20%</span>. For every <span class="text-desc">1</span> stack of <b class="text-violet-400">Gluttony</b> Ashveil has gained, the DMG dealt increases by <span class="text-desc">4%</span>. This effect can stack up to <span class="text-desc">30</span> time(s).`,
       image: 'SkillIcon_1504_Rank6.png',
     },
   }

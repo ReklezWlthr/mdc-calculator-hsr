@@ -8,7 +8,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Ice Crampon Technique`,
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of this character's Max HP to a single enemy.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of this character's Max HP to one designated enemy.`,
       value: [{ base: 25, growth: 5, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Salted Camping Cans',
-      content: `Applies <b>Survival Response</b> to a single target ally and increases their Max HP by {{0}}% of Lynx's Max HP plus {{1}}. If the target ally is a character on the Path of Destruction or Preservation, the chance of them being attacked by enemies will greatly increase. <b>Survival Response</b> lasts for <span class="text-desc">2</span> turn(s).
+      content: `Applies <b class="text-indigo-400">Survival Response</b> to a single target ally and increases their Max HP by {{0}}% of Lynx's Max HP plus {{1}}. If the target ally is a character on the Path of Destruction or Preservation, the chance of them being attacked by enemies will greatly increase. <b class="text-indigo-400">Survival Response</b> lasts for <span class="text-desc">2</span> turn(s).
       <br />Restores the target's HP by {{2}}% of Lynx's Max HP plus {{3}}.`,
       value: [
         { base: 5, growth: 0.25, style: 'curved' },
@@ -45,7 +45,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Outdoor Survival Experience`,
-      content: `When using Lynx's Skill or Ultimate, applies continuous healing to the target ally for <span class="text-desc">2</span> turn(s), restoring the target ally's HP by an amount equal to {{0}}% of Lynx's Max HP plus {{1}} at the start of each their turn. If the target has <b>Survival Response</b>, the continuous healing effect additionally restores HP by an amount equal to {{2}}% of Lynx's Max HP plus {{3}}.`,
+      content: `When using Lynx's Skill or Ultimate, applies continuous healing to the target ally for <span class="text-desc">2</span> turn(s), restoring the target ally's HP by an amount equal to {{0}}% of Lynx's Max HP plus {{1}} at the start of each turn. If the target has <b class="text-indigo-400">Survival Response</b>, the continuous healing effect additionally restores HP by an amount equal to {{2}}% of Lynx's Max HP plus {{3}}.`,
       value: [
         { base: 2.4, growth: 0.15, style: 'heal' },
         { base: 24, growth: 14.4, style: 'flat' },
@@ -64,7 +64,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Advance Surveying`,
-      content: `After a target with <b>Survival Response</b> is hit, Lynx regenerates <span class="text-desc">2</span> Energy immediately.`,
+      content: `After a target with <b class="text-indigo-400">Survival Response</b> is hit, Lynx regenerates <span class="text-desc">2</span> Energy immediately.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -79,12 +79,12 @@ export const lynxText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Morning of Snow Hike`,
-      content: `When healing allies with HP equal to or lower than <span class="text-desc">50%</span>, Lynx's Outgoing Healing increases by <span class="text-desc">20%</span>. This effect also works on continuous healing.`,
+      content: `When healing allies with HP percentage equal to or lower than <span class="text-desc">50%</span>, Lynx's Outgoing Healing increases by <span class="text-desc">20%</span>. This effect also works on continuous healing.`,
     },
     c2: {
       trace: 'Eidolon 2',
       title: `Noon of Portable Furnace`,
-      content: `A target with <b>Survival Response</b> can resist debuff application for <span class="text-desc">1</span> time(s).`,
+      content: `A target with <b class="text-indigo-400">Survival Response</b> can resist debuff application for <span class="text-desc">1</span> time(s).`,
     },
     c3: {
       trace: 'Eidolon 3',
@@ -95,7 +95,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Dusk of Warm Campfire`,
-      content: `When <b>Survival Response</b> is gained, increases the target's ATK by an amount equal to <span class="text-desc">3%</span> of Lynx's Max HP for <span class="text-desc">1</span> turn(s).`,
+      content: `When <b class="text-indigo-400">Survival Response</b> is gained, increases the target's ATK by an amount equal to <span class="text-desc">3%</span> of Lynx's Max HP for <span class="text-desc">1</span> turn(s).`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -106,7 +106,7 @@ export const lynxText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Dawn of Explorers' Chart`,
-      content: `Additionally boosts the Max HP increasing effect of <b>Survival Response</b> by an amount equal to <span class="text-desc">6%</span> of Lynx's Max HP and increases Effect RES by <span class="text-desc">30%</span>.`,
+      content: `Additionally boosts the Max HP increasing effect of <b class="text-indigo-400">Survival Response</b> by an amount equal to <span class="text-desc">6%</span> of Lynx's Max HP and increases Effect RES by <span class="text-desc">30%</span>.`,
     },
   }
 }

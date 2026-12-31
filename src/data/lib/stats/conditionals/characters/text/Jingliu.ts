@@ -51,9 +51,7 @@ export const jingliuText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Crescent Transmigration`,
-      content: `When Jingliu has <span class="text-desc">2</span> stack(s) of <b class="text-hsr-ice">Syzygy</b>, she enters the <b>Spectral Transmigration</b> state with <span class="text-desc">1</span> extra stack of <b class="text-hsr-ice">Syzygy</b> gained, her action advanced by <span class="text-desc">100%</span>, and her CRIT Rate increases by {{0}}%.
-      Then, Jingliu's Skill <b>Transcendent Flash</b> is enhanced to <b>Moon On Glacial River</b>, and only this enhanced Skill is available for use in battle. When Jingliu uses an attack in the <b>Spectral Transmigration</b> state, she consumes HP from all other allies equal to <span class="text-desc">5%</span> of their respective Max HP (this cannot reduce teammates' HP to lower than <span class="text-desc">1</span>). During the <b>Spectral Transmigration</b> state, when ally targets receive DMG or consume HP, Jingliu gains <span class="text-desc">1</span> stack of <b class="text-desc">Moonlight</b>. Each <b class="text-desc">Moonlight</b> stack increases Jingliu's CRIT DMG by {{1}}%, stacking up to <span class="text-desc">5</span> time(s). Jingliu cannot enter the <b>Spectral Transmigration</b> state again until the current <b>Spectral Transmigration</b> state ends. <b class="text-hsr-ice">Syzygy</b> can stack up to <span class="text-desc">4</span> times. When <b class="text-hsr-ice">Syzygy</b> stacks become <span class="text-desc">0</span>, Jingliu will exit the <b>Spectral Transmigration</b> state and remove all <b class="text-desc">Moonlight</b>.
-      After ally targets receive DMG or consume HP for a total of <span class="text-desc">20</span> times, Jingliu gains <span class="text-desc">1</span> stack of <b class="text-hsr-ice">Syzygy</b>. Each attack received by each target is only counted once.`,
+      content: `When Jingliu has <span class="text-desc">2</span> stacks of <b class="text-hsr-ice">Syzygy</b>, she enters the <b class="text-indigo-300">Spectral Transmigration</b> state with <span class="text-desc">1</span> extra stack of <b class="text-hsr-ice">Syzygy</b> gained, her action advanced by <span class="text-desc">100%</span>, and her CRIT Rate increased by {{0}}%. Then, Jingliu's Skill <b>Transcendent Flash</b> is enhanced to <b>Moon On Glacial River</b>, and only this enhanced Skill is available for use in battle. When Jingliu uses an attack in the <b class="text-indigo-300">Spectral Transmigration</b> state, she consumes HP from her teammates equal to <span class="text-desc">5%</span> of their respective Max HP (this cannot reduce teammates' HP to lower than <span class="text-desc">1</span>). During the <b class="text-indigo-300">Spectral Transmigration</b> state, when ally targets receive DMG or consume HP, Jingliu gains <span class="text-desc">1</span> stack of <b class="text-desc">Moonlight</b>. Each <b class="text-desc">Moonlight</b> stack increases Jingliu's CRIT DMG by {{1}}%, stacking up to <span class="text-desc">5</span> time(s). Jingliu cannot enter the <b class="text-indigo-300">Spectral Transmigration</b> state again until the current <b class="text-indigo-300">Spectral Transmigration</b> state ends. <b class="text-hsr-ice">Syzygy</b> can stack up to <span class="text-desc">4</span> times. When <b class="text-hsr-ice">Syzygy</b> stacks become <span class="text-desc">0</span>, Jingliu will exit the <b class="text-indigo-300">Spectral Transmigration</b> state and remove all <b class="text-desc">Moonlight</b>. After ally targets receive DMG or consume HP for a total of <span class="text-desc">20</span> times, Jingliu gains <span class="text-desc">1</span> stack of <b class="text-hsr-ice">Syzygy</b>. Each attack received by each target is only counted once.`,
       value: [
         { base: 40, growth: 1, style: 'curved' },
         { base: 22, growth: 2.2, style: 'curved' },
@@ -70,7 +68,7 @@ export const jingliuText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Deathrealm`,
-      content: `While in the <b>Spectral Transmigration</b> state, increases Effect RES by <span class="text-desc">35%</span>, and increases the Ultimate DMG dealt by <span class="text-desc">20%</span>.`,
+      content: `While in the <b class="text-indigo-300">Spectral Transmigration</b> state, increases Effect RES by <span class="text-desc">35%</span>, and increases the Ultimate DMG dealt by <span class="text-desc">20%</span>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -80,7 +78,7 @@ export const jingliuText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Frost Wraith`,
-      content: `When obtaining <b class="text-hsr-ice">Syzygy</b>, if its stack limit has been reached, Jingliu's next attack ignores <span class="text-desc">25%</span> of the target's DEF.`,
+      content: `Upon obtaining <b class="text-hsr-ice">Syzygy</b>, if its stack limit has been reached, Jingliu's next attack ignores <span class="text-desc">25%</span> of the target's DEF.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -101,7 +99,7 @@ export const jingliuText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Lunarlance Shines Skyward Dome`,
-      content: `During the <b>Spectral Transmigration</b> state, each <b class="text-desc">Moonlight</b> stack additionally increases CRIT DMG by <span class="text-desc">20%</span>.`,
+      content: `During the <b class="text-indigo-300">Spectral Transmigration</b> state, each <b class="text-desc">Moonlight</b> stack additionally increases CRIT DMG by <span class="text-desc">20%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -112,7 +110,7 @@ export const jingliuText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `Eclipse Hollows Corporeal Husk`,
-      content: `When Jingliu enters the <b>Spectral Transmigration</b> state, the <b class="text-hsr-ice">Syzygy</b> stack limit increases by <span class="text-desc">1</span>, and Jingliu additionally gains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-ice">Syzygy</b>. During the <b>Spectral Transmigration</b> state, her <b class="text-hsr-ice">Ice RES PEN</b> increases by <span class="text-desc">30%</span>.`,
+      content: `When Jingliu enters the <b class="text-indigo-300">Spectral Transmigration</b> state, the <b class="text-hsr-ice">Syzygy</b> stack limit increases by <span class="text-desc">1</span>, and Jingliu additionally gains <span class="text-desc">2</span> stack(s) of <b class="text-hsr-ice">Syzygy</b>. During the <b class="text-indigo-300">Spectral Transmigration</b> state, her <b class="text-hsr-ice">Ice RES PEN</b> increases by <span class="text-desc">30%</span>.`,
     },
   }
 }

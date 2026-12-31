@@ -19,7 +19,7 @@ export const evanesciaText = (level: ITalentLevel): ITalent => {
     skill: {
       trace: 'Skill',
       title: `Discipline: Final Verdict`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Evanescia's ATK to one designated enemy target and <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Evanescia's ATK to adjacent targets. Additionally gains <span class="text-desc">10</span> <b class="text-orange-400">Punchline</b>.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Evanescia's ATK to one designated enemy and <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Evanescia's ATK to adjacent targets. Additionally gains <span class="text-desc">10</span> <b class="text-orange-400">Punchline</b>.`,
       value: [
         { base: 150, growth: 15, style: 'curved' },
         { base: 75, growth: 7.5, style: 'curved' },
@@ -57,8 +57,8 @@ export const evanesciaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: `Talent`,
       title: `Youth: Halcyon Evermore`,
-      content: `Evanescia gains Elation equal to <span class="text-desc">20%</span> of CRIT DMG. When Evanescia gains Energy, she will simultaneously gain an equal amount of <b class="text-blue">Certified Banger</b>. When Evanescia gains <b class="text-blue">Certified Banger</b>, she will simultaneously gain an equal amount of Energy. The amount of <b class="text-blue">Certified Banger</b> taken into calculation via this method in a single instance cannot exceed <span class="text-desc">100</span> points in a single instance.
-      <br />After accumulating <span class="text-desc">240</span> Energy, she consumes this accumulation of <span class="text-desc">240</span>, and <b>Master Fox</b> launches <u>Follow-Up ATK</u>, dealing <b class="text-hsr-physical">Physical DMG</b> equal to {{4}}% of Evanescia's ATK to all enemies, and regenerates <span class="text-desc">10</span> Energy for Evanescia. Each instance of Energy regeneration grants up to an accumulation <span class="text-desc">240</span> Energy. While Evanescia holds <b class="text-blue">Certified Banger</b>:
+      content: `Evanescia gains Elation equal to <span class="text-desc">20%</span> of CRIT DMG. When Evanescia gains Energy, she will simultaneously gain an equal amount of <b class="text-blue">Certified Banger</b>. When Evanescia gains <b class="text-blue">Certified Banger</b>, she will simultaneously gain an equal amount of Energy. The amount of <b class="text-blue">Certified Banger</b> taken into calculation via this method cannot exceed <span class="text-desc">100</span> points in a single instance.
+      <br />After accumulating <span class="text-desc">240</span> Energy, she consumes this accumulation of <span class="text-desc">240</span>, and <b>Master Fox</b> launches <u>Follow-Up ATK</u>, dealing <b class="text-hsr-physical">Physical DMG</b> equal to {{4}}% of Evanescia's ATK to all enemies, and regenerates <span class="text-desc">10</span> Energy for Evanescia. Each instance of Energy regeneration grants up to an accumulation of <span class="text-desc">240</span>. While Evanescia holds <b class="text-blue">Certified Banger</b>:
       <br />Using Skill can deal {{0}}% <b class="text-hsr-physical">Physical</b> <b class="elation">Elation DMG</b> to the attacked enemy targets.
       <br />Using Ultimate can deal {{1}}% <b class="text-hsr-physical">Physical</b> <b class="elation">Elation DMG</b> to all enemies and also deals {{2}}% <b class="text-hsr-physical">Physical</b> <b class="elation">Elation DMG</b> to the enemy targets that have been randomly dealt DMG by Ultimate. When Ultimate deals <b class="elation">Elation DMG</b>, the amount of <b class="text-blue">Certified Banger</b> taken into account is at least equal to Max Energy.
       <br /><b>Master Fox</b>'s <u>Follow-Up ATK</u> deals {{3}}% <b class="text-hsr-physical">Physical</b> <b class="elation">Elation DMG</b> to all enemies.`,
@@ -114,7 +114,7 @@ export const evanesciaText = (level: ITalentLevel): ITalent => {
       trace: 'Eidolon 3',
       title: `Blade: A Feast on Evils`,
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
-      <br />Basic Attack Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
+      <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.
       <br />Elation Skill Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">15</span>.`,
       image: 'SkillIcon_1505_Ultra.png',
     },
@@ -135,7 +135,7 @@ export const evanesciaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Maiden: A Step into Dreams',
-      content: `The duration of Evanescia's <b class="text-blue">Certified Banger</b> increases by <span class="text-desc">1</span> turn(s). The <b class="elation">Elation DMG</b> dealt by Evanescia merrymakes by <span class="text-desc">15%</span>. For every <span class="text-desc">100</span> points of <b class="text-blue">Certified Banger</b> possessed, it additionally merrymakes by <span class="text-desc">2%</span>. Up to <span class="text-desc">1,000</span> points of <b class="text-blue">Certified Banger</b> can be taken into account. After using her Ultimate for the first time upon entering combat, regenerates a fixed amount of <span class="text-desc">120</span> Energy for Evanescia. This effect can trigger <span class="text-desc">1</span> time for every <span class="text-desc">4</span> more instances of Ultimate used.`,
+      content: `The duration of Evanescia's <b class="text-blue">Certified Banger</b> increases by <span class="text-desc">1</span> turn(s). The <b class="elation">Elation DMG</b> dealt by Evanescia merrymakes by <span class="text-desc">15%</span>. For every <span class="text-desc">100</span> points of <b class="text-blue">Certified Banger</b> held, it additionally merrymakes by <span class="text-desc">2%</span>. Up to <span class="text-desc">1,000</span> points of <b class="text-blue">Certified Banger</b> can be taken into account. After using Ultimate for the first time upon entering combat, regenerates a fixed amount of <span class="text-desc">120</span> Energy for Evanescia. This effect can trigger <span class="text-desc">1</span> time for every <span class="text-desc">4</span> more instances of Ultimate used.`,
       image: 'SkillIcon_1505_Rank6.png',
     },
   }

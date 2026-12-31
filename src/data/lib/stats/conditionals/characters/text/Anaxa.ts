@@ -18,9 +18,9 @@ export const anaxaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Fractal, Exiles Fallacy',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Anaxa's ATK to one designated enemy and additionally deals <span class="text-desc">4</span> instance(s) of DMG. Each instance of DMG deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Anaxa's ATK to one random enemy, prioritizing Bouncing to enemy targets that have not been hit in this usage of Skill.
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Anaxa's ATK to one designated enemy and additionally deals <span class="text-desc">4</span> instance(s) of DMG. Each instance of DMG deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Anaxa's ATK to one random enemy, prioritizing Bouncing to enemy targets that have not been hit by this instance of Skill.
       <br />When used, for each attackable enemy on the field, this Skill has its DMG dealt increased by <span class="text-desc">20%</span>.`,
-      value: [{ base: 40, growth: 4, style: 'curved' }],
+      value: [{ base: 35, growth: 3.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.BOUNCE,
       sp: -1,
@@ -30,8 +30,8 @@ export const anaxaText = (level: ITalentLevel): ITalent => {
       trace: 'Ultimate',
       title: 'Sprouting Life Sculpts Earth',
       content: `Inflicts the <b class="text-lime-400">Sublimation</b> state on all enemies, then deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Anaxa's ATK to all enemies.
-      <br />In the <b class="text-lime-400">Sublimation</b> state, the targets will be simultaneously inflicted with <b class="text-hsr-physical">Physical</b>, <b class="text-hsr-fire">Fire</b>, <b class="text-hsr-ice">Ice</b>, <b class="text-hsr-lightning">Lightning</b>, <b class="text-hsr-wind">Wind</b>, <b class="text-hsr-quantum">Quantum</b>, and <b class="text-hsr-imaginary">Imaginary</b> Weaknesses, lasting until the start of each target's turn. If the targets do not have Control RES, they are unable to take action in <b class="text-lime-400">Sublimation</b> state.`,
-      value: [{ base: 150, growth: 5, style: 'curved' }],
+      <br />In the <b class="text-lime-400">Sublimation</b> state, the targets will be simultaneously inflicted with <b class="text-hsr-physical">Physical</b>, <b class="text-hsr-fire">Fire</b>, <b class="text-hsr-ice">Ice</b>, <b class="text-hsr-lightning">Lightning</b>, <b class="text-hsr-wind">Wind</b>, <b class="text-hsr-quantum">Quantum</b>, and <b class="text-hsr-imaginary">Imaginary</b> Weaknesses, lasting until the start of the targets' turn. If the targets do not have Control RES, they are unable to take action in the <b class="text-lime-400">Sublimation</b> state.`,
+      value: [{ base: 80, growth: 8, style: 'curved' }],
       level: ult,
       tag: AbilityTag.AOE,
     },
@@ -47,7 +47,7 @@ export const anaxaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Pupil of Prism',
-      content: `After using Technique, inflicts the Terrified state on enemies in a set area. Terrified enemies will flee in a direction away from Anaxa for <span class="text-desc">10</span> second(s). When allies enter battle via actively attacking a Terrified enemy, it will always be considered as entering battle via attacking a Weakness. After entering battle, Anaxa applies <span class="text-desc">1</span> Weakness of the attacker's Type to every enemy target, lasting for <span class="text-desc">3</span> turn(s).`,
+      content: `After using Technique, inflicts the Terrified state on enemies in a set area. Terrified enemies will flee in a direction away from Anaxa for <span class="text-desc">10</span> second(s). When allies enter combat via actively attacking a Terrified enemy, it will always be considered as entering battle via attacking a Weakness. After entering battle, Anaxa applies <span class="text-desc">1</span> Weakness of the attacker's Type to every enemy target, lasting for <span class="text-desc">3</span> turn(s).`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
@@ -61,7 +61,7 @@ export const anaxaText = (level: ITalentLevel): ITalent => {
       title: 'Imperative Hiatus',
       content: `Based on the number of Erudition characters in the team, one of the following effects will be triggered in the current battle:
       <br /><span class="text-desc">1</span> character: Increases Anaxa's CRIT DMG by <span class="text-desc">140%</span>.
-      <br />At least <span class="text-desc">2</span> characters: Increases DMG dealt by all allies by <span class="text-desc">40%</span>.`,
+      <br />At least <span class="text-desc">2</span> characters: Increases DMG dealt by all allies by <span class="text-desc">50%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -87,7 +87,7 @@ export const anaxaText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: 'Blaze, Plunged to Canyon',
-      content: `When using Skill, increases ATK by <span class="text-desc">30%</span>, lasting for <span class="text-desc">2</span> turn(s). This effect can stack up to <span class="text-desc">3</span> time(s).`,
+      content: `When using Skill, increases ATK by <span class="text-desc">30%</span>, lasting for <span class="text-desc">2</span> turn(s). This effect can stack up to <span class="text-desc">2</span> time(s).`,
     },
     c5: {
       trace: 'Eidolon 5',

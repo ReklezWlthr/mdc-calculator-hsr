@@ -8,7 +8,7 @@ export const hertaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'What Are You Looking At?',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Herta's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Herta's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -37,7 +37,7 @@ export const hertaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Talent',
       title: `Fine, I'll Do It Myself`,
-      content: `When an ally's attack causes an enemy's HP percentage to fall to <span class="text-desc">50%</span> or lower, Herta will launch a <u>follow-up attack</u>, dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Herta's ATK to all enemies.`,
+      content: `When an ally target's attack causes an enemy target's HP percentage to fall to <span class="text-desc">50%</span> or lower, Herta will launch a <u>Follow-Up ATK</u>, dealing <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Herta's ATK to all enemies.`,
       value: [{ base: 25, growth: 1.5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.AOE,
@@ -56,7 +56,7 @@ export const hertaText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Puppet`,
-      content: `The chance to resist Crowd Control Debuffs increases by <span class="text-desc">35%</span>.`,
+      content: `Increases the chance to resist Crowd Control debuffs by <span class="text-desc">35%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -66,7 +66,7 @@ export const hertaText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Kick You When You're Down`,
-      content: `If the enemy's HP percentage is at <span class="text-desc">50%</span> or less, Herta's Basic ATK deals Additional <b class="text-hsr-ice">Ice DMG</b> equal to <span class="text-desc">40%</span> of Herta's ATK.`,
+      content: `When using Basic ATK, if the designated enemy's HP percentage is at <span class="text-desc">50%</span> or less, additionally deals <b class="text-hsr-ice">Ice Additional DMG</b> equal to <span class="text-desc">40%</span> of Herta's ATK.`,
     },
     c2: {
       trace: 'Eidolon 2',

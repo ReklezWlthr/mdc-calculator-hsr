@@ -32,7 +32,7 @@ export const hycilensText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Maelstrom Rhapsody',
-      content: `Hysilens deploys a Zone that reduces enemy target's ATK by <span class="text-desc">15%</span> and DEF by {{0}}%, and deals <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Hysilens's ATK to all enemies.
+      content: `Hysilens deploys a Zone that reduces enemy targets' ATK by <span class="text-desc">15%</span> and DEF by {{0}}%, and deals <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Hysilens's ATK to all enemies.
       <br />For every <span class="text-desc">1</span> instance of DoT taken by an enemy target within the Zone, Hysilens deals <b class="text-hsr-physical">Physical DoT</b> equal to {{2}}% of her ATK to them. This damage triggers at the start of each turn or after one attack by an ally target, up to <span class="text-desc">8</span> time(s). And it cannot repeatedly trigger this effect.
       <br />The Zone lasts for <span class="text-desc">3</span> turn(s) and this duration decreases by <span class="text-desc">1</span> at the start of this unit's every turn. When Hysilens gets knocked down, the Zone will also be dispelled.`,
       value: [
@@ -46,9 +46,9 @@ export const hycilensText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Sirenic Serenade',
-      content: `When an ally target attacks, there is a <span class="text-desc">100%</span> <u>base chance</u> for Hysilens to inflict the hit enemy target with one of the following states: <b class="text-hsr-wind">Wind Shear</b>/<b class="text-hsr-physical">Bleed</b>/<b class="text-hsr-fire">Burn</b>/<b class="text-hsr-lightning">Shock</b>. Priority is given to inflicting a different state.
-      <br />While in the <b class="text-hsr-wind">Wind Shear</b>/<b class="text-hsr-fire">Burn</b>/<b class="text-hsr-lightning">Shock</b> state, at the start of each turn, the enemy target takes <b class="text-hsr-wind">Wind</b>/<b class="text-hsr-fire">Fire</b>/<b class="text-hsr-lightning">Lightning DoT</b> equal to {{0}}% of Hysilens' ATK for <span class="text-desc">2</span> turn(s).
-      <br />While in the <b class="text-hsr-physical">Bleed</b> state, at the start of each turn, the enemy target takes <b class="text-hsr-physical">Physical DoT</b> equal to <span class="text-desc">20%</span> of their Max HP, up to {{0}}% of Hysilens' ATK, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `When an ally target attacks, there is a <span class="text-desc">100%</span> <u>base chance</u> for Hysilens to inflict the hit enemy target with one of the following states: <b class="text-hsr-wind">Wind Shear</b>, <b class="text-hsr-physical">Bleed</b>, <b class="text-hsr-fire">Burn</b>, or <b class="text-hsr-lightning">Shock</b>. Priority is given to inflicting a different state.
+      <br />While in the <b class="text-hsr-wind">Wind Shear</b>/<b class="text-hsr-fire">Burn</b>/<b class="text-hsr-lightning">Shock</b> state, at the start of each turn, the enemy target takes <b class="text-hsr-wind">Wind</b>/<b class="text-hsr-fire">Fire</b>/<b class="text-hsr-lightning">Lightning DoT</b> equal to {{0}}% of Hysilens's ATK for <span class="text-desc">2</span> turn(s).
+      <br />While in the <b class="text-hsr-physical">Bleed</b> state, at the start of each turn, the enemy target takes <b class="text-hsr-physical">Physical DoT</b> equal to <span class="text-desc">20%</span> of their Max HP, up to {{0}}% of Hysilens's ATK, lasting for <span class="text-desc">2</span> turn(s).`,
       value: [{ base: 10, growth: 1.65, style: 'hycilens' }],
       level: talent,
       tag: AbilityTag.ST,
@@ -104,7 +104,7 @@ export const hycilensText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'When to Return From Where You Lie',
-      content: `While the Zone is active, at the start of each turn or after one attack by an ally target, the maximum trigger count for Hysilens's <b class="text-hsr-physical">Physical DoT</b> effect increases to <span class="text-desc">12</span>, and increases the multiplier of the DMG dealt by <span class="text-desc">20%</span>.`,
+      content: `While the Zone is active, at the start of each turn or after one attack by an ally target, increases the maximum trigger count for Hysilens's <b class="text-hsr-physical">Physical DoT</b> effect to <span class="text-desc">12</span>, and increases the multiplier of the DMG dealt by <span class="text-desc">20%</span>.`,
     },
   }
 }

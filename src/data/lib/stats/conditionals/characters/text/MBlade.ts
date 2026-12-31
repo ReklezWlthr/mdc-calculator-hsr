@@ -73,7 +73,7 @@ export const mBladeText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `All Karma Comes Due`,
-      content: `While the Zone is active, after each attack an ally target uses on an enemy, inflicts the <b class="text-red">Balefire Bind</b> state on the corresponding enemy target and grants <span class="text-desc">1</span> <b>Charge</b> to Mortenax Blade. When <b>Charge</b> reaches <span class="text-desc">9</span> points and the current HP is more than <span class="text-desc">1</span>, consumes <span class="text-desc">9</span> <b>Charge</b>, regenerates {{0}} Energy, and enables Mortenax Blade to use Skill <span class="text-desc">1</span> extra time. This extra Skill use is considered as a <u>Follow-Up ATK</u>.`,
+      content: `While the Zone is active, after each attack an ally target uses on an enemy, inflicts the <b class="text-red">Balefire Bind</b> state on the corresponding enemy target and grants <span class="text-desc">1</span> <b>Charge</b> to Mortenax Blade. When <b>Charge</b> reaches <span class="text-desc">9</span> points and the current HP is more than <span class="text-desc">1</span>, consumes <span class="text-desc">9</span> <b>Charge</b>, regenerates {{0}} Energy, and enables Mortenax Blade to use Skill <span class="text-desc">1</span> extra time. This extra Skill use is considered as <u>Follow-Up ATK</u>.`,
       value: [{ base: 15, growth: 1, style: 'curved' }],
       level: talent,
       tag: AbilityTag.IMPAIR,

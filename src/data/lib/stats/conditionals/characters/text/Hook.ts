@@ -8,7 +8,7 @@ export const hookText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Hehe! Don't Get Burned!`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to a target enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const hookText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Hey! Remember Hook?',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to a single enemy. In addition, there is a <span class="text-desc">100%</span> <u>base chance</u> to inflict <b class="text-hsr-fire">Burn</b> for <span class="text-desc">2</span> turn(s).
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to one designated enemy. In addition, there is a <span class="text-desc">100%</span> <u>base chance</u> to inflict <b class="text-hsr-fire">Burn</b> for <span class="text-desc">2</span> turn(s).
       <br />When afflicted with <b class="text-hsr-fire">Burn</b>, enemies will take <b class="text-hsr-fire">Fire DoT</b> equal to {{1}}% of Hook's ATK at the beginning of each turn.`,
       value: [
         { base: 120, growth: 12, style: 'curved' },
@@ -32,7 +32,7 @@ export const hookText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Enhanced Skill',
       title: 'Hey! Remember Hook?',
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to a single enemy, with a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> them for <span class="text-desc">2</span> turn(s). Additionally, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Hook's ATK to enemies adjacent to it.
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to one designated enemy, with a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> them for <span class="text-desc">2</span> turn(s). Additionally, deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Hook's ATK to enemies adjacent to it.
       <br />When afflicted with <b class="text-hsr-fire">Burn</b>, enemies will take <b class="text-hsr-fire">Fire DoT</b> equal to {{2}}% of Hook's ATK at the beginning of each turn.`,
       value: [
         { base: 140, growth: 14, style: 'curved' },
@@ -47,7 +47,8 @@ export const hookText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Boom! Here Comes the Fire!`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to a single enemy. After using Ultimate, the next Skill to be used is Enhanced, which deals DMG to a single enemy and enemies adjacent to it.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK to one designated enemy.
+      <br />After using Ultimate, the next Skill to be used is Enhanced, which deals DMG to one designated enemy and enemies adjacent to it.`,
       value: [{ base: 240, growth: 16, style: 'curved' }],
       level: ult,
       tag: AbilityTag.ST,
@@ -55,7 +56,7 @@ export const hookText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Ha! Oil to the Flames!`,
-      content: `When attacking a target afflicted with <b class="text-hsr-fire">Burn</b>, deals Additional <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Hook's ATK and regenerates <span class="text-desc">5</span> extra Energy.`,
+      content: `When attacking a target afflicted with <b class="text-hsr-fire">Burn</b>, deals <b class="text-hsr-fire">Fire Additional DMG</b> equal to {{0}}% of Hook's ATK and regenerates <span class="text-desc">5</span> extra Energy.`,
       value: [{ base: 50, growth: 5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -73,12 +74,12 @@ export const hookText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Naivete`,
-      content: `The chance to resist Crowd Control Debuffs increases by <span class="text-desc">35%</span>.`,
+      content: `Increases the chance to resist Crowd Control debuffs by <span class="text-desc">35%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Playing With Fire`,
-      content: `When using her Ultimate, Hook has her action <u>Advanced Forward</u> by <span class="text-desc">20%</span> and Hook additionally regenerates <span class="text-desc">5</span> Energy.`,
+      content: `After using her Ultimate, Hook has her <u>action advance</u>d by <span class="text-desc">20%</span> and additionally regenerates <span class="text-desc">5</span> Energy.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -99,7 +100,7 @@ export const hookText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `It's Okay to Not Know`,
-      content: `When Talent is triggered, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> enemies adjacent to the target enemy, equivalent to that of Skill.`,
+      content: `When Talent is triggered, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-fire">Burn</b> enemies adjacent to the designated enemy target, equivalent to that of Skill.`,
     },
     c5: {
       trace: 'Eidolon 5',

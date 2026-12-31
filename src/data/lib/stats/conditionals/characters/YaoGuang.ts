@@ -262,8 +262,13 @@ export default defineKit(
                             ),
                           )
                         ) {
-                          s.push(add)
-                          if (ix === 1) s.push({ ...add, name: 'Extra Great Boon DMG' })
+                          // it triggers once more when the attack spends a Skill Point: a Skill does unless its kit says otherwise
+                          const spends = _.find(s, (row) => row.spendsSp !== undefined)?.spendsSp ?? ix === 1
+                          s.push(
+                            spends
+                              ? { ...add, name: add.name + ' (×2)', value: [{ ...add.value[0], hits: 2 }] }
+                              : add,
+                          )
                         }
                         if (_.some(s, (item) => item.property === TalentProperty.SERVANT)) {
                           s.push({

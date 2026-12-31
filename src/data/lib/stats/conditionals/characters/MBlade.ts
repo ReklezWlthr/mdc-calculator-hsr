@@ -79,7 +79,7 @@ export default defineKit(
               { scaling: percent(talents.skill, 1), hits: 4, multiplier: Stats.HP },
             ],
             30,
-            { sum: true },
+            { sum: true, spendsSp: false },
           ),
           hit(TalentType.SKILL, 'AoE', percent(talents.skill), 10),
           hit(TalentType.SKILL, 'DMG per Bounce', percent(talents.skill, 1), 5),

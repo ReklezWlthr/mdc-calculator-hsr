@@ -8,7 +8,7 @@ export const mishaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `E—Excuse Me, Please!`,
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to a single target enemy.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to one designated enemy target.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const mishaText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `R—Room Service`,
-      content: `Increases the Hits Per Action for Misha's next Ultimate by <span class="text-desc">1</span> hit(s). Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to a single target enemy, and <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Misha's ATK to adjacent targets.`,
+      content: `Increases the Hits Per Action for Misha's next Ultimate by <span class="text-desc">1</span> hit(s). Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to one designated enemy target, and <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of Misha's ATK to adjacent targets.`,
       value: [
         { base: 100, growth: 10, style: 'curved' },
         { base: 40, growth: 4, style: 'curved' },
@@ -31,8 +31,8 @@ export const mishaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `G—Gonna Be Late!`,
-      content: `Has <span class="text-desc">3</span> Hits Per Action by default. First, uses <span class="text-desc">1</span> hit to deal <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to a single target enemy. Then, the rest of the hits each deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to a single random enemy. Just before each hit lands, there is a {{1}}% <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> the target, lasting for <span class="text-desc">1</span> turn.
-      <br />While <b class="text-hsr-ice">Frozen</b>, enemy targets cannot take any actions, and at the start of their turn, they receive Additional <b class="text-hsr-ice">Ice DMG</b> equal to {{2}}% of Misha's ATK.
+      content: `Has <span class="text-desc">3</span> Hits Per Action by default. First, uses <span class="text-desc">1</span> hit to deal <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to one designated enemy target. Then, the rest of the hits each deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of Misha's ATK to one random enemy. Just before each hit lands, there is a {{1}}% <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> the target, lasting for <span class="text-desc">1</span> turn.
+      <br />While <b class="text-hsr-ice">Frozen</b>, enemy targets cannot take any actions, and at the start of their turn, they receive <b class="text-hsr-ice">Ice Additional DMG</b> equal to {{2}}% of Misha's ATK.
       <br />This Ultimate can possess up to <span class="text-desc">10</span> Hits Per Action. After the Ultimate is used, its Hits Per Action will be reset to the default level.`,
       value: [
         { base: 36, growth: 2.4, style: 'curved' },
@@ -45,7 +45,7 @@ export const mishaText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Horological Escapement`,
-      content: `Whenever any ally consumes <span class="text-desc">1</span> Skill Point, Misha's next Ultimate delivers <span class="text-desc">1</span> more Hit(s) Per Action and Misha regenerates {{0}} Energy.`,
+      content: `For every <span class="text-desc">1</span> Skill Point allies consume, Misha's next Ultimate delivers <span class="text-desc">1</span> more Hit(s) Per Action, and Misha regenerates {{0}} Energy.`,
       value: [{ base: 1, growth: 0.1, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -53,18 +53,18 @@ export const mishaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: `Wait, You Are So Beautiful!`,
-      content: `After using the Technique, creates a dimension that lasts for <span class="text-desc">15</span> seconds. Enemies caught in the dimension are inflicted with Dream Prison and stop all their actions. Upon entering battle against enemies afflicted with Dream Prison, increases the Hits Per Action for Misha's next Ultimate by <span class="text-desc">2</span> hit(s). Only <span class="text-desc">1</span> dimension created by allies can exist at the same time.`,
+      content: `After using the Technique, creates a Special Dimension that lasts for <span class="text-desc">15</span> seconds. Enemies caught in the Special Dimension are inflicted with Dream Prison and stop all their actions. Upon entering battle against enemies afflicted with Dream Prison, increases the Hits Per Action for Misha's next Ultimate by <span class="text-desc">2</span> hit(s). Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Release`,
-      content: `Before the Ultimate's first hit lands, increases the <u>base chance</u> of <b class="text-hsr-ice">Freezing</b> the target by <span class="text-desc">80%</span>.`,
+      content: `Before the Ultimate's first hit, increases the <u>base chance</u> of <b class="text-hsr-ice">Freezing</b> the target by <span class="text-desc">80%</span>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Interlock`,
-      content: `When using the Ultimate, increases the Effect Hit Rate by <span class="text-desc">60%</span>, lasting until the end of the Ultimate's current action.`,
+      content: `When using the Ultimate, increases the Effect Hit Rate by <span class="text-desc">60%</span>, lasting until the end of the current Ultimate's action.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -74,7 +74,7 @@ export const mishaText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Whimsicality of Fancy`,
-      content: `When using the Ultimate, for every enemy on the field, additionally increases the Hits Per Action for the Ultimate by <span class="text-desc">1</span> hit(s), up to a maximum increase of <span class="text-desc">5</span> hit(s).`,
+      content: `When using the Ultimate, for every enemy on the field, additionally increases the Hits Per Action for the current Ultimate by <span class="text-desc">1</span> hit(s), up to a maximum increase of <span class="text-desc">5</span> hit(s).`,
     },
     c2: {
       trace: 'Eidolon 2',

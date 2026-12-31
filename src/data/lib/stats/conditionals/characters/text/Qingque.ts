@@ -8,7 +8,7 @@ export const qingqueText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Flower Pick`,
-      content: `Tosses <span class="text-desc">1</span> jade tile from the suit with the fewest tiles in hand to deal <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Qingque's ATK to a single enemy.`,
+      content: `Tosses <span class="text-desc">1</span> jade tile from the suit with the fewest tiles in hand to deal <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Qingque's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const qingqueText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Enhanced Basic ATK',
       title: `Cherry on Top!`,
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Qingque's ATK to a single enemy, and deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Qingque's ATK to enemies adjacent to it.
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Qingque's ATK to one designated enemy, and deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Qingque's ATK to enemies adjacent to it.
       <br /><b>Cherry on Top!</b> cannot recover Skill Points.`,
       value: [
         { base: 120, growth: 24, style: 'linear' },
@@ -49,8 +49,8 @@ export const qingqueText = (level: ITalentLevel): ITalent => {
       trace: 'Talent',
       title: `Celestial Jade`,
       content: `When an ally's turn starts, Qingque randomly draws <span class="text-desc">1</span> tile from <span class="text-desc">3</span> different suits and can hold up to <span class="text-desc">4</span> tiles at one time.
-      <br />If Qingque starts her turn with <span class="text-desc">4</span> tiles of the same suit, she consumes all tiles to enter the <b>Hidden Hand</b> state.
-      <br />While in this state, Qingque cannot use her Skill again. At the same time, Qingque's ATK increases by {{0}}%, and her Basic ATK <b>Flower Pick</b> is enhanced, becoming <b>Cherry on Top!</b>. The <b>Hidden Hand</b> state ends after using <b>Cherry on Top!</b>.`,
+      <br />If Qingque starts her turn with <span class="text-desc">4</span> tiles of the same suit, she consumes all tiles to enter the <b class="text-indigo-400">Hidden Hand</b> state.
+      <br />While in this state, Qingque cannot use her Skill again. At the same time, Qingque's ATK increases by {{0}}%, and her Basic ATK <b>Flower Pick</b> is enhanced, becoming <b>Cherry on Top!</b> The <b class="text-indigo-400">Hidden Hand</b> state ends after using <b>Cherry on Top!</b>.`,
       value: [{ base: 36, growth: 3.6, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -95,8 +95,8 @@ export const qingqueText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Right on the Tiles`,
-      content: `After this character's Skill is used, there is a 24% <u>fixed chance</u> to gain <b>Autarky</b>, which lasts until the end of the current turn.
-      <br />With <b>Autarky</b>, using Basic ATK or Enhanced Basic ATK immediately launches <span class="text-desc">1</span> <u>follow-up attack</u> on the same target, dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to <span class="text-desc">100%</span> of the previous Basic ATK (or Enhanced Basic ATK)'s DMG.`,
+      content: `After using Skill, there is a 24% <u>fixed chance</u> to gain <b class="text-violet-300">Autarky</b>, lasting until the end of the current turn.
+      <br />With <b class="text-violet-300">Autarky</b>, using Basic ATK or Enhanced Basic ATK immediately launches <span class="text-desc">1</span> <u>Follow-Up ATK</u> on the same target, dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to <span class="text-desc">100%</span> of Basic ATK DMG or Enhanced Basic ATK DMG.`,
     },
     c5: {
       trace: 'Eidolon 5',

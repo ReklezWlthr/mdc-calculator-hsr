@@ -8,7 +8,7 @@ export const topazText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Deficit...	`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Topaz's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Topaz's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,8 +18,8 @@ export const topazText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Difficulty Paying?',
-      content: `Inflicts a single target enemy with a <b>Proof of Debt</b> status, increasing the DMG it takes from <u>follow-up attacks</u> by {{0}}%. <b>Proof of Debt</b> only takes effect on the most recent target it is applied to. If there are no enemies inflicted with <b>Proof of Debt</b> on the field when an ally's turn starts or when an ally takes action, Topaz will inflict a random enemy with <b>Proof of Debt</b>.
-      <br />Numby deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Topaz's ATK to this target. Using this Skill to deal DMG is considered as launching a <u>follow-up attack</u>.`,
+      content: `Inflicts one designated enemy target with a <b class="text-red">Proof of Debt</b> state, increasing the <u>Follow-Up ATK</u> DMG it receives by {{0}}%. <b class="text-red">Proof of Debt</b> only takes effect on the most recent target it is applied to. If there are no enemies inflicted with <b class="text-red">Proof of Debt</b> on the field when an ally's turn starts or when an ally takes action, Topaz will inflict a random enemy with <b class="text-red">Proof of Debt</b>.
+      <br />Numby deals <b class="text-hsr-fire">Fire DMG</b> equal to {{1}}% of Topaz's ATK to this target. Using this Skill to deal DMG is considered as launching a <u>Follow-Up ATK</u>.`,
       value: [
         { base: 25, growth: 2.5, style: 'curved' },
         { base: 75, growth: 7.5, style: 'curved' },
@@ -32,7 +32,7 @@ export const topazText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Turn a Profit!`,
-      content: `Numby enters the <b>Windfall Bonanza!</b> state and its DMG multiplier increases by {{0}}% and CRIT DMG increases by {{1}}%. Also, when enemies with <b>Proof of Debt</b> are hit by an ally's Basic ATK, Skill, or Ultimate, Numby's action is <u>Advanced Forward</u> by <span class="text-desc">50%</span>. Numby exits the <b>Windfall Bonanza!</b> state after using <span class="text-desc">2</span> attacks.`,
+      content: `Numby enters the <b>Windfall Bonanza!</b> state and its DMG multiplier increases by {{0}}% and CRIT DMG increases by {{1}}%. Also, when enemies with <b class="text-red">Proof of Debt</b> are hit by an ally's Basic ATK, Skill, or Ultimate, Numby's action is <u>Advanced Forward</u> by <span class="text-desc">50%</span>. Numby exits the <b>Windfall Bonanza!</b> state after using <span class="text-desc">2</span> attacks.`,
       value: [
         { base: 75, growth: 7.5, style: 'curved' },
         { base: 12.5, growth: 1.25, style: 'curved' },
@@ -43,8 +43,8 @@ export const topazText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Trotter Market!?`,
-      content: `Summons Numby at the start of battle. Numby has <span class="text-desc">80</span> SPD by default. When taking action, Numby launches <u>follow-up attacks</u> on a single enemy target afflicted with <b>Proof of Debt</b>, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Topaz's ATK.
-      <br />When enemies afflicted with <b>Proof of Debt</b> receive an ally's <u>follow-up attacks</u>, Numby's action is <u>Advanced Forward</u> by <span class="text-desc">50%</span>. The action <u>Advance Forward</u> effect cannot be triggered during Numby's own turn.
+      content: `Summons Numby at the start of battle. Numby has <span class="text-desc">80</span> SPD by default. When taking action, Numby launches <u>Follow-Up ATKs</u> on one enemy target afflicted with <b class="text-red">Proof of Debt</b>, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of Topaz's ATK.
+      <br />When enemies afflicted with <b class="text-red">Proof of Debt</b> receive an ally's <u>Follow-Up ATKs</u>, Numby's action is <u>Advanced Forward</u> by <span class="text-desc">50%</span>. The action <u>Advance Forward</u> effect cannot be triggered during Numby's own turn.
       <br />When Topaz is downed, Numby disappears.`,
       value: [{ base: 75, growth: 7.5, style: 'curved' }],
       level: talent,
@@ -56,18 +56,18 @@ export const topazText = (level: ITalentLevel): ITalent => {
       content: `Summons Numby when Topaz enters the overworld. Numby will automatically search for Basic Treasures and Trotters within a set radius.
       <br />Using her Technique will regenerate <span class="text-desc">60</span> Energy for Topaz after Numby's first attack in the next battle.
       <br />If Topaz is still in the team after using her Technique and defeating overworld enemies, a small bonus amount of credits will be added to the earned credits. A maximum of <span class="text-desc">10,000</span> bonus credits can be received per calendar day.
-      <br />After using her Technique and defeating enemies in Simulated Universe, additionally receive a small amount of Cosmic Fragments with a small chance to obtain <span class="text-desc">1</span> random Curio.`,
+      <br />After using her Technique and defeating enemies in Simulated Universe or Divergent Universe, additionally receive a small amount of Cosmic Fragments with a small chance to obtain <span class="text-desc">1</span> random Curio.`,
       tag: AbilityTag.ENHANCE,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Overdraft`,
-      content: `When Topaz uses Basic ATK to deal DMG, it will be considered as a <u>follow-up attack</u>.`,
+      content: `When Topaz uses Basic ATK to deal DMG, it is considered as a <u>Follow-Up ATK</u>.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Financial Turmoil`,
-      content: `Increases Topaz and Numby's DMG dealt to enemy targets with <b class="text-hsr-fire">Fire</b> Weakness by <span class="text-desc">15%</span>.`,
+      content: `Increases Topaz & Numby's DMG dealt to enemy targets with <b class="text-hsr-fire">Fire</b> Weakness by <span class="text-desc">15%</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -77,8 +77,8 @@ export const topazText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Future Market`,
-      content: `When enemies afflicted with <b>Proof of Debt</b> receive <u>follow-up attacks</u>, they will enter the <b>Debtor</b> state. This can take effect only once within a single action.
-      <br />The <b>Debtor</b> state increases the CRIT DMG of <u>follow-up attacks</u> inflicted on the target enemies by <span class="text-desc">25%</span>, stacking up to <span class="text-desc">2</span> time(s). When <b>Proof of Debt</b> is removed, the <b>Debtor</b> state is also removed.`,
+      content: `When enemies afflicted with <b class="text-red">Proof of Debt</b> receive <u>Follow-Up ATKs</u>, they will enter the <b class="text-red">Debtor</b> state. This can take effect only once within a single attack.
+      <br />The <b class="text-red">Debtor</b> state increases the CRIT DMG of <u>Follow-Up ATKs</u> inflicted on the enemy target by <span class="text-desc">25%</span>, stacking up to <span class="text-desc">2</span> time(s). When <b class="text-red">Proof of Debt</b> is removed, the <b class="text-red">Debtor</b> state is also removed.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -94,7 +94,7 @@ export const topazText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: `Agile Operation`,
-      content: `After Numby's turn begins, Topaz's action is <u>Advanced Forward</u> by <span class="text-desc">20%</span>.`,
+      content: `After Numby's turn begins, Topaz's <u>action advances</u> by <span class="text-desc">20%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',

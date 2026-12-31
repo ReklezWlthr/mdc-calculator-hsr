@@ -8,7 +8,7 @@ export const pmcText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Ice-Breaking Light`,
-      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Trailblazer's ATK to a single enemy and gains <span class="text-desc">1</span> stack of <b class="text-hsr-fire">Magma Will</b>.`,
+      content: `Deals <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Trailblazer's ATK to one designated enemy and gains <span class="text-desc">1</span> stack of <b class="text-hsr-fire">Magma Will</b>.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,10 +18,10 @@ export const pmcText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Enhanced Basic ATK',
       title: `Ice-Breaking Light`,
-      content: `Consumes <span class="text-desc">4</span> stacks of <b class="text-hsr-fire">Magma Will</b> to enhance Basic ATK, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Trailblazer's ATK to a single enemy and <b class="text-hsr-fire">Fire DMG</b> to equal to {{1}}% of the Trailblazer's ATK to enemies adjacent to it.`,
+      content: `Consumes <span class="text-desc">4</span> stacks of <b class="text-hsr-fire">Magma Will</b> to enhance Basic ATK, dealing <b class="text-hsr-fire">Fire DMG</b> equal to {{0}}% of the Trailblazer's ATK to one designated enemy and <b class="text-hsr-fire">Fire DMG</b> to equal to {{1}}% of the Trailblazer's ATK to enemies adjacent to it.`,
       value: [
-        { base: 90, growth: 9, style: 'linear' },
-        { base: 36, growth: 3.6, style: 'linear' },
+        { base: 90, growth: 9, style: 'curved' },
+        { base: 36, growth: 3.6, style: 'curved' },
       ],
       level: basic,
       tag: AbilityTag.BLAST,
@@ -31,7 +31,7 @@ export const pmcText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Ever-Burning Amber`,
-      content: `Increases the Trailblazer's DMG Mitigation by {{0}}% and gains <span class="text-desc">1</span> stack of <b class="text-hsr-fire">Magma Will</b>, with a <span class="text-desc">100%</span> <u>base chance</u> to Taunt all enemies for <span class="text-desc">1</span> turn(s).`,
+      content: `Increases the Trailblazer's DMG Reduction by {{0}}% and gains <span class="text-desc">1</span> stack of <b class="text-hsr-fire">Magma Will</b>, with a <span class="text-desc">100%</span> <u>base chance</u> to Taunt all enemies for <span class="text-desc">1</span> turn(s).`,
       value: [{ base: 40, growth: 1, style: 'curved' }],
       level: skill,
       tag: AbilityTag.DEFENSE,
@@ -53,7 +53,7 @@ export const pmcText = (level: ITalentLevel): ITalent => {
       trace: 'Talent',
       title: `Treasure of the Architects`,
       content: `Each time the Trailblazer is hit, they gain <span class="text-desc">1</span> stack of <b class="text-hsr-fire">Magma Will</b> for a max of <span class="text-desc">8</span> stack(s).
-      <br />When <b class="text-hsr-fire">Magma Will</b> has no fewer than <span class="text-desc">4</span> stacks, the Trailblazer's Basic ATK becomes enhanced, dealing DMG to a single enemy and enemies adjacent to it.
+      <br />When <b class="text-hsr-fire">Magma Will</b> has no fewer than <span class="text-desc">4</span> stacks, the Trailblazer's Basic ATK becomes enhanced, dealing DMG to one designated enemy and enemies adjacent to it.
       <br />When the Trailblazer uses Basic ATK, Skill, or Ultimate, apply a <b class="text-indigo-300">Shield</b> to all allies that absorbs DMG equal to {{0}}% of the Trailblazer's DEF plus {{1}}. The <b class="text-indigo-300">Shield</b> lasts for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 4, growth: 0.25, style: 'heal' },
@@ -71,7 +71,7 @@ export const pmcText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `The Strong Defend the Weak`,
-      content: `After using the Skill, the DMG taken by all allies reduces by <span class="text-desc">15%</span> for <span class="text-desc">1</span> turn(s).`,
+      content: `After using the Skill, the DMG taken by all allies decreases by <span class="text-desc">15%</span> for <span class="text-desc">1</span> turn(s).`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -113,7 +113,7 @@ export const pmcText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: `City-Forging Bulwarks`,
-      content: `After the Trailblazer use enhanced Basic ATK or Ultimate, their DEF increases by <span class="text-desc">10%</span>. Stacks up to <span class="text-desc">3</span> time(s).`,
+      content: `After the Trailblazer uses enhanced Basic ATK or Ultimate, their DEF increases by <span class="text-desc">10%</span>. Stacks up to <span class="text-desc">3</span> time(s).`,
     },
   }
 }

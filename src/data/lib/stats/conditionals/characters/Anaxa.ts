@@ -111,7 +111,7 @@ export default defineKit(
         {
           stat: Stats.ALL_DMG,
           name: `Ascension 4 Passive`,
-          value: 0.4,
+          value: 0.5,
           when: () => (a.a4 || c >= 6) && (eruditionCount >= 2 || c >= 6),
         },
         {
@@ -144,7 +144,7 @@ export default defineKit(
         {
           stat: Stats.ALL_DMG,
           name: `Ascension 4 Passive`,
-          value: 0.4,
+          value: 0.5,
           when: () => (a.a4 && eruditionCount >= 2) || c >= 6,
           to: 'others',
         },

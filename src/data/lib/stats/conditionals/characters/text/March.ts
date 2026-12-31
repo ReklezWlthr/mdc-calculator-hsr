@@ -8,7 +8,7 @@ export const marchText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Frigid Cold Arrow',
-      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of March 7th's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of March 7th's ATK to one enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -33,7 +33,7 @@ export const marchText = (level: ITalentLevel): ITalent => {
       trace: 'Ultimate',
       title: 'Glacial Cascade',
       content: `Deals <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of March 7th's ATK to all enemies. Hit enemies have a <span class="text-desc">50%</span> <u>base chance</u> to be <b class="text-hsr-ice">Frozen</b> for <span class="text-desc">1</span> turn(s).
-      <br />While <b class="text-hsr-ice">Frozen</b>, enemies cannot take action and will receive Additional <b class="text-hsr-ice">Ice DMG</b> equal to {{1}}% of March 7th's ATK at the beginning of each turn.`,
+      <br />While <b class="text-hsr-ice">Frozen</b>, enemies cannot take action and will receive <b class="text-hsr-ice">Ice Additional DMG</b> equal to {{1}}% of March 7th's ATK at the beginning of each turn.`,
       value: [
         { base: 90, growth: 6, style: 'curved' },
         { base: 30, growth: 3, style: 'curved' },
@@ -54,12 +54,12 @@ export const marchText = (level: ITalentLevel): ITalent => {
       trace: 'Technique',
       title: 'Freezing Beauty',
       content: `Immediately attacks the enemy. After entering battle, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> a random enemy for <span class="text-desc">1</span> turn(s).
-      <br />While <b class="text-hsr-ice">Frozen</b>, the enemy cannot take action and will take Additional <b class="text-hsr-ice">Ice DMG</b> equal to <span class="text-desc">50%</span> of March 7th's ATK at the beginning of each turn.`,
+      <br />While <b class="text-hsr-ice">Frozen</b>, the enemy cannot take action and will take <b class="text-hsr-ice">Ice Additional DMG</b> equal to <span class="text-desc">50%</span> of March 7th's ATK at the beginning of each turn.`,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Purify',
-      content: `Skill removes <span class="text-desc">1</span> debuff from an ally.`,
+      content: `When using Skill, dispels <span class="text-desc">1</span> debuff from one designated ally.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -69,7 +69,7 @@ export const marchText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'Ice Spell',
-      content: `Increases Ultimate's <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> enemies by <span class="text-desc">15%</span>.`,
+      content: `When using Ultimate, increases the <u>base chance</u> to <b class="text-hsr-ice">Freeze</b> enemies by <span class="text-desc">15%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -101,7 +101,7 @@ export const marchText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Just Like This, Always...',
-      content: `Allies under the protection of the <b class="text-indigo-300">Shield</b> granted by the Skill restores HP equal to <span class="text-desc">4%</span> of their Max HP plus <span class="text-desc">106</span> at the beginning of each turn.`,
+      content: `Allies under the protection of the <b class="text-indigo-300">Shield</b> granted by the Skill restore HP equal to <span class="text-desc">4%</span> of their Max HP plus <span class="text-desc">106</span> at the beginning of each turn.`,
     },
   }
 }

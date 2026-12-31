@@ -14,10 +14,10 @@ export default defineKit(
   '1306',
   'Sparkle',
   (c) => ({
-    basic: c >= 5 ? 1 : 0,
+    basic: c >= 3 ? 1 : 0,
     skill: c >= 3 ? 2 : 0,
     ult: c >= 5 ? 2 : 0,
-    talent: c >= 3 ? 2 : 0,
+    talent: c >= 5 ? 2 : 0,
   }),
   sparkleText,
   ({ c, a, talents, team, index }) => {

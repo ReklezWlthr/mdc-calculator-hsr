@@ -8,7 +8,7 @@ export const luochaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Thorns of the Abyss',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Luocha's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Luocha's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -47,7 +47,7 @@ export const luochaText = (level: ITalentLevel): ITalent => {
       title: 'Cycle of Life',
       content: `<b class="text-amber-200">Abyss Flower</b> can stack up to <span class="text-desc">4</span> times. When the Zone is not active and when <b class="text-amber-200">Abyss Flower</b> reaches <span class="text-desc">2</span> stacks, Luocha consumes <span class="text-desc">2</span> stacks of <b class="text-amber-200">Abyss Flower</b> to deploy a Zone. <b class="text-amber-200">Abyss Flower</b> can still be gained while the Zone is active. When the Zone ends, if <b class="text-amber-200">Abyss Flower</b> has <span class="text-desc">2</span> or more stacks, consumes <span class="text-desc">2</span> stacks of <b class="text-amber-200">Abyss Flower</b> to redeploy the Zone.
       <br />When any enemy in the Zone is attacked by an ally, the attacking ally's HP is immediately restored by an amount equal to {{0}}% of Luocha's ATK plus {{1}}.
-      <br />The <b>Field</b>'s effect lasts for <span class="text-desc">2</span> turns. When Luocha is knocked down, the <b>Field</b> will be dispelled.
+      <br />The Zone's effect lasts for <span class="text-desc">2</span> turns. When Luocha is knocked down, the Zone will be dispelled.
       <br /><b>Contra-Time Overture</b>: Increases the SPD of the first character in the current team by <span class="text-desc">20%</span> and their ATK by <span class="text-desc">30%</span> for <span class="text-desc">1</span> turn. Then, triggers an effect equivalent to his Skill <span class="text-desc">1</span> time on the ally character with the lowest HP percentage. This trigger does not consume Skill Points.`,
       value: [
         { base: 12, growth: 0.75, style: 'heal' },
@@ -69,23 +69,23 @@ export const luochaText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Mercy of a Fool',
-      content: `After the Technique is used, the Talent will be immediately triggered at the start of the next battle.`,
+      content: `After using Technique, the Talent will immediately be triggered at the start of the next battle.`,
       tag: AbilityTag.RESTORE,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Cleansing Revival',
-      content: `When the Skill's effect is triggered, removes all debuffs from a target ally.`,
+      content: `When Skill's effect is triggered, dispel all debuffs from one designated ally.`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Sanctified',
-      content: `Any enemy target in the Zone has their ATK reduced by <span class="text-desc">20%</span>. When any enemy in the <b>Field</b> is attacked by an ally, all allies (except the attacker) restore HP equal to <span class="text-desc">7%</span> of Luocha's ATK plus <span class="text-desc">93</span>.`,
+      content: `Any enemy target in the Zone has their ATK reduced by <span class="text-desc">20%</span>. When any enemy in the Zone is attacked by an ally, all allies (except the attacker) restore HP equal to <span class="text-desc">7%</span> of Luocha's ATK plus <span class="text-desc">93</span>.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: 'Through the Valley',
-      content: `The chance to resist Crowd Control debuffs increases by <span class="text-desc">70%</span>. Increases teammates' chance to resist Crowd Control debuffs by <span class="text-desc">40%</span>.`,
+      content: `Increases the chance to resist Crowd Control debuffs by <span class="text-desc">70%</span>. Increases teammates' chance to resist Crowd Control debuffs by <span class="text-desc">40%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -95,7 +95,7 @@ export const luochaText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: 'Bestowal From the Pure',
-      content: `When his Skill is triggered, if the target ally's HP is lower than <span class="text-desc">50%</span>, Luocha's Outgoing Healing increases by <span class="text-desc">30%</span>. If the target ally's HP is at <span class="text-desc">50%</span> or higher, the ally receives a <b class="text-indigo-300">Shield</b> that can absorb DMG equal to <span class="text-desc">10%</span> of Luocha's ATK plus <span class="text-desc">240</span>, lasting for <span class="text-desc">2</span> turns.`,
+      content: `When his Skill is triggered, if the target ally's HP percentage is lower than <span class="text-desc">50%</span>, Luocha's Outgoing Healing increases by <span class="text-desc">30%</span>. If the target ally's HP percentage is at <span class="text-desc">50%</span> or higher, the ally receives a <b class="text-indigo-300">Shield</b> that can absorb DMG equal to <span class="text-desc">18%</span> of Luocha's ATK plus <span class="text-desc">240</span>, lasting for <span class="text-desc">2</span> turns.`,
     },
     c3: {
       trace: 'Eidolon 3',

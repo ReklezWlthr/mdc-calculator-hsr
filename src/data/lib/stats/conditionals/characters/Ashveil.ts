@@ -178,7 +178,7 @@ export default defineKit(
       {
         stat: Stats.ALL_DMG,
         name: 'Eidolon 6',
-        value: (f) => 0.03 * f.ash_c6,
+        value: (f) => 0.04 * f.ash_c6,
         when: (f) => f.ash_c6,
       },
     ],

@@ -8,7 +8,7 @@ export const sampoText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
       energy: 20,
       trace: 'Basic ATK',
       title: 'Dazzling Blades',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const sampoText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
       energy: c >= 1 ? 36 : 30,
       trace: 'Skill',
       title: 'Ricochet Love',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to a single enemy, and further deals DMG for <span class="text-desc">4</span> extra time(s), with each time dealing <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to a random enemy.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to one designated enemy, and further deals DMG for <span class="text-desc">4</span> extra time(s), with each time dealing <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Sampo's ATK to a random enemy.`,
       value: [{ base: 28, growth: 2.8, style: 'curved' }],
       level: skill,
       tag: AbilityTag.BOUNCE,
@@ -48,8 +48,8 @@ export const sampoText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     technique: {
       trace: 'Technique',
       title: 'Shining Bright',
-      content: `After Sampo uses Technique, enemies in a set area are inflicted with <b>Blind</b> for <span class="text-desc">10</span> second(s). <b>Blinded</b> enemies cannot detect your team.
-      <br />When initiating combat against a <b>Blinded</b> enemy, there is a <span class="text-desc">100%</span> <u>fixed chance</u> to delay all enemies' action by <span class="text-desc">25%</span>.`,
+      content: `After Sampo uses his Technique, enemies in a set area are afflicted with <b class="text-red">Blind</b> for <span class="text-desc">10</span> second(s). <b class="text-red">Blinded</b> enemies cannot detect ally targets.
+      <br />When initiating combat against a <b class="text-red">Blinded</b> enemy, there is a <span class="text-desc">100%</span> <u>fixed chance</u> to delay all enemies' action by <span class="text-desc">25%</span>.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
@@ -75,7 +75,7 @@ export const sampoText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     c2: {
       trace: 'Eidolon 2',
       title: `Infectious Enthusiasm`,
-      content: `Defeating an enemy with <b class="text-hsr-wind">Wind Shear</b> has a <span class="text-desc">100%</span> <u>base chance</u> to inflict all enemies with <span class="text-desc">1</span> stack(s) of <b class="text-hsr-wind">Wind Shear</b>, equivalent to the Talent's <b class="text-hsr-wind">Wind Shear</b>.`,
+      content: `Defeating an enemy afflicted with <b class="text-hsr-wind">Wind Shear</b> has a <span class="text-desc">100%</span> <u>base chance</u> to inflict all enemies with <span class="text-desc">1</span> stack(s) of <b class="text-hsr-wind">Wind Shear</b>, equivalent to that of Skill's <b class="text-hsr-wind">Wind Shear</b>.`,
     },
     c3: {
       trace: 'Eidolon 3',

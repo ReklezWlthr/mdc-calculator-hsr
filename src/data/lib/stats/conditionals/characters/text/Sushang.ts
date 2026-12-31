@@ -8,7 +8,7 @@ export const sushangText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: `Cloudfencer Art: Starshine`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const sushangText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Cloudfencer Art: Mountainfall`,
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to a single enemy. In addition, there is a <span class="text-desc">33%</span> chance to trigger <b>Sword Stance</b> on the final hit, dealing Additional <b class="text-hsr-physical">Physical DMG</b> equal to {{1}}% of Sushang's ATK to the enemy.
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to one designated enemy. In addition, there is a <span class="text-desc">33%</span> chance to trigger <b>Sword Stance</b> on the final hit, dealing <b class="text-hsr-physical">Physical Additional DMG</b> equal to {{1}}% of Sushang's ATK to the enemy.
       <br />If the enemy is inflicted with Weakness Break, <b>Sword Stance</b> is guaranteed to trigger.`,
       value: [
         { base: 105, growth: 10.5, style: 'curved' },
@@ -32,7 +32,7 @@ export const sushangText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: 'Shape of Taixu: Dawn Herald',
-      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to a single enemy target, and she immediately takes action again. In addition, Sushang's ATK increases by {{1}}% and using her Skill has <span class="text-desc">2</span> extra chances to trigger <b>Sword Stance</b> for <span class="text-desc">2</span> turn(s).
+      content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Sushang's ATK to one designated enemy target, and she immediately takes action. In addition, Sushang's ATK increases by {{1}}% and using her Skill has <span class="text-desc">2</span> extra chances to trigger <b>Sword Stance</b> for <span class="text-desc">2</span> turn(s).
       <br /><b>Sword Stance</b> triggered from the extra chances deals <span class="text-desc">50%</span> of the original DMG.`,
       value: [
         { base: 192, growth: 12.8, style: 'curved' },
@@ -62,12 +62,12 @@ export const sushangText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Riposte`,
-      content: `For every <b>Sword Stance</b> triggered, the DMG dealt by <b>Sword Stance</b> increases by <span class="text-desc">2%</span>. Stacks up to <span class="text-desc">10</span> time(s).`,
+      content: `For every <b>Sword Stance</b> triggered, the DMG dealt by <b>Sword Stance</b> increases by <span class="text-desc">2.5%</span>. Stacks up to <span class="text-desc">10</span> time(s).`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Vanquisher`,
-      content: `After using Basic ATK or Skill, if there are enemies on the field with Weakness Break, Sushang's action is <u>Advanced Forward</u> by <span class="text-desc">15%</span>.`,
+      content: `After using Basic ATK or Skill, if there are enemies on the field that are Weakness Broken, Sushang's <u>action advances</u> by <span class="text-desc">15%</span>.`,
     },
     c1: {
       trace: 'Eidolon 1',
@@ -77,7 +77,7 @@ export const sushangText = (level: ITalentLevel): ITalent => {
     c2: {
       trace: 'Eidolon 2',
       title: `Refine in Toil`,
-      content: `After triggering <b>Sword Stance</b>, the DMG taken by Sushang is reduced by <span class="text-desc">20%</span> for <span class="text-desc">1</span> turn.`,
+      content: `After <b>Sword Stance</b> is triggered, the DMG taken by Sushang is reduced by <span class="text-desc">20%</span> for <span class="text-desc">1</span> turn.`,
     },
     c3: {
       trace: 'Eidolon 3',

@@ -12,6 +12,9 @@ import { silverWolfSPText } from './text/SilverWolfSP'
 
 const hit = hitsFor(Element.IMAGINARY)
 
+const LOOT_BOX = 'Top Loot Box AoE'
+const LOOT_SWORD = 'Big Flipping Sword True DMG'
+
 export default defineKit(
   '1506',
   'Silver Wolf LV.999',
@@ -53,6 +56,18 @@ export default defineKit(
           show: true,
           default: true,
           sync: true,
+        },
+        {
+          type: 'number',
+          id: 'swsp_sword',
+          text: `Big Flipping Swords`,
+          short: 'Big Flipping Swords',
+          sub: 'Swords per Enhanced Basic ATK',
+          ...talents.ult,
+          show: true,
+          default: 0,
+          min: 0,
+          max: 3,
         },
         {
           type: 'number',
@@ -109,6 +124,46 @@ export default defineKit(
           type: TalentType.BA,
           sum: true,
           punchline: form.banger,
+        }
+        /**
+         * Top Loot Box, and the swords it rolls. Without a number of swords the row is every box's,
+         * and counts only when ticked.
+         */
+        const lootBox = (triggers: number, swords?: number) => {
+          const boxes = (hits: number) => [
+            { scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION, hits },
+          ]
+          const box = {
+            value: boxes(triggers),
+            element: Element.IMAGINARY,
+            punchline: form.banger,
+            merrymake: form.swsp_e6_merry ? 0.5 : 0,
+          }
+          const times = triggers > 1 ? ` (×${triggers})` : ''
+          return [
+            {
+              ...box,
+              name: LOOT_BOX + times,
+              multiplier: 1 / globalMod.enemy_count,
+              property: TalentProperty.ELATION,
+              type: TalentType.NONE,
+              sum: true,
+            },
+            ...(swords === 0
+              ? []
+              : [
+                  {
+                    ...box,
+                    name: LOOT_SWORD,
+                    value: boxes(swords ?? triggers),
+                    multiplier: 0.2 / globalMod.enemy_count,
+                    property: TalentProperty.TRUE,
+                    type: TalentType.SKILL,
+                    sum: !!swords,
+                    hitSplit: [0.2, 0.2, 0.2, 0.2, 0.2],
+                  },
+                ]),
+          ]
         }
         return {
           SKILL_SCALING: [
@@ -183,32 +238,12 @@ export default defineKit(
                   },
                 ]),
             ...(form.banger ? [{ ...add, merrymake: form.swsp_e6_merry ? 0.5 : 0 }] : []),
+            // three in each Enhanced Basic ATK
+            ...(form.invincible_player ? lootBox(3, _.clamp(form.swsp_sword || 0, 0, 3)) : []),
           ],
-          ULT_SCALING: [
-            {
-              name: 'Top Loot Box AoE',
-              value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
-              multiplier: 1 / globalMod.enemy_count,
-              element: Element.IMAGINARY,
-              property: TalentProperty.ELATION,
-              type: TalentType.NONE,
-              sum: true,
-              punchline: form.banger,
-              merrymake: form.swsp_e6_merry ? 0.5 : 0,
-            },
-            {
-              name: 'Big Flipping Sword True DMG',
-              value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
-              multiplier: 0.2 / globalMod.enemy_count,
-              element: Element.IMAGINARY,
-              property: TalentProperty.TRUE,
-              type: TalentType.SKILL,
-              sum: true,
-              punchline: form.banger,
-              merrymake: form.swsp_e6_merry ? 0.5 : 0,
-              hitSplit: [0.2, 0.2, 0.2, 0.2, 0.2],
-            },
-          ],
+          // the Ultimate only enters Godmode: its Top Loot Box comes from the Enhanced Basic ATK and from Skill Points
+          TALENT_SCALING: form.invincible_player && form.banger ? lootBox(1) : [],
+          ULT_SCALING: [],
           // outside Godmode the Elation Skill only gains Hidden MMR
           MEMO_SKILL_SCALING: form.invincible_player
             ? [
@@ -292,11 +327,20 @@ export default defineKit(
       post: (base, form, _2, _3, _4, globalCallback) => {
         // the sword is a share of the whole loot box, not of the part each enemy takes
         afterAllRows(globalCallback, (all) => {
-          const list = all[index].ULT_SCALING
-          const box = _.find(list, { name: 'Top Loot Box AoE' })
-          const sword = _.findIndex(list, { name: 'Big Flipping Sword True DMG' })
-          if (box && sword >= 0)
-            list[sword] = { ...list[sword], trueOf: { hit: { ...box, multiplier: 1 }, share: 0.2 } }
+          // a box from a Skill Point can trigger Great Boon, which the boxes inside an Enhanced Basic ATK cannot.
+          // Nothing else that rides on attacks lands there.
+          all[index].TALENT_SCALING = _.filter(all[index].TALENT_SCALING, (row) =>
+            _.includes([LOOT_BOX, LOOT_SWORD, 'Great Boon DMG'], row.name),
+          )
+          _.forEach([all[index].BASIC_SCALING, all[index].TALENT_SCALING], (list) => {
+            const box = _.find(list, (row: { name: string }) => _.startsWith(row.name, LOOT_BOX))
+            const sword = _.findIndex(list, (row: { name: string }) => _.startsWith(row.name, LOOT_SWORD))
+            if (box && sword >= 0)
+              list[sword] = {
+                ...list[sword],
+                trueOf: { hit: { ...box, multiplier: 1, value: list[sword].value }, share: 0.2 },
+              }
+          })
         })
         globalCallback.push(
           effect(

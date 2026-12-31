@@ -46,7 +46,7 @@ export const tribbieText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Talent',
       title: `Busy as Tribbie`,
-      content: `After other ally characters use Ultimate, Tribbie launches <u>Follow-up ATK</u>, dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Tribbie's Max HP to all enemies. This effect can only be triggered <span class="text-desc">1</span> time per character. When Tribbie uses Ultimate, resets the trigger count for other ally characters. If the target was defeated before the <u>Follow-up ATK</u> is launched, then launches the <u>Follow-up ATK</u> against new enemy targets entering the battlefield.`,
+      content: `After other ally characters use Ultimate, Tribbie launches <u>Follow-Up ATK</u>, dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Tribbie's Max HP to all enemies. This effect triggers up to <span class="text-desc">1</span> time per character. When Tribbie uses Ultimate, resets the trigger count for other ally characters. If the target was defeated before the <u>Follow-Up ATK</u> is launched, then launches the <u>Follow-Up ATK</u> against new enemy targets entering the battlefield.`,
       value: [{ base: 9, growth: 0.9, style: 'curved' }],
       level: talent,
       tag: AbilityTag.AOE,
@@ -70,12 +70,12 @@ export const tribbieText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Pebble at Crossroads?`,
-      content: `At the start of the battle, Tribbie regenerates <span class="text-desc">30</span> Energy. After other ally targets attack, Tribbie regenerates <span class="text-desc">1.5</span> Energy for each target hit.`,
+      content: `At the start of battle, Tribbie regenerates <span class="text-desc">30</span> Energy. After other ally targets attack, Tribbie regenerates <span class="text-desc">1.5</span> Energy for each target hit.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Rite of Sugar Scoop`,
-      content: `While the Zone lasts, after ally targets attack enemies, additionally deals <b class="true">True DMG</b> equal to <span class="text-desc">24%</span> of the total DMG of this attack to the targets that have been dealt Additional DMG by the Zone.`,
+      content: `While the Zone lasts and after ally targets attack enemies, additionally deals <b class="true">True DMG</b> equal to <span class="text-desc">24%</span> of the total DMG of this attack to targets that have been dealt Additional DMG by the Zone.`,
     },
     c2: {
       trace: 'Eidolon 2',

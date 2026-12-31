@@ -86,6 +86,7 @@ export default defineKit(
       SKILL_SCALING: [
         hit(TalentType.SKILL, 'Main', percent(talents.skill, 1) + (c >= 2 ? 1 : 0), 20, {
           sum: true,
+          spendsSp: false,
           hitSplit: [0.1, 0.1, 0.2, 0.2, 0.4],
         }),
         hit(TalentType.SKILL, 'Adjacent', percent(talents.skill, 2) + (c >= 2 ? 0.5 : 0), 10, {

@@ -145,7 +145,7 @@ export default defineKit(
                 { scaling: percent(talents.skill_alt, 1), hits: 4, multiplier: Stats.ATK },
               ],
               45,
-              { multiplier: 1 + (form.soulrending_blaze || 0) * 0.2, sum: true },
+              { multiplier: 1 + (form.soulrending_blaze || 0) * 0.2, sum: true, spendsSp: false },
             ),
             hit(TalentType.SKILL, 'AoE', percent(talents.skill_alt), 5, {
               multiplier: 1 + (form.soulrending_blaze || 0) * 0.2,

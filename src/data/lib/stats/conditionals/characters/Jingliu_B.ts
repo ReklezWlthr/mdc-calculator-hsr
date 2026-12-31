@@ -11,10 +11,10 @@ export default defineKit(
   '1212',
   'Jingliu',
   (c) => ({
-    basic: c >= 3 ? 1 : 0,
+    basic: c >= 5 ? 1 : 0,
     skill: c >= 5 ? 2 : 0,
     ult: c >= 3 ? 2 : 0,
-    talent: c >= 5 ? 2 : 0,
+    talent: c >= 3 ? 2 : 0,
   }),
   jingliuBText,
   ({ c, a, talents, team }) => ({
@@ -83,6 +83,7 @@ export default defineKit(
           ? [
               hit(TalentType.SKILL, 'Main Target', percent(talents.skill_alt), 20, {
                 sum: true,
+                  spendsSp: false,
                 hitSplit: [0.1, 0.1, 0.1, 0.2, 0.5],
               }),
               hit(TalentType.SKILL, 'Adjacent', percent(talents.skill_alt, 1), 10, {

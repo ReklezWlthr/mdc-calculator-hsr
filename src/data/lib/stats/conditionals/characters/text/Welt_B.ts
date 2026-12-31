@@ -8,7 +8,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
       energy: 20,
       trace: 'Basic ATK',
       title: 'Gravity Suppression',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -18,7 +18,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
       energy: c >= 6 ? 40 : 30,
       trace: 'Skill',
       title: 'Edge of the Void',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to a single enemy and further deals DMG <span class="text-desc">2</span> extra times, with each time dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to a random enemy. On hit, there is a {{1}}% <u>base chance</u> to reduce the enemy's SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to one designated enemy and additionally deals <span class="text-desc">2</span> instances of DMG, with each time dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to a random enemy. On hit, there is a {{1}}% <u>base chance</u> to reduce the enemy's SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 36, growth: 3.6, style: 'curved' },
         { base: 65, growth: 1, style: 'curved' },
@@ -34,7 +34,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
       content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to all enemies, with a <span class="text-desc">100%</span> <u>base chance</u> for enemies hit by this ability to be <b class="text-hsr-imaginary">Imprisoned</b> for <span class="text-desc">1</span> turn.
       <br /><b class="text-hsr-imaginary">Imprisoned</b> enemies have their actions delayed by {{1}}% and SPD reduced by <span class="text-desc">10%</span>.`,
       value: [
-        { base: 138, growth: 9.2, style: 'curved' },
+        { base: 90, growth: 6, style: 'curved' },
         { base: 32, growth: 0.8, style: 'curved' },
       ],
       level: ult,
@@ -43,7 +43,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     talent: {
       trace: 'Talent',
       title: 'Time Distortion',
-      content: `When hitting an enemy that is already <b>Slowed</b>, Welt deals Additional <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of his ATK to the enemy.`,
+      content: `When hitting an enemy that is already <b class="text-red">Slowed</b>, Welt deals <b class="text-hsr-imaginary">Imaginary Additional DMG</b> equal to {{0}}% of his ATK to the enemy.`,
       value: [{ base: 30, growth: 3, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -51,14 +51,14 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     technique: {
       trace: 'Technique',
       title: 'Gravitational Imprisonment',
-      content: `After using Welt's Technique, create a dimension that lasts for <span class="text-desc">15</span> second(s). Enemies in this dimension have their Movement SPD reduced by <span class="text-desc">50%</span>. After entering battle with enemies in the dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-imaginary">Imprison</b> the enemies for <span class="text-desc">1</span> turn.
-      <br /><b class="text-hsr-imaginary">Imprisoned</b> enemies have their actions delayed by <span class="text-desc">20%</span> and SPD reduced by <span class="text-desc">10%</span>. Only <span class="text-desc">1</span> dimension created by allies can exist at the same time.`,
+      content: `After using Welt's Technique, create a Special Dimension that lasts for <span class="text-desc">15</span> second(s). Enemies in this Special Dimension have their movement speed reduced by <span class="text-desc">50%</span>. After entering battle with enemies in the Special Dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-imaginary">Imprison</b> the enemies for <span class="text-desc">1</span> turn.
+      <br /><b class="text-hsr-imaginary">Imprisoned</b> enemies have their actions delayed by <span class="text-desc">20%</span> and SPD reduced by <span class="text-desc">10%</span>. Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {
       trace: 'Ascension 2 Passive',
       title: 'Retribution',
-      content: `When using Ultimate, there is a <span class="text-desc">100%</span> <u>base chance</u> to increase the DMG received by the targets by <span class="text-desc">12%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `When using Ultimate, there is a <span class="text-desc">100%</span> <u>base chance</u> to increase the DMG taken by the targets by <span class="text-desc">12%</span> for <span class="text-desc">2</span> turn(s).`,
     },
     a4: {
       trace: 'Ascension 4 Passive',
@@ -73,7 +73,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     c1: {
       trace: 'Eidolon 1',
       title: 'Legacy of Honor',
-      content: `After Welt uses his Ultimate, his abilities are enhanced. The next <span class="text-desc">2</span> time(s) he uses his Basic ATK or Skill, deals Additional DMG to the target equal to <span class="text-desc">50%</span> of his Basic ATK's DMG multiplier or <span class="text-desc">80%</span> of his Skill's DMG multiplier respectively.`,
+      content: `After using Ultimate, Welt gets enhanced. Then, the next <span class="text-desc">2</span> time(s) he uses Basic ATK or Skill, deals <span class="text-desc">1</span> extra instance of Additional DMG to the enemy target. The Additional DMG dealt when using Basic ATK is equal to <span class="text-desc">50%</span> of Basic ATK DMG multiplier. The Additional DMG dealt when using Skill is equal to <span class="text-desc">80%</span> of Skill DMG multiplier.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -89,7 +89,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     c4: {
       trace: 'Eidolon 4',
       title: 'Appellation of Justice',
-      content: `<u>Base chance</u> for Skill to inflict SPD Reduction increases by <span class="text-desc">35%</span>.`,
+      content: `When using Skill, increases the <u>base chance</u> of reducing the attacked enemy target's SPD by <span class="text-desc">35%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -100,7 +100,7 @@ export const weltBText = (level: ITalentLevel, { c }: { c: number }): ITalent =>
     c6: {
       trace: 'Eidolon 6',
       title: 'Prospect of Glory',
-      content: `When using Skill, deals DMG for <span class="text-desc">1</span> extra time to a random enemy.`,
+      content: `When using Skill, deals DMG for <span class="text-desc">1</span> extra time to one random enemy.`,
     },
   }
 }

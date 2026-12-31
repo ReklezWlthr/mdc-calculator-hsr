@@ -97,7 +97,7 @@ export default defineKit(
       hits: {
         BASIC_SCALING: [hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true })],
         SKILL_SCALING: [
-          hit(TalentType.SKILL, 'AoE', percent(talents.skill_alt), 10, { sum: c < 6 }),
+          hit(TalentType.SKILL, 'AoE', percent(talents.skill_alt), 10, { sum: c < 6, spendsSp: false }),
           ...(c >= 6
             ? [
                 {

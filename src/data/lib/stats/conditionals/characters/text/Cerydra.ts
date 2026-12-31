@@ -19,7 +19,7 @@ export const cerydraText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: `Pawn's Promotion`,
-      content: `Grants <b class="text-blue">Military Merit</b> to one designated ally character and give Cerydra <span class="text-desc">1</span> points of <b>Charge</b>. Maximum <b>Charge</b> is <span class="text-desc">8</span> points. When <b>Charge</b> reaches <span class="text-desc">6</span> points, automatically upgrades the character's <b class="text-blue">Military Merit</b> to <b class="text-sky-500">Peerage</b> and dispels their Crowd Control debuffs. The character with <b class="text-sky-500">Peerage</b> are considered to have <b class="text-blue">Military Merit</b> simultaneously. The character with <b class="text-sky-500">Peerage</b> the CRIT DMG for their dealt Skill DMG by {{0}}%, increases their <b>All-Type RES PEN</b> by {{1}}%, and triggers <b class="text-desc">Coup de Main</b> when using their Skill on enemy targets. After <b class="text-desc">Coup de Main</b> ends, consumes <span class="text-desc">6</span> points of <b>Charge</b> to revert <b class="text-sky-500">Peerage</b> back to <b class="text-blue">Military Merit</b>.
+      content: `Grants <b class="text-blue">Military Merit</b> to one designated ally character and gives Cerydra <span class="text-desc">1</span> points of <b>Charge</b>. <b>Charge</b> is capped at <span class="text-desc">8</span> points. When <b>Charge</b> reaches <span class="text-desc">6</span> points, automatically upgrades the character's <b class="text-blue">Military Merit</b> to <b class="text-sky-500">Peerage</b> and dispels their Crowd Control debuffs. The character with <b class="text-sky-500">Peerage</b> is considered to have <b class="text-blue">Military Merit</b> simultaneously. The character with <b class="text-sky-500">Peerage</b> increases the CRIT DMG for their dealt Skill DMG by {{0}}%, increases their <b>All-Type RES PEN</b> by {{1}}%, and triggers <b class="text-desc">Coup de Main</b> when using their Skill on enemy targets. After <b class="text-desc">Coup de Main</b> ends, consumes <span class="text-desc">6</span> points of <b>Charge</b> to revert <b class="text-sky-500">Peerage</b> back to <b class="text-blue">Military Merit</b>.
       <br />
       <br /><b class="text-desc">Coup de Main</b>
       <br />Copy and immediately use the ability about to be used, then use the original ability.
@@ -36,7 +36,7 @@ export const cerydraText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Ultimate',
       title: `Scholar's Mate`,
-      content: `Gains <span class="text-desc">2</span> <b>Charge</b>. Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Cerydra's ATK to all enemies. If no character on the field has <b class="text-blue">Military Merit</b> on the field, prioritizes granting <b class="text-blue">Military Merit</b> to the first character in the current team.`,
+      content: `Gains <span class="text-desc">2</span> <b>Charge</b>. Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Cerydra's ATK to all enemies. If no character on the field has <b class="text-blue">Military Merit</b>, prioritizes granting <b class="text-blue">Military Merit</b> to the first character in the current team.`,
       value: [{ base: 144, growth: 9.6, style: 'curved' }],
       level: ult,
       tag: AbilityTag.AOE,
@@ -44,7 +44,7 @@ export const cerydraText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Ave Imperator`,
-      content: `The character with <b class="text-blue">Military Merit</b> increases ATK by an amount equal to {{0}}% of Cerydra's ATK. When the character uses Basic ATK or Skill, Cerydra gains <span class="text-desc">1</span> <b>Charge</b>. During <b class="text-desc">Coup de Main</b>, Cerydra cannot gain <b>Charge</b>. After the character with <b class="text-blue">Military Merit</b> uses an attack, Cerydra additionally deals <span class="text-desc">1</span> instance of <b class="text-hsr-wind">Wind Additional DMG</b> equal to {{1}}% of her ATK. This effect can be triggered up to <span class="text-desc">20</span> time(s). The trigger count resets whenever Cerydra uses her Ultimate. <b class="text-blue">Military Merit</b> only takes effect on the most recent target. When the target changes, Cerydra's <b>Charge</b> is reset to <span class="text-desc">0</span>.`,
+      content: `The character with <b class="text-blue">Military Merit</b> increases ATK by an amount equal to {{0}}% of Cerydra's ATK. When the character uses Basic ATK or Skill, Cerydra gains <span class="text-desc">1</span> <b>Charge</b>. During <b class="text-desc">Coup de Main</b>, Cerydra cannot gain <b>Charge</b>. After the character with <b class="text-blue">Military Merit</b> uses an attack, Cerydra additionally deals <span class="text-desc">1</span> instance of <b class="text-hsr-wind">Wind Additional DMG</b> equal to {{1}}% of her ATK. This effect can trigger up to <span class="text-desc">20</span> time(s). The trigger count resets every time Cerydra uses her Ultimate. <b class="text-blue">Military Merit</b> only takes effect on the most recent target. When the target changes, Cerydra's <b>Charge</b> is reset to <span class="text-desc">0</span>.`,
       value: [
         { base: 18, growth: 0.6, style: 'curved' },
         { base: 30, growth: 3, style: 'curved' },
@@ -71,12 +71,12 @@ export const cerydraText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Vici`,
-      content: `When using a Skill, increases SPD by <span class="text-desc">20</span> for this unit and the teammate with <b class="text-blue">Military Merit</b>, lasting for <span class="text-desc">3</span> turn(s). When the character with <b class="text-blue">Military Merit</b> uses Basic ATK or Skill, regenerates <span class="text-desc">5</span> Energy for Cerydra.`,
+      content: `When using Skill, increases SPD by <span class="text-desc">20</span> for this unit and the teammate with <b class="text-blue">Military Merit</b>, lasting for <span class="text-desc">3</span> turn(s). When the character with <b class="text-blue">Military Merit</b> uses Basic ATK or Skill, regenerates <span class="text-desc">5</span> Energy for Cerydra.`,
     },
     c1: {
       trace: 'Eidolon 1',
       title: `Seize the Crowns of All`,
-      content: `The character with <b class="text-blue">Military Merit</b> ignores <span class="text-desc">16%</span> of their target's DEF when dealing DMG. If <b class="text-blue">Military Merit</b> is upgraded to <b class="text-sky-500">Peerage</b>, then the character additionally ignores <span class="text-desc">20%</span> of the target's DEF when dealing Skill DMG. When Cerydra uses her Skill, regenerates <span class="text-desc">2</span> Energy for the designated ally target.`,
+      content: `The character with <b class="text-blue">Military Merit</b> ignores <span class="text-desc">16%</span> of the targets' DEF when dealing DMG. If <b class="text-blue">Military Merit</b> has been upgraded to <b class="text-sky-500">Peerage</b>, then the character additionally ignores <span class="text-desc">20%</span> of the targets' DEF when dealing Skill DMG. When Cerydra uses her Skill, regenerates <span class="text-desc">2</span> Energy for the designated ally target.`,
     },
     c2: {
       trace: 'Eidolon 2',

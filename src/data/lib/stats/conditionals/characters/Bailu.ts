@@ -10,10 +10,10 @@ export default defineKit(
   '1211',
   'Bailu',
   (c) => ({
-    basic: c >= 3 ? 1 : 0,
+    basic: c >= 5 ? 1 : 0,
     skill: c >= 3 ? 2 : 0,
     ult: c >= 5 ? 2 : 0,
-    talent: c >= 5 ? 2 : 0,
+    talent: c >= 3 ? 2 : 0,
   }),
   bailuText,
   ({ c, a, level, talents }) => {

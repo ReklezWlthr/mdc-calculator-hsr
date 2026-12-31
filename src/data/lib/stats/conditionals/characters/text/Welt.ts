@@ -19,7 +19,7 @@ export const weltText = (level: ITalentLevel): ITalent => {
       energy: 30,
       trace: 'Skill',
       title: 'Edge of the Void',
-      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to a single enemy and additionally deals DMG <span class="text-desc">4</span> times, with each time dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to one random enemy. On hit, there is a {{1}}% <u>base chance</u> to reduce the enemy's SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
+      content: `Deals <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to one designated enemy and additionally deals DMG <span class="text-desc">4</span> times, with each time dealing <b class="text-hsr-imaginary">Imaginary DMG</b> equal to {{0}}% of Welt's ATK to one random enemy. On hit, there is a {{1}}% <u>base chance</u> to reduce the enemy's SPD by <span class="text-desc">10%</span> for <span class="text-desc">2</span> turn(s).`,
       value: [
         { base: 36, growth: 3.6, style: 'curved' },
         { base: 65, growth: 1, style: 'curved' },
@@ -44,7 +44,7 @@ export const weltText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: 'Time Distortion',
-      content: `Enemy targets in the <b class="text-amber-500">Weightless</b> state have their DEF reduced by <span class="text-desc">40%</span> and their SPD reduced by <span class="text-desc">5%</span>. When Welt attacks an enemy that is already <b>Slowed</b>, he additionally deals <b class="text-hsr-imaginary">Imaginary Additional DMG</b> equal to {{0}}% of his ATK to the enemy.`,
+      content: `Enemy targets in the <b class="text-amber-500">Weightless</b> state have their DEF reduced by <span class="text-desc">40%</span> and their SPD reduced by <span class="text-desc">5%</span>. When Welt attacks an enemy that is already <b class="text-red">Slowed</b>, he additionally deals <b class="text-hsr-imaginary">Imaginary Additional DMG</b> equal to {{0}}% of his ATK to the enemy.`,
       value: [{ base: 50, growth: 5, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -52,8 +52,8 @@ export const weltText = (level: ITalentLevel): ITalent => {
     technique: {
       trace: 'Technique',
       title: 'Gravitational Imprisonment',
-      content: `After using Welt's Technique, create a dimension that lasts for <span class="text-desc">15</span> second(s). Enemies in this dimension have their Movement SPD reduced by <span class="text-desc">50%</span>. After entering combat with enemies in the dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-imaginary">Imprison</b> the enemies for <span class="text-desc">1</span> turn.
-      <br /><b class="text-hsr-imaginary">Imprisoned</b> enemies have their actions delayed by <span class="text-desc">20%</span> and SPD reduced by <span class="text-desc">10%</span>. Only <span class="text-desc">1</span> dimension created by allies can exist at the same time.`,
+      content: `After using Welt's Technique, create a Special Dimension that lasts for <span class="text-desc">15</span> second(s). Enemies in this Special Dimension have their movement speed reduced by <span class="text-desc">50%</span>. After entering combat with enemies in the Special Dimension, there is a <span class="text-desc">100%</span> <u>base chance</u> to <b class="text-hsr-imaginary">Imprison</b> the enemies for <span class="text-desc">1</span> turn.
+      <br /><b class="text-hsr-imaginary">Imprisoned</b> enemies have their actions delayed by <span class="text-desc">20%</span> and SPD reduced by <span class="text-desc">10%</span>. Only <span class="text-desc">1</span> Dimension Effect created by allies can exist at the same time.`,
       tag: AbilityTag.IMPAIR,
     },
     a2: {

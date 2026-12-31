@@ -40,7 +40,7 @@ export default defineKit(
         }),
       ],
       SKILL_SCALING: [
-        hit(TalentType.SKILL, 'Single Target', percent(talents.skill), 20, { energy: 30, sum: true }),
+        hit(TalentType.SKILL, 'Single Target', percent(talents.skill), 20, { energy: 30, sum: true, spendsSp: false }),
         ...(form.arlan_hp <= 30 && a.a2 ? [heal('Healing On-Kill', [{ scaling: 0.2, multiplier: Stats.HP }])] : []),
         ...(c >= 4 ? [heal('E4 Revive Healing', [{ scaling: 0.25, multiplier: Stats.HP }])] : []),
       ],

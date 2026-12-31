@@ -235,7 +235,7 @@ export default defineKit(
           ULT_SCALING: [],
           TALENT_SCALING: [],
           TECHNIQUE_SCALING: [],
-          SKILL_SCALING: skillRows,
+          SKILL_SCALING: _.map(skillRows, (row) => ({ ...row, spendsSp: false })),
           MEMO_SKILL_SCALING: memoSkillRows,
           MEMO_TALENT_SCALING: memoTalentRows,
         }

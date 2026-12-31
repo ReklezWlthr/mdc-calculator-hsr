@@ -55,7 +55,7 @@ export const hyacineText = (level: ITalentLevel): ITalent => {
     summon_talent: {
       trace: 'Memosprite Talent',
       title: `Take Sky in Hand`,
-      content: `<b>Little Ica</b>'s maintains <span class="text-desc">0</span> SPD, is immune to debuffs, and will not appear in the Action Order.
+      content: `<b>Little Ica</b> maintains <span class="text-desc">0</span> SPD, is immune to debuffs, and will not appear in the Action Order.
       <br />If the HP of an ally target (except <b>Little Ica</b>) is reduced, then at the start of any target's turn or after any target takes action, <b>Little Ica</b> will consume <span class="text-desc">4%</span> of their own Max HP and heal the ally target with reduced HP for an amount equal to {{0}}% of Hyacine's Max HP plus {{1}}.
       <br />While Hyacine is in the <b class="text-heal">After Rain</b> state, <b>Little Ica</b> gains <span class="text-desc">1</span> extra turn and automatically casts <b>Rainclouds, Time to Go!</b> immediately after Hyacine uses an ability. Moreover, when <b>Little Ica</b> triggers the Talent's healing effect, additionally restores HP for all ally targets by an amount equal to {{0}}% of Hyacine's Max HP plus {{1}}. After <b>Little Ica</b> uses an ability, the duration of all their Continuous Effects decreases by <span class="text-desc">1</span> turn.`,
       value: [
@@ -96,7 +96,7 @@ export const hyacineText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Cradle the Candle of Night`,
-      content: `When Hyacine is in the <b class="text-heal">After Rain</b> state, all ally targets additionally increase their Max HP by <span class="text-desc">50%</span>, and after using an attack, immediately restore their HP by an amount equal to <span class="text-desc">8%</span> of Hyacine's Max HP.`,
+      content: `While Hyacine is in the <b class="text-heal">After Rain</b> state, all ally targets additionally increase their Max HP by <span class="text-desc">50%</span>, and after using an attack, immediately restore their HP by an amount equal to <span class="text-desc">8%</span> of Hyacine's Max HP.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -113,7 +113,7 @@ export const hyacineText = (level: ITalentLevel): ITalent => {
     c4: {
       trace: 'Eidolon 4',
       title: 'Sunlit Amber, Yours to Keep',
-      content: `The <b>Tempestuous Halt</b> Trace gets enhanced. For every <span class="text-desc">1</span> excess SPD, additionally increases Hyacine's and <b>Little Ica</b>'s CRIT DMG by <span class="text-desc">2%</span>.`,
+      content: `The <b>Tempestuous Halt</b> Trace gets enhanced: For every <span class="text-desc">1</span> excess SPD, additionally increases Hyacine's and <b>Little Ica</b>'s CRIT DMG by <span class="text-desc">2%</span>.`,
     },
     c5: {
       trace: 'Eidolon 5',
@@ -125,7 +125,7 @@ export const hyacineText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'O Sky, Heed My Plea',
-      content: `When <b>Little Ica</b> uses Memosprite Skill, the amount cleared from the tally of healing is changed to <span class="text-desc">12%</span>. When <b>Little Ica</b> is on the field, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>.`,
+      content: `When <b>Little Ica</b> uses Memosprite Skill, the amount cleared from the tally of healing is changed to <span class="text-desc">12%</span>. While <b>Little Ica</b> is on the field, all ally targets' <b>All-Type RES PEN</b> increases by <span class="text-desc">20%</span>.`,
     },
   }
 }

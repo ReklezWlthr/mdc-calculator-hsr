@@ -104,7 +104,7 @@ export default defineKit(
                     { scaling: percent(talents.skill) * form.engagement, multiplier: Stats.ATK },
                   ],
                   10,
-                  { sum: true },
+                  { sum: true, spendsSp: true },
                 ),
                 hit(
                   TalentType.BA,

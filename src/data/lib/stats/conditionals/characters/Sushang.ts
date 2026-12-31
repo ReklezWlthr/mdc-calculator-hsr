@@ -92,13 +92,13 @@ export default defineKit(
             hit(TalentType.NONE, 'Sword Stance DMG', percent(talents.skill, 1), 20, {
               property: TalentProperty.ADD,
               chance: { base: broken ? 1 : 0.33, fixed: true },
-              bonus: form.sushang_a4 ? form.sushang_a4 * 0.02 : 0,
+              bonus: form.sushang_a4 ? form.sushang_a4 * 0.025 : 0,
               hitSplit: [0.3, 0.7],
             }),
             hit(TalentType.NONE, 'Extra Sword Stance DMG', percent(talents.skill, 1) * 0.5, 0, {
               property: TalentProperty.ADD,
               chance: { base: broken ? 1 : 0.33, fixed: true },
-              bonus: form.sushang_a4 ? form.sushang_a4 * 0.02 : 0,
+              bonus: form.sushang_a4 ? form.sushang_a4 * 0.025 : 0,
             }),
             hit(
               TalentType.NONE,
@@ -110,7 +110,7 @@ export default defineKit(
               20,
               {
                 property: TalentProperty.ADD,
-                bonus: form.sushang_a4 ? form.sushang_a4 * 0.02 : 0,
+                bonus: form.sushang_a4 ? form.sushang_a4 * 0.025 : 0,
                 chance: { base: broken ? 1 : 0.33 ** 3, fixed: true },
                 sum: true,
               },
@@ -120,7 +120,7 @@ export default defineKit(
             hit(TalentType.NONE, 'Sword Stance DMG', percent(talents.skill, 1), 0, {
               property: TalentProperty.ADD,
               chance: { base: broken ? 1 : 0.33, fixed: true },
-              bonus: form.sushang_a4 ? form.sushang_a4 * 0.02 : 0,
+              bonus: form.sushang_a4 ? form.sushang_a4 * 0.025 : 0,
               sum: true,
             }),
           ]

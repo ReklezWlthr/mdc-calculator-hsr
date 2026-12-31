@@ -29,7 +29,7 @@ export const rinText = (level: ITalentLevel): ITalent => {
     skill_alt: {
       trace: 'Enhanced Skill',
       title: 'Second Magic Experiment',
-      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to all enemies. Then, consumes <span class="text-desc">3</span> <b class="text-indigo-400">Gem Energy</b> to additionally deal <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to one random enemy target. This repeats until <b class="text-indigo-400">Gem Energy</b> is less than <span class="text-desc">3</span> or there are no enemy targets with current HP greater than <span class="text-desc">0</span>. Can repeat up to a maximum of <span class="text-desc">33</span> cycle(s). When used, if the current Skill Points are greater than <span class="text-desc">2</span>, consumes Skill Points down to <span class="text-desc">2</span>, and for each Point consumed, immediately gains <span class="text-desc">2</span> <b class="text-indigo-400">Gem Energy</b>.`,
+      content: `Deals <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to all enemies. Then, consumes <span class="text-desc">3</span> <b class="text-indigo-400">Gem Energy</b> to additionally deal <b class="text-hsr-quantum">Quantum DMG</b> equal to {{0}}% of Rin Tohsaka's ATK to one random enemy target. This repeats until <b class="text-indigo-400">Gem Energy</b> is less than <span class="text-desc">3</span> or there are no enemy targets with current HP greater than <span class="text-desc">0</span>. Can repeat up to <span class="text-desc">33</span> cycle(s). When used, if the current Skill Points are greater than <span class="text-desc">2</span>, consumes Skill Points down to <span class="text-desc">2</span>, and for each Point consumed, immediately gains <span class="text-desc">2</span> <b class="text-indigo-400">Gem Energy</b>.`,
       value: [{ base: 45, growth: 4.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.BOUNCE,
@@ -53,10 +53,10 @@ export const rinText = (level: ITalentLevel): ITalent => {
     talent: {
       trace: 'Talent',
       title: `Gem Magecraft`,
-      content: `When entering combat, gains <span class="text-desc">20</span> <b class="text-indigo-400">Gem Energy</b>. When an ally target consumes or recovers Skill Points, increases their CRIT DMG by {{0}}% for <span class="text-desc">2</span> turn(s). For every <span class="text-desc">1</span> Skill Point consumed or recovered, Rin Tohsaka gains <span class="text-desc">1</span> <b class="text-indigo-400">Gem Energy</b>. If Rin Tohsaka holds more than <span class="text-desc">15</span> <b class="text-indigo-400">Gem Energy</b>, or if the current Skill Points are <span class="text-desc">7</span> or more, her Skill is enhanced to <b>Second Magic Experiment</b>.
+      content: `When entering combat, gains <span class="text-desc">20</span> <b class="text-indigo-400">Gem Energy</b>. When an ally target consumes or recovers Skill Points, increases their CRIT DMG by {{0}}% for <span class="text-desc">2</span> turn(s). For every <span class="text-desc">1</span> Skill Point consumed or recovered, Rin Tohsaka gains <span class="text-desc">1</span> <b class="text-indigo-400">Gem Energy</b>. If Rin Tohsaka holds <span class="text-desc">15</span> or more <b class="text-indigo-400">Gem Energy</b>, or if the current Skill Points are <span class="text-desc">7</span> or more, her Skill is enhanced to <b>Second Magic Experiment</b>.
       <br />
       <br /><b>Freeform Tohsaka Style</b>
-      <br />After attacking Archer uses his Skill <b>Caladbolg II: Fake Spiral Sword</b>, if Skill Points are <span class="text-desc">3</span> or fewer or if <b>Caladbolg II: Fake Spiral Sword</b> has been actively used <span class="text-desc">5</span> times during the current <b>Circuit Connection</b> state, and the <u>Joint Follow-Up ATK</u> from <b>Freeform Tohsaka Style</b> has not been triggered, Rin Tohsaka and Archer will launch <u>Joint Follow-Up ATK</u> on all enemies, each dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Rin Tohsaka's ATK and {{1}}% of Archer's ATK respectively, and recovering <span class="text-desc">4</span> Skill Point(s) for allies. This <u>Joint ATK</u> can only trigger once. The trigger count resets when Rin Tohsaka's turn ends.`,
+      <br />After Archer uses his Skill <b>Caladbolg II: Fake Spiral Sword</b> to attack, if Skill Points are <span class="text-desc">3</span> or fewer or if <b>Caladbolg II: Fake Spiral Sword</b> has been actively used <span class="text-desc">5</span> times during the current <b>Circuit Connection</b> state, and the <u>Joint Follow-Up ATK</u> from <b>Freeform Tohsaka Style</b> has not been triggered, Rin Tohsaka and Archer will launch <u>Joint Follow-Up ATK</u> on all enemies, dealing <b class="text-hsr-quantum">Quantum DMG</b> equal to {{1}}% of Rin Tohsaka's ATK and {{1}}% of Archer's ATK respectively, and recovering <span class="text-desc">4</span> Skill Point(s) for allies. This <u>Joint Follow-Up ATK</u> can only trigger once. The trigger count resets when Rin Tohsaka's turn ends.`,
       value: [
         { base: 35, growth: 3.5, style: 'curved' },
         { base: 150, growth: 15, style: 'curved' },
@@ -82,7 +82,7 @@ export const rinText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: `Ladylike Poise`,
-      content: `When entering combat or after using Enhanced Skill, increases Rin Tohsaka's SPD by <span class="text-desc">20%</span> for <span class="text-desc">3</span> turn(s).`,
+      content: `When entering combat or after using Enhanced Skill, increases Rin Tohsaka's SPD by <span class="text-desc">20%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
       image: 'SkillIcon_1508_SkillTree2.png',
     },
     a2: {

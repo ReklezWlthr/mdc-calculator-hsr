@@ -8,7 +8,7 @@ export const bronyaText = (level: ITalentLevel): ITalent => {
       energy: 20,
       trace: 'Basic ATK',
       title: 'Windrider Bullet',
-      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Bronya's ATK to a single enemy.`,
+      content: `Deals <b class="text-hsr-wind">Wind DMG</b> equal to {{0}}% of Bronya's ATK to one designated enemy.`,
       value: [{ base: 50, growth: 10, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,
@@ -70,7 +70,7 @@ export const bronyaText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Hone Your Strength`,
-      content: `When using Skill, there is <span class="text-desc">50%</span> <u>fixed chance</u> of recovering <span class="text-desc">1</span> Skill Point. This effect has a <span class="text-desc">1</span>-turn cooldown.`,
+      content: `When using Skill, there is a <span class="text-desc">50%</span> <u>fixed chance</u> of recovering <span class="text-desc">1</span> Skill Point. This effect has a <span class="text-desc">1</span>-turn cooldown.`,
     },
     c2: {
       trace: 'Eidolon 2',
@@ -87,7 +87,7 @@ export const bronyaText = (level: ITalentLevel): ITalent => {
       energy: 5,
       trace: 'Eidolon 4',
       title: 'Take by Surprise',
-      content: `After an ally other than Bronya uses Basic ATK on an enemy with <b class="text-hsr-wind">Wind</b> Weakness, Bronya immediately launches a <u>follow-up attack</u> on the target, dealing <b class="text-hsr-wind">Wind DMG</b> equal to <span class="text-desc">80%</span> of Bronya's Basic ATK DMG. This effect can only be triggered <span class="text-desc">1</span> time per turn.`,
+      content: `After any other ally character uses Basic ATK on an enemy target that has <b class="text-hsr-wind">Wind</b> Weakness, Bronya immediately launches <span class="text-desc">1</span> instance of <u>Follow-Up ATK</u>, dealing <b class="text-hsr-wind">Wind DMG</b> to this target equal to <span class="text-desc">80%</span> of her Basic ATK DMG. This effect can only trigger once per turn.`,
     },
     c5: {
       trace: 'Eidolon 5',

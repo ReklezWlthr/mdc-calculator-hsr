@@ -19,7 +19,7 @@ export const kafkaText = (level: ITalentLevel): ITalent => {
       trace: 'Skill',
       title: 'Caressing Moonlight',
       content: `Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{0}}% of Kafka's ATK to one designated enemy and <b class="text-hsr-lightning">Lightning DMG</b> equal to {{1}}% of Kafka's ATK to adjacent targets.
-      <br />If the designated enemy or the adjacent targets are currently afflicted with DoT, all DoTs currently placed on those enemies immediately produces DMG equal to {{2}}% or {{3}}% of their original DMG.`,
+      <br />If the designated enemy or the adjacent targets are currently afflicted with DoT, all DoTs currently placed on those enemies immediately produces DMG equal to {{2}}% or {{3}}% of the original DMG.`,
       value: [
         { base: 80, growth: 8, style: 'curved' },
         { base: 30, growth: 3, style: 'curved' },
@@ -66,7 +66,7 @@ export const kafkaText = (level: ITalentLevel): ITalent => {
     a4: {
       trace: 'Ascension 4 Passive',
       title: 'Plunder',
-      content: `If an enemy is defeated while <b class="text-hsr-lightning">Shocked</b>, Kafka additionally regenerates <span class="text-desc">5</span> Energy.`,
+      content: `If an enemy target is defeated while <b class="text-hsr-lightning">Shocked</b>, Kafka additionally regenerates <span class="text-desc">5</span> Energy.`,
     },
     a6: {
       trace: 'Ascension 6 Passive',
@@ -103,7 +103,7 @@ export const kafkaText = (level: ITalentLevel): ITalent => {
     c6: {
       trace: 'Eidolon 6',
       title: 'Leggiero',
-      content: `The <b class="text-hsr-lightning">Shock</b> inflicted on the enemy target by the Ultimate, Technique, or the Talent-triggered <u>follow-up attack</u> has a DMG multiplier increase of <span class="text-desc">156%</span> and lasts <span class="text-desc">1</span> turn(s) longer.`,
+      content: `The <b class="text-hsr-lightning">Shock</b> state inflicted on the enemy target by the Ultimate, Technique, or the Talent-triggered <u>Follow-Up ATK</u> has a DMG multiplier increase of <span class="text-desc">156%</span> and lasts <span class="text-desc">1</span> turn(s) longer.`,
     },
   }
 }

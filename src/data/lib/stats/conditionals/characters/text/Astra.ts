@@ -79,7 +79,7 @@ export const astraText = (level: ITalentLevel): ITalent => {
       <br />When Ellen is in the team:
       <br />After Astra Yao uses Ultimate, dispels Crowd Control debuffs on Ellen, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Cadenza Cascade</b>. After that, immediately triggers Ellen's <b>Saw Teeth Trimming</b> and additionally grants Ellen <span class="text-desc">1</span> <b class="text-indigo-300">Shark's Gotta Bite</b>. After this <b>Saw Teeth Trimming</b> attack ends, triggers Ellen's <b>Ice Sea Diving</b> <span class="text-desc">1</span> more time.
       <br />After Ellen uses Ultimate, dispels Crowd Control debuffs on Astra Yao, then triggers <b>Zoned In on Zero</b> and automatically uses <span class="text-desc">1</span> instance of <b>Ice Sea Diving</b>. After that, immediately triggers Astra Yao's <b>Minuet Pianissimo</b> and grants Astra Yao <span class="text-desc">1</span> extra turn in which she can insert the use of Ultimate.
-      <br />When Ellen is not in the team: After Astra Yao uses her Ultimate, she additionally regenerates <span class="text-desc">40</span> Energy.`,
+      <br />When Ellen is not in the team: After Astra Yao uses Ultimate, additionally regenerates <span class="text-desc">40</span> Energy.`,
       value: [{ base: 2.5, growth: 0.25, style: 'curved' }],
       level: talent,
       tag: AbilityTag.ENHANCE,
@@ -114,7 +114,7 @@ export const astraText = (level: ITalentLevel): ITalent => {
     c1: {
       trace: 'Eidolon 1',
       title: `Her Drumbeat Moves the Stars`,
-      content: `While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">24%</span> of this attack's the total DMG to the hit target with the highest current HP. The Energy regeneration effect of the Trace <b>Filigree Aria</b> increases to <span class="text-desc">20</span>.`,
+      content: `While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal <span class="text-desc">1</span> instance of <b class="text-true">True DMG</b> equal to <span class="text-desc">24%</span> of this attack's total DMG to the hit target with the highest current HP. The Energy regeneration effect of the Trace <b>Filigree Aria</b> increases to <span class="text-desc">20</span>.`,
       image: 'SkillIcon_1515_Rank1.png',
     },
     c2: {

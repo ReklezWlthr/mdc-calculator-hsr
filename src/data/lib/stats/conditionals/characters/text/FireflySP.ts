@@ -16,7 +16,7 @@ export const fireflySPText = (level: ITalentLevel): ITalent => {
     skill: {
       trace: 'Skill',
       title: `Galaxy Lit at Fingertips`,
-      content: `Deals Firefly • Afterflare's {{0}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to all enemies, then deals <span class="text-desc">5</span> instance(s) of DMG. Each instance reduces the Toughness of one random enemy by <span class="text-desc">5</span> and deals Firefly • Afterflare's {{0}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to them.`,
+      content: `Deals {{0}}% Firefly • Afterflare's <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to all enemies, then deals <span class="text-desc">5</span> instance(s) of DMG. Each instance reduces the Toughness of one random enemy by <span class="text-desc">5</span> and deals Firefly • Afterflare's {{0}}% <b class="text-hsr-fire">Fire</b> <b class="text-violet-400">Contra-Break DMG</b> to them.`,
       value: [{ base: 25, growth: 2.5, style: 'curved' }],
       level: skill,
       tag: AbilityTag.AOE,
@@ -114,7 +114,7 @@ export const fireflySPText = (level: ITalentLevel): ITalent => {
     a2: {
       trace: 'Ascension 2 Passive',
       title: `Selfhood Silhouette`,
-      content: `<b class="text-violet-400">Finality: Contra-Break</b>: Whenever an ally reduces an enemy target's Toughness to <span class="text-desc">0</span> or triggers Contra-Break, Firefly • Afterflare gains <span class="text-desc">1</span> point(s) of <b class="text-cyan-400">Emberglow</b>. If the target is an Elite enemy or higher, gains an additional <span class="text-desc">4</span> point(s) of <b class="text-cyan-400">Emberglow</b>.`,
+      content: `<b class="text-violet-400">Finality: Contra-Break</b>: Whenever an ally reduces an enemy target's Toughness to <span class="text-desc">0</span> or triggers Contra-Break, Firefly • Afterflare gains <span class="text-desc">1</span> point(s) of <b class="text-cyan-400">Emberglow</b>. If the target is an Elite enemy or higher, additionally gains <span class="text-desc">4</span> point(s) of <b class="text-cyan-400">Emberglow</b>.`,
     },
     c1: {
       trace: 'Eidolon 1',
