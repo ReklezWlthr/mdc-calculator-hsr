@@ -442,6 +442,16 @@ const computeStatsFrom = ({
     clearLockedSpd(x.SUMMON_STATS as any)
   })
 
+  // a buff can be aimed at an empty slot, which has nobody to deal its rows
+  _.forEach(finalStats, (x) =>
+    _.forEach([x, x.SUMMON_STATS as any], (stats) =>
+      _.forEach(_.keys(stats), (key) => {
+        if (!/_SCALING$|^BREAK_TICKS$/.test(key)) return
+        stats[key] = _.reject(stats[key], (row) => _.isNumber(row.overrideIndex) && !team[row.overrideIndex]?.cId)
+      }),
+    ),
+  )
+
   const elationSpd = _.sortBy(
     _.map(
       _.filter(finalStats, (item) => item.PATH === PathType.ELATION),

@@ -41,7 +41,9 @@
       "Fixed: E3 and E5 level boosts of <span class=\"text-hsr-quantum\">Sparkle</span>, <span class=\"text-hsr-fire\">Firefly</span>, <span class=\"text-hsr-lightning\">Bailu</span> and the older <span class=\"text-hsr-ice\">Jingliu</span>",
       "Fixed: skill values of <span class=\"text-hsr-wind\">Anaxa</span>, <span class=\"text-hsr-quantum\">Cipher</span>, <span class=\"text-hsr-lightning\">Jing Yuan</span>, <span class=\"text-hsr-physical\">Dan Heng • Permansor Terrae</span>, the older <span class=\"text-hsr-fire\">Lingsha</span> and <span class=\"text-hsr-imaginary\">Welt</span>, and several values above Lv.1",
       "Fixed: <span class=\"text-hsr-wind\">Anaxa</span> A4, <span class=\"text-hsr-lightning\">Ashveil</span> E6, <span class=\"text-hsr-physical\">Sushang</span> A4, <span class=\"text-hsr-imaginary\">Luocha</span> E2 and <span class=\"text-hsr-quantum\">Castorice</span>'s Memosprite Talent healing",
-      "Fixed: <span class=\"text-hsr-quantum\">Jade</span>'s A2 and A6 were swapped"
+      "Fixed: <span class=\"text-hsr-quantum\">Jade</span>'s A2 and A6 were swapped",
+      "Fixed: the <span class=\"text-desc\">Calculator</span> no longer crashes when a buff is aimed at an empty team slot, or after changing the team between visits",
+      "Fixed: <span class=\"text-hsr-quantum\">Silver Wolf</span>'s Weakness implant can be switched off without an error"
     ]
   },
   {

@@ -40,17 +40,21 @@ export const Calculator = observer(({}: {}) => {
   const { selected, computedStats, team, tab } = calculatorStore
 
   const char = team[selected]
-  const charData = findCharacter(char.cId)
-  const buffed = _.includes(buffedList, char.cId) && !(settingStore.settings.liveOnly && charData.novaBeta)
-  const buffToggled = settingStore.settings.buffed[char.cId]
+  // calculatorStore.team is a copy that trails teamStore by a render and starts empty, so nothing is assumed present
+  const charData = findCharacter(char?.cId)
+  const buffed = _.includes(buffedList, char?.cId) && !(settingStore.settings.liveOnly && charData?.novaBeta)
+  const buffToggled = settingStore.settings.buffed[char?.cId]
 
-  const exEidolon = _.includes(exList, char.cId) && !(settingStore.settings.liveOnly && charData.exBeta)
-  const exToggled = settingStore.settings.exEidolon[char.cId]
+  const exEidolon = _.includes(exList, char?.cId) && !(settingStore.settings.liveOnly && charData?.exBeta)
+  const exToggled = settingStore.settings.exEidolon[char?.cId]
 
   const calculation = useCalculator({ teamOverride: team })
   const { main, contents, finalStats } = calculation
-  // The damage rows read stats from the store, which is filled one render after the calculation.
-  const mainComputed = computedStats[selected] ? calculation.mainComputed : undefined
+  // The damage rows read stats from the store, which is filled one render after the calculation. Until then it is
+  // empty, or still holds the team from the last visit, whose slots may belong to other characters.
+  const inSync =
+    !!computedStats[selected] && _.every(finalStats, (stats, i) => computedStats[i]?.NAME === stats?.NAME)
+  const mainComputed = inSync ? calculation.mainComputed : undefined
 
   const onOpenEnemyModal = useCallback(() => modalStore.openModal(<EnemyModal stats={mainComputed} />), [mainComputed])
   const onOpenDebuffModal = useCallback(() => modalStore.openModal(<DebuffModal />), [])
@@ -77,7 +81,7 @@ export const Calculator = observer(({}: {}) => {
   )
 
   useEffect(() => {
-    if (tab === 'summon' && charData.path !== PathType.REMEMBRANCE) {
+    if (tab === 'summon' && charData?.path !== PathType.REMEMBRANCE) {
       calculatorStore.setValue('tab', 'mod')
     }
   }, [selected])
@@ -94,8 +98,8 @@ export const Calculator = observer(({}: {}) => {
                     key={`char_select_${index}`}
                     onClick={() => calculatorStore.setValue('selected', index)}
                     isSelected={index === selected}
-                    id={item.cId}
-                    isLeader={!!item.cId && item.cId === findFinalityLeader(team)}
+                    id={item?.cId}
+                    isLeader={!!item?.cId && item.cId === findFinalityLeader(_.compact(team))}
                   />
                 )
               })}
@@ -108,7 +112,7 @@ export const Calculator = observer(({}: {}) => {
               style="whitespace-nowrap"
             />
           </div>
-          {teamStore?.characters[selected]?.cId ? (
+          {charData ? (
             <>
               {!settingStore.settings?.liveOnly && (
                 <div className="text-center px-2 py-1 rounded-md bg-rose-600 text-sm mb-2 border-2 border-rose-800">
@@ -306,7 +310,7 @@ export const Calculator = observer(({}: {}) => {
                 <BreakBlock
                   stats={memoStats(mainComputed)}
                   index={selected}
-                  who={SummonName[teamStore.characters[selected]?.cId]}
+                  who={SummonName[char.cId]}
                 />
               )}
             </>
@@ -446,7 +450,7 @@ export const Calculator = observer(({}: {}) => {
                 </div>
               </>
             )}
-            {tab === 'summon' && (
+            {tab === 'summon' && computedStats[selected] && (
               <>
                 <div className="flex items-center justify-between w-full">
                   <p className="px-4 text-lg font-bold">

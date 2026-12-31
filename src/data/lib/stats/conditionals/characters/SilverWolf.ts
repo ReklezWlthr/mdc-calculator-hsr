@@ -196,6 +196,8 @@ export default defineKit(
         },
       ],
       self: (base, form, { debuffs, weakness }) => {
+        // `shared` reads this flag, so it must not outlive the implant that set it
+        form.sw_implant_ally = false
         if (form.sw_implant) {
           const isQuantumWeak = _.includes(weakness, form.sw_implant)
           if (isQuantumWeak) {
