@@ -28,7 +28,8 @@
       "Fixed: <span class=\"text-hsr-fire\">Firefly</span>'s <span class=\"text-desc\">Technique</span> counts the Fire Weakness it implants",
       "Added: <span class=\"text-desc\">Stat Priority</span> on the Rotation page, ranking what a substat roll or another main stat on a character changes in the team's total",
       "Updated: add <span class=\"text-desc\">Rotation</span> lines with one tap from a portrait and ability strip",
-      "Updated: the <span class=\"text-desc\">modifier column</span> stays on screen as you scroll on Calculator, Compare and Rotation"
+      "Updated: the <span class=\"text-desc\">modifier column</span> stays on screen as you scroll on Calculator, Compare and Rotation",
+      "Removed: <b>Trigger above</b> on rotation lines, as using an ability already casts its buffs again. <b>Add buff trigger</b> stays"
     ]
   },
   {

@@ -294,12 +294,11 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
     }))
   }
 
-  // A buff trigger takes its settings from the nearest line above that has the buff on, so that a line which
-  // switched it off is passed over. Normal stands in if there is none, or a line below if Normal has it off too.
-  const addTrigger = (effect: string, at = rotation.lines.length) => {
+  // A buff trigger goes at the end, with the settings of the last line that has the buff on, so that a line which
+  // switched it off is passed over. Normal stands in if no line has it.
+  const addTrigger = (effect: string) => {
     const has = (_line: RotationLine, i: number) => !!_.find(result.lines[i]?.snapshots, ['id', effect])
-    const above = _.findLast(_.take(rotation.lines, at), has)
-    const source = above || (_.find(onNormal, ['id', effect]) ? undefined : _.find(rotation.lines, has))
+    const source = _.findLast(rotation.lines, has)
     const next: RotationLine = {
       id: newId(),
       type: 'cast',
@@ -315,7 +314,7 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
     }
     update((prev) => ({
       normal: { ...defaultTargets(schema), ...prev.normal },
-      lines: [..._.take(prev.lines, at), next, ..._.drop(prev.lines, at)],
+      lines: [...prev.lines, next],
     }))
   }
 
@@ -651,10 +650,6 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
             onReorder={(lines) => update(() => ({ lines: toJS(lines) }))}
             onChange={changeLine}
             onCounter={setCounter}
-            onTrigger={(id) => {
-              const at = _.findIndex(rotation.lines, ['id', id])
-              addTrigger(_.find(result.lines[at].snapshots, 'matters').id, at)
-            }}
             onDuplicate={(id) =>
               update((prev) => {
                 const at = _.findIndex(prev.lines, ['id', id])

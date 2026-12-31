@@ -55,7 +55,6 @@ interface LineProps {
   onMark: (value: boolean) => void
   onChange: (line: Partial<RotationLine>) => void
   onCounter: (key: string, value: number) => void
-  onTrigger: () => void
   onDuplicate: () => void
   onRemove: () => void
 }
@@ -143,7 +142,6 @@ const Line = ({
   onMark,
   onChange,
   onCounter,
-  onTrigger,
   onDuplicate,
   onRemove,
 }: LineProps) => {
@@ -387,14 +385,6 @@ const Line = ({
             <i className={classNames('ml-1 fa-solid fa-caret-down duration-200', open && '-rotate-180')} />
           </button>
         )}
-        {!isCast && _.some(held, 'matters') && (
-          <ActionButton
-            icon="fa-solid fa-bolt"
-            text="Trigger above"
-            label={`Add a buff trigger above ${name}`}
-            onClick={onTrigger}
-          />
-        )}
         {!!canEnd.length && (
           <ActionButton
             icon="fa-solid fa-hourglass-end"
@@ -567,7 +557,6 @@ export const LineList = ({
   onReorder,
   onChange,
   onCounter,
-  onTrigger,
   onDuplicate,
   onRemove,
 }: {
@@ -587,7 +576,6 @@ export const LineList = ({
   onReorder: (lines: RotationLine[]) => void
   onChange: (id: string, line: Partial<RotationLine>) => void
   onCounter: (id: string, key: string, value: number) => void
-  onTrigger: (id: string) => void
   onDuplicate: (id: string) => void
   onRemove: (id: string) => void
 }) => {
@@ -629,7 +617,6 @@ export const LineList = ({
                 onMark={(value) => onMark(line.id, value)}
                 onChange={(next) => onChange(line.id, next)}
                 onCounter={(key, value) => onCounter(line.id, key, value)}
-                onTrigger={() => onTrigger(line.id)}
                 onDuplicate={() => onDuplicate(line.id)}
                 onRemove={() => onRemove(line.id)}
               />
