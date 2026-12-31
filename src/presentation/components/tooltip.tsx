@@ -38,8 +38,9 @@ export const Tooltip = observer(
           let width = tooltip_rect.width * (100 / 95)
           let height = tooltip_rect.height * (100 / 95)
 
-          const x = text_rect.left + window.scrollX
-          const y = text_rect.top + window.scrollY
+          // the tooltip is fixed, so these are window coordinates: a pinned column would otherwise hold and clip it
+          const x = text_rect.left
+          const y = text_rect.top
 
           if (height >= window.innerHeight * 0.75) {
             ref.style.width = width * 1.5 + 'px'
@@ -103,7 +104,7 @@ export const Tooltip = observer(
           leaveFrom="opacity-100 scale-100"
           leaveTo="opacity-0 scale-95"
           className={classNames(
-            'z-[2000] absolute px-3 py-2 rounded-lg bg-primary-dark shadow-md border border-primary space-y-1 text-[13px] pointer-events-none',
+            'z-[2000] fixed px-3 py-2 rounded-lg bg-primary-dark shadow-md border border-primary space-y-1 text-[13px] pointer-events-none',
             hovered ? 'visible' : 'invisible',
             style
           )}

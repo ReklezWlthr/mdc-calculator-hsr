@@ -26,7 +26,7 @@ import { WeaponConditionalBlock } from '../conditionals/weapon_conditional_block
 import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { newId } from './labels'
 
 interface SettingsPanelProps {
@@ -116,6 +116,11 @@ export const SettingsPanel = observer(
       setSlot(index)
       setMemoTab(false)
     }, [focus])
+    // another line or state starts at the top of its modifiers, not where the last one was left
+    const column = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+      if (column.current) column.current.scrollTop = 0
+    }, [line?.id, line ? null : stateId])
     const memo = memoTab && hasMemosprite(team[slot])
     const isNormal = !stateId && !line
 
@@ -219,7 +224,7 @@ export const SettingsPanel = observer(
       )
 
     return (
-      <div className="flex flex-col items-center w-full gap-3">
+      <div className="flex flex-col items-center w-full gap-3 pinnedColumn">
         <div className="w-full px-4 py-3 space-y-2 rounded-lg bg-primary-darker">
           <div className="flex items-center justify-between gap-3 min-h-[30px]">
             <p className="text-base font-bold truncate">
@@ -239,40 +244,6 @@ export const SettingsPanel = observer(
           <p className="text-xs leading-relaxed text-gray">{hint}</p>
           {hidden && <p className="text-xs text-gray">Technique buffs are set in Normal.</p>}
         </div>
-        {!isNormal && (
-          <div className="w-full px-4 py-3 space-y-2 text-xs rounded-lg bg-primary-dark">
-            <div className="flex items-center justify-between">
-              <p className="font-bold">Changed here</p>
-              {!!listed.length && (
-                <button type="button" className="text-gray hover:text-white" onClick={() => onChanges(() => ({}))}>
-                  Reset all
-                </button>
-              )}
-            </div>
-            {listed.length ? (
-              _.map(listed, (item) => (
-                <div className="flex items-center gap-2" key={item.key}>
-                  <p className="truncate grow" title={_.compact([`${item.who}: ${item.what}`, item.note]).join('\n')}>
-                    <span className="text-gray">{item.who}:</span> {item.what}
-                    {item.mark && <span className="ml-1 text-gray">({item.mark})</span>}
-                  </p>
-                  <p className="text-desc shrink-0">{item.value}</p>
-                  <button
-                    type="button"
-                    aria-label={`Reset ${item.what}`}
-                    title="Reset"
-                    onClick={() => onChanges((prev) => _.omit(prev, item.key))}
-                    className="w-5 shrink-0 text-gray hover:text-white"
-                  >
-                    <i className="fa-solid fa-rotate-left" />
-                  </button>
-                </div>
-              ))
-            ) : (
-              <p className="text-gray">Nothing yet. A change below applies only here.</p>
-            )}
-          </div>
-        )}
         <div className="flex justify-center gap-3">
           {_.map(team, (member, i) =>
             member?.cId ? (
@@ -294,67 +265,103 @@ export const SettingsPanel = observer(
             ))}
           </div>
         )}
-        {memo ? (
-          <>
-            <ConditionalBlock
-              title="Team Modifiers"
-              contents={offered(_.filter(contents.team, 'show'))}
-              memo
-              {...props}
-            />
-            <WeaponConditionalBlock
-              contents={offered(_.filter(contents.weapon(slot), (item) => !item.excludeSummon))}
-              memo
-              {...props}
-            />
-            <ConditionalBlock
-              title="Relic Modifiers"
-              contents={offered(_.filter(contents.artifact(slot), (item) => !item.excludeSummon))}
-              memo
-              {...props}
-            />
-          </>
-        ) : (
-          <>
-            <GlobalConditionalBlock formOverride={resolved.globalMod} teamOverride={team} setForm={setGlobal} />
-            <ConditionalBlock
-              title="Self Modifiers"
-              // the lines make these tallies, so one is only ever typed on its owner's line
-              contents={offered(
-                _.filter(
-                  contents.main,
-                  (item) => item.show && (!TALLY_OWNERS[item.id] || line?.character === TALLY_OWNERS[item.id]),
-                ),
+        <div ref={column} className="flex flex-col items-center w-full gap-3 pinnedBody">
+          {!isNormal && (
+            <div className="w-full px-4 py-3 space-y-2 text-xs rounded-lg bg-primary-dark">
+              <div className="flex items-center justify-between">
+                <p className="font-bold">Changed here</p>
+                {!!listed.length && (
+                  <button type="button" className="text-gray hover:text-white" onClick={() => onChanges(() => ({}))}>
+                    Reset all
+                  </button>
+                )}
+              </div>
+              {listed.length ? (
+                _.map(listed, (item) => (
+                  <div className="flex items-center gap-2" key={item.key}>
+                    <p className="truncate grow" title={_.compact([`${item.who}: ${item.what}`, item.note]).join('\n')}>
+                      <span className="text-gray">{item.who}:</span> {item.what}
+                      {item.mark && <span className="ml-1 text-gray">({item.mark})</span>}
+                    </p>
+                    <p className="text-desc shrink-0">{item.value}</p>
+                    <button
+                      type="button"
+                      aria-label={`Reset ${item.what}`}
+                      title="Reset"
+                      onClick={() => onChanges((prev) => _.omit(prev, item.key))}
+                      className="w-5 shrink-0 text-gray hover:text-white"
+                    >
+                      <i className="fa-solid fa-rotate-left" />
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray">Nothing yet. A change below applies only here.</p>
               )}
-              {...props}
-            />
-            <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />
-            {!!contents.break.length && (
+            </div>
+          )}
+          {memo ? (
+            <>
               <ConditionalBlock
-                title="Weakness Break Debuffs"
-                hint={breakHint(contents.break)}
-                contents={contents.break}
+                title="Team Modifiers"
+                contents={offered(_.filter(contents.team, 'show'))}
+                memo
                 {...props}
               />
-            )}
-            <WeaponConditionalBlock contents={offered(contents.weapon(slot))} {...props} />
-            <ConditionalBlock
-              title="Relic Modifiers"
-              contents={offered(_.reject(contents.artifact(slot), 'memoOnly'))}
-              {...props}
-            />
-          </>
-        )}
-        <CustomConditionalBlock
-          key={memo ? 'memo' : 'self'}
-          index={slot}
-          memo={memo}
-          setValue={setCustom}
-          removeValue={removeCustom}
-          scope={{ self: `${holder}, ${where}`, enemy: `Enemy, ${where}` }}
-          customOverride={resolved.custom[slot]}
-          customDebuffOverride={resolved.customDebuff}
-        />
+              <WeaponConditionalBlock
+                contents={offered(_.filter(contents.weapon(slot), (item) => !item.excludeSummon))}
+                memo
+                {...props}
+              />
+              <ConditionalBlock
+                title="Relic Modifiers"
+                contents={offered(_.filter(contents.artifact(slot), (item) => !item.excludeSummon))}
+                memo
+                {...props}
+              />
+            </>
+          ) : (
+            <>
+              <GlobalConditionalBlock formOverride={resolved.globalMod} teamOverride={team} setForm={setGlobal} />
+              <ConditionalBlock
+                title="Self Modifiers"
+                // the lines make these tallies, so one is only ever typed on its owner's line
+                contents={offered(
+                  _.filter(
+                    contents.main,
+                    (item) => item.show && (!TALLY_OWNERS[item.id] || line?.character === TALLY_OWNERS[item.id]),
+                  ),
+                )}
+                {...props}
+              />
+              <ConditionalBlock title="Team Modifiers" contents={offered(_.filter(contents.team, 'show'))} {...props} />
+              {!!contents.break.length && (
+                <ConditionalBlock
+                  title="Weakness Break Debuffs"
+                  hint={breakHint(contents.break)}
+                  contents={contents.break}
+                  {...props}
+                />
+              )}
+              <WeaponConditionalBlock contents={offered(contents.weapon(slot))} {...props} />
+              <ConditionalBlock
+                title="Relic Modifiers"
+                contents={offered(_.reject(contents.artifact(slot), 'memoOnly'))}
+                {...props}
+              />
+            </>
+          )}
+          <CustomConditionalBlock
+            key={memo ? 'memo' : 'self'}
+            index={slot}
+            memo={memo}
+            setValue={setCustom}
+            removeValue={removeCustom}
+            scope={{ self: `${holder}, ${where}`, enemy: `Enemy, ${where}` }}
+            customOverride={resolved.custom[slot]}
+            customDebuffOverride={resolved.customDebuff}
+          />
+        </div>
       </div>
     )
   },

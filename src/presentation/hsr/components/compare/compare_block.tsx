@@ -423,7 +423,7 @@ export const CompareBlock = observer(() => {
         </div>
       )}
       {_.some(contents) && _.some(sumStats) && (
-        <div className="flex flex-col items-center w-full gap-3">
+        <div className="flex flex-col items-center w-full gap-3 pinnedColumn">
           <div className="flex items-center gap-3 mb-2">
             <div className="space-y-1">
               <p className="w-[136px] text-xs font-bold text-center text-white truncate">
@@ -515,63 +515,65 @@ export const CompareBlock = observer(() => {
               </>
             )}
           </div>
-          {tab === 'mod' && focusedChar && (
-            <CompareConditionalBlock
-              stats={allStats[setupIndex]}
-              content={contents[setupIndex]}
-              team={team[setupIndex]}
-            />
-          )}
-          {tab === 'stats' && focusedChar && (
-            <>
-              <div className="flex items-center justify-between w-full text-white">
-                <p className="px-4 text-lg font-bold">
-                  <span className="text-desc">✦</span> Final Stats <span className="text-desc">✦</span>
-                </p>
-                <PrimaryButton title="Stats Breakdown" onClick={onOpenStatsModal} />
-              </div>
-              <StatBlock expands stat={allStats[setupIndex][charIndex]} />
-            </>
-          )}
-          {tab === 'summon' && (
-            <CompareSummonConditionalBlock
-              stats={allStats[setupIndex]}
-              content={contents[setupIndex]}
-              team={team[setupIndex]}
-            />
-          )}
-          {tab === 'load' && focusedChar && (
-            <>
-              <LCBlock
-                {...focusedChar.equipments.weapon}
-                index={charIndex}
-                teamOverride={team[setupIndex]}
-                setWeapon={(i, w) => {
-                  focusedChar.equipments.weapon = { ...focusedChar.equipments.weapon, ...w }
-                  setupStore.setComparing(focusedChar)
-                }}
+          <div className="flex flex-col items-center w-full gap-3 pinnedBody">
+            {tab === 'mod' && focusedChar && (
+              <CompareConditionalBlock
+                stats={allStats[setupIndex]}
+                content={contents[setupIndex]}
+                team={team[setupIndex]}
               />
-              <div className="w-full space-y-1 text-white">
-                <p className="font-bold text-center">Relics</p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {_.map(focusedChar.equipments.artifacts, (a, index) => (
-                    <MiniRelicBlock
-                      key={index}
-                      type={index + 1}
-                      aId={a}
-                      index={selected}
-                      setRelic={(i, t, a) => {
-                        focusedChar.equipments.artifacts.splice(t - 1, 1, a)
-                        setupStore.setComparing(focusedChar)
-                      }}
-                      charData={focusedCharData}
-                    />
-                  ))}
+            )}
+            {tab === 'stats' && focusedChar && (
+              <>
+                <div className="flex items-center justify-between w-full text-white">
+                  <p className="px-4 text-lg font-bold">
+                    <span className="text-desc">✦</span> Final Stats <span className="text-desc">✦</span>
+                  </p>
+                  <PrimaryButton title="Stats Breakdown" onClick={onOpenStatsModal} />
                 </div>
-              </div>
-            </>
-          )}
-          {tab === 'trace' && <CompareTraceBlock team={team} char={focusedChar} />}
+                <StatBlock expands stat={allStats[setupIndex][charIndex]} />
+              </>
+            )}
+            {tab === 'summon' && (
+              <CompareSummonConditionalBlock
+                stats={allStats[setupIndex]}
+                content={contents[setupIndex]}
+                team={team[setupIndex]}
+              />
+            )}
+            {tab === 'load' && focusedChar && (
+              <>
+                <LCBlock
+                  {...focusedChar.equipments.weapon}
+                  index={charIndex}
+                  teamOverride={team[setupIndex]}
+                  setWeapon={(i, w) => {
+                    focusedChar.equipments.weapon = { ...focusedChar.equipments.weapon, ...w }
+                    setupStore.setComparing(focusedChar)
+                  }}
+                />
+                <div className="w-full space-y-1 text-white">
+                  <p className="font-bold text-center">Relics</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {_.map(focusedChar.equipments.artifacts, (a, index) => (
+                      <MiniRelicBlock
+                        key={index}
+                        type={index + 1}
+                        aId={a}
+                        index={selected}
+                        setRelic={(i, t, a) => {
+                          focusedChar.equipments.artifacts.splice(t - 1, 1, a)
+                          setupStore.setComparing(focusedChar)
+                        }}
+                        charData={focusedCharData}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+            {tab === 'trace' && <CompareTraceBlock team={team} char={focusedChar} />}
+          </div>
         </div>
       )}
     </div>

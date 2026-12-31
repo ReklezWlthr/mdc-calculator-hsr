@@ -316,7 +316,7 @@ export const Calculator = observer(({}: {}) => {
             </div>
           )}
         </div>
-        <div className="flex flex-col items-center w-full gap-3">
+        <div className="flex flex-col items-center w-full gap-3 pinnedColumn">
           <div className="flex gap-4">
             <div
               className={classNames('rounded-lg px-2 py-1 text-white cursor-pointer duration-200', {
@@ -353,167 +353,169 @@ export const Calculator = observer(({}: {}) => {
               Loadout
             </div>
           </div>
-          {tab === 'mod' && (
-            <>
-              <div className="p-2 text-xs font-normal text-center rounded-lg bg-primary-dark text-gray">
-                <b>Self Modifiers</b> also include those of this unit's memosprite. Modifiers that specifically target
-                only memosprites (e.g. Tingyun's or Bronya's) are in the <b>Memosprite</b> tab.
-              </div>
-              {buffed && (
-                <div className="flex items-center justify-between w-2/3 px-3 py-2 text-white border-2 rounded-lg bg-primary-dark border-primary-light">
-                  <div className="flex items-center gap-1.5">
-                    <i className="text-indigo-400 fa-solid fa-meteor" />
-                    <p className="text-sm font-bold">Novaflare</p>
-                  </div>
-                  <ToggleSwitch
-                    enabled={buffToggled}
-                    onClick={(v) => {
-                      settingStore.setSettingValue({ buffed: { ...settingStore.settings.buffed, [char.cId]: v } })
-                      teamStore.updateMinorTrace(
-                        selected,
-                        formatMinorTrace(
-                          v ? charData.novaTrace || charData.trace : charData.trace,
-                          char?.minor_traces ? _.map(char?.minor_traces, (t) => t.toggled) : Array(10).fill(false),
-                          charData.overwrite,
-                        ),
-                      )
-                    }}
-                  />
+          <div className="flex flex-col items-center w-full gap-3 pinnedBody">
+            {tab === 'mod' && (
+              <>
+                <div className="p-2 text-xs font-normal text-center rounded-lg bg-primary-dark text-gray">
+                  <b>Self Modifiers</b> also include those of this unit's memosprite. Modifiers that specifically target
+                  only memosprites (e.g. Tingyun's or Bronya's) are in the <b>Memosprite</b> tab.
                 </div>
-              )}
-              {exEidolon && (
-                <div className="flex items-center justify-between w-2/3 px-3 py-2 text-white border-2 rounded-lg bg-primary-dark border-primary-light">
-                  <div className="flex items-center gap-1.5">
-                    <i className="text-indigo-400 fa-solid fa-fire" />
-                    <p className="text-sm font-bold">Affinitive Eidolon</p>
+                {buffed && (
+                  <div className="flex items-center justify-between w-2/3 px-3 py-2 text-white border-2 rounded-lg bg-primary-dark border-primary-light">
+                    <div className="flex items-center gap-1.5">
+                      <i className="text-indigo-400 fa-solid fa-meteor" />
+                      <p className="text-sm font-bold">Novaflare</p>
+                    </div>
+                    <ToggleSwitch
+                      enabled={buffToggled}
+                      onClick={(v) => {
+                        settingStore.setSettingValue({ buffed: { ...settingStore.settings.buffed, [char.cId]: v } })
+                        teamStore.updateMinorTrace(
+                          selected,
+                          formatMinorTrace(
+                            v ? charData.novaTrace || charData.trace : charData.trace,
+                            char?.minor_traces ? _.map(char?.minor_traces, (t) => t.toggled) : Array(10).fill(false),
+                            charData.overwrite,
+                          ),
+                        )
+                      }}
+                    />
                   </div>
-                  <ToggleSwitch
-                    enabled={exToggled}
-                    onClick={(v) => {
-                      settingStore.setSettingValue({ exEidolon: { ...settingStore.settings.exEidolon, [char.cId]: v } })
-                    }}
+                )}
+                {exEidolon && (
+                  <div className="flex items-center justify-between w-2/3 px-3 py-2 text-white border-2 rounded-lg bg-primary-dark border-primary-light">
+                    <div className="flex items-center gap-1.5">
+                      <i className="text-indigo-400 fa-solid fa-fire" />
+                      <p className="text-sm font-bold">Affinitive Eidolon</p>
+                    </div>
+                    <ToggleSwitch
+                      enabled={exToggled}
+                      onClick={(v) => {
+                        settingStore.setSettingValue({ exEidolon: { ...settingStore.settings.exEidolon, [char.cId]: v } })
+                      }}
+                    />
+                  </div>
+                )}
+                <GlobalConditionalBlock />
+                <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
+                <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
+                {!!contents.break.length && (
+                  <ConditionalBlock
+                    title="Weakness Break Debuffs"
+                    hint={breakHint(contents.break)}
+                    contents={contents.break}
+                    selected={selected}
                   />
-                </div>
-              )}
-              <GlobalConditionalBlock />
-              <ConditionalBlock title="Self Modifiers" contents={_.filter(contents.main, 'show')} selected={selected} />
-              <ConditionalBlock title="Team Modifiers" contents={_.filter(contents.team, 'show')} selected={selected} />
-              {!!contents.break.length && (
+                )}
+                <WeaponConditionalBlock contents={contents.weapon(selected)} selected={selected} />
                 <ConditionalBlock
-                  title="Weakness Break Debuffs"
-                  hint={breakHint(contents.break)}
-                  contents={contents.break}
+                  title="Relic Modifiers"
+                  contents={_.reject(contents.artifact(selected), 'memoOnly')}
                   selected={selected}
                 />
-              )}
-              <WeaponConditionalBlock contents={contents.weapon(selected)} selected={selected} />
-              <ConditionalBlock
-                title="Relic Modifiers"
-                contents={_.reject(contents.artifact(selected), 'memoOnly')}
-                selected={selected}
-              />
-              <CustomConditionalBlock index={selected} />
-            </>
-          )}
-          {charData && tab === 'stats' && (
-            <>
-              <div className="flex items-center justify-between w-full">
-                <p className="px-4 text-lg font-bold">
-                  <span className="text-desc">✦</span> Final Stats <span className="text-desc">✦</span>
-                </p>
-                <PrimaryButton title="Stats Breakdown" onClick={() => onOpenStatsModal(false)} />
-              </div>
-              <StatBlock expands stat={computedStats[selected]} />
-              <div className="flex items-center justify-center w-full gap-4">
-                <div className="flex space-x-3">
-                  <p className="text-sm font-bold [writing-mode:vertical-rl] text-center rotate-180">Bonus Abilities</p>
-                  <AscensionIcons
-                    id={charData.id}
+                <CustomConditionalBlock index={selected} />
+              </>
+            )}
+            {charData && tab === 'stats' && (
+              <>
+                <div className="flex items-center justify-between w-full">
+                  <p className="px-4 text-lg font-bold">
+                    <span className="text-desc">✦</span> Final Stats <span className="text-desc">✦</span>
+                  </p>
+                  <PrimaryButton title="Stats Breakdown" onClick={() => onOpenStatsModal(false)} />
+                </div>
+                <StatBlock expands stat={computedStats[selected]} />
+                <div className="flex items-center justify-center w-full gap-4">
+                  <div className="flex space-x-3">
+                    <p className="text-sm font-bold [writing-mode:vertical-rl] text-center rotate-180">Bonus Abilities</p>
+                    <AscensionIcons
+                      id={charData.id}
+                      talents={main?.talents}
+                      element={charData.element}
+                      stats={computedStats[selected]}
+                      ascension={char.major_traces}
+                    />
+                  </div>
+                  <ConsCircle
                     talents={main?.talents}
                     element={charData.element}
+                    id={char.cId}
+                    cons={char.cons}
                     stats={computedStats[selected]}
-                    ascension={char.major_traces}
                   />
                 </div>
-                <ConsCircle
-                  talents={main?.talents}
-                  element={charData.element}
-                  id={char.cId}
-                  cons={char.cons}
-                  stats={computedStats[selected]}
-                />
-              </div>
-            </>
-          )}
-          {tab === 'summon' && (
-            <>
-              <div className="flex items-center justify-between w-full">
-                <p className="px-4 text-lg font-bold">
-                  <span className="text-desc">✦</span> Memosprite Stats <span className="text-desc">✦</span>
-                </p>
-                <PrimaryButton title="Stats Breakdown" onClick={() => onOpenStatsModal(true)} />
-              </div>
-              <SummonStatBlock
-                summonerHP={computedStats[selected].getHP()}
-                stat={computedStats[selected].SUMMON_STATS}
-              />
-              <ConditionalBlock
-                title="Team Modifiers"
-                contents={_.filter(contents.team, 'show')}
-                memo
-                selected={selected}
-              />
-              <WeaponConditionalBlock
-                contents={_.filter(contents.weapon(selected), (item) => !item.excludeSummon)}
-                memo
-                selected={selected}
-              />
-              <ConditionalBlock
-                title="Relic Modifiers"
-                contents={_.filter(contents.artifact(selected), (item) => !item.excludeSummon)}
-                memo
-                selected={selected}
-              />
-              <CustomConditionalBlock index={selected} memo />
-            </>
-          )}
-          {charData && tab === 'load' && (
-            <>
-              <div className="w-full text-center">
-                <p className="font-bold">Quick Loadout Edit</p>
-                <p className="p-2 text-xs rounded-lg bg-primary-dark text-gray">
-                  You can quickly change your character's loadout here without affecting data on other pages.
-                </p>
-              </div>
-              <LCBlock
-                {...char.equipments.weapon}
-                index={selected}
-                teamOverride={team}
-                setWeapon={(i, w) => {
-                  team[i].equipments.weapon = { ...team[i].equipments.weapon, ...w }
-                  calculatorStore.setValue('team', _.cloneDeep(team))
-                }}
-              />
-              <div className="w-full space-y-1">
-                <p className="font-bold text-center">Relics</p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {_.map(char.equipments.artifacts, (a, index) => (
-                    <MiniRelicBlock
-                      key={index}
-                      type={index + 1}
-                      aId={a}
-                      index={selected}
-                      setRelic={(i, t, a) => {
-                        team[i].equipments.artifacts.splice(t - 1, 1, a)
-                        calculatorStore.setValue('team', _.cloneDeep(team))
-                      }}
-                      charData={charData}
-                    />
-                  ))}
+              </>
+            )}
+            {tab === 'summon' && (
+              <>
+                <div className="flex items-center justify-between w-full">
+                  <p className="px-4 text-lg font-bold">
+                    <span className="text-desc">✦</span> Memosprite Stats <span className="text-desc">✦</span>
+                  </p>
+                  <PrimaryButton title="Stats Breakdown" onClick={() => onOpenStatsModal(true)} />
                 </div>
-              </div>
-            </>
-          )}
+                <SummonStatBlock
+                  summonerHP={computedStats[selected].getHP()}
+                  stat={computedStats[selected].SUMMON_STATS}
+                />
+                <ConditionalBlock
+                  title="Team Modifiers"
+                  contents={_.filter(contents.team, 'show')}
+                  memo
+                  selected={selected}
+                />
+                <WeaponConditionalBlock
+                  contents={_.filter(contents.weapon(selected), (item) => !item.excludeSummon)}
+                  memo
+                  selected={selected}
+                />
+                <ConditionalBlock
+                  title="Relic Modifiers"
+                  contents={_.filter(contents.artifact(selected), (item) => !item.excludeSummon)}
+                  memo
+                  selected={selected}
+                />
+                <CustomConditionalBlock index={selected} memo />
+              </>
+            )}
+            {charData && tab === 'load' && (
+              <>
+                <div className="w-full text-center">
+                  <p className="font-bold">Quick Loadout Edit</p>
+                  <p className="p-2 text-xs rounded-lg bg-primary-dark text-gray">
+                    You can quickly change your character's loadout here without affecting data on other pages.
+                  </p>
+                </div>
+                <LCBlock
+                  {...char.equipments.weapon}
+                  index={selected}
+                  teamOverride={team}
+                  setWeapon={(i, w) => {
+                    team[i].equipments.weapon = { ...team[i].equipments.weapon, ...w }
+                    calculatorStore.setValue('team', _.cloneDeep(team))
+                  }}
+                />
+                <div className="w-full space-y-1">
+                  <p className="font-bold text-center">Relics</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {_.map(char.equipments.artifacts, (a, index) => (
+                      <MiniRelicBlock
+                        key={index}
+                        type={index + 1}
+                        aId={a}
+                        index={selected}
+                        setRelic={(i, t, a) => {
+                          team[i].equipments.artifacts.splice(t - 1, 1, a)
+                          calculatorStore.setValue('team', _.cloneDeep(team))
+                        }}
+                        charData={charData}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
