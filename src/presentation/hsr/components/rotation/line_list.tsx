@@ -32,6 +32,9 @@ import { CharacterRows, OdeRule } from './character_rows'
 import { Damage } from './damage'
 import { groupLabel, holderName, REASON_LABELS, snapshotName, statTexts } from './labels'
 
+// more lines than this at once would be a slip of the keyboard
+const MAX_SPLIT = 20
+
 /** A line's changes in words: what is new on it, and what the line above had too. */
 export interface LineChanges {
   changed: { who: string; name: string; value: string; note?: string }[]
@@ -56,6 +59,7 @@ interface LineProps {
   onChange: (line: Partial<RotationLine>) => void
   onCounter: (key: string, value: number) => void
   onDuplicate: () => void
+  onSplit: () => void
   onRemove: () => void
 }
 
@@ -143,6 +147,7 @@ const Line = ({
   onChange,
   onCounter,
   onDuplicate,
+  onSplit,
   onRemove,
 }: LineProps) => {
   const [open, setOpen] = useState(false)
@@ -401,6 +406,14 @@ const Line = ({
           active={selected}
           onClick={onSelect}
         />
+        {line.count > 1 && line.count <= MAX_SPLIT && (
+          <ActionButton
+            icon="fa-solid fa-scissors"
+            text="Split"
+            label={`Split ${name} into ${line.count} lines`}
+            onClick={onSplit}
+          />
+        )}
         <ActionButton icon="fa-solid fa-copy" text="Duplicate" label={`Duplicate ${name}`} onClick={onDuplicate} />
         <ActionButton icon="fa-solid fa-trash" text="Remove" label={`Remove ${name}`} onClick={onRemove} />
       </div>
@@ -558,6 +571,7 @@ export const LineList = ({
   onChange,
   onCounter,
   onDuplicate,
+  onSplit,
   onRemove,
 }: {
   lines: RotationLine[]
@@ -577,6 +591,7 @@ export const LineList = ({
   onChange: (id: string, line: Partial<RotationLine>) => void
   onCounter: (id: string, key: string, value: number) => void
   onDuplicate: (id: string) => void
+  onSplit: (id: string) => void
   onRemove: (id: string) => void
 }) => {
   const sensors = useSensors(
@@ -618,6 +633,7 @@ export const LineList = ({
                 onChange={(next) => onChange(line.id, next)}
                 onCounter={(key, value) => onCounter(line.id, key, value)}
                 onDuplicate={() => onDuplicate(line.id)}
+                onSplit={() => onSplit(line.id)}
                 onRemove={() => onRemove(line.id)}
               />
             ),

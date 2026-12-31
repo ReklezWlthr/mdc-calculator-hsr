@@ -659,6 +659,19 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
                 return { lines: [...prev.lines.slice(0, at + 1), copy, ...prev.lines.slice(at + 1)] }
               })
             }
+            onSplit={(id) =>
+              update((prev) => {
+                const at = _.findIndex(prev.lines, ['id', id])
+                const source = _.cloneDeep(prev.lines[at])
+                // a run out mark and a typed running value happen once, on the first of them
+                const rest = { ..._.omit(source, 'ended'), changes: _.omit(source.changes, TALLY_KEYS), count: 1 }
+                const parts = [
+                  { ...source, count: 1 },
+                  ..._.times(source.count - 1, () => ({ ..._.cloneDeep(rest), id: newId() })),
+                ]
+                return { lines: [...prev.lines.slice(0, at), ...parts, ...prev.lines.slice(at + 1)] }
+              })
+            }
             onRemove={(id) => {
               update((prev) => ({ lines: _.reject(prev.lines, ['id', id]) }))
               setMarked((prev) => _.without(prev, id))
