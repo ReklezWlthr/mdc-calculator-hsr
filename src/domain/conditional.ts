@@ -52,6 +52,7 @@ export interface IScaling {
   vul?: number
   debuffElement?: Element // Only used for chance
   sum?: boolean
+  nextAttack?: boolean // an extra hit on the next attack only, which a rotation counts once when it has been set up
   eachWave?: boolean // a Technique hit that lands again at the start of every wave
   laterWave?: boolean // the row for those waves, worked out from the later-wave stats
   alsoType?: TalentType // a second ability type, for DMG the kit says is "also considered" another

@@ -290,7 +290,6 @@ From each modifier's source label in the kit. Corrections by hand: Hanya's Burde
 | Yao Guang | Ultimate | Ultimate All-Type RES PEN |
 | Yao Guang | Elation Skill | Woe's Whisper |
 | Pearl | Ultimate | Aesthetic Archetype ‡ |
-| Pearl | Elation Skill | Pearl's Elation Add DMG |
 | Ashveil | Skill | Bait |
 | Mortenax Blade | Ultimate | Balefire Bind |
 | Rin Tohsaka | Ultimate | Ult Vulnerability |
@@ -306,6 +305,8 @@ From each modifier's source label in the kit. Corrections by hand: Hanya's Burde
 | Trailblazer (Finality) | Skill | Doomsday Harbinger ‡ |
 
 Left out: Himeko • Nova's Companion Protocol (an Assist Skill) and Trailblazer (Remembrance)'s Mem's Support (Mem's second Skill, not its attack), since a rotation has no line for either; Sunday's E6 stacks and Hearthlorn's Course, which are counters.
+
+Pearl's Elation Add DMG is not in the table. It lands on each ally's next attack only (built 2026-12-31): Pearl's Elation Skill, in an Aha Instant or through the Elation Trailblazer's Ultimate on her, sets it up on everyone, without stacking. Each ally's next attack line counts it once, whatever the line's count; in a repeated Instant it counts in every one. Allies after Pearl in the same Instant take it there. Silver Wolf LV.999's Elation Skill outside Godmode does not spend it. With no Elation Skill from Pearl it is not counted, and a tick by hand wins either way. The buff's toggle is on in every line whatever Baseline holds, as the rule alone decides what counts; a state or a line can still switch it off.
 
 ### 10.3 Techniques
 

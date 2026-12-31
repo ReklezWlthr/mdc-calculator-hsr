@@ -12,8 +12,8 @@ import { EnemyFormulaInput, memoStats } from '../damageFormula'
 import { AbilityRow, abilityRows, breakTotals, dotRows, rowTotals, Totals, splitRows } from '../rowDamage'
 import { expandInstants, foldInstants, participantsOf } from './aha'
 import { castBy } from './castBy'
-import { castLayers, LineCasts } from './casts'
-import { layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
+import { Cast, castLayers, LineCasts } from './casts'
+import { formKey, layers, ResolvedSettings, resolveSettings, SettingSchema } from './settings'
 import { characterRules, LineRecord, LineTally } from './characters'
 import { ActiveSnapshot, effectOfKey, HeldSnapshots, SnapshotInput } from '../snapshots'
 
@@ -124,7 +124,39 @@ export const runSettings = (input: RotationInput, settings: ResolvedSettings, sn
   })
 }
 
+const PEARL = '1503'
+const PEARL_ADD = 'pearl_elation_add'
+const ELATION_TB = '8009'
+
 const sum = (list: Totals[]) => _.map([0, 1, 2], (i) => _.sumBy(list, (totals) => totals[i])) as Totals
+
+/**
+ * Who has an extra hit waiting on their next attack. Pearl's Elation Skill sets one up on everyone, in an Aha Instant
+ * or through the Elation Trailblazer's Ultimate on her. It does not stack.
+ */
+const armedHits = (team: ITeamChar[]) => {
+  const waiting = new Map<number, string>() // by slot, to the line that set it up
+  const origin = (line: RotationLine) => line.id.split('~')[0]
+  return {
+    /** How many times the line's attack takes the hit, which it spends. */
+    take: (line: RotationLine, slot: number, attacks: boolean): number => {
+      const from = waiting.get(slot)
+      if (!from || !attacks || !(line.count > 0)) return 0
+      waiting.delete(slot)
+      return from === origin(line) ? line.count : 1
+    },
+    set: (line: RotationLine, casts: Cast[]) => {
+      if (line.type || !(line.count > 0)) return
+      const bySkill = line.character === PEARL && line.group === TalentType.SERVANT
+      const byUlt =
+        line.character === ELATION_TB &&
+        line.group === TalentType.ULT &&
+        _.find(casts, { id: `${ELATION_TB}:emc_ult` })?.target === PEARL
+      if (!bySkill && !byUlt) return
+      _.forEach(team, (member, slot) => member?.cId && waiting.set(slot, origin(line)))
+    },
+  }
+}
 
 /** Every line as written, none of them an Aha Instant. */
 const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] => {
@@ -138,6 +170,15 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
   const settingsRead = (reads: string[], forms: any[]) =>
     JSON.stringify(_.map(forms, (form) => [_.pick(form, reads), _.pick(form?.memo, reads)]))
   const triggered = new Set<string>() // effects some earlier line has had on
+  const armed = armedHits(input.team)
+  // whether the hit counts is the rule's to say, so the buff that adds it is on whatever Baseline holds
+  const pearlHit: SettingChanges = {}
+  _.forEach(input.schema.forms, (form, slot) => {
+    const cId = input.team[slot]?.cId
+    if (!cId) return
+    if (PEARL_ADD in (form || {})) pearlHit[formKey(cId, false, PEARL_ADD)] = true
+    if (PEARL_ADD in (form?.memo || {})) pearlHit[formKey(cId, true, PEARL_ADD)] = true
+  })
 
   /** One effect as a line has it: the values held, who holds them, and since which line. */
   const describe = (effect: ActiveSnapshot, next: HeldSnapshots, read: string[], actor: string, byMemo?: boolean) => {
@@ -172,7 +213,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
     const selected = cast ? -1 : slotOf(line.character)
     const own = rules(line, selected)
     // casts sit above Normal, so a state or the line itself still has the last word
-    const normal = { ...rotation.normal, ...layer, ...own.normal }
+    const normal = { ...rotation.normal, ...pearlHit, ...layer, ...own.normal }
     const empty: LineResult = {
       rows: [],
       once: [0, 0, 0],
@@ -211,7 +252,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       ]),
     )
     // a buff trigger line has no hits of its own, and a Weakness Break is one hit without rows
-    const list =
+    let list =
       line.type === 'dot'
         ? [
             ...dotRows(result.finalStats as StatsObject[], selected),
@@ -220,6 +261,11 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
         : line.type || own.silent
           ? []
           : _.filter(abilityRows(result.finalStats[selected], line.group), isDamageRow)
+    // an extra hit on the next attack is left out of each use, and put in once below if one is waiting
+    const next1 = _.filter(list, (row) => row.kind !== 'bonusSuperBreak' && !!row.scaling.nextAttack)
+    const waiting = armed.take(line, selected, !!next1.length)
+    list = _.map(list, (row) => (_.includes(next1, row) ? { ...row, sum: false } : row))
+    armed.set(line, casts)
     // a DoT belongs to no ability
     const group = line.type === 'dot' ? TalentType.NONE : line.group
     // teammates whose stats one of the hits is worked out from
@@ -270,7 +316,7 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       return _.fromPairs(_.map(slots, (slot) => [slot, _.map([0, 1, 2], (i) => columns[i][slot]?.[i] || 0)])) as any
     }
     const split = splitUse()
-    const once = sum(_.values(split))
+    let once = sum(_.values(split))
     // each row from itself: two can share a name
     const rows = _.map(list, (row) => ({
       row,
@@ -299,6 +345,17 @@ const calculateLines = (input: RotationInput, rotation: Rotation): LineResult[] 
       total = sum(_.values(dealt))
     }
     const { tally, records } = uses.end(settings.forms[selected])
+    if (waiting)
+      _.forEach(rows, (item) => {
+        const { row } = item
+        if (row.kind === 'bonusSuperBreak' || !row.scaling.nextAttack || line.rows[row.key] !== undefined) return
+        // one set up and spent within a repeated Aha Instant does so every time
+        const extra = _.map(item.totals, (value) => value * waiting) as Totals
+        item.ticked = true
+        total = sum([total, extra])
+        dealt = { ...dealt, [selected]: sum(_.compact([dealt[selected], extra])) }
+        once = _.map(total, (value) => value / line.count) as Totals
+      })
 
     return {
       casts: empty.casts,

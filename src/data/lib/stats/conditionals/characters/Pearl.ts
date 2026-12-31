@@ -313,6 +313,7 @@ export default defineKit(
                             overrideIndex: i,
                             elation: all[i].getTotalElation(),
                             sum: true,
+                            nextAttack: true,
                           },
                         )
                         if (

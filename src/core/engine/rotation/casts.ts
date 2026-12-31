@@ -103,7 +103,7 @@ export const MODIFIERS: Modifier[] = _.flatten([
   on('1502', SKILL, 'yao_skill'),
   on('1502', ULT, 'yao_ult'),
   on('1502', SERVANT, 'woe_whisper'),
-  [aimed('1503', ULT, 'aesthetic_archetype'), all('1503', SERVANT, 'pearl_elation_add')],
+  [aimed('1503', ULT, 'aesthetic_archetype')],
   on('1504', SKILL, 'bait'),
   on('1507', ULT, 'balefire_bind'),
   on('1508', ULT, 'rin_ult'),
