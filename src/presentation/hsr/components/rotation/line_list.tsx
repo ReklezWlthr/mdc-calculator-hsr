@@ -345,7 +345,7 @@ const Line = ({
         <SelectInput
           value={lostState ? 'lost' : line.state || 'normal'}
           options={[
-            { value: 'normal', name: 'Normal' },
+            { value: 'normal', name: 'Baseline' },
             ..._.map(states, (state) => ({ value: state.id, name: state.name })),
             ...(lostState ? [{ value: 'lost', name: 'Deleted state' }] : []),
           ]}
@@ -471,7 +471,7 @@ const Line = ({
           {changed.length > 2 && ` +${changed.length - 2} more`}
         </p>
       )}
-      {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Normal.</p>}
+      {lostState && <p className="text-xs text-orange-300 pl-14">Its state was deleted, so it uses Baseline.</p>}
       {(!!repeated.length || (!isCast && !(_.isEmpty(held) && _.isEmpty(off)))) && (
         <div className="space-y-0.5 text-xs pl-16 pr-2" aria-label="Held buffs and repeated changes">
           {!!folded.length && (

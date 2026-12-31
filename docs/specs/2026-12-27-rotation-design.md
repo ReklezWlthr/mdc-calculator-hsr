@@ -195,6 +195,8 @@ The design is my own analysis, informed by:
 - [Fribbels hsr-optimizer, advanced rotations](https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/advanced-rotations.md): per-action buff activation and stack values.
 - [HoYoLAB, course of action guide (Version 1.0)](https://www.hoyolab.com/article/18362112): buff durations tick on normal turns, not extra actions. Old, and no rule here depends on it.
 
+Naming: the screen calls Normal "Baseline" since 2026-12-31. This document and the code keep `normal`.
+
 ## 10. Abilities switch buffs on
 
 Status: agreed and built on 2026-12-29.

@@ -237,12 +237,12 @@ export const SettingsPanel = observer(
                 className="px-3 py-1.5 text-xs duration-200 rounded-md bg-primary hover:bg-primary-light shrink-0"
               >
                 <i className="mr-1.5 fa-solid fa-arrow-left" />
-                Back to Normal
+                Back to Baseline
               </button>
             )}
           </div>
           <p className="text-xs leading-relaxed text-gray">{hint}</p>
-          {hidden && <p className="text-xs text-gray">Technique buffs are set in Normal.</p>}
+          {hidden && <p className="text-xs text-gray">Technique buffs are set in Baseline.</p>}
         </div>
         <div className="flex justify-center gap-3">
           {_.map(team, (member, i) =>

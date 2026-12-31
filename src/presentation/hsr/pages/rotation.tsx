@@ -244,7 +244,7 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
     )
 
   const reset = (label: string, base: Rotation['base'], normal: () => SettingChanges) =>
-    confirm(label, 'This replaces every Normal setting. States and lines keep their own changes.', () =>
+    confirm(label, 'This replaces every Baseline setting. States and lines keep their own changes.', () =>
       update(() => ({ base, normal: normal() })),
     )
 
@@ -448,12 +448,12 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
                 States
               </h2>
               <p className="text-xs text-gray">
-                Every line starts from Normal. Add a state for modifiers that several lines share, such as an active
+                Every line starts from Baseline. Add a state for modifiers that several lines share, such as an active
                 Ultimate, then pick it on those lines.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {_.map([{ id: null, name: 'Normal' }, ...rotation.states], (item) => {
+              {_.map([{ id: null, name: 'Baseline' }, ...rotation.states], (item) => {
                 const active = item.id ? current.type === 'state' && current.id === item.id : current.type === 'normal'
                 return (
                   <button
@@ -483,7 +483,7 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
             {!state && (
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <p className="text-gray">
-                  Normal starts from{' '}
+                  Baseline starts from{' '}
                   {rotation.base === 'off' ? 'everything off' : 'the defaults, with most stacks already built up'}.
                   Start over from:
                 </p>
@@ -566,7 +566,7 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
                   <GhostButton
                     title="Delete state"
                     onClick={() =>
-                      confirm('Delete State', 'Lines using it fall back to Normal.', () => {
+                      confirm('Delete State', 'Lines using it fall back to Baseline.', () => {
                         update((prev) => ({ states: _.reject(prev.states, ['id', state.id]) }))
                         setSelection(NORMAL)
                       })
@@ -582,7 +582,7 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
               <SelectInput
                 placeholder="Give them a state"
                 options={[
-                  { value: 'normal', name: 'Normal' },
+                  { value: 'normal', name: 'Baseline' },
                   ..._.map(rotation.states, (item) => ({ value: item.id, name: item.name })),
                 ]}
                 onChange={(value) => {
@@ -755,14 +755,14 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
           </p>
         </div>
         <SettingsPanel
-          title={line ? `Line ${_.findIndex(rotation.lines, ['id', line.id]) + 1}` : state ? state.name : 'Normal'}
+          title={line ? `Line ${_.findIndex(rotation.lines, ['id', line.id]) + 1}` : state ? state.name : 'Baseline'}
           hint={
             line
               ? `Changes apply to this line only, on top of ${
-                  _.find(rotation.states, ['id', line.state])?.name || 'Normal'
+                  _.find(rotation.states, ['id', line.state])?.name || 'Baseline'
                 }.`
               : state
-                ? 'Changes apply to every line that uses this state, on top of Normal.'
+                ? 'Changes apply to every line that uses this state, on top of Baseline.'
                 : 'Every line starts from these.'
           }
           onBack={current.type === 'normal' ? undefined : () => setSelection(NORMAL)}

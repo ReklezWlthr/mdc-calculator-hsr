@@ -31,7 +31,7 @@ const Rule = ({ title, children, colored }: { title: string; children: string; c
 )
 
 const ODE_RULE =
-  "Demiurge attacks with Minuet unless you pick an ally. A lone Chrysos Heir with a one-time Ode gets it unasked. A whole-battle Ode needs one line on that Heir, or its switch in Normal. One-time Odes stay on until End buff. Dan Heng's and Hyacine's Odes come with any use."
+  "Demiurge attacks with Minuet unless you pick an ally. A lone Chrysos Heir with a one-time Ode gets it unasked. A whole-battle Ode needs one line on that Heir, or its switch in Baseline. One-time Odes stay on until End buff. Dan Heng's and Hyacine's Odes come with any use."
 const TALLY_RULE =
   "The tally starts at 0 and counts what Hyacine and Little Ica heal on these lines, overhealing included. Little Ica's Memosprite Skill deals damage from it, then clears 50% (12% at E6). Add a Memosprite Talent line for each heal of Little Ica's Talent. A tally you type replaces the running one from that line on. A memosprite is healed only while the lines have it on the field: Evey leaves after an enhanced Memosprite Skill, Netherwing after its Talent line."
 
