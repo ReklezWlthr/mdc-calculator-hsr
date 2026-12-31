@@ -29,6 +29,7 @@ import { EnemyModal } from '../components/modals/enemy_modal'
 import { SavedRotationsModal } from '../components/modals/saved_rotations_modal'
 import { StatPriorityModal } from '../components/modals/stat_priority_modal'
 import { actorsOf, loadRotation } from '@src/core/engine/rotation/saved'
+import { AddStrip } from '../components/rotation/add_strip'
 import { Damage } from '../components/rotation/damage'
 import { newId } from '../components/rotation/labels'
 import { NameInput } from '../components/rotation/name_input'
@@ -248,15 +249,14 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
     )
 
   // a new line starts under the state and changes of the line above
-  const append = () => {
+  const addLine = (character: string, group: TalentType) => {
     const above = _.last(rotation.lines)
-    const attack = _.findLast(rotation.lines, (item) => item.type !== 'cast' && _.includes(members, item.character))
-    const character = only || attack?.character || members[0]
-    const last = _.findLast(rotation.lines, (item) => !item.type && item.character === character)
+    // a filter must not hide the line just added
+    if (only && character !== only) setFilter('')
     const next: RotationLine = {
       id: newId(),
       character,
-      group: last?.group || groupsOf[character][0],
+      group,
       count: 1,
       state: above?.state || null,
       // an Instant's Punchline is its own, not the next attack's
@@ -669,15 +669,13 @@ const RotationContent = observer(({ setup }: { setup: SetupRef }) => {
               setMarked((prev) => _.without(prev, id))
             }}
           />
+          <AddStrip
+            members={members}
+            groupsOf={groupsOf}
+            last={_.findLast(rotation.lines, (item) => _.includes(members, item.character))?.character}
+            onAdd={addLine}
+          />
           <div className="flex justify-center gap-2">
-            <button
-              type="button"
-              onClick={append}
-              className="px-4 py-1 text-sm border border-dashed rounded-lg border-primary-lighter text-gray hover:text-white"
-            >
-              <i className="mr-1.5 text-xs fa-solid fa-plus" />
-              Add action
-            </button>
             <button
               type="button"
               onClick={() => addTeamLine('dot')}

@@ -6,7 +6,7 @@ import { NANOKA } from '@src/domain/constant'
 import classNames from 'classnames'
 import _ from 'lodash'
 
-const Avatar = ({ cId }: { cId: string }) => {
+export const Avatar = ({ cId }: { cId: string }) => {
   const { settingStore } = useStore()
   return (
     <span className="relative block overflow-hidden rounded-full w-7 h-7 bg-primary shrink-0">
