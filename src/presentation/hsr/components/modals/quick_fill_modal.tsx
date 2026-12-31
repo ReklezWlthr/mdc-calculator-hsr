@@ -9,6 +9,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
 import { Avatar } from '../rotation/actor_select'
+import { groupLabel } from '../rotation/labels'
 
 export interface FilledLine {
   character: string
@@ -97,7 +98,13 @@ export const QuickFillModal = ({
               <th />
               {_.map(columns, (group) => (
                 <th key={group} className="px-1 font-bold">
-                  {group}
+                  {/* one column can hold abilities that go by different names */}
+                  {_.uniq(
+                    _.map(
+                      _.filter(members, (cId) => _.includes(groupsOf[cId], group)),
+                      (cId) => groupLabel(group, cId),
+                    ),
+                  ).join(' / ')}
                 </th>
               ))}
             </tr>

@@ -4,6 +4,7 @@ import classNames from 'classnames'
 import _ from 'lodash'
 import { useState } from 'react'
 import { Avatar } from './actor_select'
+import { groupLabel } from './labels'
 
 /** One row to add lines from: whose turn, then one tap on what they use. */
 export const AddStrip = ({
@@ -48,12 +49,12 @@ export const AddStrip = ({
           <button
             key={group}
             type="button"
-            aria-label={`Add ${name} ${group}`}
+            aria-label={`Add ${name} ${groupLabel(group, cId)}`}
             onClick={() => onAdd(cId, group)}
             className="px-3 py-1 text-xs rounded-md bg-primary hover:bg-primary-light active:scale-95"
           >
             <i className="mr-1.5 fa-solid fa-plus text-gray" />
-            {group}
+            {groupLabel(group, cId)}
           </button>
         ))}
       </div>
