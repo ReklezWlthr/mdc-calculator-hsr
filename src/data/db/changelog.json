@@ -32,7 +32,8 @@
       "Removed: <b>Trigger above</b> on rotation lines, as using an ability already casts its buffs again. <b>Add buff trigger</b> stays",
       "Added: <span class=\"text-desc\">Split</span> on a rotation line with more than one use, to adjust each use on its own",
       "Updated: the rotation's <b>Normal</b> state is now called <span class=\"text-desc\">Baseline</span>",
-      "Added: <span class=\"text-desc\">Quick Fill</span> on the Rotation page, which writes lines from a starting count of each character's abilities"
+      "Added: <span class=\"text-desc\">Quick Fill</span> on the Rotation page, which writes lines from a starting count of each character's abilities",
+      "Fixed: <span class=\"text-hsr-imaginary\">Silver Wolf LV.999</span>'s <span class=\"text-desc\">Elation Skill</span> only deals DMG in <b>Godmode</b>"
     ]
   },
   {

@@ -209,27 +209,30 @@ export default defineKit(
               hitSplit: [0.2, 0.2, 0.2, 0.2, 0.2],
             },
           ],
-          MEMO_SKILL_SCALING: [
-            {
-              name: 'Total Single Target DMG',
-              value: [{ scaling: percent(talents.summon_skill), hits: 6, multiplier: Stats.ELATION }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.ELATION,
-              type: TalentType.ELATION,
-              break: 60,
-              sum: true,
-              punchlineBonus: c >= 4 ? globalMod.punchline * 5 : 0,
-            },
-            {
-              name: 'DMG per Bounce',
-              value: [{ scaling: percent(talents.summon_skill), multiplier: Stats.ELATION }],
-              element: Element.IMAGINARY,
-              property: TalentProperty.ELATION,
-              type: TalentType.ELATION,
-              break: 10,
-              punchlineBonus: c >= 4 ? globalMod.punchline * 5 : 0,
-            },
-          ],
+          // outside Godmode the Elation Skill only gains Hidden MMR
+          MEMO_SKILL_SCALING: form.invincible_player
+            ? [
+                {
+                  name: 'Total Single Target DMG',
+                  value: [{ scaling: percent(talents.summon_skill), hits: 6, multiplier: Stats.ELATION }],
+                  element: Element.IMAGINARY,
+                  property: TalentProperty.ELATION,
+                  type: TalentType.ELATION,
+                  break: 60,
+                  sum: true,
+                  punchlineBonus: c >= 4 ? globalMod.punchline * 5 : 0,
+                },
+                {
+                  name: 'DMG per Bounce',
+                  value: [{ scaling: percent(talents.summon_skill), multiplier: Stats.ELATION }],
+                  element: Element.IMAGINARY,
+                  property: TalentProperty.ELATION,
+                  type: TalentType.ELATION,
+                  break: 10,
+                  punchlineBonus: c >= 4 ? globalMod.punchline * 5 : 0,
+                },
+              ]
+            : [],
           TECHNIQUE_SCALING: [
             {
               name: 'Funky Munch Bean',
