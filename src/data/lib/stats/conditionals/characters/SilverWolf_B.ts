@@ -103,6 +103,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'sw_c2',
+          reapplies: c >= 2,
           text: `E2 Effect RES Reduction`,
           short: talents.c2.title,
           sub: 'E2: Enemy Effect RES−',

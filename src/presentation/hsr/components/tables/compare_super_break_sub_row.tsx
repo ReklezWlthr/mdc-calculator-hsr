@@ -43,7 +43,7 @@ export const CompareSuperBreakSubRows = observer(
       atBattleStart(
         type,
         scaling[index]?.overrideIndex >= 0 ? allStats[index]?.[scaling[index]?.overrideIndex] : stats[index],
-        scaling[index]?.property,
+        scaling[index],
         debuffs[index],
       ),
     )
@@ -66,7 +66,7 @@ export const CompareSuperBreakSubRows = observer(
       _.map(at, (item) => !!item.stats?.CONTRA_BREAK_STATE),
       setupStore.mode,
     )
-    const isContra = _.some(stats, (item) => atBattleStart(type, item).stats?.CONTRA_BREAK_STATE)
+    const isContra = _.some(stats, (item) => atBattleStart(type, item, _.find(scaling)).stats?.CONTRA_BREAK_STATE)
 
     return (
       <CompareRow

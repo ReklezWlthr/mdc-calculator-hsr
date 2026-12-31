@@ -130,6 +130,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '24001',
+    reapplies: false, // new enemies are at full HP
     scaling: (base, form, r) => {
       if (form['24001']) {
         base[Stats.CRIT_RATE] = _.map(base[Stats.CRIT_RATE], (item) =>
@@ -791,6 +792,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21006',
+    reapplies: false, // new enemies are at full HP
     scaling: (base, form, r) => {
       base.FUA_DMG.push({
         name: 'Passive',

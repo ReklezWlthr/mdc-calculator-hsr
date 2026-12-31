@@ -293,6 +293,8 @@ export const Calculator = observer(({}: {}) => {
                         <p className="text-xs text-center text-gray">
                           Technique DMG only counts buffs active when the battle starts, so it may differ from the stats
                           panel.
+                          {_.some(mainComputed?.TECHNIQUE_SCALING, 'laterWave') &&
+                            ' Wave 2+ keeps your buffs, but only the debuffs that reapply themselves.'}
                         </p>
                       )}
                     </div>

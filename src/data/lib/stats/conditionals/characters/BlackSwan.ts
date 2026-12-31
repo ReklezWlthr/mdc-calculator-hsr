@@ -27,6 +27,7 @@ export default defineKit(
         {
           type: 'number',
           id: 'arcana',
+          reapplies: c >= 2 ? 30 : a.a4 ? 1 : false,
           text: `Arcana Stacks`,
           short: 'Arcana',
           sub: 'Stacks: Arcana DoT+',
@@ -41,6 +42,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'bs_skill',
+          reapplies: a.a4,
           text: `Skill DEF Reduction`,
           short: talents.skill.title,
           sub: 'Enemy DEF−',

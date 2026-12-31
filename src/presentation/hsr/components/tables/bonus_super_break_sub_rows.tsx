@@ -21,7 +21,7 @@ export const BonusSuperBreakSubRows = observer(
   ({ scaling, statsOverride, type, totalKey }: BonusSuperBreakSubRowsProps) => {
     const { calculatorStore, teamStore } = useStore()
     const index = calculatorStore.selected
-    const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling.property)
+    const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling)
     const element = scaling.property === TalentProperty.TRUE ? Element.NONE : scaling.element
 
     const result = bonusSuperBreakStringConstruct(

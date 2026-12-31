@@ -93,10 +93,17 @@ const LATE_OPENERS: Record<string, Record<string, number>> = {
   },
 }
 
-/** What a late opener's pass keeps on top of the usual list, or undefined for everyone else. */
+// what a Character's own Technique applies before its damage lands
+const OWN_OPENERS: Record<string, Record<string, number>> = {
+  '1310': { ff_implant: Infinity }, // Firefly's implants Fire Weakness first
+}
+
+/** What a dealer's own pass keeps on top of the usual list, or undefined for those who share one. */
 export const lateOpener = (cId: string, weakness: Element[]) =>
-  // Asta gets one more Charging stack from an enemy with Fire Weakness
-  LATE_OPENERS[cId] && { ...LATE_OPENERS[cId], charging: _.includes(weakness, Element.FIRE) ? 2 : 1 }
+  LATE_OPENERS[cId]
+    ? // Asta gets one more Charging stack from an enemy with Fire Weakness
+      { ...LATE_OPENERS[cId], charging: _.includes(weakness, Element.FIRE) ? 2 : 1 }
+    : OWN_OPENERS[cId]
 
 // stacks that start at no more than this
 const CAPPED: Record<string, number> = { phainon_a6: 1, arcana: 1 }
@@ -159,17 +166,62 @@ export const attachBattleStart = (
     item.BATTLE_START = { stats: start.finalStats[i], debuffs: start.debuffs }
   })
 
+export const LATER_WAVE_SUFFIX = ' (Wave 2+)'
+
+/**
+ * A new wave keeps the team's buffs, but its enemies only have the debuffs that reach them by themselves: those a toggle
+ * marks `reapplies`. See docs/specs/2026-12-28-technique-battle-start.md.
+ */
+export const laterWaveForms = (forms: Record<string, any>[], contents: any[]) => {
+  // and what asks for an enemy state a new enemy is not in says so with `reapplies: false`
+  const debuffs = _.keyBy(
+    _.filter(contents, (item) => item.debuff || item.reapplies === false),
+    'id',
+  )
+  return _.map(forms, (form) => {
+    const filter = (values: Record<string, any>): Record<string, any> =>
+      _.mapValues(values, (value, key) => {
+        if (key === 'memo') return filter(value || {})
+        const slot = key.match(/_[0-3]$/)?.[0] || ''
+        const rule = debuffs[key] || debuffs[key.replace(/_[0-3]$/, '')]
+        if (!rule) return value
+        if (!rule.reapplies) return false
+        if (rule.reappliesWith && !values[rule.reappliesWith + slot]) return false
+        if (rule.reapplies === true || !value) return value
+        return _.isArray(value) ? _.take(value, rule.reapplies) : _.min([Number(value), rule.reapplies])
+      })
+    return filter(form || {})
+  })
+}
+
+/** Lists a second row, unticked, for each Technique hit that lands again on later waves. */
+export const attachLaterWaves = (
+  usual: { finalStats: StatsObject[] },
+  later: { finalStats: StatsObject[]; debuffs: BattleStart['debuffs'] },
+) =>
+  _.forEach(usual.finalStats, (item: StatsObject & { LATER_WAVE?: BattleStart }, i) => {
+    const rows = _.filter(
+      later.finalStats[i].TECHNIQUE_SCALING,
+      (row) => (row.eachWave || row.trueOf?.hit.eachWave) && !_.includes(TICKS, row.property),
+    )
+    item.TECHNIQUE_SCALING = [
+      ...item.TECHNIQUE_SCALING,
+      ..._.map(rows, (row) => ({ ...row, name: row.name + LATER_WAVE_SUFFIX, sum: false, laterWave: true })),
+    ]
+    item.LATER_WAVE = { stats: later.finalStats[i], debuffs: later.debuffs }
+  })
+
 /**
  * What a row is worked out with. `type` is the list the row sits in, not the row's own type: a Technique can deal
  * Ultimate or Follow-Up DMG.
  */
 export const atBattleStart = (
   type: TalentType,
-  stats: StatsObject & { BATTLE_START?: BattleStart },
-  property?: TalentProperty | string,
+  stats: StatsObject & { BATTLE_START?: BattleStart; LATER_WAVE?: BattleStart },
+  row?: { property?: TalentProperty | string; laterWave?: boolean },
   debuffs?: BattleStart['debuffs'],
 ) => {
-  const start = stats?.BATTLE_START
-  if (!start || type !== TalentType.TECH || _.includes(TICKS, property)) return { stats, debuffs }
-  return { stats: start.stats, debuffs: start.debuffs }
+  if (type !== TalentType.TECH || _.includes(TICKS, row?.property)) return { stats, debuffs }
+  const pass = row?.laterWave ? stats?.LATER_WAVE : stats?.BATTLE_START
+  return pass ? { stats: pass.stats, debuffs: pass.debuffs } : { stats, debuffs }
 }

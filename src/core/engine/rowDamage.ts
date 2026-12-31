@@ -107,14 +107,16 @@ export const abilityRows = (stats: StatsObject, type: TalentType): AbilityRow[] 
     sum: !!scaling.sum,
     scaling,
   }))
-  const breaking = _.filter(list, (scaling) => !!scaling.break)
-  // a Technique takes Super Break from the stats at battle start
+  // a Technique takes Super Break from the stats each of its rows is worked out with
+  const breaking = _.filter(
+    list,
+    (scaling) => !!scaling.break && !!atBattleStart(type, stats, scaling).stats?.SUPER_BREAK,
+  )
+  if (!breaking.length) return keyRepeats(hits)
   const own: StatsObject = atBattleStart(type, stats).stats
-  if (!own?.SUPER_BREAK || !breaking.length) return keyRepeats(hits)
-  const bonus = [
-    ...(own.SUPER_BREAK_SCALING || []),
-    ...((type === TalentType.ULT && own.ULT_SUPER_BREAK_SCALING) || []),
-  ]
+  const bonus = own?.SUPER_BREAK
+    ? [...(own.SUPER_BREAK_SCALING || []), ...((type === TalentType.ULT && own.ULT_SUPER_BREAK_SCALING) || [])]
+    : []
   return keyRepeats([
     ...hits,
     ..._.map(breaking, (scaling): AbilityRow => ({
@@ -162,7 +164,7 @@ export const rowTotals = (row: AbilityRow, context: RowContext, type: TalentType
   const index = ownerOf(row, selected)
   const level = levels[index]
   if (!team[index] || !level) return NOTHING
-  const at = atBattleStart(type, team[index], row.scaling.property, debuffs)
+  const at = atBattleStart(type, team[index], row.scaling, debuffs)
   const stats: StatsObject = at.stats
 
   if (row.kind === 'hit') {

@@ -74,8 +74,8 @@ export default defineKit(
           ),
         ],
         TECHNIQUE_SCALING: [
-          hit(TalentType.TECH, 'Min AoE', 2, 0, { overrideCr: 1, sum: true }),
-          hit(TalentType.TECH, 'Max AoE', 10, 0, { overrideCr: 1 }),
+          hit(TalentType.TECH, 'Min AoE', 2, 0, { overrideCr: 1, sum: true, eachWave: true }),
+          hit(TalentType.TECH, 'Max AoE', 10, 0, { overrideCr: 1, eachWave: true }),
         ],
         ULT_SCALING: [
           hit(

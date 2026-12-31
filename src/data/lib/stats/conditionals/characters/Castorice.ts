@@ -41,6 +41,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'lost_netherland',
+          reapplies: true,
           debuff: true,
           text: `Lost Netherland`,
           short: 'Lost Netherland',

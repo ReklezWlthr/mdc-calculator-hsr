@@ -20,7 +20,7 @@ interface SuperBreakSubRowsProps {
 export const SuperBreakSubRows = observer(({ scaling, statsOverride, type, totalKey }: SuperBreakSubRowsProps) => {
   const { calculatorStore, teamStore } = useStore()
   const index = scaling.overrideIndex ?? calculatorStore.selected
-  const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling.property)
+  const { stats } = atBattleStart(type, statsOverride || calculatorStore.computedStats[index], scaling)
   const element = scaling.property === TalentProperty.TRUE ? Element.NONE : scaling.element
 
   const result = superBreakStringConstruct(

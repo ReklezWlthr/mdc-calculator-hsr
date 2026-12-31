@@ -20,6 +20,11 @@ The dealer starts the battle with their own Technique. Allies used their non-att
 
 Jiaoqiu's Ashen Roast is left off: his Technique applies it along with its own damage, and nobody has tested the order.
 
+## Firefly
+
+Her Technique implants Fire Weakness before its damage (kit text), so her own pass keeps that toggle (`OWN_OPENERS`,
+user's ruling 2026-12-31). It stays off if the user has it off.
+
 ## Yunli
 
 Her Technique is a counter cast after battle start. It comes after everything else and before every true auto-cast, so
@@ -50,6 +55,21 @@ Techniques was read from the kit descriptions; none of them was tested against t
 
 Custom modifiers and enemy settings are the user's own input and apply to both passes.
 
+## Later waves
+
+Added 2026-12-31. Acheron, Feixiao, both Fireflies, Firefly • Afterflare, Phainon and Silver Wolf LV.999 deal their
+Technique DMG again at the start of every wave. Each such hit also gets a "(Wave 2+)" row, unticked, so no total or
+rotation counts it unless the user ticks it.
+
+The row takes every buff the user has on (user: buffs carry over), and only the debuffs that reach new enemies by
+themselves (user's ruling). A toggle says so with `reapplies` in its kit: applied when enemies enter, held while a unit is
+on the field, or a Zone that covers every enemy. A number caps the stacks; `reappliesWith` names a toggle that must also
+be on. Every other toggle flagged `debuff`, Light Cone ones included, is off, as are toggles that need a low-HP enemy
+(`reapplies: false`: Ashveil's E1, Light Cones 24001 and 21006). Debuffs that are not flagged (passives and
+some Zones) are never removed. A hit is marked `eachWave` in its kit, and `computeTeamStats` runs one more pass for it.
+
+The list was read from the kit descriptions, not tested in game.
+
 ## Limits
 
 - The Finality state is entered during combat, so the battle-start pass runs with it off. Punchline is a setting and
@@ -60,3 +80,5 @@ Custom modifiers and enemy settings are the user's own input and apply to both p
   low.
 - Lingsha E6 lowers RES whenever Lingsha is in the team, with or without Befog.
 - The stat panel shows the usual stats, so a Technique tooltip can show different ATK or DMG% from it.
+- The later-wave row assumes Zones and buffs still have turns left. The Broken toggle, custom modifiers and enemy
+  settings apply to it as set.

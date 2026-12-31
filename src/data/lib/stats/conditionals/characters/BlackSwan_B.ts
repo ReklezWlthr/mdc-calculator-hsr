@@ -25,6 +25,7 @@ export default defineKit(
       {
         type: 'number',
         id: 'arcana',
+        reapplies: a.a4 ? 1 : false,
         text: `Arcana Stacks`,
         short: 'Arcana',
         sub: 'Stacks: Arcana DoT+',

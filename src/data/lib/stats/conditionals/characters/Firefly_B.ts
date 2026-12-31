@@ -37,6 +37,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'ff_implant',
+          reapplies: true,
           text: `Fire Weakness Implant`,
           short: talents.skill_alt.title,
           sub: 'Fire Weakness+',
@@ -68,7 +69,7 @@ export default defineKit(
             hitSplit: [0.4, 0.6],
           }),
         ],
-        TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 20, { sum: true })],
+        TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 20, { sum: true, eachWave: true })],
         BASIC_SCALING: form.complete_combustion
           ? [
               hit(TalentType.BA, 'Single Target', percent(talents.normal_alt), 15, {

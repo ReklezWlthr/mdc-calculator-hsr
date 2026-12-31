@@ -69,6 +69,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'swsp_e6',
+          reapplies: c >= 6,
           text: `Absolute Weakness`,
           short: 'Absolute Weakness',
           sub: 'All Weaknesses, RES−',
@@ -232,6 +233,7 @@ export default defineKit(
           TECHNIQUE_SCALING: [
             {
               name: 'Funky Munch Bean',
+              eachWave: true,
               value: [{ scaling: calcScaling(0.45, 0.045, ult, 'curved'), multiplier: Stats.ELATION }],
               multiplier: 1 / globalMod.enemy_count,
               element: Element.IMAGINARY,

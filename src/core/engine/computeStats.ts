@@ -21,7 +21,13 @@ import {
   calculateTeamRelic,
 } from '@src/data/lib/stats/conditionals/artifacts/calculate_artifact'
 import { getTeamOutOfCombat } from '../utils/calculator'
-import { attachBattleStart, battleStartForms, lateOpener } from './battleStart'
+import {
+  attachBattleStart,
+  attachLaterWaves,
+  battleStartForms,
+  lateOpener,
+  laterWaveForms,
+} from './battleStart'
 import { buildQueue, EffectList, runQueue } from './effectQueue'
 import { SnapshotInput, SnapshotResult } from './snapshots'
 import { getSetCount } from '../utils/data_format'
@@ -464,11 +470,13 @@ const runHeld = (input: ComputeTeamStatsInput): ReturnType<typeof computeStatsFr
 }
 
 export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStatsResult => {
+  // kits write on their forms, so the later-wave pass works from untouched copies
+  const untouched = _.cloneDeep({ conditionals: input.conditionals, forms: input.forms })
   const { stale, ...result } = runHeld(input)
   if (!_.some(result.finalStats, (item) => _.size(item.TECHNIQUE_SCALING))) return result
   // the Finality state is entered during combat
   const globalMod = { ...input.globalMod, finality: false }
-  // most of the team shares one pass; a late opener needs its own
+  // most of the team shares one pass; a late opener, or one whose Technique sets itself up, needs its own
   const startWith = _.memoize((cId: string) =>
     computeStatsFrom({
       ...input,
@@ -480,6 +488,19 @@ export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStats
   attachBattleStart(
     result,
     _.map(input.team, (member) => startWith(lateOpener(member?.cId, input.weakness) ? member.cId : '')),
+  )
+  if (!_.some(result.finalStats, (item) => _.some(item.TECHNIQUE_SCALING, 'eachWave'))) return result
+  const contents = _.compact(
+    _.flattenDeep([
+      _.map(untouched.conditionals, (item) => [item?.content, item?.teammateContent, item?.allyContent]),
+      input.weaponConditionals,
+      input.weaponTeamConditionals,
+      input.weaponAllyConditionals,
+    ]),
+  )
+  attachLaterWaves(
+    result,
+    runHeld({ ...input, ...untouched, forms: laterWaveForms(untouched.forms, contents) }),
   )
   return result
 }

@@ -52,6 +52,8 @@ export interface IScaling {
   vul?: number
   debuffElement?: Element // Only used for chance
   sum?: boolean
+  eachWave?: boolean // a Technique hit that lands again at the start of every wave
+  laterWave?: boolean // the row for those waves, worked out from the later-wave stats
   alsoType?: TalentType // a second ability type, for DMG the kit says is "also considered" another
   fromMemo?: boolean // an ally's Additional DMG that the memosprite's part of an attack set off
   joint?: string // on the rows of a Joint ATK: who attacks alongside
@@ -101,6 +103,8 @@ export interface IContent {
   min?: number | string
   debuff?: boolean
   unique?: boolean
+  reapplies?: boolean | number // a debuff that new waves get by itself; a number caps what they get
+  reappliesWith?: string // and only while this toggle is on
   options?: { name: string; value: string }[]
   chance?: { base: number; fixed: boolean; growth?: number }
   duration?: number
@@ -130,6 +134,7 @@ export interface IWeaponContent {
   max?: number | string
   min?: number | string
   debuff?: boolean
+  reapplies?: boolean | number
   chance?: { base: number; fixed: boolean; growth?: number }
   duration?: number
   text: string

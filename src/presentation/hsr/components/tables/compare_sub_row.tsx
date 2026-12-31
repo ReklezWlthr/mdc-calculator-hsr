@@ -69,11 +69,11 @@ export const CompareSubRows = observer(
       atBattleStart(
         type,
         owner >= 0 ? allStats[index]?.[owner] : stats[index],
-        scaling[index]?.property,
+        scaling[index],
         debuffs[index],
       )
     // the flags read below come from the stats each row is worked out with
-    const rowStats = _.map(stats, (item, i) => atBattleStart(type, item, property).stats)
+    const rowStats = _.map(stats, (item, i) => atBattleStart(type, item, _.find(scaling)).stats)
 
     const objs = _.map(
       Array(4),

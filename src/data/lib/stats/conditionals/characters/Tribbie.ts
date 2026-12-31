@@ -36,6 +36,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'tribbie_ult',
+        reapplies: true,
         debuff: true,
         text: `Guess Who Lives Here`,
         short: talents.ult.title,

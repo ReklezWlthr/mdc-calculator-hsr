@@ -26,7 +26,7 @@ export const CompareBonusSuperBreakSubRows = observer(
     const { setupStore } = useStore()
 
     const at = _.map(Array(4), (_v, index) =>
-      atBattleStart(type, stats[index], scaling[index]?.property, debuffs[index]),
+      atBattleStart(type, stats[index], scaling[index], debuffs[index]),
     )
     const rows = _.map(
       Array(4),

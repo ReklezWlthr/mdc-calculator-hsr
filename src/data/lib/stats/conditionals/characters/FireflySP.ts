@@ -55,7 +55,7 @@ export default defineKit(
         }),
       ],
       TECHNIQUE_SCALING: [
-        hit(TalentType.ULT, 'AoE', [], 5, { multiplier: 0.2, property: TalentProperty.BREAK, contra: true, sum: true }),
+        hit(TalentType.ULT, 'AoE', [], 5, { multiplier: 0.2, property: TalentProperty.BREAK, contra: true, sum: true, eachWave: true }),
       ],
       SKILL_SCALING: globalMod.finality
         ? [

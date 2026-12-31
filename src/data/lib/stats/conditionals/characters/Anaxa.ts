@@ -27,6 +27,7 @@ export default defineKit(
         {
           type: 'multiple',
           id: 'anaxa_implant',
+          reapplies: c >= 2 ? 1 : false,
           text: `Weakness Implant`,
           short: talents.talent.title,
           sub: 'Added Weakness types',

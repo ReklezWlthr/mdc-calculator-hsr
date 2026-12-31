@@ -40,6 +40,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'wilt',
+        reapplies: c >= 2,
         text: `Wilt`,
         short: 'Wilt',
         sub: 'Enemy DEF−, adds Weakness',

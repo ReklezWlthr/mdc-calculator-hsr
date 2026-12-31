@@ -468,6 +468,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'cyrene_e6',
+        reapplies: c >= 6,
         debuff: true,
         text: `E6 DEF Shred`,
         short: talents.c6.title,

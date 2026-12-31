@@ -22,6 +22,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'bait',
+        reapplies: true,
         text: `Bait`,
         short: 'Bait',
         sub: c >= 6 ? 'Enemy DEF−, E6: RES−' : 'Enemy DEF−',
@@ -45,6 +46,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'ash_c1',
+        reapplies: false, // new enemies are at full HP
         text: `E1 Additional Vulnerability`,
         short: talents.c1.title,
         sub: 'E1, HP ≤50%: Vulnerability+',

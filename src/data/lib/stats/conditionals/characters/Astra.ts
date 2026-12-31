@@ -37,6 +37,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'astra_ult',
+        reapplies: true,
         text: `Astral Encore`,
         short: talents.ult.title,
         sub: 'Vulnerability+',

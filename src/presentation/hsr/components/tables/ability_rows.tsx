@@ -1,4 +1,3 @@
-import { atBattleStart } from '@src/core/engine/battleStart'
 import { abilityRows } from '@src/core/engine/rowDamage'
 import { StatsObject } from '@src/data/lib/stats/baseConstant'
 import { TalentType } from '@src/domain/constant'
@@ -21,7 +20,7 @@ export const AbilityRows = observer(({ stats, type }: { stats: StatsObject; type
             <ScalingSubRows key={row.key} totalKey={row.key} scaling={row.scaling} type={type} />
           ),
       )}
-      {!!breaks.length && atBattleStart(type, stats).stats?.SUPER_BREAK && (
+      {!!breaks.length && (
         <div className="space-y-1">
           <SuperBreakDivider element={breaks[0].scaling.element} />
           {_.map(breaks, (row) =>

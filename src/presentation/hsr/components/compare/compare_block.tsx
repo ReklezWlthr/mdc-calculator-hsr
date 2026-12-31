@@ -1,3 +1,4 @@
+import { IScaling } from '@src/domain/conditional'
 import { atBattleStart } from '@src/core/engine/battleStart'
 import { useCalculator } from '@src/core/hooks/useCalculator'
 import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
@@ -190,6 +191,10 @@ export const CompareBlock = observer(() => {
     [allStats, setupIndex, charIndex, allDebuffs],
   )
 
+  // whether any setup deals Super Break with this row
+  const hasSuperBreak = (talent: TalentType, row: IScaling) =>
+    !!row.break && _.some(sumStats, (item) => atBattleStart(talent, item, row).stats?.SUPER_BREAK)
+
   const renderRow = (type: string, talent: TalentType) => (
     <div className="space-y-1">
       {_.map(getUniqueComponent(type), ({ key, item }) => (
@@ -208,12 +213,11 @@ export const CompareBlock = observer(() => {
           debuffs={allDebuffs}
         />
       ))}
-      {_.some(mainComputed?.[type], (item) => !!item.break) &&
-        _.some(sumStats, (item) => atBattleStart(talent, item).stats?.SUPER_BREAK) && (
+      {_.some(mainComputed?.[type], (item) => hasSuperBreak(talent, item)) && (
         <div className="space-y-1">
-          <SuperBreakDivider element={_.find(mainComputed?.[type], (item) => !!item.break).element} />
+          <SuperBreakDivider element={_.find(mainComputed?.[type], (item) => hasSuperBreak(talent, item)).element} />
           {_.map(
-            _.filter(keyed(mainComputed?.[type]), ({ item }) => !!item.break),
+            _.filter(keyed(mainComputed?.[type]), ({ item }) => hasSuperBreak(talent, item)),
             ({ key, item }) => (
               <CompareSuperBreakSubRows
                 key={key}

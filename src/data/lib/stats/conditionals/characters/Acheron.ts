@@ -55,6 +55,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'arch_c4',
+          reapplies: c >= 4,
           text: `E4 Ult Vulnerability`,
           short: talents.c4.title,
           sub: 'E4: Ult Vulnerability+',
@@ -101,7 +102,7 @@ export default defineKit(
               hitSplit: [0.1, 0.1, 0.1, 0.7],
             }),
           ],
-          TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 20, { sum: true })],
+          TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 20, { sum: true, eachWave: true })],
           TALENT_SCALING: [
             ...(exToggled
               ? [

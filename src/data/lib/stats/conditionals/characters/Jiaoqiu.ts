@@ -23,6 +23,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'jq_ult',
+        reapplies: true,
         text: `Pyrograph Arcanum`,
         short: talents.ult.title,
         sub: c >= 4 ? 'Ult Vulnerability+, ATK−' : 'Ult Vulnerability+',
@@ -35,6 +36,8 @@ export default defineKit(
       {
         type: 'number',
         id: 'ashen_roast',
+        reapplies: a.a6,
+        reappliesWith: 'jq_ult',
         text: `Ashen Roast Stacks`,
         short: 'Ashen Roast',
         sub: 'Stacks: Vulnerability+',

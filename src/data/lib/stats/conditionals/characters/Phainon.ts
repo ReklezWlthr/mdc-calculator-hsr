@@ -128,7 +128,7 @@ export default defineKit(
         heal('On-Attack Healing', [{ scaling: 0.2, multiplier: Stats.HP }]),
         heal('Revive Healing', [{ scaling: 0.25, multiplier: Stats.HP }]),
       ],
-      TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 0, { sum: true })],
+      TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 2, 0, { sum: true, eachWave: true })],
       BASIC_SCALING: form.phainon_transform
         ? [
             hit(TalentType.BA, 'Main Target', percent(talents.normal_alt), 30, { sum: true, hitSplit: [0.3, 0.7] }),
