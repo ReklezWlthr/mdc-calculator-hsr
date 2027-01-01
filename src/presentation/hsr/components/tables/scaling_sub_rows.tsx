@@ -116,12 +116,13 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type, totalKey
         scaling.chance && (
           <Tooltip
             title="Real Effect Hit Chance"
+            containerStyle="w-fit"
             body={<ProbComponent />}
             style={classNames('text-left', scaling.chance?.fixed ? 'w-[200px]' : 'w-[400px]')}
           >
             <p
               className={classNames(
-                'text-[10px] leading-tight text-right whitespace-nowrap',
+                'text-[10px] leading-tight whitespace-nowrap',
                 prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal',
               )}
             >

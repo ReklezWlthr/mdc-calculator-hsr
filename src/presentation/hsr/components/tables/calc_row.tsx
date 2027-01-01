@@ -31,7 +31,7 @@ interface CalcRowProps {
   /** Non-CRIT, CRIT and average */
   cells: CalcCell[]
   averageColor?: string
-  /** Shown under the average */
+  /** Shown under the name, so the figures stay on one line */
   chance?: React.ReactNode
   hidden?: boolean
 }
@@ -83,17 +83,17 @@ export const CalcRow = observer(
 
     return (
       <div className={classNames(CALC_GRID, ROW_SHADE, 'items-center')}>
-        <p className="text-xs truncate" title={name}>
-          {name}
-        </p>
+        <div className="min-w-0">
+          <p className="text-xs truncate" title={name}>
+            {name}
+          </p>
+          {chance}
+        </div>
         <p className="text-[13px] text-center whitespace-nowrap">{property}</p>
         <p className={classNames('text-[13px] text-center', elementColor)}>{element}</p>
         {figure(cells[0], 'text-gray')}
         {figure(cells[1], 'text-gray')}
-        <div>
-          {figure(cells[2], classNames('font-bold', averageColor || 'text-red'))}
-          {chance}
-        </div>
+        {figure(cells[2], classNames('font-bold', averageColor || 'text-red'))}
         <CheckboxInput checked={sum} onClick={setSum} />
       </div>
     )
