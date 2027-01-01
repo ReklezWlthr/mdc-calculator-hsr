@@ -38,6 +38,8 @@ export default defineKit(
         {
           type: 'number',
           id: 'red_herring',
+          reapplies: true,
+          debuff: true,
           text: `Figment Stacks`,
           short: 'Figment',
           sub: c >= 2 ? 'Stacks: Vul+, E2: DEF PEN+' : 'Stacks: Vulnerability+',

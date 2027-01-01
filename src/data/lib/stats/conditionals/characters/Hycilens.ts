@@ -46,7 +46,8 @@ export default defineKit(
           ...talents.ult,
           show: true,
           default: true,
-          unique: true,
+          reapplies: true,
+          debuff: true,
           duration: 3,
         },
         {

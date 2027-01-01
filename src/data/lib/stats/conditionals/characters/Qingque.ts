@@ -30,7 +30,6 @@ export default defineKit(
           ...talents.talent,
           show: true,
           default: true,
-          unique: true,
           sync: true,
         },
         {

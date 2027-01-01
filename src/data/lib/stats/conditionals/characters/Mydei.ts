@@ -20,6 +20,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'vendetta',
+        unique: true,
         text: `Vendetta`,
         short: 'Vendetta',
         sub: 'Max HP+, Enhanced Skill',

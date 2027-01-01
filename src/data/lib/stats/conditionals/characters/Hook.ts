@@ -27,6 +27,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'hook_enhanced_skill',
+          unique: true,
           text: `Enhanced Skill`,
           short: talents.ult.title,
           sub: 'Enhanced Skill',

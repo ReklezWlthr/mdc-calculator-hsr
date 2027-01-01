@@ -26,6 +26,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'complete_combustion',
+          unique: true,
           text: `Complete Combustion`,
           short: 'Complete Combustion',
           sub: 'Enhanced attacks, SPD+',

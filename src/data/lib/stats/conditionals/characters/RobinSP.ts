@@ -71,6 +71,7 @@ export default defineKit(
         {
           type: 'number',
           id: 'robin_sp_c1',
+          unique: true,
           text: `E1 Non-True DMG Tally`,
           short: talents.c1.title,
           sub: 'E1: True DMG tally',

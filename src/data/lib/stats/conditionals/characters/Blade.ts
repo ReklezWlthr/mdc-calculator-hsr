@@ -22,6 +22,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'hellscape',
+        unique: true,
         text: `Hellscape`,
         short: 'Hellscape',
         sub: 'DMG+, Enhanced Basic ATK',

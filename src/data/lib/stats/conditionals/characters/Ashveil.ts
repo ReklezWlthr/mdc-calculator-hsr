@@ -34,6 +34,7 @@ export default defineKit(
       {
         type: 'number',
         id: 'gluttony',
+        unique: true,
         text: `Gluttony`,
         short: 'Gluttony',
         sub: 'Stacks: FUA DMG+',
@@ -46,6 +47,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'ash_c1',
+        debuff: true,
         reapplies: false, // new enemies are at full HP
         text: `E1 Additional Vulnerability`,
         short: talents.c1.title,

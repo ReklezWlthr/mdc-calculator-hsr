@@ -49,6 +49,7 @@ export default defineKit(
         {
           type: 'toggle',
           id: 'invincible_player',
+          unique: true,
           text: `Godmode Player`,
           short: 'Godmode Player',
           sub: c >= 1 ? 'Enhanced Basic, E1: Vul+' : 'Enhanced Basic ATK',

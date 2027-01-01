@@ -2963,6 +2963,8 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23052_a',
+    reapplies: true,
+    debuff: true,
     excludeSummon: true,
     scaling: (base, form, r, { own, debuffs }) => {
       if (form['23052_a']) {

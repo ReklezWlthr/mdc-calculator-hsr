@@ -35,6 +35,7 @@ export default defineKit(
         {
           type: 'number',
           id: 'core_resonance',
+          unique: true,
           text: `Core Resonance`,
           short: 'Core Resonance',
           sub: 'Stacks: Skill multiplier+',

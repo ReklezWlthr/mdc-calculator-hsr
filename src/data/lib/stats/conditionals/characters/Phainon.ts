@@ -44,6 +44,7 @@ export default defineKit(
       {
         type: 'number',
         id: 'scourge',
+        unique: true,
         text: `Scourge`,
         short: 'Scourge',
         sub: 'Stacks: more Skill hits',

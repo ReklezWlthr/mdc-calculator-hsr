@@ -54,7 +54,7 @@ export default defineKit(
         ...talents.skill,
         show: true,
         default: true,
-        unique: true,
+        debuff: true,
         duration: 2,
       },
       {

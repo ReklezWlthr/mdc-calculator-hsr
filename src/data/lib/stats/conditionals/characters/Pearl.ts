@@ -45,6 +45,7 @@ export default defineKit(
         {
           type: 'element',
           id: 'aesthetic_archetype',
+          unique: true,
           text: `Aesthetic Archetype`,
           short: 'Aesthetic Archetype',
           sub: 'Ally: Deep Learning',

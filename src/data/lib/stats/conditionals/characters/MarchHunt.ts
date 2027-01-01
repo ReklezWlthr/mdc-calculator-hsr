@@ -34,6 +34,7 @@ export default defineKit(
       {
         type: 'toggle',
         id: 'h_march_ult',
+        unique: true,
         text: `Ult Enhanced Basic ATK`,
         short: talents.ult.title,
         sub: 'Enhanced Basic: more hits',

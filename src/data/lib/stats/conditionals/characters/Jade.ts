@@ -32,7 +32,6 @@ export default defineKit(
         default: 3, // 1 for each enemy entering, of the 3 assumed
         min: 0,
         max: 50,
-        unique: true,
       },
       {
         type: 'element',
@@ -43,7 +42,6 @@ export default defineKit(
         ...talents.skill,
         show: true,
         default: '1',
-        unique: true,
         duration: 3,
         options: teamOptionGenerator(team, true),
       },

@@ -43,7 +43,6 @@ export default defineKit(
         default: 0,
         min: 0,
         max: c >= 1 ? 10 : 6,
-        unique: true,
       },
       {
         type: 'number',
@@ -56,7 +55,6 @@ export default defineKit(
         default: 0,
         min: 0,
         max: 4,
-        unique: true,
       },
       {
         type: 'number',

@@ -41,7 +41,6 @@ export default defineKit(
           sub: c >= 1 ? 'Stacks: CR+, E1: CDMG+' : 'Stacks: CR+',
           ...talents.talent,
           show: true,
-          unique: true,
           default: c >= 4 ? 2 : 0,
           min: c >= 4 ? 2 : 0,
           max: c >= 4 ? 12 : 10,

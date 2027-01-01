@@ -28,6 +28,7 @@ export default defineKit(
         {
           type: 'number',
           id: 'rin_gem',
+          unique: true,
           text: `Gem Energy`,
           short: 'Gem Energy',
           sub: 'Amount: Skill hits+',

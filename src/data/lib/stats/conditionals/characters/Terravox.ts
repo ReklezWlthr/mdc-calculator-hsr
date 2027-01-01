@@ -26,6 +26,7 @@ export default defineKit(
         {
           type: 'element',
           id: 'bondmate',
+          unique: true,
           text: `Bondmate`,
           short: 'Bondmate',
           sub: 'Ally: ATK+',
