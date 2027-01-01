@@ -37,7 +37,7 @@ export default defineKit(
         type: 'toggle',
         id: 'boothill_implant',
         text: `Physical Weakness Implant`,
-        short: talents.ult.title,
+        short: 'Extra Physical Weakness',
         sub: 'Physical Weakness+',
         ...talents.ult,
         show: true,

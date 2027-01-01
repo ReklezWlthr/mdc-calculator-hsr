@@ -51,7 +51,7 @@ export default defineKit(
           type: 'toggle',
           id: 'mblade_tech',
           text: `Technique DMG Reduction`,
-          short: talents.technique.title,
+          short: 'Corpus Impervius',
           sub: 'DMG Reduction+',
           ...talents.technique,
           show: true,

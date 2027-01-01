@@ -21,10 +21,21 @@ export default defineKit(
   ({ c, a, talents, team, index }) => ({
     content: [
       {
+        type: 'toggle',
+        id: 'cipher_patron',
+        text: `Target is the Patron`,
+        short: 'Patron',
+        sub: 'Follow-up ATK and full tally',
+        ...talents.talent,
+        show: true,
+        default: true,
+        debuff: true,
+      },
+      {
         type: 'number',
         id: 'recorded_dmg',
-        text: `Patron`,
-        short: 'Patron',
+        text: `Patron's Recorded DMG`,
+        short: 'Recorded DMG',
         sub: 'Recorded DMG: True DMG',
         ...talents.talent,
         show: true,
@@ -36,7 +47,7 @@ export default defineKit(
         type: 'number',
         id: 'ult_hit',
         text: `Ult True DMG Split`,
-        short: talents.ult.title,
+        short: 'True DMG Targets',
         sub: 'True DMG split targets',
         ...talents.ult,
         show: true,
@@ -49,7 +60,7 @@ export default defineKit(
         type: 'toggle',
         id: 'cipher_skill_weaken',
         text: `Skill Weaken`,
-        short: talents.skill.title,
+        short: 'Weaken',
         sub: 'Enemy Weakened',
         ...talents.skill,
         show: true,
@@ -94,7 +105,7 @@ export default defineKit(
         duration: 2,
       },
     ],
-    teammate: ['exposed', 'pela_tech'],
+    teammate: ['cipher_patron', 'cipher_skill_weaken', 'cipher_c2'],
     hits: (form) => {
       const mainMulti = 0.75 / form.ult_hit
       return {
@@ -147,15 +158,19 @@ export default defineKit(
               ]
             : []),
         ],
-        TALENT_SCALING: [
-          hit(TalentType.TALENT, 'Single Target', percent(talents.talent), 20, {
-            property: TalentProperty.FUA,
-            sum: true,
-            bonus: c >= 6 ? 3.5 : 0,
-            cd: a.a6 ? 1 : 0,
-            hitSplit: [0.2, 0.1, 0.1, 0.6],
-          }),
-        ],
+        // her follow-up attack only ever goes at the Patron
+        TALENT_SCALING:
+          form.cipher_patron === false
+            ? []
+            : [
+                hit(TalentType.TALENT, 'Single Target', percent(talents.talent), 20, {
+                  property: TalentProperty.FUA,
+                  sum: true,
+                  bonus: c >= 6 ? 3.5 : 0,
+                  cd: a.a6 ? 1 : 0,
+                  hitSplit: [0.2, 0.1, 0.1, 0.6],
+                }),
+              ],
         TECHNIQUE_SCALING: [hit(TalentType.TECH, 'AoE', 1, 0, { sum: true })],
       }
     },
@@ -218,7 +233,7 @@ export default defineKit(
           }),
         )
       }
-      if (form.recorded_dmg && c >= 4) {
+      if (form.cipher_patron !== false && c >= 4) {
         _.forEach(team, (f, i) => {
           if (f) {
             f.CALLBACK.push(

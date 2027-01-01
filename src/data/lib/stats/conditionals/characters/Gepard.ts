@@ -22,7 +22,7 @@ export default defineKit(
         type: 'toggle',
         id: 'gepard_c2',
         text: `E2 Frozen SPD Reduction`,
-        short: talents.c2.title,
+        short: 'Slow',
         sub: 'E2: Enemy SPD−',
         ...talents.c2,
         show: c >= 2,

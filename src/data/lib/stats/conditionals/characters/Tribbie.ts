@@ -45,7 +45,6 @@ export default defineKit(
         show: true,
         default: true,
         duration: 3,
-        unique: true,
       },
       {
         type: 'number',

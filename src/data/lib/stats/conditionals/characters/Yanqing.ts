@@ -55,7 +55,7 @@ export default defineKit(
         type: 'toggle',
         id: 'yanqing_a6',
         text: `A6 On-CRIT SPD Bonus`,
-        short: talents.a6.title,
+        short: 'SPD Boost',
         sub: 'SPD+',
         ...talents.a6,
         show: a.a6,

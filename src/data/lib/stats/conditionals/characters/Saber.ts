@@ -70,7 +70,7 @@ export default defineKit(
           type: 'toggle',
           id: 'saber_a6',
           text: `A6 CRIT DMG Bonus`,
-          short: talents.a6.title,
+          short: 'CRIT DMG Boost',
           sub: 'CDMG+',
           ...talents.a6,
           show: a.a6,

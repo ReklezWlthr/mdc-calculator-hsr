@@ -106,7 +106,7 @@ export const characterRules = (team: ITeamChar[], kits: any[], rotation: Rotatio
         let healed = 0
         let boosted = false
         const spentBefore = spent && ([...figures[spent.cId]] as Totals)
-        const rates = _.map(records, (record) => record.rate(line, stats))
+        const rates = _.map(records, (record) => record.rate(line, stats, forms))
 
         return {
           /** `dealt` totals what this use deals on the rows it is given to keep. */

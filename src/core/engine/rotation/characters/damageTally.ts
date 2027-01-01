@@ -22,7 +22,7 @@ export interface DamageRecord {
   hits: string[] // the rows worked out from it
   spends: TalentType // the owner's ability that deals them
   /** The share of a line's damage it takes. */
-  rate: (line: RotationLine, team: StatsObject[]) => number
+  rate: (line: RotationLine, team: StatsObject[], forms: Record<string, any>[]) => number
   /** What one use of that ability leaves, having dealt `gain` to it itself. */
   left: (tally: number, gain: number) => number
 }

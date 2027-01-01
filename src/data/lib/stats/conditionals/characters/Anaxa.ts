@@ -57,7 +57,7 @@ export default defineKit(
           type: 'toggle',
           id: 'anaxa_c1',
           text: `E1 DEF Reduction`,
-          short: talents.c1.title,
+          short: 'Magician, Isolated by Stars',
           sub: 'E1: Enemy DEF−',
           ...talents.c1,
           show: c >= 1,

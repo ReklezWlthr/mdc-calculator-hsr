@@ -153,6 +153,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '24001_2',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['24001_2']) {
         base[Stats.P_ATK].push({
@@ -173,6 +174,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 5,
     id: '24004',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['24004']) {
         base[Stats.P_ATK].push({
@@ -192,6 +194,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '24004_1',
+    short: 'SPD Boost',
     scaling: (base, form, r) => {
       if (form['24004_1']) {
         base[Stats.P_SPD].push({
@@ -281,6 +284,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: false,
     duration: 2,
     id: '23023',
+    short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
       if (form['23023']) {
         base[Stats.CRIT_DMG].push({
@@ -318,6 +322,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '23000',
+    short: 'DMG Boost',
     scaling: (base, form, r, { globalMod }) => {
       base[Stats.P_ATK].push({
         name: `Passive`,
@@ -343,6 +348,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 4,
     id: '24000',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['24000']) {
         base[Stats.P_ATK].push({
@@ -362,6 +368,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '24000_1',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['24000_1']) {
         base[Stats.ALL_DMG].push({
@@ -382,6 +389,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 3,
     id: '23006',
+    short: 'SPD Boost',
     scaling: (base, form, r) => {
       if (form['23006']) {
         base[Stats.P_SPD].push({
@@ -401,6 +409,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '23012',
+    short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
       if (form['23012']) {
         base[Stats.CRIT_RATE].push({
@@ -420,6 +429,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '24003',
+    short: 'DoT Boost',
     scaling: (base, form, r) => {
       if (form['24003']) {
         base.DOT_DMG.push({
@@ -438,6 +448,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23002',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['23002']) {
         base[Stats.ALL_DMG].push({
@@ -474,6 +485,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23009',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['23009']) {
         base[Stats.ALL_DMG].push({
@@ -493,6 +505,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '23028',
+    short: 'Promise',
     scaling: (base, form, r) => {
       if (form['23028']) {
         base.ULT_DEF_PEN.push({
@@ -534,6 +547,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '21045',
+    short: 'SPD Boost',
     scaling: (base, form, r) => {
       if (form['21045']) {
         base[Stats.P_SPD].push({
@@ -554,6 +568,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 4,
     id: '21043',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['21043']) {
         base[Stats.ALL_DMG].push({
@@ -594,6 +609,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '21038',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['21038']) {
         base[Stats.ALL_DMG].push({
@@ -613,6 +629,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '22002',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form['22002']) {
         base[Stats.ALL_DMG].push({
@@ -632,6 +649,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '21020',
+    short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
       if (form['21020']) {
         base[Stats.CRIT_DMG].push({
@@ -651,6 +669,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '22001',
+    short: 'Outgoing Healing Boost',
     scaling: (base, form, r) => {
       if (form['22001']) {
         base[Stats.HEAL].push({
@@ -670,6 +689,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '21042',
+    short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
       if (form['21042']) {
         base[Stats.CRIT_RATE].push({
@@ -727,6 +747,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21024',
+    short: 'SPD & DMG Boost',
     scaling: (base, form, r) => {
       if (form['21024']) {
         base[Stats.P_SPD].push({
@@ -767,7 +788,7 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'number',
     text: `Swordplay Stacks`,
-    short: 'Swordplay',
+    short: 'DMG Boost',
     sub: 'Same-target stacks: DMG+',
     show: true,
     default: 5,
@@ -810,6 +831,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '21040',
+    short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
       if (form['21040']) {
         base[Stats.CRIT_DMG].push({
@@ -851,6 +873,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 3,
     id: '21027',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['21027']) {
         base[Stats.P_ATK].push({
@@ -870,6 +893,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '21019',
+    short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
       if (form['21019']) {
         base[Stats.CRIT_RATE].push({
@@ -889,6 +913,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '20014',
+    short: 'SPD Boost',
     scaling: (base, form, r) => {
       if (form['20014']) {
         base[Stats.P_SPD].push({
@@ -925,6 +950,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '20000',
+    short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
       if (form['20000']) {
         base[Stats.CRIT_RATE].push({
@@ -944,6 +970,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '20007',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['20007']) {
         base[Stats.P_ATK].push({
@@ -962,6 +989,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '20016',
+    short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
       if (form['20016']) {
         base[Stats.CRIT_RATE].push({
@@ -981,6 +1009,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '20020',
+    short: 'ATK Boost',
     scaling: (base, form, r) => {
       if (form['20020']) {
         base[Stats.P_ATK].push({
@@ -1018,6 +1047,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '20004',
+    short: 'Effect Hit Rate Boost',
     scaling: (base, form, r) => {
       if (form['20004']) {
         base[Stats.EHR].push({
@@ -1080,6 +1110,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '21047',
+    short: 'SPD Boost',
     scaling: (base, form, r) => {
       if (form['21047']) {
         base[Stats.P_SPD].push({
@@ -1099,6 +1130,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '22003',
+    short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
       if (form['22003']) {
         base[Stats.CRIT_DMG].push({
@@ -1170,6 +1202,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '21051',
+    short: 'Basic ATK DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['21051']) {
@@ -1197,6 +1230,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '21052',
+    short: 'DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['21052']) {
@@ -1352,6 +1386,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 4,
     id: '23046',
+    short: 'Hrunting',
     scaling: (base, form, r, { team }) => {
       if (base.MAX_SP >= 6) {
         base[Stats.P_ATK].push({
@@ -1397,6 +1432,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23045',
+    short: 'King of Knights',
     scaling: (base, form, r) => {
       base.ULT_SCALING = _.map(base.ULT_SCALING, (item) => ({
         ...item,
@@ -1420,6 +1456,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21054',
+    short: 'Outgoing Healing Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['21054']) {
@@ -1448,6 +1485,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 3,
     id: '22005',
+    short: 'ATK Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['22005']) {
@@ -1467,6 +1505,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '21053',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form[`21053`]) {
         base[Stats.ALL_DMG].push({
@@ -1485,6 +1524,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21055',
+    short: 'DMG Boost',
     scaling: (base, form, r) => {
       if (form[`21055`]) {
         base[Stats.ALL_DMG].push({
@@ -1503,6 +1543,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23050',
+    short: 'Immolation',
     scaling: (base, form, r) => {
       if (form[`23050`]) {
         base.BREAK_DMG.push({
@@ -1521,6 +1562,7 @@ export const LCConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '20023',
+    short: 'Elation Boost',
     scaling: (base, form, r) => {
       if (form[`20023`]) {
         base[Stats.ELATION].push({
@@ -1541,6 +1583,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 2,
     id: '21065',
+    short: 'Elation Boost',
     scaling: (base, form, r) => {
       if (form[`21065`]) {
         base[Stats.ELATION].push({
@@ -1561,6 +1604,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 4,
     id: '23053',
+    short: 'Center of Attention',
     scaling: (base, form, r) => {
       if (form['23053']) {
         base.ELATION_DEF_PEN.push({
@@ -1647,6 +1691,7 @@ export const LCConditionals: IWeaponContent[] = [
     min: 0,
     max: 10,
     id: '22008',
+    short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
       if (form['22008']) {
         base[Stats.CRIT_DMG].push({
@@ -1712,6 +1757,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 1,
     id: '23003',
+    short: 'DMG Boost',
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23003_${owner}`]) {
         base[Stats.ALL_DMG].push({
@@ -1733,6 +1779,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     max: 5,
     duration: 2,
     id: '23017',
+    short: 'ATK Boost',
     self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23017_${owner}`]) {
@@ -1777,6 +1824,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 1,
     id: '21025',
+    short: 'DMG Boost',
     scaling: (base, form, r, { own, owner }) => {
       if (form[`21025_${owner}`]) {
         base[Stats.ALL_DMG].push({
@@ -1819,6 +1867,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21055',
+    short: 'DMG Boost',
     scaling: (base, form, r, { own, owner }) => {
       if (form[`21055_${owner}`]) {
         base[Stats.ALL_DMG].push({
@@ -1838,6 +1887,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 3,
     id: '23047_1',
+    short: 'SPD Boost',
     self: true,
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23047_1_${owner}`]) {
@@ -1858,6 +1908,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: false,
     duration: 3,
     id: '23048',
+    short: 'Skill DMG Boost',
     excludeSummon: true,
     self: true,
     scaling: (base, form, r, { own, owner }) => {
@@ -1878,6 +1929,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '21053',
+    short: 'DMG Boost',
     scaling: (base, form, r, { own, owner }) => {
       if (form[`21053_${owner}`]) {
         base[Stats.ALL_DMG].push({
@@ -1896,6 +1948,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '23050',
+    short: 'Immolation',
     scaling: (base, form, r, { own, owner }) => {
       if (form[`23050_${owner}`]) {
         base.BREAK_DMG.push({
@@ -1914,6 +1967,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     show: true,
     default: false,
     id: '24006',
+    short: 'Elation Boost',
     excludeSummon: true,
     self: true,
     scaling: (base, form, r, { own, owner }) => {
@@ -1968,6 +2022,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 5,
     id: '21023',
+    short: 'DMG Mitigation',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['21023']) {
@@ -2028,6 +2083,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '23008',
+    short: 'SPD Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['23008']) {
@@ -2088,6 +2144,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     chance: { base: 1, growth: 0.15, fixed: false },
     duration: 2,
     id: '23023_1',
+    short: 'All-In',
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['23023_1']) {
@@ -2116,6 +2173,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '23019',
+    short: 'DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['23019'] && !checkBuffExist(base[Stats.ALL_DMG], { source: 'Past Self in Mirror' })) {
@@ -2190,6 +2248,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 2,
     id: '23011',
+    short: 'DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['23011']) {
@@ -2381,7 +2440,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `Ensnare`,
-    short: 'Ensnare',
+    short: 'Ensnarement',
     sub: 'Enemy DEF−',
     show: true,
     default: true,
@@ -2482,6 +2541,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 1,
     id: '20019',
+    short: 'SPD Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['20019']) {
@@ -2614,6 +2674,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     default: true,
     duration: 3,
     id: '21050',
+    short: 'DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['21050']) {
@@ -2668,6 +2729,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '24005',
+    short: 'DMG Boost',
     excludeSummon: true,
     scaling: (base, form, r) => {
       if (form['24005']) {
@@ -2696,6 +2758,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     duration: 2,
     debuff: true,
     id: '23041',
+    short: 'DEF Reduced',
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['23041'] && !checkBuffExist(base.DEF_REDUCTION, { source: 'Life Should Be Cast to Flames' })) {
@@ -2725,6 +2788,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     debuff: true,
     duration: 2,
     id: '23042_2',
+    short: 'Tolerant',
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['23042_2']) {
@@ -2817,6 +2881,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     duration: 2,
     chance: { base: 1, fixed: false },
     id: '21061',
+    short: 'Vulnerability',
     excludeSummon: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['21061'] && !checkBuffExist(base.VULNERABILITY, { source: 'Holiday Thermae Escapade' })) {
@@ -3071,6 +3136,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '21064',
+    short: 'Elation DMG Vulnerability',
     debuff: true,
     scaling: (base, form, r, { debuffs, own }) => {
       if (form['21064']) {
@@ -3119,6 +3185,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23058',
+    short: 'Vulnerability',
     debuff: true,
     scaling: (base, form, r, { index, owner, debuffs, own }) => {
       if (index === owner && own.MAX_ENERGY >= 120) {
@@ -3152,6 +3219,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '22007',
+    short: 'Elation Boost',
     scaling: (base, form, r) => {
       if (form['22007']) {
         base[Stats.ELATION].push({
@@ -3273,6 +3341,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23055',
+    short: 'Ink Splash',
     debuff: true,
     scaling: (base, form, r, { index, owner, own, debuffs }) => {
       if (index === owner && own.PATH === PathType.ELATION) {
@@ -3302,6 +3371,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
     show: true,
     default: true,
     id: '23065',
+    short: 'Ignore Defense',
     scaling: (base, form, r) => {
       if (form['23065'] && !checkBuffExist(base.DEF_PEN, { source: `Upon the First Echo of "Aha"` })) {
         base.DEF_PEN.push({

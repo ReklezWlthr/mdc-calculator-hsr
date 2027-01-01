@@ -28,7 +28,7 @@ export default defineKit(
         text: `Dreamward`,
         short: 'Dreamward',
         sub: 'Enemy SPD−',
-        ...talents.finality,
+        ...talents.summon_skill,
         show: true,
         default: true,
         debuff: true,

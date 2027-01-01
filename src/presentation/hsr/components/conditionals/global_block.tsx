@@ -14,6 +14,7 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
 import { isOn, SectionHeader, useSectionOpen } from './section'
+import { kindOf, ModifierGroup, ModifierLegend, ROW_STYLE, SourceTag, SymbolIcon } from './modifier_row'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -47,135 +48,133 @@ export const GlobalConditionalBlock = observer(
     const on = _.filter(contents, (content) => content.type === 'toggle' && isOn(global?.[content.id])).length
 
     return (
-      <div className="w-full rounded-lg bg-primary-darker h-fit">
-        <SectionHeader title="Global Modifiers" open={open} on={on} onClick={toggle} />
-        <div
-          className={classNames('space-y-2 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
-        >
-          {_.size(contents) ? (
-            _.map(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), (content) => {
-              const formattedString = _.reduce(
-                Array.from(content.content?.matchAll(/{{\d+}}\%?/g) || []),
-                (acc, curr) => {
-                  const index = curr?.[0]?.match(/\d+/)?.[0]
-                  const isPercentage = !!curr?.[0]?.match(/\%$/)
-                  return _.replace(
-                    acc,
-                    curr[0],
-                    `<span class="text-desc">${_.round(
-                      calcScaling(
-                        content?.value?.[index]?.base,
-                        content?.value?.[index]?.growth,
-                        content?.level,
-                        content?.value?.[index]?.style
-                      ),
-                      1
-                    ).toLocaleString()}${isPercentage ? '%' : ''}</span>`
+      <div className="w-full space-y-1">
+        <ModifierLegend />
+        <div className="w-full rounded-lg bg-primary-darker h-fit">
+          <SectionHeader title="Global Modifiers" open={open} on={on} onClick={toggle} />
+          <div
+            className={classNames('space-y-2 duration-300 ease-out px-4', open ? 'h-fit py-3' : 'h-0 overflow-hidden')}
+          >
+            {_.size(contents) ? (
+              <ModifierGroup lined={contents.length > 1} icon={<SymbolIcon icon="fa-globe" />}>
+                {_.map(_.filter(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), 'show'), (content) => {
+                  const formattedString = _.reduce(
+                    Array.from(content.content?.matchAll(/{{\d+}}\%?/g) || []),
+                    (acc, curr) => {
+                      const index = curr?.[0]?.match(/\d+/)?.[0]
+                      const isPercentage = !!curr?.[0]?.match(/\%$/)
+                      return _.replace(
+                        acc,
+                        curr[0],
+                        `<span class="text-desc">${_.round(
+                          calcScaling(
+                            content?.value?.[index]?.base,
+                            content?.value?.[index]?.growth,
+                            content?.level,
+                            content?.value?.[index]?.style,
+                          ),
+                          1,
+                        ).toLocaleString()}${isPercentage ? '%' : ''}</span>`,
+                      )
+                    },
+                    content.content,
                   )
-                },
-                content.content
-              )
 
-              return (
-                content.show && (
-                  <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={content.id}>
-                    <div className="col-span-7">
-                      <Tooltip
-                        title={
-                          <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <p className="text-xs font-normal opacity-75 text-gray">
-                                {content.trace || 'Combat Environment'}
-                              </p>
-                              <p>{content.title}</p>
-                            </div>
-                            <div className="flex flex-col items-end">
-                              {!!content.level && (
-                                <p className="text-xs font-normal text-gray">
-                                  Level: <span className="text-desc">{content.level}</span>
+                  const tag = /Break|Frozen/.test(content.trace) ? 'Enemy' : 'Field'
+
+                  return (
+                    <div className={ROW_STYLE} key={content.id}>
+                      <SourceTag kind={kindOf(content)}>{tag}</SourceTag>
+                      <div className="min-w-0 col-span-7 pr-3">
+                        <Tooltip
+                          title={
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <p className="text-xs font-normal opacity-75 text-gray">
+                                  {content.trace || 'Combat Environment'}
                                 </p>
-                              )}
+                                <p>{content.title}</p>
+                              </div>
+                              <div className="flex flex-col items-end">
+                                {!!content.level && (
+                                  <p className="text-xs font-normal text-gray">
+                                    Level: <span className="text-desc">{content.level}</span>
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        }
-                        body={<p dangerouslySetInnerHTML={{ __html: formattedString }} />}
-                        key={content.id}
-                        style={tooltipStyle}
-                        position="left"
-                      >
-                        <p className="w-full text-xs text-center text-white truncate">{content.text}</p>
-                      </Tooltip>
-                    </div>
-                    <div
-                      className={classNames(
-                        'col-span-2 text-center',
-                        content.debuff ? 'text-red' : content.unique ? 'text-desc' : 'text-blue'
-                      )}
-                    >
-                      {content.debuff ? 'Debuff' : content.unique ? 'Unique' : 'Buff'}
-                    </div>
-                    {content.type === 'number' && (
-                      <>
-                        <TextInput
-                          type="number"
-                          value={global?.[content.id]}
-                          onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
-                          max={content.max as number}
-                          min={content.min as number}
-                          style="col-span-2"
-                          small
-                        />
-                        <p className="col-span-1 text-center whitespace-nowrap text-gray">
-                          {!!content.max && `/ ${content.max.toLocaleString()}`}
-                        </p>
-                      </>
-                    )}
-                    {content.type === 'toggle' && (
-                      <div className="flex items-center justify-center col-span-2">
-                        <CheckboxInput
-                          checked={global?.[content.id]}
-                          onClick={(v) => set('globalMod', { ...global, [content.id]: v } as any)}
-                        />
-                      </div>
-                    )}
-                    {content.type === 'element' && (
-                      <div className="flex items-center justify-center col-span-3">
-                        <SelectInput
-                          value={global?.[content.id]}
-                          options={
-                            content.options || [
-                              { name: 'None', value: '' },
-                              ..._.map(Element, (item) => ({ name: item, value: item })),
-                            ]
                           }
-                          onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
-                          placeholder="None"
-                          small
-                        />
+                          body={<p dangerouslySetInnerHTML={{ __html: formattedString }} />}
+                          key={content.id}
+                          style={tooltipStyle}
+                          position="left"
+                        >
+                          <p className="w-full text-xs text-white truncate">{content.text}</p>
+                        </Tooltip>
                       </div>
-                    )}
-                    {content.type === 'multiple' && (
-                      <div className="flex items-center justify-center col-span-3">
-                        <TagSelectInput
-                          values={global?.[content.id]}
-                          options={content.options || []}
-                          onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
-                          placeholder="None"
-                          small
-                          onlyShowCount
-                          panelStyle="w-[120px] right-0"
-                        />
-                      </div>
-                    )}
-                  </div>
-                )
-              )
-            })
-          ) : (
-            <div className="text-center text-gray">None</div>
-          )}
+                      {content.type === 'number' && (
+                        <>
+                          <TextInput
+                            type="number"
+                            value={global?.[content.id]}
+                            onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
+                            max={content.max as number}
+                            min={content.min as number}
+                            style="col-span-2"
+                            small
+                          />
+                          <p className="col-span-1 text-center whitespace-nowrap text-gray">
+                            {!!content.max && `/ ${content.max.toLocaleString()}`}
+                          </p>
+                        </>
+                      )}
+                      {content.type === 'toggle' && (
+                        <div className="flex items-center justify-center col-span-2">
+                          <CheckboxInput
+                            checked={global?.[content.id]}
+                            onClick={(v) => set('globalMod', { ...global, [content.id]: v } as any)}
+                          />
+                        </div>
+                      )}
+                      {content.type === 'element' && (
+                        <div className="flex items-center justify-center col-span-3">
+                          <SelectInput
+                            value={global?.[content.id]}
+                            options={
+                              content.options || [
+                                { name: 'None', value: '' },
+                                ..._.map(Element, (item) => ({ name: item, value: item })),
+                              ]
+                            }
+                            onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
+                            placeholder="None"
+                            small
+                          />
+                        </div>
+                      )}
+                      {content.type === 'multiple' && (
+                        <div className="flex items-center justify-center col-span-3">
+                          <TagSelectInput
+                            values={global?.[content.id]}
+                            options={content.options || []}
+                            onChange={(value) => set('globalMod', { ...global, [content.id]: value } as any)}
+                            placeholder="None"
+                            small
+                            onlyShowCount
+                            panelStyle="w-[120px] right-0"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </ModifierGroup>
+            ) : (
+              <div className="text-center text-gray">None</div>
+            )}
+          </div>
         </div>
       </div>
     )
-  }
+  },
 )

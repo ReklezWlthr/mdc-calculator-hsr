@@ -213,7 +213,7 @@ export default defineKit(
         default: 'none',
         options: [
           { name: 'None', value: 'none' },
-          { name: 'Patron', value: 'patron' },
+          { name: 'Cipher', value: 'patron' },
         ],
         debuffElement: Element.QUANTUM,
       },
@@ -357,7 +357,7 @@ export default defineKit(
         id: 'recollection',
         trace: `Memosprite Skill`,
         text: `Ode to Ego`,
-        short: 'Ode to Ego',
+        short: 'Ode to Ego Hits',
         sub: 'Teammates: extra hits',
         title: `Ode to Ego`,
         content: `For every <span class="text-desc">1</span> different teammate (other than <b>Demiurge</b>) from whom Cyrene has gained <b class="text-pink-300">Recollection</b>, additionally deals <span class="text-desc">1</span> instance of <b class="text-hsr-ice">Ice DMG</b> equal to {{0}}% of <b>Demiurge</b>'s Max HP to one random enemy when <b>Demiurge</b> uses <b>Minuet of Blooms and Plumes</b>.`,
@@ -679,7 +679,7 @@ export default defineKit(
             effect(
               {
                 id: '1415:kit:ode',
-                reads: ['cyrene_cipher'],
+                reads: ['cyrene_cipher', 'cipher_patron'],
                 label: "Ode buffs, some from Cyrene's stats",
                 source: 'Memosprite Skill',
                 kind: 'snapshot',
@@ -866,10 +866,14 @@ export default defineKit(
                       })
                     }
                     if (_.includes(teamId, '1406') && form.cyrene_cipher !== 'none') {
+                      // the Patron loses more DEF than other enemies
+                      const patron = allForm[_.indexOf(teamId, '1406')]?.cipher_patron !== false
                       const reduction = {
                         name: `Ode to Trickery`,
                         source: 'Cyrene',
-                        value: calcScaling(0.1, 0.02, memo_skill, 'linear'),
+                        value: patron
+                          ? calcScaling(0.1, 0.02, memo_skill, 'linear')
+                          : calcScaling(0.06, 0.012, memo_skill, 'linear'),
                       }
                       t.DEF_REDUCTION.push(reduction)
                       t.SUMMON_STATS?.DEF_REDUCTION.push(reduction)

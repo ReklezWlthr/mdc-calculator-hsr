@@ -48,7 +48,7 @@ export default defineKit(
           type: 'toggle',
           id: 'fox_vuln',
           text: `Master Fox Vulnerability`,
-          short: talents.a4.title,
+          short: 'Vulnerability',
           sub: 'Vulnerability+',
           ...talents.a4,
           show: a.a4,

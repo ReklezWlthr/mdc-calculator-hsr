@@ -73,7 +73,7 @@ export default defineKit(
           id: 'robin_sp_c1',
           unique: true,
           text: `E1 Non-True DMG Tally`,
-          short: talents.c1.title,
+          short: 'Non-True DMG Tally',
           sub: 'E1: True DMG tally',
           ...talents.c1,
           show: c >= 1,

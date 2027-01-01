@@ -51,7 +51,7 @@ export default defineKit(
         type: 'toggle',
         id: 'tingyun_c1',
         text: `E1 SPD Bonus`,
-        short: talents.c1.title,
+        short: 'SPD Boost',
         sub: 'E1: SPD+',
         ...talents.c1,
         show: c >= 1,

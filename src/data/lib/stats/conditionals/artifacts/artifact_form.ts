@@ -209,7 +209,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Memosprite On-Field`,
-      short: 'Hero of Triumphant Song',
+      short: 'Triumphant Song: SPD',
       sub: 'Memosprite out: SPD+',
       title: `Memosprite On-Field`,
       content: `While the wearer's memosprite is on the field, increases the wearer's SPD by <span class="text-desc">6%</span>.`,
@@ -221,7 +221,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Memosprite Attack CRIT DMG Bonus`,
-      short: 'Hero of Triumphant Song',
+      short: 'Triumphant Song: CDMG',
       sub: 'Memo attack: CDMG+',
       title: `Memosprite Attack CRIT DMG Bonus`,
       content: `When the wearer's memosprite attacks, increases the wearer and memosprite's CRIT DMG by <span class="text-desc">30%</span> for <span class="text-desc">2</span> turn(s).`,
@@ -349,7 +349,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `ATK Bonus (City of Converging Stars)`,
-      short: 'City of Converging Stars',
+      short: 'Converging Stars: ATK',
       sub: 'After FUA: ATK+',
       title: `ATK Bonus (City of Converging Stars)`,
       content: `When the wearer uses a <u>Follow-Up ATK</u>, their ATK increases by <span class="text-desc">24%</span> for <span class="text-desc">2</span> turn(s).`,
@@ -361,7 +361,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Team CRIT DMG Bonus (City of Converging Stars)`,
-      short: 'City of Converging Stars',
+      short: 'Converging Stars: CDMG',
       sub: 'Enemy defeated: team CDMG+',
       title: `Team CRIT DMG Bonus (City of Converging Stars)`,
       content: `When an enemy target is defeated, increases CRIT DMG for all allies by <span class="text-desc">12%</span> for the rest of the current battle.`,
@@ -411,7 +411,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Dreamlit Actor - Banger`,
-      short: 'Dreamlit Actor',
+      short: 'Dreamlit Actor: CDMG',
       sub: '10+ Banger: team CDMG+',
       title: `Dreamlit Actor - Banger`,
       content: `If the wearer has <span class="text-desc">10</span> or more points of <b class="text-blue">Certified Banger</b>, additionally increases all ally targets' CRIT DMG by <span class="text-desc">12%</span>, lasting for <span class="text-desc">3</span> turn(s).`,
@@ -474,7 +474,7 @@ export const ArtifactForm = () => {
     {
       type: 'toggle',
       text: `Dreamlit Actor`,
-      short: 'Dreamlit Actor',
+      short: 'Dreamlit Actor: Elation',
       sub: 'Elation+',
       title: `Dreamlit Actor`,
       content: `When the wearer uses their Skill or Ultimate on one other ally target, increases the ability target's Elation by <span class="text-desc">16%</span>, lasting for <span class="text-desc">3</span> turn(s).`,

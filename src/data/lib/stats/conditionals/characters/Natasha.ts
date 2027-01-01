@@ -33,7 +33,7 @@ export default defineKit(
         type: 'toggle',
         id: 'nat_tech',
         text: `Technique Weaken`,
-        short: talents.technique.title,
+        short: 'Weaken',
         sub: 'Enemy Weakened',
         ...talents.technique,
         show: true,

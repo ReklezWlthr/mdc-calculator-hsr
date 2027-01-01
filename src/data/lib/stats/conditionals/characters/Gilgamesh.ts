@@ -78,7 +78,6 @@ export default defineKit(
         max: 3,
       },
     ],
-    teammate: ['gil_saber_buff'],
     hits: {
       BASIC_SCALING: [
         hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { sum: true, hitSplit: [0.3, 0.3, 0.4] }),

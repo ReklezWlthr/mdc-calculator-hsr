@@ -481,3 +481,16 @@ Source: Dimbreath turnbasedgamedata. Not checked in game.
 | Ashveil | E6 DMG 3% per Gluttony | 4%, text and calculation |
 | Sushang | A4 2% per Sword Stance | 2.5%, text and calculation (the game prints it as 2%, the data is 0.025) |
 | Luka | Technique text said 2 stacks of Fighting Will | 1 |
+
+## Found while redesigning the Modifiers panel (2027-01-01)
+
+Pre-existing, and left as is unless the Decision says otherwise. Basis: my own reading of the code, not checked in the app.
+
+| Kit | Where | What looks wrong | Decision |
+|---|---|---|---|
+| Cipher | `teammate` list | Names `exposed` and `pela_tech`, neither of which is a row in the kit, so both entries are empty | Fixed: lists her team-wide toggles, Skill Weaken and E2 (owner, 2027-01-01) |
+| Gilgamesh | `teammate` list | `gil_saber_buff` resolved to no row in a team without Saber; may be intended | Entry removed: the toggle is Saber's and only acts with her (owner, 2027-01-01) |
+| Firefly • Afterflare | Dreamward and other rows spreading `talents.finality` | The text file defines no `finality` talent, so the row has no source label, level or tooltip title | Fixed: Dreamward reads `summon_skill` (owner, 2027-01-01) |
+| Castorice | Inverted Torch row and its SPD buff | The +40% SPD row (Inverted Torch) was gated on A2 and labelled as A2; her text puts it at A4 | Fixed (owner, 2027-01-01) |
+| Cipher | E4 Additional DMG | Only applied while the recorded DMG tally was above zero; it depends on the target being the Patron | Fixed: own Patron toggle (owner, 2027-01-01) |
+| Cipher | E1 ATK buff | The +80% ATK gated by the E1 toggle is named "Eidolon 2" in the stat breakdown | Open |

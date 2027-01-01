@@ -118,6 +118,7 @@ export interface IContent {
   short?: string // a card's label, where `text` is too long for it
   sub?: string // and a second line under it
   wearer?: string // whose gear it is, shown before the effect on the card
+  cone?: string // the Light Cone a row comes from, filled in with the wearer's
   debuffElement?: Element // Only used for chance
   showServant?: boolean
   excludeSummon?: boolean

@@ -12,7 +12,9 @@ import { TagSelectInput } from '@src/presentation/components/inputs/tag_select_i
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
+import { sourceTag } from '@src/core/utils/modifierName'
 import { isOn, SectionHeader, useSectionOpen } from './section'
+import { CharacterIcon, kindOf, ModifierGroup, ROW_STYLE, SourceTag } from './modifier_row'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -77,178 +79,225 @@ export const ConditionalBlock = observer(
         >
           {hint && <p className="text-xs text-center text-gray">{hint}</p>}
           {_.size(contents) ? (
-            _.map(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), (content) => {
-              const formattedString = _.reduce(
-                Array.from(content.content?.matchAll(/{{\d+}}\%?/g) || []),
-                (acc, curr) => {
-                  const index = curr?.[0]?.match(/\d+/)?.[0]
-                  const isPercentage = !!curr?.[0]?.match(/\%$/)
-                  return _.replace(
-                    acc,
-                    curr[0],
-                    `<span class="text-desc">${_.round(
-                      calcScaling(
-                        content?.value?.[index]?.base,
-                        content?.value?.[index]?.growth,
-                        content?.level,
-                        content?.value?.[index]?.style
-                      ),
-                      1
-                    ).toLocaleString()}${isPercentage ? '%' : ''}</span>`
+            _.map(
+              _.sortBy(
+                _.values(
+                  _.groupBy(
+                    _.filter(_.orderBy(contents, ['unique', 'debuff'], ['desc', 'desc']), 'show'),
+                    (c) => c.owner ?? c.index,
+                  ),
+                ),
+                (g) => g[0].owner ?? g[0].index,
+              ),
+              (group) => {
+                const source = group[0].owner ?? group[0].index
+                const who = findCharacter(team[source]?.cId)
+                const rows = _.map(group, (content) => {
+                  const formattedString = _.reduce(
+                    Array.from(content.content?.matchAll(/{{\d+}}\%?/g) || []),
+                    (acc, curr) => {
+                      const index = curr?.[0]?.match(/\d+/)?.[0]
+                      const isPercentage = !!curr?.[0]?.match(/\%$/)
+                      return _.replace(
+                        acc,
+                        curr[0],
+                        `<span class="text-desc">${_.round(
+                          calcScaling(
+                            content?.value?.[index]?.base,
+                            content?.value?.[index]?.growth,
+                            content?.level,
+                            content?.value?.[index]?.style,
+                          ),
+                          1,
+                        ).toLocaleString()}${isPercentage ? '%' : ''}</span>`,
+                      )
+                    },
+                    content.content,
                   )
-                },
-                content.content
-              )
 
-              const form =
-                selected === content.index && memo ? baseForm?.[content.index]?.memo : baseForm?.[content.index]
-              const stats = content.byMemo
-                ? (teamStats[content.index]?.SUMMON_STATS as any)
-                : teamStats[content.index]
-              const { prob, ProbComponent } = chanceStringConstruct(
-                compare ? setupStore : calculatorStore,
-                stats,
-                content.chance?.base,
-                content.chance?.fixed,
-                content.debuffElement
-              )
+                  const form =
+                    selected === content.index && memo ? baseForm?.[content.index]?.memo : baseForm?.[content.index]
+                  const stats = content.byMemo
+                    ? (teamStats[content.index]?.SUMMON_STATS as any)
+                    : teamStats[content.index]
+                  const { prob, ProbComponent } = chanceStringConstruct(
+                    compare ? setupStore : calculatorStore,
+                    stats,
+                    content.chance?.base,
+                    content.chance?.fixed,
+                    content.debuffElement,
+                  )
 
-              return (
-                content.show && (
-                  <div
-                    className="grid items-center grid-cols-12 text-xs gap-x-1"
-                    // two wearers of one team set give rows with the same id
-                    key={_.join([content.id, content.index, content.owner], '_')}
-                  >
-                    <div className="col-span-7">
-                      <Tooltip
-                        title={
-                          <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <p className="text-xs font-normal opacity-75 text-gray">
-                                {findCharacter(team[content.owner ?? content.index]?.cId)?.name} -{' '}
-                                {content.trace || 'Relics'}
-                              </p>
-                              <p>{content.title}</p>
-                            </div>
-                            <div className="flex flex-col items-end">
-                              {!!content.level && (
-                                <p className="text-xs font-normal text-gray">
-                                  Level: <span className="text-desc">{content.level}</span>
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        }
-                        body={<p dangerouslySetInnerHTML={{ __html: formattedString }} />}
-                        key={content.id}
-                        style={tooltipStyle}
-                        position="left"
+                  // a memosprite's Break shares its owner's icon, so it says whose it is
+                  const isBreak = content.trace === 'Weakness Break'
+                  const effect = isBreak ? content.sub.replace('Break ', '') : ''
+
+                  const name = !isBreak
+                    ? content.short || content.text
+                    : content.byMemo
+                      ? `${content.short}: ${effect}`
+                      : effect
+                  // relic rows carry no trace and are numbered by set: the planar ones are the 300s
+                  const relic = /^\d{3}(_\d+)?$/.test(content.id)
+                  const tag = content.trace
+                    ? sourceTag(content.trace)
+                    : !relic
+                      ? 'Kit'
+                      : content.id.startsWith('3')
+                        ? '2PC'
+                        : '4PC'
+
+                  return (
+                    <div
+                      className={ROW_STYLE}
+                      // two wearers of one team set give rows with the same id
+                      key={_.join([content.id, content.index, content.owner], '_')}
+                    >
+                      <SourceTag kind={kindOf(content)}>{tag}</SourceTag>
+                      <div
+                        className={classNames(
+                          'flex items-center col-span-7 min-w-0 gap-x-2',
+                          // a checkbox alone leaves room beside it, so long names get the padding back
+                          (content.type !== 'toggle' || !!content.chance?.base) && 'pr-2',
+                        )}
                       >
-                        <div className="w-full text-xs text-center">
-                          <p className="text-white truncate">{content.short || content.text}</p>
-                          {content.sub && (
-                            <p className="text-[10px] leading-tight text-gray">
-                              {_.compact([content.wearer, content.sub]).join(' · ')}
-                            </p>
-                          )}
-                        </div>
-                      </Tooltip>
-                    </div>
-                    {/* the hit chance sits under the kind, which leaves the name more room */}
-                    <div className="col-span-2 text-center">
-                      <p className={content.debuff ? 'text-red' : content.unique ? 'text-desc' : 'text-blue'}>
-                        {content.debuff ? 'Debuff' : content.unique ? 'Unique' : 'Buff'}
-                      </p>
-                      {!!content.chance?.base && (
-                        <Tooltip title="Real Effect Hit Chance" body={<ProbComponent />} style="w-[400px] text-left">
-                          <p
-                            className={classNames(
-                              'text-[10px] leading-tight truncate',
-                              prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal'
-                            )}
+                        {/* the chance takes the width it needs and the name truncates to fit */}
+                        <div className="flex-1 min-w-0">
+                          <Tooltip
+                            title={
+                              <div className="flex items-center justify-between">
+                                <div className="space-y-0.5">
+                                  <p className="text-xs font-normal opacity-75 text-gray">
+                                    {findCharacter(team[content.owner ?? content.index]?.cId)?.name} -{' '}
+                                    {content.trace || 'Relics'}
+                                  </p>
+                                  <p>{content.title}</p>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                  {!!content.level && (
+                                    <p className="text-xs font-normal text-gray">
+                                      Level: <span className="text-desc">{content.level}</span>
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            }
+                            body={<p dangerouslySetInnerHTML={{ __html: formattedString }} />}
+                            key={content.id}
+                            style={tooltipStyle}
+                            position="left"
                           >
-                            {toPercentage(prob, 1)}
+                            <p className="flex w-full text-xs text-white">
+                              <span className="truncate">{isBreak && content.byMemo ? content.short : name}</span>
+                              {isBreak && content.byMemo && <span className="shrink-0 whitespace-pre">: {effect}</span>}
+                            </p>
+                          </Tooltip>
+                        </div>
+                        {!!content.chance?.base && (
+                          <div className="shrink-0 text-[10px] whitespace-nowrap">
+                            <Tooltip
+                              title="Real Effect Hit Chance"
+                              body={<ProbComponent />}
+                              style="w-[400px] text-left"
+                            >
+                              <p
+                                className={classNames(
+                                  'text-[10px]',
+                                  prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal',
+                                )}
+                              >
+                                {toPercentage(prob, 1)}
+                              </p>
+                            </Tooltip>
+                          </div>
+                        )}
+                      </div>
+                      {content.type === 'number' && (
+                        <>
+                          <TextInput
+                            type="number"
+                            value={form?.[content.id]}
+                            onChange={(value) =>
+                              set(
+                                content.index,
+                                content.id,
+                                parseFloat(value) ?? '',
+                                selected === content.index && memo,
+                                content.sync,
+                              )
+                            }
+                            max={content.max as number}
+                            min={content.min as number}
+                            style="col-span-2"
+                            small
+                          />
+                          <p className="col-span-1 text-center whitespace-nowrap text-gray">
+                            {!!content.max && `/ ${content.max.toLocaleString()}`}
                           </p>
-                        </Tooltip>
+                        </>
+                      )}
+                      {content.type === 'toggle' && (
+                        <div className="flex items-center justify-center col-span-2">
+                          <CheckboxInput
+                            checked={form?.[content.id]}
+                            onClick={(v) =>
+                              set(content.index, content.id, v, selected === content.index && memo, content.sync)
+                            }
+                          />
+                        </div>
+                      )}
+                      {content.type === 'element' && (
+                        <div className="flex items-center justify-center col-span-3">
+                          <SelectInput
+                            value={form?.[content.id]}
+                            options={
+                              content.options || [
+                                { name: 'None', value: '' },
+                                ..._.map(Element, (item) => ({ name: item, value: item })),
+                              ]
+                            }
+                            onChange={(value) =>
+                              set(content.index, content.id, value, selected === content.index && memo, content.sync)
+                            }
+                            placeholder="None"
+                            small
+                          />
+                        </div>
+                      )}
+                      {content.type === 'multiple' && (
+                        <div className="flex items-center justify-center col-span-3">
+                          <TagSelectInput
+                            values={form?.[content.id]}
+                            options={content.options || []}
+                            onChange={(value) =>
+                              set(content.index, content.id, value, selected === content.index && memo, content.sync)
+                            }
+                            placeholder="None"
+                            small
+                            onlyShowCount
+                            panelStyle="w-[120px] right-0"
+                          />
+                        </div>
                       )}
                     </div>
-                    {content.type === 'number' && (
-                      <>
-                        <TextInput
-                          type="number"
-                          value={form?.[content.id]}
-                          onChange={(value) =>
-                            set(
-                              content.index,
-                              content.id,
-                              parseFloat(value) ?? '',
-                              selected === content.index && memo,
-                              content.sync
-                            )
-                          }
-                          max={content.max as number}
-                          min={content.min as number}
-                          style="col-span-2"
-                          small
-                        />
-                        <p className="col-span-1 text-center whitespace-nowrap text-gray">
-                          {!!content.max && `/ ${content.max.toLocaleString()}`}
-                        </p>
-                      </>
-                    )}
-                    {content.type === 'toggle' && (
-                      <div className="flex items-center justify-center col-span-2">
-                        <CheckboxInput
-                          checked={form?.[content.id]}
-                          onClick={(v) =>
-                            set(content.index, content.id, v, selected === content.index && memo, content.sync)
-                          }
-                        />
-                      </div>
-                    )}
-                    {content.type === 'element' && (
-                      <div className="flex items-center justify-center col-span-3">
-                        <SelectInput
-                          value={form?.[content.id]}
-                          options={
-                            content.options || [
-                              { name: 'None', value: '' },
-                              ..._.map(Element, (item) => ({ name: item, value: item })),
-                            ]
-                          }
-                          onChange={(value) =>
-                            set(content.index, content.id, value, selected === content.index && memo, content.sync)
-                          }
-                          placeholder="None"
-                          small
-                        />
-                      </div>
-                    )}
-                    {content.type === 'multiple' && (
-                      <div className="flex items-center justify-center col-span-3">
-                        <TagSelectInput
-                          values={form?.[content.id]}
-                          options={content.options || []}
-                          onChange={(value) =>
-                            set(content.index, content.id, value, selected === content.index && memo, content.sync)
-                          }
-                          placeholder="None"
-                          small
-                          onlyShowCount
-                          panelStyle="w-[120px] right-0"
-                        />
-                      </div>
-                    )}
-                  </div>
+                  )
+                })
+                return (
+                  <ModifierGroup
+                    key={source}
+                    lined={group.length > 1}
+                    icon={<CharacterIcon id={who?.id} name={who?.name} />}
+                  >
+                    {rows}
+                  </ModifierGroup>
                 )
-              )
-            })
+              },
+            )
           ) : (
             <div className="text-center text-gray">None</div>
           )}
         </div>
       </div>
     )
-  }
+  },
 )

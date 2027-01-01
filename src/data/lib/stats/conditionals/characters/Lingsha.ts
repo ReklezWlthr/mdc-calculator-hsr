@@ -40,7 +40,7 @@ export default defineKit(
           type: 'toggle',
           id: 'lingsha_ult',
           text: `Ult Break Effect Bonus`,
-          short: talents.ult.title,
+          short: 'Break Effect Boost',
           sub: 'Break Effect+',
           ...talents.ult,
           show: true,

@@ -67,7 +67,7 @@ export default defineKit(
         type: 'number',
         id: 'sunday_e6',
         text: `E6 CRIT Rate Stacks`,
-        short: talents.c6.title,
+        short: 'The Sorrowing Body',
         sub: 'E6, Stacks: CR+',
         ...talents.skill,
         show: c >= 6,

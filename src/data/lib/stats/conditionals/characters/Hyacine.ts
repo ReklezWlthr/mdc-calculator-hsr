@@ -47,7 +47,7 @@ export default defineKit(
         id: 'ica_tally',
         unique: true,
         text: `Total Healing Tally`,
-        short: talents.summon_skill.title,
+        short: 'Healing Tally',
         sub: 'Total healing: Ica DMG',
         ...talents.summon_skill,
         show: true,

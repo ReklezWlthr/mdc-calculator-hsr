@@ -22,7 +22,7 @@ export default defineKit(
         type: 'number',
         id: 'dhil_sp',
         text: `Skill Point Consumed`,
-        short: talents.skill.title,
+        short: 'Enhanced Basic ATK Stage',
         sub: 'SP spent: Enhanced Basic ATK',
         ...talents.skill,
         show: true,

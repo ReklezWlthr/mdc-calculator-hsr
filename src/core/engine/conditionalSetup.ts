@@ -48,7 +48,10 @@ export const buildWeaponConditionals = (team: ITeamChar[], selected: number) => 
     _.filter(
       list,
       (weapon) => _.includes(weapon.id, item?.equipments?.weapon?.wId) && isWeaponValidForChar(item),
-    ).map((weapon) => ({ ...weapon, short: weapon.short || findLightCone(item.equipments.weapon.wId)?.name }))
+    ).map((weapon) => {
+      const cone = findLightCone(item.equipments.weapon.wId)?.name
+      return { ...weapon, cone, short: weapon.short || cone }
+    })
 
   const weaponConditionals = _.map(team, (item, index) =>
     _.map(filterByWeapon(LCConditionals, item), (cond) => ({ ...cond, title: '', content: '', index })),

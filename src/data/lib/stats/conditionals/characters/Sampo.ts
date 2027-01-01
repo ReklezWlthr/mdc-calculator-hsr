@@ -27,7 +27,7 @@ export default defineKit(
           type: 'toggle',
           id: 'sampo_ult',
           text: `Surprise Present DoT Vulnerability`,
-          short: talents.ult.title,
+          short: 'DoT Vulnerability',
           sub: 'DoT Vulnerability+',
           ...talents.ult,
           show: true,

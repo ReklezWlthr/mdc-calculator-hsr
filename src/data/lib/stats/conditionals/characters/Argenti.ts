@@ -25,7 +25,7 @@ export default defineKit(
           type: 'toggle',
           id: 'arg_enhanced_ult',
           text: `Enhanced Ultimate`,
-          short: talents.ult_alt.title,
+          short: 'Enhanced Ultimate',
           sub: 'Enhanced Ultimate',
           ...talents.talent,
           show: true,

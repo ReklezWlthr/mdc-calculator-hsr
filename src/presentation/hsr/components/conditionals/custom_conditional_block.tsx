@@ -7,6 +7,7 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
 import { SectionHeader, useSectionOpen } from './section'
+import { ModifierGroup, ROW_STYLE, SourceTag, SymbolIcon } from './modifier_row'
 import _, { remove } from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useCallback, useState } from 'react'
@@ -77,72 +78,74 @@ export const CustomConditionalBlock = observer(
             open ? 'h-fit overflow-visible py-3' : 'h-0 overflow-hidden',
           )}
         >
-          <div className="space-y-3">
-            {!!_.size(custom) &&
-              _.map(custom, (mod) => {
-                // by the entry itself, as two can be alike in every field
-                const i = _.indexOf(customOverride || calculatorStore.custom[index], mod)
-                return (
-                  <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={`${mod.name}_${i}`}>
-                    <div className="col-span-5">
-                      <p className="w-full text-xs text-center text-white truncate">
-                        {CustomConditionalMap[mod.name] || mod.name}
-                      </p>
+          {!!(_.size(custom) || _.size(customDebuff)) && (
+            <ModifierGroup lined={_.size(custom) + _.size(customDebuff) > 1} icon={<SymbolIcon icon="fa-pen" />}>
+              {!!_.size(custom) &&
+                _.map(custom, (mod) => {
+                  // by the entry itself, as two can be alike in every field
+                  const i = _.indexOf(customOverride || calculatorStore.custom[index], mod)
+                  return (
+                    <div className={ROW_STYLE} key={`${mod.name}_${i}`}>
+                      <SourceTag kind="Buff">{memo ? 'Memo' : 'Self'}</SourceTag>
+                      <div className="min-w-0 col-span-5">
+                        <p className="w-full text-xs text-white truncate">
+                          {CustomConditionalMap[mod.name] || mod.name}
+                        </p>
+                      </div>
+
+                      <TextInput
+                        type="number"
+                        value={mod.value?.toString()}
+                        onChange={(value) => set(i, mod.name, value ?? '', mod.toggled, mod.debuff, mod.memo)}
+                        style="col-span-2"
+                        small
+                      />
+                      <div className="flex justify-center col-span-2">
+                        <CheckboxInput
+                          onClick={(value) => set(i, mod.name, mod.value, value, mod.debuff, mod.memo)}
+                          checked={mod.toggled}
+                        />
+                      </div>
+                      <div className="flex justify-center">
+                        <i
+                          className="flex items-center justify-center h-6 cursor-pointer fa-solid fa-trash"
+                          onClick={() => remove(index, i)}
+                        />
+                      </div>
                     </div>
-                    <div className="col-span-2 text-center text-blue">Buff</div>
+                  )
+                })}
+              {!!_.size(customDebuff) &&
+                _.map(customDebuff, (mod, i) => (
+                  <div className={ROW_STYLE} key={`${mod.name}_${i}`}>
+                    <SourceTag kind="Debuff">Enemy</SourceTag>
+                    <div className="min-w-0 col-span-5">
+                      <p className="w-full text-xs text-white truncate">{CustomConditionalMap[mod.name] || mod.name}</p>
+                    </div>
+
                     <TextInput
                       type="number"
                       value={mod.value?.toString()}
-                      onChange={(value) => set(i, mod.name, value ?? '', mod.toggled, mod.debuff, mod.memo)}
+                      onChange={(value) => set(i, mod.name, value ?? '', mod.toggled, mod.debuff)}
                       style="col-span-2"
                       small
                     />
                     <div className="flex justify-center col-span-2">
                       <CheckboxInput
-                        onClick={(value) => set(i, mod.name, mod.value, value, mod.debuff, mod.memo)}
+                        onClick={(value) => set(i, mod.name, mod.value, value, mod.debuff)}
                         checked={mod.toggled}
                       />
                     </div>
                     <div className="flex justify-center">
                       <i
                         className="flex items-center justify-center h-6 cursor-pointer fa-solid fa-trash"
-                        onClick={() => remove(index, i)}
+                        onClick={() => remove(index, i, true)}
                       />
                     </div>
                   </div>
-                )
-              })}
-            {!!_.size(customDebuff) &&
-              _.map(customDebuff, (mod, i) => (
-                <div className="grid items-center grid-cols-12 text-xs gap-x-1" key={`${mod.name}_${i}`}>
-                  <div className="col-span-5">
-                    <p className="w-full text-xs text-center text-white truncate">
-                      {CustomConditionalMap[mod.name] || mod.name}
-                    </p>
-                  </div>
-                  <div className="col-span-2 text-center text-red">Debuff</div>
-                  <TextInput
-                    type="number"
-                    value={mod.value?.toString()}
-                    onChange={(value) => set(i, mod.name, value ?? '', mod.toggled, mod.debuff)}
-                    style="col-span-2"
-                    small
-                  />
-                  <div className="flex justify-center col-span-2">
-                    <CheckboxInput
-                      onClick={(value) => set(i, mod.name, mod.value, value, mod.debuff)}
-                      checked={mod.toggled}
-                    />
-                  </div>
-                  <div className="flex justify-center">
-                    <i
-                      className="flex items-center justify-center h-6 cursor-pointer fa-solid fa-trash"
-                      onClick={() => remove(index, i, true)}
-                    />
-                  </div>
-                </div>
-              ))}
-          </div>
+                ))}
+            </ModifierGroup>
+          )}
           <div
             className="flex items-center justify-center w-full h-6 gap-2 text-sm duration-200 rounded-lg cursor-pointer hover:bg-primary"
             onClick={onOpenCustomModal}

@@ -26,7 +26,7 @@ export default defineKit(
           type: 'toggle',
           id: 'welt_skill',
           text: `Skill SPD Reduction`,
-          short: talents.skill.title,
+          short: 'Slow',
           sub: 'Enemy SPD−',
           ...talents.skill,
           show: true,

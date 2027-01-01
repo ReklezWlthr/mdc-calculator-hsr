@@ -44,7 +44,7 @@ export default defineKit(
         type: 'number',
         id: 'fx_c6',
         text: `Total HP Loss Tally`,
-        short: talents.c6.title,
+        short: 'HP Lost Tally',
         sub: 'E6, HP lost: Ult DMG+',
         ...talents.c6,
         show: c >= 6,

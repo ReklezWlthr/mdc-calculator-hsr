@@ -36,7 +36,7 @@ export default defineKit(
         type: 'toggle',
         id: 'ratio_a4',
         text: `A4 Effect RES Reduction`,
-        short: talents.a4.title,
+        short: 'Effect RES Reduction',
         sub: 'Enemy Effect RES−',
         ...talents.a4,
         show: a.a4,
