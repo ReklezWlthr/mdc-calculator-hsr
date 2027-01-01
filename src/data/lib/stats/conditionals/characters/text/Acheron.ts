@@ -32,7 +32,7 @@ export const acheronText = (level: ITalentLevel): ITalent => {
       <br />
       <br /><b>Rainblade</b>: Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{2}}% of Acheron's ATK to one designated enemy target and removes up to <span class="text-desc">3</span> stacks of <b class="text-hsr-fire">Crimson Knot</b> from the target. When <b class="text-hsr-fire">Crimson Knot</b> is removed, immediately deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{3}}% of Acheron's ATK to all enemies. For every stack of <b class="text-hsr-fire">Crimson Knot</b> removed, this DMG Multiplier is additionally increased, up to a maximum of {{4}}%.
       <br />
-      <br /><b>Stygian Resurge</b>: Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{5}}% of Acheron's ATK to all enemies and remove all <b class="text-fuchsia-300">Crimson Knots</b>.
+      <br /><b>Stygian Resurge</b>: Deals <b class="text-hsr-lightning">Lightning DMG</b> equal to {{5}}% of Acheron's ATK to all enemies and remove all <b class="text-hsr-fire">Crimson Knots</b>.
       <br /><b class="text-hsr-fire">Crimson Knot</b> cannot be applied to enemies during the Ultimate.`,
       value: [
         { base: 223.2, growth: 14.88, style: 'curved' },
