@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -43,18 +43,6 @@ export default defineKit(
         default: 4,
         min: 0,
         max: c >= 2 ? 18 : 12,
-      },
-      {
-        type: 'toggle',
-        id: 'ash_c1',
-        debuff: true,
-        reapplies: false, // new enemies are at full HP
-        text: `E1 Additional Vulnerability`,
-        short: talents.c1.title,
-        sub: 'E1, HP ≤50%: Vulnerability+',
-        ...talents.c1,
-        show: c >= 1,
-        default: true,
       },
       {
         type: 'toggle',
@@ -166,7 +154,7 @@ export default defineKit(
       {
         stat: StatsObjectKeys.VULNERABILITY,
         name: 'Eidolon 1',
-        value: (f) => (f.ash_c1 ? 0.36 : 0.24),
+        value: (_f, _x, { globalMod }) => (getEnemyHp(globalMod) <= 50 ? 0.36 : 0.24),
         when: () => c >= 1,
         to: 'team',
         debuff: DebuffTypes.OTHER,

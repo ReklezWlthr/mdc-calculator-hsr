@@ -1,4 +1,4 @@
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
 import { hertaText } from './text/Herta'
@@ -19,16 +19,6 @@ export default defineKit(
     content: [
       {
         type: 'toggle',
-        id: 'herta_skill',
-        text: `Target HP >= 50%`,
-        short: talents.skill.title,
-        sub: 'Enemy HP ≥50%: DMG+',
-        ...talents.skill,
-        show: true,
-        default: true,
-      },
-      {
-        type: 'toggle',
         id: 'herta_tech',
         text: `Technique ATK Bonus`,
         short: talents.technique.title,
@@ -37,16 +27,6 @@ export default defineKit(
         show: true,
         default: true,
         duration: 3,
-      },
-      {
-        type: 'toggle',
-        id: 'herta_c1',
-        text: `Target HP <= 50%`,
-        short: talents.c1.title,
-        sub: 'E1, Enemy HP ≤50%: extra hit',
-        ...talents.c1,
-        show: c >= 1,
-        default: false,
       },
       {
         type: 'number',
@@ -72,10 +52,10 @@ export default defineKit(
         duration: 1,
       },
     ],
-    hits: (form) => ({
+    hits: (form, { globalMod }) => ({
       BASIC_SCALING: [
         hit(TalentType.BA, 'Single Target', percent(talents.normal), 10, { energy: 20, sum: true }),
-        ...(form.herta_c1
+        ...(c >= 1 && getEnemyHp(globalMod) <= 50
           ? [hit(TalentType.NONE, 'Additional DMG', 0.4, 0, { property: TalentProperty.ADD, sum: true })]
           : []),
       ],
@@ -96,7 +76,7 @@ export default defineKit(
         stat: StatsObjectKeys.SKILL_DMG,
         name: `Skill`,
         value: 0.2 + (a.a2 ? 0.25 : 0),
-        when: (f) => f.herta_skill,
+        when: (_f, _x, { globalMod }) => getEnemyHp(globalMod) >= 50,
       },
       {
         stat: Stats.P_ATK,

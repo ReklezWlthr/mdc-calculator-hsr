@@ -1,5 +1,5 @@
 import { countDebuff } from '@src/core/utils/finder'
-import { Element, Stats, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentType, getEnemyHp } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -74,16 +74,6 @@ export default defineKit(
         show: a.a4,
         default: true,
       },
-      {
-        type: 'toggle',
-        id: 'dh_c1',
-        text: `Target HP >= 50%`,
-        short: talents.c1.title,
-        sub: 'E1, Enemy HP ≥50%: CR+',
-        ...talents.c1,
-        show: c >= 1,
-        default: true,
-      },
     ],
     teammate: ['dh_slow'],
     hits: {
@@ -139,7 +129,7 @@ export default defineKit(
         stat: Stats.CRIT_RATE,
         name: `Eidolon 1`,
         value: 0.12,
-        when: (f) => f.dh_c1,
+        when: (_f, _x, { globalMod }) => c >= 1 && getEnemyHp(globalMod) >= 50,
       },
     ],
     post: (base, _1, { debuffs }) => {

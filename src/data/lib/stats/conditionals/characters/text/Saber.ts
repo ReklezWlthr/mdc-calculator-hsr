@@ -88,18 +88,18 @@ export const saberText = (level: ITalentLevel): ITalent => {
     },
     c2: {
       trace: 'Eidolon 2',
-      title: 'The Sealed Round Table',
+      title: 'The Lost Oath of the Round Table',
       content: `For every <span class="text-desc">1</span> point of <b class="text-green-400">Core Resonance</b> gained in this battle, Saber's DMG dealt ignores <span class="text-desc">1%</span> of the target's DEF. This effect stacks up to <span class="text-desc">15</span> time(s). When triggering the <b class="text-green-400">Core Resonance</b> effect to boost Skill's multiplier, each point of <b class="text-green-400">Core Resonance</b> additionally increases the DMG multiplier for the current instance of Skill by <span class="text-desc">7%</span>.`,
     },
     c3: {
       trace: 'Eidolon 3',
-      title: 'The Fabled Fifteen Centuries',
+      title: 'A Wish Across Fifteen Centuries',
       content: `Ultimate Lv. <span class="text-desc">+2</span>, up to a maximum of Lv. <span class="text-desc">15</span>.
       <br />Basic ATK Lv. <span class="text-desc">+1</span>, up to a maximum of Lv. <span class="text-desc">10</span>.`,
     },
     c4: {
       trace: 'Eidolon 4',
-      title: 'The Wondrous Fourteen Nights',
+      title: 'The Saga of Sixteen Winter Days',
       content: `Increases Saber's <b class="text-hsr-wind">Wind RES PEN</b> by <span class="text-desc">8%</span>. After using Ultimate, increases Saber's <b class="text-hsr-wind">Wind RES PEN</b> by <span class="text-desc">4%</span>. This effect stacks up to <span class="text-desc">3</span> time(s).`,
     },
     c5: {

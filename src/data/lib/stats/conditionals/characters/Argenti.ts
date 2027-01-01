@@ -1,4 +1,4 @@
-import { Element, Stats, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentType, getEnemyHp } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -44,16 +44,6 @@ export default defineKit(
           default: c >= 4 ? 2 : 0,
           min: c >= 4 ? 2 : 0,
           max: c >= 4 ? 12 : 10,
-        },
-        {
-          type: 'toggle',
-          id: 'arg_a6',
-          text: `Target HP <= 50%`,
-          short: talents.a6.title,
-          sub: 'Enemy HP ≤50%: DMG+',
-          ...talents.a6,
-          show: a.a6,
-          default: true,
         },
         {
           type: 'toggle',
@@ -104,7 +94,7 @@ export default defineKit(
           stat: Stats.ALL_DMG,
           name: `Ascension 6 Passive`,
           value: 0.15,
-          when: (f) => f.arg_a6,
+          when: (_f, _x, { globalMod }) => a.a6 && getEnemyHp(globalMod) <= 50,
         },
         {
           stat: Stats.P_ATK,

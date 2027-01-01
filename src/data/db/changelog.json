@@ -6,6 +6,7 @@
       "Added: on the Rotation page, <span class=\"text-desc\">Stat Priority</span>, <span class=\"text-desc\">Quick Fill</span>, <span class=\"text-desc\">Split</span> lines, one-tap lines, and <span class=\"text-desc\">export and import</span> for a saved rotation",
       "Added: <span class=\"text-desc\">rotation totals</span> on the Compare page",
       "Added: <span class=\"text-desc\">Wave 2+</span> rows for Techniques that deal DMG at every wave",
+      "Added: an <span class=\"text-desc\">Enemy HP %</span> setting that drives every HP-based effect; at the default 100%, effects for low-HP enemies now start off",
       "Added: a <span class=\"text-desc\">Patron</span> toggle for <span class=\"text-hsr-quantum\">Cipher</span>, covering her follow-up, tally, E4 and <b>Ode to Trickery</b>; teammates can also toggle her Skill and E2 debuffs",
       "Updated: a compact <span class=\"text-desc\">Modifiers</span> panel grouped by character, which stays on screen, keeps sections as you leave them and uses in-game effect names",
       "Updated: <span class=\"text-desc\">damage tables</span> list names first, with wider figures, hit chance under the average and a <b>Super Break</b> heading",

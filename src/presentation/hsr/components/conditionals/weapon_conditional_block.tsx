@@ -37,7 +37,7 @@ interface ConditionalBlockProps {
 
 export const WeaponConditionalBlock = observer(
   ({
-    contents,
+    contents: listed,
     formOverride,
     statsOverride,
     teamOverride,
@@ -46,6 +46,7 @@ export const WeaponConditionalBlock = observer(
     compare,
     selected,
   }: ConditionalBlockProps) => {
+    const contents = _.reject(listed, 'auto') // those follow a global setting
     const [open, toggle] = useSectionOpen('Light Cone Modifiers', !!_.size(contents))
 
     const { calculatorStore, teamStore, setupStore } = useStore()

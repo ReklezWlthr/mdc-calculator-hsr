@@ -80,7 +80,7 @@ export const GlobalConditionalBlock = observer(
                     content.content,
                   )
 
-                  const tag = /Break|Frozen/.test(content.trace) ? 'Enemy' : 'Field'
+                  const tag = /Break|Frozen|Enemy HP/.test(content.trace) ? 'Enemy' : 'Field'
 
                   return (
                     <div className={ROW_STYLE} key={content.id}>

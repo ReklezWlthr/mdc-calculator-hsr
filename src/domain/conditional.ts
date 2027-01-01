@@ -105,6 +105,7 @@ export interface IContent {
   min?: number | string
   debuff?: boolean
   unique?: boolean
+  auto?: boolean // worked out from a global setting, so it has no row of its own
   reapplies?: boolean | number // a debuff that new waves get by itself; a number caps what they get
   reappliesWith?: string // and only while this toggle is on
   options?: { name: string; value: string }[]
@@ -137,6 +138,7 @@ export interface IWeaponContent {
   max?: number | string
   min?: number | string
   debuff?: boolean
+  auto?: boolean
   reapplies?: boolean | number
   chance?: { base: number; fixed: boolean; growth?: number }
   duration?: number

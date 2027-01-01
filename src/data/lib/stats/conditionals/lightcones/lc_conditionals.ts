@@ -9,7 +9,7 @@ import {
   findContentById,
 } from '@src/core/utils/finder'
 import { IWeaponContent } from '@src/domain/conditional'
-import { DebuffTypes } from '@src/domain/constant'
+import { DebuffTypes, getEnemyHp } from '@src/domain/constant'
 import { Element, PathType, Stats, TalentProperty, TalentType } from '@src/domain/constant'
 import _ from 'lodash'
 import { StatsObject, StatsObjectKeys, TalentTypeMap } from '../../baseConstant'
@@ -127,12 +127,13 @@ export const LCConditionals: IWeaponContent[] = [
     type: 'toggle',
     text: `Target HP <= 50%`,
     sub: 'Enemy HP ≤50%: CR+',
+    auto: true, // follows Enemy HP %
     show: true,
     default: true,
     id: '24001',
     reapplies: false, // new enemies are at full HP
-    scaling: (base, form, r) => {
-      if (form['24001']) {
+    scaling: (base, form, r, { globalMod }) => {
+      if (getEnemyHp(globalMod) <= 50) {
         base[Stats.CRIT_RATE] = _.map(base[Stats.CRIT_RATE], (item) =>
           item.source === 'Cruising in the Stellar Sea'
             ? {
@@ -810,15 +811,16 @@ export const LCConditionals: IWeaponContent[] = [
     type: 'toggle',
     text: `Target HP < 50%`,
     sub: 'Enemy HP <50%: FUA DMG+',
+    auto: true, // follows Enemy HP %
     show: true,
     default: true,
     id: '21006',
     reapplies: false, // new enemies are at full HP
-    scaling: (base, form, r) => {
+    scaling: (base, form, r, { globalMod }) => {
       base.FUA_DMG.push({
         name: 'Passive',
         source: `The Birth of the Self`,
-        value: calcRefinement(0.24, 0.06, r) * (form['21006'] ? 2 : 1),
+        value: calcRefinement(0.24, 0.06, r) * (getEnemyHp(globalMod) < 50 ? 2 : 1),
       })
       return base
     },
@@ -1025,11 +1027,12 @@ export const LCConditionals: IWeaponContent[] = [
     type: 'toggle',
     text: `Target HP > 50%`,
     sub: 'Enemy HP >50%: DMG+',
+    auto: true, // follows Enemy HP %
     show: true,
     default: true,
     id: '20009',
-    scaling: (base, form, r) => {
-      if (form['20009']) {
+    scaling: (base, form, r, { globalMod }) => {
+      if (getEnemyHp(globalMod) > 50) {
         base[Stats.ALL_DMG].push({
           name: 'Passive',
           source: 'Shattered Home',

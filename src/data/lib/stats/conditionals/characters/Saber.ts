@@ -117,7 +117,7 @@ export default defineKit(
           type: 'toggle',
           id: 'gil_saber_buff',
           text: `Gilgamesh's Ult Multiplier Buff`,
-          short: 'I Grant You Permission To Strike',
+          short: `"I Grant You Permission To Strike"`,
           sub: 'Next Ult DMG+',
           content: `Saber regenerates a fixed <span class="text-desc">120</span> Energy, and the next time she uses Ultimate, the DMG dealt becomes {{0}}% of the original DMG.`,
           title: `"I Grant You Permission To Strike"`,

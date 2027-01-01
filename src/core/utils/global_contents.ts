@@ -33,6 +33,21 @@ export const GlobalContents: (team: ITeamChar[]) => IContent[] = (team) =>
       },
       {
         type: 'number',
+        id: 'enemy_hp',
+        text: `Enemy HP %`,
+        trace: 'Mechanic - Enemy HP',
+        content: `The enemy's current HP as a percentage of its Max HP. Effects that depend on the enemy's HP follow this value.
+        <br />
+        <br />Damage does not lower it. Technique DMG at the start of a battle or a new wave always counts the enemy at full HP.`,
+        title: 'Enemy HP %',
+        show: true,
+        default: 100,
+        min: 0,
+        max: 100,
+        unique: true,
+      },
+      {
+        type: 'number',
         id: 'enemy_count',
         text: `Enemies On-Field`,
         trace: 'Mechanic - Enemies On-Field',

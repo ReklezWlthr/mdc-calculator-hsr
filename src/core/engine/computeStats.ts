@@ -485,7 +485,8 @@ export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStats
   const { stale, ...result } = runHeld(input)
   if (!_.some(result.finalStats, (item) => _.size(item.TECHNIQUE_SCALING))) return result
   // the Finality state is entered during combat
-  const globalMod = { ...input.globalMod, finality: false }
+  // and the enemy has not lost any HP
+  const globalMod = { ...input.globalMod, finality: false, enemy_hp: 100 }
   // most of the team shares one pass; a late opener, or one whose Technique sets itself up, needs its own
   const startWith = _.memoize((cId: string) =>
     computeStatsFrom({
@@ -510,7 +511,12 @@ export const computeTeamStats = (input: ComputeTeamStatsInput): ComputeTeamStats
   )
   attachLaterWaves(
     result,
-    runHeld({ ...input, ...untouched, forms: laterWaveForms(untouched.forms, contents) }),
+    runHeld({
+      ...input,
+      ...untouched,
+      forms: laterWaveForms(untouched.forms, contents),
+      globalMod: { ...input.globalMod, enemy_hp: 100 }, // a new wave arrives at full HP
+    }),
   )
   return result
 }

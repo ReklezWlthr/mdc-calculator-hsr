@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, flat, hitsFor, percent } from '../kit'
 import { yanqingText } from './text/Yanqing'
@@ -144,7 +144,7 @@ export default defineKit(
         stat: Stats.ALL_DMG,
         name: 'Technique',
         value: 0.3,
-        when: (f) => f.yanqing_tech,
+        when: (f, _x, { globalMod }) => f.yanqing_tech && getEnemyHp(globalMod) >= 50,
       },
       {
         stat: Stats.P_SPD,

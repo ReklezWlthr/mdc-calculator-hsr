@@ -47,7 +47,7 @@ interface ConditionalBlockProps {
 export const ConditionalBlock = observer(
   ({
     title,
-    contents,
+    contents: listed,
     tooltipStyle = 'w-[40vw]',
     setForm,
     formOverride,
@@ -58,6 +58,7 @@ export const ConditionalBlock = observer(
     selected,
     hint,
   }: ConditionalBlockProps) => {
+    const contents = _.reject(listed, 'auto') // those follow a global setting
     const { calculatorStore, teamStore, setupStore } = useStore()
     const baseForm = formOverride || calculatorStore.form
     const set = setForm || calculatorStore.setFormValue
@@ -144,8 +145,8 @@ export const ConditionalBlock = observer(
                     : !relic
                       ? 'Kit'
                       : content.id.startsWith('3')
-                        ? '2PC'
-                        : '4PC'
+                        ? '2Pcs'
+                        : '4Pcs'
 
                   return (
                     <div

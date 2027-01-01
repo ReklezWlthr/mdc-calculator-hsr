@@ -46,7 +46,7 @@ export default defineKit(
         type: 'number',
         id: 'interest_spd',
         text: `Interest SPD Stacks`,
-        short: 'Interest',
+        short: `"Amuse Me to the Fullest"`,
         sub: 'Stacks: SPD+',
         ...splitParts(talents.talent)[0],
         show: true,

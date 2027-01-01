@@ -2,7 +2,7 @@ import { splitParts } from '@src/core/utils/split_parts'
 import { output } from '@src/domain/stats'
 import _ from 'lodash'
 import { StatsObjectKeys } from '../../baseConstant'
-import { DebuffTypes, Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { DebuffTypes, Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { calcScaling } from '@src/core/utils/calculator'
 import { defineKit, percent, hitsFor, heal } from '../kit'
 import { castoriceText } from './text/Castorice'
@@ -108,21 +108,6 @@ export default defineKit(
           min: 0,
           max: 6,
         },
-        {
-          type: 'element',
-          id: 'castorice_c1',
-          text: `C1 Enemy HP DMG Bonus`,
-          short: talents.c1.title,
-          sub: 'E1, Enemy HP: DMG+',
-          options: [
-            { name: '×1 (>80%)', value: '0' },
-            { name: '×1.2 (<=80%)', value: '1' },
-            { name: '×1.4 (<=50%)', value: '2' },
-          ],
-          ...talents.c1,
-          show: c >= 1,
-          default: '0',
-        },
       ],
       summon: (x) => ({
         ...x,
@@ -137,16 +122,10 @@ export default defineKit(
         [Stats.P_SPD]: [],
         [Stats.SPD]: [],
       }),
-      hits: (form) => {
-        let c1Mult = 0
-        switch (form.castorice_c1) {
-          case '1':
-            c1Mult = 1.2
-            break
-          case '2':
-            c1Mult = 1.4
-            break
-        }
+      hits: (form, { globalMod }) => {
+        const hp = getEnemyHp(globalMod)
+        // Eidolon 1 hits harder the lower the enemy is
+        const c1Mult = c < 1 ? 0 : hp <= 50 ? 1.4 : hp <= 80 ? 1.2 : 0
         const skillRows = form.dead_dragon
           ? [
               hit(TalentType.SKILL, 'AoE - Castorice', percent(talents.skill, 1), 20, {

@@ -1,5 +1,5 @@
 import { countDot } from '@src/core/utils/finder'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -52,16 +52,6 @@ export default defineKit(
         show: c >= 1,
         default: true,
         duration: 2,
-      },
-      {
-        type: 'toggle',
-        id: 'himeko_c2',
-        text: `Target HP <= 50%`,
-        short: talents.c2.title,
-        sub: 'E2, Enemy HP ≤50%: DMG+',
-        ...talents.c2,
-        show: c >= 2,
-        default: true,
       },
       {
         type: 'toggle',
@@ -155,7 +145,7 @@ export default defineKit(
         stat: Stats.ALL_DMG,
         name: `Eidolon 2`,
         value: 0.15,
-        when: (f) => f.himeko_c2,
+        when: (_f, _x, { globalMod }) => c >= 2 && getEnemyHp(globalMod) <= 50,
       },
       { when: (f) => f.himeko_a2, debuff: DebuffTypes.BURN },
       {

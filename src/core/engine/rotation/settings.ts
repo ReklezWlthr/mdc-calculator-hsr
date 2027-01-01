@@ -27,6 +27,7 @@ export interface SettingContent {
   short?: string
   sub?: string
   wearer?: string
+  auto?: boolean
   trace?: string
   min?: number
   owner?: number
@@ -220,6 +221,9 @@ export const resolveSettings = (
   return { forms, globalMod, custom, customDebuff }
 }
 
+/** Toggles that now follow Enemy HP %, which rotations saved before then may still hold. */
+const RETIRED = 'dh_c1 himeko_c2 seele_c1 herta_skill herta_c1 arg_a6 ash_c1 castorice_c1'.split(' ')
+
 /** The changes in a layer that differ from what the layers below already give. */
 export const realChanges = (
   schema: SettingSchema,
@@ -236,6 +240,8 @@ export const realChanges = (
     const slot = _.findIndex(schema.team, (member) => member?.cId === cId)
     const values = +memo ? under.forms[slot]?.memo : under.forms[slot]
     const form = formKeyIn(schema, name)
+    // nothing reads these, and there is no row to change them on
+    if (_.includes(RETIRED, form) || schema.contents[slot]?.[form]?.auto) return false
     // one that cannot be compared, for a character or a toggle that is not there, is kept
     if (!values || !(form in values)) return true
     const next = fromTarget(schema, value)

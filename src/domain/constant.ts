@@ -21,6 +21,7 @@ export interface GlobalModifiers {
   frozen: boolean
   finality: boolean
   finality_leader: string
+  enemy_hp: number
 }
 
 export const createDefaultGlobalMod = (): GlobalModifiers => ({
@@ -30,7 +31,14 @@ export const createDefaultGlobalMod = (): GlobalModifiers => ({
   frozen: false,
   finality: true,
   finality_leader: null,
+  enemy_hp: 100,
 })
+
+/** The enemy's current HP as a percentage of Max HP. Setups saved before the setting existed are at full HP. */
+export const getEnemyHp = (globalMod?: GlobalModifiers) => {
+  const hp: any = globalMod?.enemy_hp
+  return hp === undefined || hp === null || hp === '' ? 100 : +hp
+}
 
 export const DefaultGlobalMod: GlobalModifiers = createDefaultGlobalMod()
 

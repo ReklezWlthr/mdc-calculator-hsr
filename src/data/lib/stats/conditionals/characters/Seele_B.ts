@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -63,16 +63,6 @@ export default defineKit(
       },
       {
         type: 'toggle',
-        id: 'seele_c1',
-        text: `Target HP <= 80%`,
-        short: talents.c1.title,
-        sub: 'E1, Enemy HP ≤80%: CR+',
-        ...talents.c1,
-        show: c >= 1,
-        default: false,
-      },
-      {
-        type: 'toggle',
         id: 'seele_c6',
         text: `Butterfly Flurry`,
         short: 'Butterfly Flurry',
@@ -130,7 +120,7 @@ export default defineKit(
         stat: Stats.CRIT_RATE,
         name: `Eidolon 1`,
         value: 0.15,
-        when: (f) => f.seele_c1,
+        when: (_f, _x, { globalMod }) => c >= 1 && getEnemyHp(globalMod) <= 80,
       },
       {
         stat: StatsObjectKeys.ADD_DEBUFF,

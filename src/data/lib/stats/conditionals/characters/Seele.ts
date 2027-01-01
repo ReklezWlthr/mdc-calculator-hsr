@@ -1,6 +1,6 @@
 import { afterAllRows, trueCopy } from '../../trueDmg'
 import _ from 'lodash'
-import { Element, Stats, TalentProperty, TalentType } from '@src/domain/constant'
+import { Element, Stats, TalentProperty, TalentType, getEnemyHp } from '@src/domain/constant'
 import { DebuffTypes } from '@src/domain/constant'
 import { StatsObjectKeys } from '../../baseConstant'
 import { defineKit, hitsFor, percent } from '../kit'
@@ -69,16 +69,6 @@ export default defineKit(
       },
       {
         type: 'toggle',
-        id: 'seele_c1',
-        text: `E1 CRIT Rate & DEF PEN`,
-        short: talents.c1.title,
-        sub: 'E1: CR+, DEF PEN+',
-        ...talents.c1,
-        show: c >= 1,
-        default: false,
-      },
-      {
-        type: 'toggle',
         id: 'seele_c6',
         text: `Butterfly Flurry`,
         short: 'Butterfly Flurry',
@@ -137,13 +127,13 @@ export default defineKit(
         stat: Stats.CRIT_RATE,
         name: `Eidolon 1`,
         value: 0.15,
-        when: (f) => f.seele_c1,
+        when: (_f, _x, { globalMod }) => c >= 1 && getEnemyHp(globalMod) <= 80,
       },
       {
         stat: StatsObjectKeys.DEF_PEN,
         name: `Eidolon 1`,
         value: 0.2,
-        when: (f) => f.seele_c1,
+        when: (_f, _x, { globalMod }) => c >= 1 && getEnemyHp(globalMod) <= 80,
       },
       {
         stat: StatsObjectKeys.ADD_DEBUFF,
