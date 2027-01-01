@@ -3,13 +3,14 @@ import classNames from 'classnames'
 import { observer } from 'mobx-react-lite'
 import { useState } from 'react'
 import { StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
-import { Element, Stats } from '@src/domain/constant'
+import { Stats } from '@src/domain/constant'
 import _ from 'lodash'
 import { SelectInput } from '@src/presentation/components/inputs/select_input'
 import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { PrimaryButton } from '@src/presentation/components/primary.button'
 import { CustomSetterT } from '@src/data/stores/setup_store'
 import { Tooltip } from '@src/presentation/components/tooltip'
+import { ENEMY_OPTIONS } from './custom_options'
 
 export const isFlat = (key: string) =>
   _.includes([Stats.ATK, Stats.HP, Stats.DEF, Stats.SPD], key) || _.includes(key, '_F_')
@@ -28,34 +29,6 @@ export const CustomDebuffModal = observer(({ setCustomValue, scope }: Props) => 
 
   const [key, setKey] = useState<string>(StatsObjectKeys.DEF_REDUCTION)
   const [value, setValue] = useState('0')
-
-  const options = {
-    buff: [{ name: 'DMG Reduction', value: StatsObjectKeys.ENEMY_DMG_REDUCTION }],
-    red: [
-      { name: 'DEF Reduction', value: StatsObjectKeys.DEF_REDUCTION },
-      { name: 'Effect RES Reduction', value: StatsObjectKeys.E_RES_RED },
-    ],
-    vul: [
-      { name: 'All-Type Vulnerability', value: StatsObjectKeys.VULNERABILITY },
-      { name: 'Basic ATK Vulnerability', value: StatsObjectKeys.BASIC_VUL },
-      { name: 'Skill Vulnerability', value: StatsObjectKeys.SKILL_VUL },
-      { name: 'Ultimate Vulnerability', value: StatsObjectKeys.ULT_VUL },
-      { name: 'DoT Vulnerability', value: StatsObjectKeys.DOT_VUL },
-      { name: 'Follow-Up DMG Vulnerability', value: StatsObjectKeys.FUA_VUL },
-      { name: 'Break DMG Vulnerability', value: StatsObjectKeys.BREAK_VUL },
-      { name: 'Super Break DMG Vulnerability', value: StatsObjectKeys.SUPER_BREAK_VUL },
-      { name: 'Memosprite DMG Vulnerability', value: StatsObjectKeys.SUMMON_VUL },
-      { name: 'Elation DMG Vulnerability', value: StatsObjectKeys.ELATION_VUL },
-      { name: 'Fire DMG Vulnerability', value: StatsObjectKeys.FIRE_VUL },
-    ],
-    res: [
-      { name: 'All-Type RES Reduction', value: StatsObjectKeys.ALL_TYPE_RES_RED },
-      ..._.map(
-        _.filter(Element, (e) => e !== Element.NONE),
-        (item) => ({ name: `${item} RES Reduction`, value: `${item?.toUpperCase()}_RES_RED` }),
-      ),
-    ],
-  }
 
   const Tab = ({ title, value, defaultKey }: { title: string; value: string; defaultKey: any }) => (
     <div
@@ -100,16 +73,16 @@ export const CustomDebuffModal = observer(({ setCustomValue, scope }: Props) => 
         </p>
       </div>
       <div className="flex justify-center pb-2 border-b gap-x-1 border-primary-border">
-        <Tab title="Attribute Reduction" value="red" defaultKey={options.red[0].value} />
-        <Tab title="Vulnerability" value="vul" defaultKey={options.vul[0].value} />
-        <Tab title="RES Reduction" value="res" defaultKey={options.res[0].value} />
-        <Tab title="Buffs" value="buff" defaultKey={options.buff[0].value} />
+        <Tab title="Attribute Reduction" value="red" defaultKey={ENEMY_OPTIONS.red[0].value} />
+        <Tab title="Vulnerability" value="vul" defaultKey={ENEMY_OPTIONS.vul[0].value} />
+        <Tab title="RES Reduction" value="res" defaultKey={ENEMY_OPTIONS.res[0].value} />
+        <Tab title="Buffs" value="buff" defaultKey={ENEMY_OPTIONS.buff[0].value} />
       </div>
       <div className="grid items-center grid-cols-3 pb-4 border-b gap-x-3 border-primary-border">
         <SelectInput
           value={key}
           onChange={(v) => setKey(v)}
-          options={options[selectedTab]}
+          options={ENEMY_OPTIONS[selectedTab]}
           style="col-span-2 w-2/3 mx-auto"
         />
         <TextInput type="number" value={value?.toString()} onChange={setValue} style="col-start-3 !w-1/2 mx-auto" />

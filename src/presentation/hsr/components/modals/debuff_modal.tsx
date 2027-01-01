@@ -119,6 +119,12 @@ export const DebuffModal = observer(({ statsOverride, selectedOverride, debuffOv
                   stats.SKILL_VUL,
                   stats.ULT_VUL,
                   stats.FIRE_VUL,
+                  stats.PHYSICAL_VUL,
+                  stats.ICE_VUL,
+                  stats.LIGHTNING_VUL,
+                  stats.WIND_VUL,
+                  stats.QUANTUM_VUL,
+                  stats.IMAGINARY_VUL,
                   stats.DOT_VUL,
                   stats.FUA_VUL,
                   stats.BREAK_VUL,
@@ -139,6 +145,12 @@ export const DebuffModal = observer(({ statsOverride, selectedOverride, debuffOv
             <AttributeBlock stats={stats} stat="Skill Vulnerability" array={stats.SKILL_VUL} />
             <AttributeBlock stats={stats} stat="Ultimate Vulnerability" array={stats.ULT_VUL} />
             <AttributeBlock stats={stats} stat="Fire DMG Vulnerability" array={stats.FIRE_VUL} />
+            <AttributeBlock stats={stats} stat="Physical DMG Vulnerability" array={stats.PHYSICAL_VUL} />
+            <AttributeBlock stats={stats} stat="Ice DMG Vulnerability" array={stats.ICE_VUL} />
+            <AttributeBlock stats={stats} stat="Lightning DMG Vulnerability" array={stats.LIGHTNING_VUL} />
+            <AttributeBlock stats={stats} stat="Wind DMG Vulnerability" array={stats.WIND_VUL} />
+            <AttributeBlock stats={stats} stat="Quantum DMG Vulnerability" array={stats.QUANTUM_VUL} />
+            <AttributeBlock stats={stats} stat="Imaginary DMG Vulnerability" array={stats.IMAGINARY_VUL} />
           </div>
           <div className="space-y-2">
             <AttributeBlock stats={stats} stat="DoT Vulnerability" array={stats.DOT_VUL} />

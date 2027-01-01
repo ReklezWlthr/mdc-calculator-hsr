@@ -339,6 +339,8 @@ export const StatsModal = observer(
               <AttributeBlock stats={stats} stat="Basic ATK DEF PEN" array={stats.BASIC_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Skill DEF PEN" array={stats.SKILL_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Ultimate DEF PEN" array={stats.ULT_DEF_PEN} />
+              <AttributeBlock stats={stats} stat="Talent DEF PEN" array={stats.TALENT_DEF_PEN} />
+              <AttributeBlock stats={stats} stat="Elation Skill DEF PEN" array={stats.ELATION_SKILL_DEF_PEN} />
               <AttributeBlock stats={stats} stat="DoT DEF PEN" array={stats.DOT_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Follow-Up DEF PEN" array={stats.FUA_DEF_PEN} />
               <AttributeBlock stats={stats} stat="Break DMG DEF PEN" array={stats.BREAK_DEF_PEN} />
@@ -372,12 +374,17 @@ export const StatsModal = observer(
               <AttributeBlock stats={stats} stat="Basic ATK CRIT Rate" array={stats.BASIC_CR} />
               <AttributeBlock stats={stats} stat="Skill CRIT Rate" array={stats.SKILL_CR} />
               <AttributeBlock stats={stats} stat="Ultimate CRIT Rate" array={stats.ULT_CR} />
+              <AttributeBlock stats={stats} stat="Talent CRIT Rate" array={stats.TALENT_CR} />
+              <AttributeBlock stats={stats} stat="Elation Skill CRIT Rate" array={stats.ELATION_SKILL_CR} />
+              <AttributeBlock stats={stats} stat="Elation DMG CRIT Rate" array={stats.ELATION_CR} />
               <AttributeBlock stats={stats} stat="Follow-Up CRIT Rate" array={stats.FUA_CR} />
             </div>
             <div className="space-y-2">
               <AttributeBlock stats={stats} stat="Basic ATK CRIT DMG" array={stats.BASIC_CD} />
               <AttributeBlock stats={stats} stat="Skill CRIT DMG" array={stats.SKILL_CD} />
               <AttributeBlock stats={stats} stat="Ultimate CRIT DMG" array={stats.ULT_CD} />
+              <AttributeBlock stats={stats} stat="Elation Skill CRIT DMG" array={stats.ELATION_SKILL_CD} />
+              <AttributeBlock stats={stats} stat="Elation DMG CRIT DMG" array={stats.ELATION_CD} />
               <AttributeBlock stats={stats} stat="Follow-Up CRIT DMG" array={stats.FUA_CD} />
             </div>
           </div>
