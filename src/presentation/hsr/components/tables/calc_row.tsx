@@ -31,8 +31,8 @@ interface CalcRowProps {
   /** Non-CRIT, CRIT and average */
   cells: CalcCell[]
   averageColor?: string
-  /** Shown under the name, so the figures stay on one line */
-  chance?: React.ReactNode
+  /** Sits beside the name, on the same line */
+  marker?: React.ReactNode
   hidden?: boolean
 }
 
@@ -51,7 +51,7 @@ export const CalcRow = observer(
     noCrit,
     cells,
     averageColor,
-    chance,
+    marker,
     hidden,
   }: CalcRowProps) => {
     const { calculatorStore } = useStore()
@@ -83,11 +83,11 @@ export const CalcRow = observer(
 
     return (
       <div className={classNames(CALC_GRID, ROW_SHADE, 'items-center')}>
-        <div className="min-w-0">
+        <div className="flex items-center gap-1 min-w-0">
           <p className="text-xs truncate" title={name}>
             {name}
           </p>
-          {chance}
+          {marker}
         </div>
         <p className="text-[13px] text-center whitespace-nowrap">{property}</p>
         <p className={classNames('text-[13px] text-center', elementColor)}>{element}</p>

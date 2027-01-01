@@ -1,7 +1,6 @@
 import { atBattleStart } from '@src/core/engine/battleStart'
 import { IScaling } from '@src/domain/conditional'
 import { Element, TalentProperty, TalentType } from '@src/domain/constant'
-import classNames from 'classnames'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Tooltip } from '@src/presentation/components/tooltip'
@@ -11,7 +10,7 @@ import { StatsObject, StatsObjectKeys } from '@src/data/lib/stats/baseConstant'
 import { useStore } from '@src/data/providers/app_store_provider'
 import { contraOverride, hasNoCrit } from '@src/core/engine/rowDamage'
 import { damageStringConstruct } from '@src/core/utils/constructor/damageStringConstruct'
-import { chanceStringConstruct } from '@src/core/utils/constructor/chanceStringConstruct'
+import { chanceColor, chanceStringConstruct } from '@src/core/utils/constructor/chanceStringConstruct'
 import { findCharacter } from '@src/core/utils/finder'
 import { CalcRow } from './calc_row'
 import { ElementColor, propertyColor } from './colors'
@@ -62,6 +61,20 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type, totalKey
 
   const property = isContra ? contraLabel(scaling.property) : scaling.property
 
+  // the figures assume the effect lands, so a row that can miss says how likely it is in each of its hover boxes
+  const withChance = (body: React.ReactNode) =>
+    scaling.chance ? (
+      <>
+        {body}
+        <div className="pt-1 mt-1 border-t border-primary-lighter">
+          <p className="font-bold text-white">Real Effect Hit Chance</p>
+          <ProbComponent />
+        </div>
+      </>
+    ) : (
+      body
+    )
+
   const dmgCell = {
     value: dmg,
     title: (
@@ -87,15 +100,15 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type, totalKey
         </div>
       </div>
     ),
-    body: DmgBody,
+    body: withChance(DmgBody),
   }
   // without CRIT, all three columns are the same hit
   const cells = noCrit
     ? [dmgCell, dmgCell, dmgCell]
     : [
         dmgCell,
-        { value: totalCrit, title: 'CRIT: ' + scaling.name, body: CritBody },
-        { value: totalAvg, title: 'Average: ' + scaling.name, body: AvgBody },
+        { value: totalCrit, title: 'CRIT: ' + scaling.name, body: withChance(CritBody) },
+        { value: totalAvg, title: 'Average: ' + scaling.name, body: withChance(AvgBody) },
       ]
 
   return (
@@ -112,22 +125,20 @@ export const ScalingSubRows = observer(({ scaling, statsOverride, type, totalKey
       noCrit={noCrit}
       cells={cells}
       averageColor={propertyColor[scaling.property]}
-      chance={
+      marker={
         scaling.chance && (
           <Tooltip
             title="Real Effect Hit Chance"
-            containerStyle="w-fit"
+            containerStyle="shrink-0"
             body={<ProbComponent />}
-            style={classNames('text-left', scaling.chance?.fixed ? 'w-[200px]' : 'w-[400px]')}
+            style={scaling.chance.fixed ? 'w-[200px]' : 'w-[400px]'}
           >
-            <p
-              className={classNames(
-                'text-[10px] leading-tight whitespace-nowrap',
-                prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal',
-              )}
+            <span
+              data-chance
+              className={`block px-1 py-0.5 rounded border border-current text-[10px] leading-none ${chanceColor(prob)}`}
             >
-              {toPercentage(prob, 1)} chance
-            </p>
+              {toPercentage(prob, 1)}
+            </span>
           </Tooltip>
         )
       }

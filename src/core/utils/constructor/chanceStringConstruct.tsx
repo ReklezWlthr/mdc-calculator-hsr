@@ -6,6 +6,8 @@ import { SetupStore } from '@src/data/stores/setup_store'
 import { computeDebuffChance } from '@src/core/engine/damageFormula'
 import { toPercentage } from '../data_format'
 
+export const chanceColor = (prob: number) => (prob <= 0.6 ? 'text-red' : prob <= 0.8 ? 'text-desc' : 'text-heal')
+
 export const chanceStringConstruct = (
   calculatorStore: CalculatorStore | SetupStore,
   stats: StatsObject,
@@ -18,7 +20,7 @@ export const chanceStringConstruct = (
 
   const ProbComponent = () => (
     <div>
-      <b className="text-red">{toPercentage(prob)}</b> = <b>{toPercentage(base)}</b>
+      <b className={chanceColor(prob)}>{toPercentage(prob)}</b> = <b>{toPercentage(base)}</b>
       {fixed && <i className="ml-1 text-desc text-[10px]">Fixed</i>}
       {!!ehr && !fixed && (
         <span>
