@@ -9,6 +9,7 @@
       "Added: an <span class=\"text-desc\">Enemy HP %</span> setting that drives every HP-based effect; at the default 100%, effects for low-HP enemies now start off",
       "Added: a <span class=\"text-desc\">Patron</span> toggle for <span class=\"text-hsr-quantum\">Cipher</span>, covering her follow-up, tally, E4 and <b>Ode to Trickery</b>; teammates can also toggle her Skill and E2 debuffs",
       "Added: modifier tooltips show <span class=\"text-desc\">how long</span> an effect lasts and when it ticks down, and several durations are corrected",
+      "Added: <span class=\"text-desc\">enemy presets</span> for the beta enemies and for later boss phases, such as <b>\"Embryo of Philosophy\" Madness</b> and Asat Pramad's <b>\"Existence\"</b> and <b>\"Decay\"</b>",
       "Updated: a compact <span class=\"text-desc\">Modifiers</span> panel grouped by character, which stays on screen, keeps sections as you leave them and uses in-game effect names",
       "Updated: <span class=\"text-desc\">damage tables</span> list names first, with wider figures, hit chance under the average and a <b>Super Break</b> heading",
       "Updated: <span class=\"text-desc\">enemy presets</span> to version 4.8, with a clearer list and settings dialog, and fixes to some existing enemies",

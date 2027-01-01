@@ -21,7 +21,7 @@ export const boothillText = (level: ITalentLevel): ITalent => {
       title: `Fanning the Hammer`,
       content: `Deals <b class="text-hsr-physical">Physical DMG</b> equal to {{0}}% of Boothill's ATK to one designated enemy.
       <br />The Enhanced Basic ATK cannot recover Skill Points and can only target the enemy that is in the <b class="text-slate-400">Standoff</b> state.
-      <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to Boothill's {{0}}% <b class="text-hsr-physical">Physical</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
+      <br /><b class="text-violet-400">Finality: Contra-Break</b>: Changes this ability's DMG to <b class="text-hsr-physical">Physical</b> <b class="text-violet-400">Contra-Break DMG</b> equal to {{0}}% of Boothill's <b class="text-hsr-physical">Physical</b> <b class="text-violet-400">Contra-Break DMG</b>.`,
       value: [{ base: 110, growth: 22, style: 'linear' }],
       level: basic,
       tag: AbilityTag.ST,

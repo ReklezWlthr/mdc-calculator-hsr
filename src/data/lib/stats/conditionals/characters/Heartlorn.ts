@@ -229,7 +229,7 @@ export default defineKit(
           }
           if (form.heartlorn_talent && filmset === 'finality') {
             base.CONTRA_TIME_BOOST.push({
-              name: 'Finality Overture',
+              name: 'Contra-Time Overture',
               source: 'Self',
               value: 0.15,
             })
@@ -263,7 +263,7 @@ export default defineKit(
             })
             if (form.heartlorn_talent && filmset === 'finality') {
               base.CONTRA_TIME_BOOST.push({
-                name: 'Finality Overture',
+                name: 'Contra-Time Overture',
                 source: 'Heartlorn',
                 value: 0.15,
               })

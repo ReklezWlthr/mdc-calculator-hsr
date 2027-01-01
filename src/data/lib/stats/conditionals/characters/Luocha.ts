@@ -140,7 +140,7 @@ export default defineKit(
         },
         {
           stat: Stats.P_SPD,
-          name: `Finality Overture`,
+          name: `Contra-Time Overture`,
           value: 0.2,
           when: (f, x) => hasFinality && f.luocha_overture && x.ID === team[0]?.cId && !x.SUMMON_ID,
           to: 'team',
@@ -148,7 +148,7 @@ export default defineKit(
         },
         {
           stat: Stats.P_ATK,
-          name: `Finality Overture`,
+          name: `Contra-Time Overture`,
           value: 0.3,
           when: (f, x) => hasFinality && f.luocha_overture && x.ID === team[0]?.cId && !x.SUMMON_ID,
           to: 'team',

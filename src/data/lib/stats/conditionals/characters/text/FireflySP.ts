@@ -86,7 +86,7 @@ export const fireflySPText = (level: ITalentLevel): ITalent => {
     summon_skill: {
       trace: 'Finality Skill [1]',
       title: 'Glow Across Dusk and Dawn',
-      content: `Activates <b class="text-finality">Finality Chorus</b>. During this time, all allies' Break Effect increases by {{0}}%, and all enemies gain infinite stacks of Contra-Toughness. When an enemy target's Weakness is Broken or <b class="text-violet-400">Contra-Break DMG</b> is triggered, they enter the <b class="text-red">Dreamward</b> state.
+      content: `Activates <b class="text-finality">Finality Chorus</b>. During this time, all allies' Break Effect increases by {{0}}%, and all enemies gain infinite stacks of Contra-Toughness. When an enemy target's Weakness is Broken or Contra-Break is triggered, they enter the <b class="text-red">Dreamward</b> state.
       <br />Targets in the <b class="text-red">Dreamward</b> state have their recoverable Max Toughness reduced by <span class="text-desc">50%</span> and SPD reduced by <span class="text-desc">20%</span>. The <b class="text-red">Dreamward</b> state is removed when <b class="text-finality">Finality Chorus</b> ends or when the enemy target changes phases.`,
       value: [{ base: 15, growth: 1.5, style: 'curved' }],
       level: finality,

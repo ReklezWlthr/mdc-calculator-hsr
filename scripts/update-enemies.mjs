@@ -59,6 +59,7 @@ const ALIASES = {
   "Dreamjolt Troupe's Mr. Domescreen": "Dreamjolt Troupe's Domescreen",
   'Ice Edge': 'Ice Edge (1)',
   'Lance of the Eternal Freeze': 'Lance of the Eternal Freeze (1)',
+  'Lord of Saṃvartasthāyi, Asat Pramad': 'Lord of Saṃvartasthāyi, Asat Pramad: "Formation"',
   'Shadow Jackhyena': 'Shadow Jackyena',
 }
 // Values checked in game that the tables do not hold, so --fix leaves them alone
@@ -71,6 +72,12 @@ const KEEP = {
 }
 // Other forms of an enemy that the preset list does not carry
 const VARIANT = /\((Bug|Complete|Corrupted|Illusion|Projection|Rare)\)/
+// Later phases of a boss fight, under their own name. The bestiary and the endgame stages only list the first phase
+const PHASE_FORMS = new Set([
+  '"Embryo of Philosophy" Madness',
+  'Lord of Saṃvartasthāyi, Asat Pramad: "Existence"',
+  'Lord of Saṃvartasthāyi, Asat Pramad: "Decay"',
+])
 
 const args = process.argv.slice(2)
 const fix = args.includes('--fix')
@@ -214,7 +221,7 @@ const skipped = []
 for (const [key, versions] of game) {
   const entry = versions.find((item) => item.primary)
   if (!entry || known.has(key) || VARIANT.test(entry.name)) continue
-  if (!entry.listed) {
+  if (!entry.listed && !PHASE_FORMS.has(entry.name)) {
     if (entry.type === 'Boss') skipped.push(`${entry.name} (in neither the bestiary nor an endgame stage)`)
   } else if (!entry.weakness.length) skipped.push(`${entry.name} (no Weakness to preset)`)
   // Toughness sits on the parts of these, and a preset locks the field

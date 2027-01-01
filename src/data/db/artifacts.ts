@@ -845,7 +845,7 @@ export const RelicSets: IArtifact[] = [
       return base
     },
     desc: [
-      `Increases SPD by <span class="text-desc">6%</span>.`,
+      `SPD increases by <span class="text-desc">6%</span>.`,
       `The wearer's <b class="text-violet-400">Contra-Break DMG</b> ignores <span class="text-desc">15%</span> of the enemy target's DEF. After the wearer deals <b class="text-violet-400">Contra-Break DMG</b>, Break Effect increases by <span class="text-desc">45%</span> for <span class="text-desc">2</span> turn(s). This effect can trigger at most once per turn.`,
     ],
     set: [`N/A`, `N/A`, `N/A`, `N/A`],

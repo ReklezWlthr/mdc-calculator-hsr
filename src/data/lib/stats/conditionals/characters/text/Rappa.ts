@@ -45,7 +45,7 @@ export const rappaText = (level: ITalentLevel): ITalent => {
     ult: {
       energy: 5,
       trace: 'Ultimate',
-      title: `Nindō Supreme: Lovedeep`,
+      title: `Nindō Supreme: Aishiteru`,
       content: `Enters the <b class="text-amber-500">Sealform</b> state, immediately gains <span class="text-desc">1</span> extra turn, obtains <span class="text-desc">3</span> points of <b class="text-hsr-imaginary">Chroma Ink</b>, and increases Weakness Break Efficiency by <span class="text-desc">50%</span> and Break Effect by {{0}}%.
       <br />While in the <b class="text-amber-500">Sealform</b> state, Basic ATK is enhanced, and Skill and Ultimate cannot be used. After using Enhanced Basic ATK, consumes <span class="text-desc">1</span> point of <b class="text-hsr-imaginary">Chroma Ink</b>. When <b class="text-hsr-imaginary">Chroma Ink</b> is depleted, exits the <b class="text-amber-500">Sealform</b> state.`,
       value: [{ base: 10, growth: 2, style: 'curved' }],
@@ -93,7 +93,7 @@ export const rappaText = (level: ITalentLevel): ITalent => {
     a6: {
       trace: 'Ascension 6 Passive',
       title: `Ninjutsu Inscription: Withered Leaf`,
-      content: `When an enemy target is Weakness Broken or Contra-Toughness triggers <b class="text-violet-400">Contra-Break</b>, the Break DMG they receive increases by <span class="text-desc">10%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
+      content: `When an enemy target is Weakness Broken or Contra-Toughness triggers Contra-Break, the Break DMG they receive increases by <span class="text-desc">10%</span>, lasting for <span class="text-desc">2</span> turn(s).`,
     },
     c1: {
       trace: 'Eidolon 1',

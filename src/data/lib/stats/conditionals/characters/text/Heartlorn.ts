@@ -60,7 +60,7 @@ export const heartlornText = (level: ITalentLevel): ITalent => {
       content: `Activates the corresponding effect based on the active Filmset in Innate Trace:
       <br /><b class="text-orange-300">Trailblaze Filmset</b>: Increases the Skill DMG dealt by the <b class="text-desc">First Mate</b> by {{0}}%, and additionally increases the Skill DMG dealt outside of their turn by <span class="text-desc">30%</span>. When the <b class="text-desc">First Mate</b> uses their Ultimate, Hearthlorn immediately uses <span class="text-desc">1</span> instance of Enhanced Skill that is considered as a <u>Follow-Up ATK</u>. This effect can trigger up to <span class="text-desc">1</span> time per turn, and its trigger count resets at the start of Hearthlorn's turn.
       <br /><b class="text-teal-400">Finality Filmset</b>: The <b class="text-desc">First Mate</b> gains a {{1}}% <b class="text-indigo-300">Contra-Time DMG</b> Boost. While Hearthlorn is in the <b class="text-indigo-300">Finality: Contra-Time</b> state, Direct DMG dealt by the <b class="text-desc">First Mate</b> is upgraded to <b class="text-indigo-300">Contra-Time DMG</b>.
-      <br /><b>Finality Overture</b>: Hearthlorn immediately uses <span class="text-desc">1</span> instance of Enhanced Skill considered as a <u>Follow-Up ATK</u>, and the <b class="text-desc">First Mate</b> gains a <span class="text-desc">15%</span> <b class="text-indigo-300">Contra-Time DMG</b> Boost, lasting for <span class="text-desc">3</span> turn(s). This effect can trigger up to <span class="text-desc">4</span> time(s), and its trigger count resets at the start of Hearthlorn's turn.`,
+      <br /><b>Contra-Time Overture</b>: Hearthlorn immediately uses <span class="text-desc">1</span> instance of Enhanced Skill considered as a <u>Follow-Up ATK</u>, and the <b class="text-desc">First Mate</b> gains a <span class="text-desc">15%</span> <b class="text-indigo-300">Contra-Time DMG</b> Boost, lasting for <span class="text-desc">3</span> turn(s). This effect can trigger up to <span class="text-desc">4</span> time(s), and its trigger count resets at the start of Hearthlorn's turn.`,
       value: [
         { base: 40, growth: 2, style: 'curved' },
         { base: 15, growth: 1, style: 'curved' },
@@ -132,7 +132,7 @@ export const heartlornText = (level: ITalentLevel): ITalent => {
     },
     c6: {
       trace: 'Eidolon 6',
-      title: `Yes, Time Is What We Are`,
+      title: `No Stranger to This Unmoored Voyage`,
       content: `Grants additional effects to the <b class="text-desc">First Mate</b> based on the active Filmset in the Innate Trace:
       <br /><b class="text-orange-300">Trailblaze Filmset</b>: Skill DMG dealt is equal to <span class="text-desc">120%</span> of its original DMG.
       <br /><b class="text-teal-400">Finality Filmset</b>: <b class="text-indigo-300">Contra-Time DMG</b> dealt gains <span class="text-desc">15%</span> Final Amplification.
