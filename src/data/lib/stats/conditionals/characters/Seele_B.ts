@@ -28,6 +28,7 @@ export default defineKit(
         ...talents.talent,
         show: true,
         default: true,
+        duration: 1,
       },
       {
         type: 'toggle',
@@ -38,6 +39,7 @@ export default defineKit(
         ...talents.skill,
         show: c < 2,
         default: true,
+        duration: 2,
       },
       {
         type: 'number',
@@ -50,6 +52,7 @@ export default defineKit(
         default: 1,
         min: 0,
         max: 2,
+        duration: 2,
       },
       {
         type: 'toggle',
@@ -71,6 +74,7 @@ export default defineKit(
         show: c >= 6,
         default: true,
         debuff: true,
+        duration: 1,
       },
     ],
     teammate: ['seele_c6'],

@@ -43,6 +43,7 @@ export default defineKit(
         show: true,
         default: '1',
         duration: 3,
+        expireTurnStart: true,
         options: teamOptionGenerator(team, true),
       },
       {

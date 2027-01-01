@@ -36,7 +36,7 @@ export default defineKit(
           max: c >= 6 ? 4 : 3,
           chance: { base: 1, fixed: false },
           debuff: true,
-          duration: 1,
+          duration: 3,
         },
         {
           type: 'toggle',

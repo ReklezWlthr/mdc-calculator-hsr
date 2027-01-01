@@ -65,6 +65,7 @@ export default defineKit(
           ...talents.c6,
           show: c >= 6,
           default: true,
+          duration: 2,
         },
       ],
       teammate: ['abyss_field', 'luocha_c6', 'luocha_overture'],

@@ -40,6 +40,7 @@ export default defineKit(
         show: c >= 1,
         default: true,
         unique: true,
+        duration: 1,
       },
       {
         type: 'toggle',

@@ -32,6 +32,7 @@ export default defineKit(
         show: true,
         default: true,
         duration: 3,
+        expireTurnStart: true,
       },
       {
         type: 'toggle',
@@ -44,7 +45,8 @@ export default defineKit(
         ...talents.ult,
         show: true,
         default: true,
-        duration: 3,
+        duration: 2,
+        expireTurnStart: true,
       },
       {
         type: 'number',
@@ -57,7 +59,7 @@ export default defineKit(
         default: 1,
         min: 0,
         max: 3,
-        duration: 2,
+        duration: 3,
       },
     ],
     teammate: ['numinosity', 'tribbie_ult'],

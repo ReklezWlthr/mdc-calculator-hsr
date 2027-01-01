@@ -63,6 +63,7 @@ export default defineKit(
           show: true,
           default: true,
           debuff: true,
+          duration: 2,
         },
       ],
       teammate: ['arcana', 'bs_skill', 'epiphany'],

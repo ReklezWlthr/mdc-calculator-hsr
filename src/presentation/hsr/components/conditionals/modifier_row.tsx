@@ -68,3 +68,12 @@ export const ModifierGroup = ({ icon, lined, children }: { icon: ReactNode; line
     <div className="flex-1 min-w-0">{children}</div>
   </div>
 )
+
+/** How long an effect lasts. Nothing here counts it down: that is for the reader. */
+export const DurationNote = ({ content }: { content: { duration?: number; expireTurnStart?: boolean } }) =>
+  content.duration ? (
+    <p className="text-xs font-normal text-right text-gray whitespace-nowrap">
+      <span className="text-desc">{content.duration}</span> {content.duration > 1 ? 'Turns' : 'Turn'} ·{' '}
+      {content.expireTurnStart ? <span className="text-desc">Turn Start</span> : 'Turn End'}
+    </p>
+  ) : null

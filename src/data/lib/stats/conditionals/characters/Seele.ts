@@ -53,6 +53,7 @@ export default defineKit(
         default: 1,
         min: 0,
         max: 2,
+        duration: 3,
       },
       {
         type: 'number',
@@ -77,6 +78,7 @@ export default defineKit(
         show: c >= 6,
         default: true,
         debuff: true,
+        duration: 3,
       },
     ],
     teammate: ['seele_c6'],

@@ -68,6 +68,8 @@ export default defineKit(
           ...talents.skill,
           show: true,
           default: true,
+          duration: 2,
+          expireTurnStart: true,
         },
         {
           type: 'toggle',
@@ -88,6 +90,7 @@ export default defineKit(
           ...talents.talent,
           show: true,
           default: true,
+          duration: 2,
         },
         {
           type: 'toggle',
@@ -98,6 +101,7 @@ export default defineKit(
           ...talents.a2,
           show: a.a2,
           default: true,
+          duration: 2,
         },
         {
           type: 'toggle',

@@ -71,6 +71,7 @@ export default defineKit(
         show: c >= 4,
         default: true,
         duration: 1,
+        expireTurnStart: true,
       },
     ],
     hits: (form) => ({

@@ -121,6 +121,7 @@ export default defineKit(
         default: 0,
         min: 0,
         max: 12,
+        duration: 3,
       },
     ],
     teammate: ['phainon_talent_spd'],

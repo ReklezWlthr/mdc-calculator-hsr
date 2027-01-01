@@ -31,6 +31,7 @@ export default defineKit(
         show: true,
         default: true,
         duration: 3,
+        expireTurnStart: true,
       },
       {
         type: 'toggle',
@@ -42,6 +43,7 @@ export default defineKit(
         show: true,
         default: true,
         duration: c >= 6 ? 3 : 2,
+        expireTurnStart: true,
       },
       {
         type: 'toggle',

@@ -28,6 +28,7 @@ export default defineKit(
         ...talents.skill,
         show: true,
         default: false,
+        duration: a.a4 ? 4 : 3,
       },
     ],
     ally: ['march_aggro'],

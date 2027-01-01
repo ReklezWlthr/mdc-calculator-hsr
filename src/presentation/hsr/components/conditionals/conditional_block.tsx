@@ -14,7 +14,7 @@ import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
 import { sourceTag } from '@src/core/utils/modifierName'
 import { isOn, SectionHeader, useSectionOpen } from './section'
-import { CharacterIcon, kindOf, ModifierGroup, ROW_STYLE, SourceTag } from './modifier_row'
+import { CharacterIcon, kindOf, ModifierGroup, ROW_STYLE, SourceTag, DurationNote } from './modifier_row'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -180,6 +180,7 @@ export const ConditionalBlock = observer(
                                       Level: <span className="text-desc">{content.level}</span>
                                     </p>
                                   )}
+                                  <DurationNote content={content} />
                                 </div>
                               </div>
                             }

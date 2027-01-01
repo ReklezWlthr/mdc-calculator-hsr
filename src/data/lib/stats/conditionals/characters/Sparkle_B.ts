@@ -59,7 +59,7 @@ export default defineKit(
           ...talents.ult,
           show: true,
           default: true,
-          duration: 2,
+          duration: c >= 1 ? 3 : 2,
         },
       ],
       teammate: ['red_herring', 'cipher'],

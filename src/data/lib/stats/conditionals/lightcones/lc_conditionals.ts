@@ -428,7 +428,7 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'After Ult: DoT DMG+',
     show: true,
     default: true,
-    duration: 1,
+    duration: 2,
     id: '24003',
     short: 'DoT Boost',
     scaling: (base, form, r) => {
@@ -529,7 +529,6 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'Higher HP% enemy: DMG+',
     show: true,
     default: true,
-    duration: 2,
     id: '21012',
     scaling: (base, form, r) => {
       if (form['21012']) {
@@ -648,7 +647,7 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'On kill: CDMG+',
     show: true,
     default: true,
-    duration: 1,
+    duration: 3,
     id: '21020',
     short: 'CRIT DMG Boost',
     scaling: (base, form, r) => {
@@ -722,6 +721,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 1,
   },
   {
     type: 'toggle',
@@ -933,7 +933,6 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'Own HP <50%: DEF+',
     show: true,
     default: true,
-    duration: 2,
     id: '20003',
     scaling: (base, form, r) => {
       if (form['20003']) {
@@ -950,7 +949,7 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'Battle start: CR+',
     show: true,
     default: true,
-    duration: 2,
+    duration: 3,
     id: '20000',
     short: 'CRIT Rate Boost',
     scaling: (base, form, r) => {
@@ -970,7 +969,7 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'On kill: ATK+',
     show: true,
     default: true,
-    duration: 2,
+    duration: 3,
     id: '20007',
     short: 'ATK Boost',
     scaling: (base, form, r) => {
@@ -1071,7 +1070,7 @@ export const LCConditionals: IWeaponContent[] = [
     default: 0,
     min: 0,
     max: 2,
-    duration: 3,
+    duration: 2,
     id: '23030',
     scaling: (base, form, r) => {
       if (form['23030']) {
@@ -1231,7 +1230,6 @@ export const LCConditionals: IWeaponContent[] = [
     sub: 'Memosprite out: DMG+',
     show: true,
     default: true,
-    duration: 3,
     id: '21052',
     short: 'DMG Boost',
     excludeSummon: true,
@@ -1336,6 +1334,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -1431,23 +1430,27 @@ export const LCConditionals: IWeaponContent[] = [
   {
     type: 'toggle',
     text: `On-Ult ATK Bonus`,
-    sub: 'After Ult, 300+ Energy: ATK+',
+    sub: 'After Ult: ATK+, more at 300+ Max Energy',
     show: true,
     default: true,
+    duration: 2,
     id: '23045',
     short: 'King of Knights',
     scaling: (base, form, r) => {
-      base.ULT_SCALING = _.map(base.ULT_SCALING, (item) => ({
-        ...item,
-        atkBonus: (item.atkBonus || 0) + calcRefinement(0.4, 0.1, r),
-      }))
-      // the second bonus needs 300 Max Energy
-      if (form['23045'] && base.MAX_ENERGY >= 300) {
+      if (form['23045']) {
         base[Stats.P_ATK].push({
           name: `Passive`,
           source: 'A Thankless Coronation',
           value: calcRefinement(0.4, 0.1, r),
         })
+        // and as much again for a wearer with 300 Max Energy or more
+        if (base.MAX_ENERGY >= 300) {
+          base[Stats.P_ATK].push({
+            name: `Passive (300+ Max Energy)`,
+            source: 'A Thankless Coronation',
+            value: calcRefinement(0.4, 0.1, r),
+          })
+        }
       }
       return base
     },
@@ -1478,6 +1481,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 1,
   },
   {
     type: 'number',
@@ -1646,6 +1650,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -1705,6 +1710,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -1724,6 +1730,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -1748,6 +1755,7 @@ export const LCConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
 ]
 
@@ -1848,7 +1856,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
     default: 0,
     min: 0,
     max: 3,
-    duration: 2,
+    duration: 3,
     id: '23034',
     excludeSummon: true,
     self: true,
@@ -1983,6 +1991,7 @@ export const LCAllyConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
 ]
 
@@ -2472,6 +2481,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 1,
   },
   {
     type: 'toggle',
@@ -2515,7 +2525,6 @@ export const LCTeamConditionals: IWeaponContent[] = [
     sub: 'Battle start: team ATK+',
     show: true,
     default: true,
-    duration: 2,
     id: '20005',
     excludeSummon: true,
     scaling: (base, form, r) => {
@@ -2751,6 +2760,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3022,6 +3032,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
 
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3131,6 +3142,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3152,6 +3164,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -3180,6 +3193,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3214,6 +3228,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -3233,6 +3248,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 1,
   },
   {
     type: 'toggle',
@@ -3260,6 +3276,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -3288,6 +3305,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3316,6 +3334,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3336,6 +3355,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
 
       return base
     },
+    duration: 2,
   },
   {
     type: 'toggle',
@@ -3366,6 +3386,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 3,
   },
   {
     type: 'toggle',
@@ -3404,6 +3425,7 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 4,
   },
   {
     type: 'toggle',
@@ -3459,5 +3481,6 @@ export const LCTeamConditionals: IWeaponContent[] = [
       }
       return base
     },
+    duration: 2,
   },
 ]

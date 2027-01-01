@@ -430,6 +430,8 @@ export default defineKit(
         ...talents.skill,
         show: true,
         default: true,
+        duration: 2,
+        expireTurnStart: true,
       },
       {
         type: 'toggle',

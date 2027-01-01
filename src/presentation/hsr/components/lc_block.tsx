@@ -30,7 +30,9 @@ export const LCTooltip = ({
   refinement,
   children,
   position,
+  note,
 }: {
+  note?: React.ReactNode
   wId: string
   cId?: string
   refinement: number
@@ -67,6 +69,7 @@ export const LCTooltip = ({
             </p>
             <p>{data?.desc?.name}</p>
           </div>
+          {note}
         </div>
       }
       body={

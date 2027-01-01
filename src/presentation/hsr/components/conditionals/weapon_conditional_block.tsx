@@ -7,7 +7,7 @@ import { TextInput } from '@src/presentation/components/inputs/text_input'
 import { Tooltip } from '@src/presentation/components/tooltip'
 import classNames from 'classnames'
 import { isOn, SectionHeader, useSectionOpen } from './section'
-import { CharacterIcon, kindOf, ModifierGroup, ROW_STYLE, SourceTag } from './modifier_row'
+import { CharacterIcon, kindOf, ModifierGroup, ROW_STYLE, SourceTag, DurationNote } from './modifier_row'
 import _ from 'lodash'
 import { observer } from 'mobx-react-lite'
 import { Dispatch, SetStateAction, useState } from 'react'
@@ -108,6 +108,7 @@ export const WeaponConditionalBlock = observer(
                             refinement={r}
                             position="left"
                             cId={team[content.owner ?? content.index]?.cId}
+                            note={<DurationNote content={content} />}
                           >
                             <p className="w-full text-xs text-white truncate">{content.short || content.text}</p>
                           </LCTooltip>

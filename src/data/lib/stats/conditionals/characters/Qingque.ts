@@ -53,6 +53,7 @@ export default defineKit(
           ...talents.a6,
           show: a.a6,
           default: true,
+          duration: 1,
         },
       ],
       hits: (form) => ({

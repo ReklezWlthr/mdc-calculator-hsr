@@ -26,6 +26,8 @@ export default defineKit(
         ...talents.skill,
         show: true,
         default: true,
+        duration: 3,
+        expireTurnStart: true,
       },
       {
         type: 'element',

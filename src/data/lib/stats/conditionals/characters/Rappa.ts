@@ -63,6 +63,7 @@ export default defineKit(
         show: a.a6,
         default: true,
         debuff: true,
+        duration: 2,
       },
     ],
     hits: (form, { globalMod }) => ({

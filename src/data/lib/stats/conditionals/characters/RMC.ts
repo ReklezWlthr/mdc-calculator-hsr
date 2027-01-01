@@ -33,6 +33,7 @@ export default defineKit(
         ...talents.summon_skill_2,
         show: true,
         default: false,
+        duration: 3,
       },
       {
         type: 'toggle',

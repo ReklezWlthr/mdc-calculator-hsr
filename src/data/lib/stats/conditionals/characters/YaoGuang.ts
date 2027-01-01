@@ -40,7 +40,7 @@ export default defineKit(
     }
     return {
       content: [
-        Banger,
+        { ...Banger, duration: a.a6 ? 3 : 2 },
         {
           type: 'toggle',
           id: 'yao_skill',
@@ -51,6 +51,7 @@ export default defineKit(
           show: true,
           default: true,
           duration: 3,
+          expireTurnStart: true,
         },
         {
           type: 'toggle',

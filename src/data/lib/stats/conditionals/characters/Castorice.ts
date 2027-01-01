@@ -74,6 +74,7 @@ export default defineKit(
           default: 1,
           min: 0,
           max: 3,
+          duration: 3,
         },
         {
           type: 'toggle',

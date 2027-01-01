@@ -38,6 +38,7 @@ export default defineKit(
         ...talents.ult,
         show: true,
         default: true,
+        duration: 2,
       },
       {
         type: 'toggle',

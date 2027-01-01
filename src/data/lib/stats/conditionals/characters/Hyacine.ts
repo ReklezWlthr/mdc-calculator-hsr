@@ -41,6 +41,8 @@ export default defineKit(
         ...talents.ult,
         show: true,
         default: true,
+        duration: 3,
+        expireTurnStart: true,
       },
       {
         type: 'number',
@@ -65,6 +67,7 @@ export default defineKit(
         default: 3,
         min: 0,
         max: 3,
+        duration: 2,
       },
       {
         type: 'toggle',

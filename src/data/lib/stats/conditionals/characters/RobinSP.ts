@@ -67,6 +67,7 @@ export default defineKit(
           ...talents.a2,
           show: a.a2,
           default: true,
+          duration: 2,
         },
         {
           type: 'number',

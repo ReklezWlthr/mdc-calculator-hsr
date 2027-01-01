@@ -224,4 +224,5 @@ export const Banger: IContent = {
   show: true,
   default: 20,
   min: 0,
+  duration: 2,
 }

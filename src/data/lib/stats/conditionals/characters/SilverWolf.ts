@@ -99,6 +99,7 @@ export default defineKit(
           default: true,
           debuff: true,
           chance: { base: percent(talents.talent, 3), fixed: false },
+          duration: a.a2 ? 4 : 3,
         },
         {
           type: 'toggle',

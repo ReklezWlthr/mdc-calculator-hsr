@@ -25,6 +25,7 @@ export default defineKit(
         show: true,
         default: '1',
         options: teamOptionGenerator(team, true),
+        duration: 3,
       },
       {
         type: 'toggle',
@@ -35,6 +36,7 @@ export default defineKit(
         ...talents.ult,
         show: true,
         default: false,
+        duration: 2,
       },
       {
         type: 'toggle',

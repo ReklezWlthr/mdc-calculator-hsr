@@ -37,7 +37,7 @@ export default defineKit(
         default: true,
         debuff: true,
         chance: { base: 1, fixed: false },
-        duration: 1,
+        duration: 2,
       },
       {
         type: 'toggle',
@@ -58,6 +58,7 @@ export default defineKit(
         ...talents.c2,
         show: c >= 2,
         default: false,
+        duration: 2,
       },
       {
         type: 'toggle',

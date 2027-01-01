@@ -29,7 +29,6 @@ export const ArtifactForm = () => {
       default: 0,
       min: 0,
       max: 5,
-      duration: 2,
       id: '105',
     },
     {
@@ -170,6 +169,7 @@ export const ArtifactForm = () => {
       show: true,
       default: true,
       id: '316',
+      duration: 1,
     },
     {
       type: 'toggle',
@@ -229,6 +229,7 @@ export const ArtifactForm = () => {
       default: true,
       id: '123_2',
       excludeSummon: true,
+      duration: 2,
     },
     {
       type: 'toggle',
@@ -253,6 +254,7 @@ export const ArtifactForm = () => {
       default: true,
       id: '126',
       excludeSummon: true,
+      duration: 1,
     },
     {
       type: 'number',
@@ -290,6 +292,7 @@ export const ArtifactForm = () => {
       show: true,
       default: true,
       id: '324',
+      duration: 3,
     },
     {
       type: 'toggle',
@@ -357,6 +360,7 @@ export const ArtifactForm = () => {
       default: true,
       id: '326_1',
       excludeSummon: true,
+      duration: 2,
     },
     {
       type: 'toggle',
@@ -407,6 +411,7 @@ export const ArtifactForm = () => {
       default: true,
       id: '134',
       excludeSummon: true,
+      duration: 2,
     },
     {
       type: 'toggle',
@@ -418,6 +423,7 @@ export const ArtifactForm = () => {
       show: true,
       default: true,
       id: '133',
+      duration: 3,
     },
     {
       type: 'toggle',
@@ -429,6 +435,7 @@ export const ArtifactForm = () => {
       show: true,
       default: true,
       id: '135',
+      duration: 2,
     },
   ]
 
@@ -459,6 +466,7 @@ export const ArtifactForm = () => {
       min: 0,
       max: 2,
       id: '121',
+      duration: 2,
     },
     {
       type: 'toggle',
@@ -481,6 +489,7 @@ export const ArtifactForm = () => {
       show: true,
       default: false,
       id: '133',
+      duration: 3,
     },
   ]
 

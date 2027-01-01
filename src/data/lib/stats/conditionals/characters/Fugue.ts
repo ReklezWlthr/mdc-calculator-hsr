@@ -34,6 +34,7 @@ export default defineKit(
           show: c < 6,
           default: '1',
           duration: 3,
+          expireTurnStart: true,
           options: teamOptionGenerator(team, true),
         },
         {
@@ -46,6 +47,7 @@ export default defineKit(
           show: c >= 6,
           default: true,
           duration: 3,
+          expireTurnStart: true,
         },
         {
           type: 'toggle',

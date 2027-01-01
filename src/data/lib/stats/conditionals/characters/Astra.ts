@@ -33,6 +33,7 @@ export default defineKit(
         show: true,
         default: true,
         duration: 3,
+        expireTurnStart: true,
       },
       {
         type: 'toggle',
@@ -45,7 +46,8 @@ export default defineKit(
         show: true,
         debuff: true,
         default: true,
-        duration: 3,
+        duration: 4,
+        expireTurnStart: true,
       },
       {
         type: 'number',
@@ -58,6 +60,8 @@ export default defineKit(
         default: 10,
         min: 0,
         max: 10,
+        duration: 3,
+        expireTurnStart: true,
       },
     ],
     teammate: ['astra_skill', 'astra_ult', 'syncopation'],

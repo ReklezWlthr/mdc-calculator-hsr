@@ -41,7 +41,7 @@ export default defineKit(
     }
     return {
       content: [
-        Banger,
+        { ...Banger, duration: 3 }, // his Talent makes it last a turn longer
         {
           type: 'toggle',
           id: 'aven_sp_elation',
@@ -63,6 +63,7 @@ export default defineKit(
           ...talents.ult,
           show: true,
           default: true,
+          duration: 4,
         },
         {
           type: 'number',

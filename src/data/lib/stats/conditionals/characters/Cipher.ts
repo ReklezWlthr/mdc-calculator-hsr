@@ -67,7 +67,7 @@ export default defineKit(
         default: true,
         debuff: true,
         chance: { base: 1.2, fixed: false },
-        duration: 1,
+        duration: 2,
       },
       {
         type: 'toggle',

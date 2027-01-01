@@ -51,7 +51,8 @@ export default defineKit(
         ...talents.c1,
         show: c >= 1,
         default: true,
-        duration: 2,
+        duration: 4,
+        expireTurnStart: true,
       },
       {
         type: 'number',

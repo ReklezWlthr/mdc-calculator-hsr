@@ -43,6 +43,7 @@ export default defineKit(
         default: true,
         debuff: true,
         chance: { base: 1, fixed: false },
+        duration: 2,
       },
     ],
     teammate: ['ratio_a4'],

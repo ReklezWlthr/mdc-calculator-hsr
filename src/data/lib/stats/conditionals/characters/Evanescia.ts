@@ -43,7 +43,7 @@ export default defineKit(
     }
     return {
       content: [
-        { ...Banger, default: 280 },
+        { ...Banger, default: 280, duration: c >= 6 ? 3 : 2 },
         {
           type: 'toggle',
           id: 'fox_vuln',

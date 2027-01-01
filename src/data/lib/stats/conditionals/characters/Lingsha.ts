@@ -35,6 +35,7 @@ export default defineKit(
           show: true,
           default: true,
           debuff: true,
+          duration: 2,
         },
         {
           type: 'toggle',

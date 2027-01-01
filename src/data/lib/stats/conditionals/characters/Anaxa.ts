@@ -51,6 +51,7 @@ export default defineKit(
           show: true,
           default: false,
           duration: 1,
+          expireTurnStart: true,
           debuff: true,
         },
         {

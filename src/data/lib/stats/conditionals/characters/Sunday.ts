@@ -50,6 +50,7 @@ export default defineKit(
         show: true,
         default: '1',
         duration: 3,
+        expireTurnStart: true,
         options: _.filter(teamOptionGenerator(team), (item) => item.value !== (index + 1).toString()),
       },
       {

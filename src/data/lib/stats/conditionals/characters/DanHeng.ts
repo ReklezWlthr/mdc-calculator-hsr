@@ -73,6 +73,7 @@ export default defineKit(
         ...talents.a4,
         show: a.a4,
         default: true,
+        duration: 2,
       },
     ],
     teammate: ['dh_slow'],

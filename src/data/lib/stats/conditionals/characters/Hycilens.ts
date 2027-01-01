@@ -49,6 +49,7 @@ export default defineKit(
           reapplies: true,
           debuff: true,
           duration: 3,
+          expireTurnStart: true,
         },
         {
           type: 'toggle',

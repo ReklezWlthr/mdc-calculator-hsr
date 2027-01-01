@@ -54,6 +54,7 @@ export default defineKit(
           ...talents.c2,
           show: c >= 2,
           default: true,
+          duration: 1,
         },
       ],
       hits: (form) => ({
