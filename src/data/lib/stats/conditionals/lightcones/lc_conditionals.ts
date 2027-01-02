@@ -2597,13 +2597,13 @@ export const LCTeamConditionals: IWeaponContent[] = [
         base.VULNERABILITY.push({
           name: tier === 1 ? `Unarmored` : `Cornered`,
           source: 'Those Many Springs',
-          value: tier === 1 ? calcRefinement(0.1, 0.02, r) : calcRefinement(0.14, 0.02, r),
+          value: tier === 1 ? calcRefinement(0.1, 0.02, r) : calcRefinement(0.24, 0.04, r),
         })
         if (base.SUMMON_STATS) {
           base.SUMMON_STATS.VULNERABILITY.push({
             name: tier === 1 ? `Unarmored` : `Cornered`,
             source: 'Those Many Springs',
-            value: tier === 1 ? calcRefinement(0.1, 0.02, r) : calcRefinement(0.14, 0.02, r),
+            value: tier === 1 ? calcRefinement(0.1, 0.02, r) : calcRefinement(0.24, 0.04, r),
           })
         }
         if (base.NAME === own?.NAME) addDebuff(debuffs, DebuffTypes.OTHER)
